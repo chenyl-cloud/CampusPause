@@ -187,6 +187,111 @@ class Consent(unittest.TestCase):
             now.return_value = TODAY + timedelta(days=1)
             self.assertFalse(app.read(OWNER, "personal")["settings"]["chat_memory"])
 
+    def test_ordinary_dispute_can_resume_after_detailed_itinerary(self):
+        self.set_memory()
+        for q in ("刚跟队友吵架了，挺郁闷的。", "他说我没帮忙，我觉得委屈。"):
+            self.assertEqual(self.say(q)["kind"], "listen")
+        self.say("16点到17点想读书，去程10分钟，回程5分钟。")
+        self.say("为什么？")
+        self.say("改到17点到18点")
+        plan = self.c["current"]
+        self.assertEqual(self.say(ASK)["kind"], "listen")
+        self.assertEqual(self.c["current"], plan)
+        self.assertEqual(set(self.received[-1]), {"message", "recent_chat"})
+        self.assertEqual(len(self.received[-1]["recent_chat"]), 2)
+
+    def test_spoken_revocation_applies_before_sending(self):
+        for s in (
+            "别再记住刚才的对话",
+            "把刚才的话忘了吧",
+            "关闭接续最近两轮闲聊",
+            "请不要把之前的聊天带给模型",
+            "不用接续之前的闲聊了",
+            "关掉记忆功能",
+            "先关掉记忆，我想说点别的",
+            "关闭闲聊记忆，也不要联网",
+        ):
+            with self.subTest(s=s):
+                self.c["settings"]["online"] = True
+                self.set_memory()
+                self.say(FIRST)
+                before = len(self.received)
+                self.say(s)
+                self.assertFalse(self.c["settings"]["chat_memory"])
+                self.assertNotIn("_chat_ids", self.c)
+                self.assertEqual(before, len(self.received))
+                if "不要联网" in s:
+                    self.assertFalse(self.c["settings"]["online"])
+
+    def test_private_details_on_either_side_stay_out_of_history(self):
+        for phrase in (
+            "在西门",
+            "他还在江城",
+            "你在海棠巷",
+            "周末见面",
+            "周二有面试",
+            "明早排练",
+            "精力值是二",
+            "体力打了三",
+        ):
+            for speaker in ("user", "assistant"):
+                with self.subTest(phrase=phrase, speaker=speaker):
+                    self.set_memory(False)
+                    self.set_memory()
+                    self.answer = ANSWER if speaker == "user" else phrase + "。" + ANSWER
+                    self.say(FIRST if speaker == "assistant" else phrase + "，" + FIRST)
+                    self.answer = ANSWER
+                    self.say(ASK)
+                    self.assertEqual(self.received[-1], dict(message=ASK))
+
+    def test_online_and_weather_revocation_during_requests(self):
+        for stage in ("listen", "route", "compose", "weather"):
+            with self.subTest(stage=stage), TemporaryDirectory() as folder:
+                calls = []
+                space = "personal" if stage == "weather" else "demo"
+
+                def do(op, **kw):
+                    return app.change(
+                        OWNER,
+                        dict(op=op, space=space, revision=app.read(OWNER, space)["revision"], **kw),
+                    )
+
+                def intercept(payload):
+                    kind = (
+                        "weather"
+                        if isinstance(payload, str)
+                        else "compose"
+                        if "tools" not in payload
+                        else "listen"
+                        if payload["messages"][0]["content"].startswith(LISTEN)
+                        else "route"
+                    )
+                    calls.append(kind)
+                    if kind == stage:
+                        do("settings", values=dict(online=False, source="off"))
+                        if stage != "route":
+                            raise TimeoutError
+                    return self.transport(payload)
+
+                app = Service(
+                    Path(folder),
+                    assistant=Assistant(
+                        provider=DeepSeek(transport=intercept), weather_request=intercept
+                    ),
+                )
+                do(
+                    "settings",
+                    values=dict(
+                        online=stage != "weather", source="live" if stage == "weather" else "off"
+                    ),
+                )
+                message = {"listen": FIRST, "weather": "上海16点到17点的天气怎么样？"}.get(
+                    stage, "16点到17点想读书"
+                )
+                with self.assertRaises(Conflict):
+                    do("chat", text=message)
+                self.assertEqual(calls, (["route"] if stage == "compose" else []) + [stage])
+
     def test_revocation_before_retry(self):
         arrived, release = Event(), Event()
 

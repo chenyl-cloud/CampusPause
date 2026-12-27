@@ -1351,7 +1351,16 @@ def understand(text, facts, now, *, split=True, pending=None):
         and not u
     ):
         return dict(action="review", updates={})
-    if _LISTEN.search(s) and not event:
+    personal_story = (
+        re.search("争执|吵架|吵了|吵过|拌嘴|闹矛盾|闹翻|闹掰|冷战|被误会|起了冲突|好委屈|想聊聊", s)
+        and not (
+            matches or changes or single or automatic or rejected or set(u) - {"mood", "feeling"}
+        )
+        and not re.search(
+            "天气|预测|反馈|推荐|规划|安排|重排|出发|改约|改到|改成|有空|空档|几点", s
+        )
+    )
+    if (_LISTEN.search(s) or personal_story) and not event:
         return dict(
             action="listen",
             listen_only=True,

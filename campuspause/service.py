@@ -264,18 +264,16 @@ class Service:
         op = body["op"]
         refresh = None
         ctx.pop("refreshing", None)
-        if op == "chat":
-            # Recheck permission before a retry if another tab has cleared
-            # history or disabled remote chat while the first call was in flight.
-            def still_authorized():
-                with self.lock:
-                    latest = self._load(owner, space)
-                    return latest["revision"] == old["revision"] and chat_context.enabled(latest)
 
-            if chat_context.enabled(ctx):
-                self.bot.send(ctx, body.get("text"), still_authorized=still_authorized)
-            else:
-                self.bot.send(ctx, body.get("text"))
+        # Each write (including either consent switch, a reset or a rollover)
+        # changes the revision. Stop stale calls before *each* outbound attempt.
+        def still_authorized():
+            with self.lock:
+                return self._load(owner, space)["revision"] == authorized_revision
+
+        authorized_revision = old["revision"]
+        if op == "chat":
+            self.bot.send(ctx, body.get("text"), still_authorized=still_authorized)
         elif op == "resume" and body.get("confirmed") is True and ctx.get("resume"):
             old_slot = ctx.pop("resume")
             start = max(old_slot["start"], local_now().strftime("%H:%M"))
@@ -284,6 +282,7 @@ class Service:
             self.bot.arrange(
                 ctx,
                 dict(activity=old_slot["activity"], start=start, end=old_slot["end"], when="today"),
+                still_authorized=still_authorized,
             )
         elif op == "draft" and body.get("day") in ctx.get("drafts", {}):
             day = body["day"]
@@ -295,11 +294,16 @@ class Service:
                 raise ValueError("请检查草稿操作")
         elif op == "apply_preview":
             drafts.detach(ctx)
-            self.bot.apply_preview(ctx, body.get("trial_id"), confirmed=body.get("confirmed"))
+            self.bot.apply_preview(
+                ctx,
+                body.get("trial_id"),
+                confirmed=body.get("confirmed"),
+                still_authorized=still_authorized,
+            )
         elif op == "arrange":
             drafts.detach(ctx)
             ctx.pop("period_window", None)
-            self.bot.arrange(ctx, read_form(body.get("facts")))
+            self.bot.arrange(ctx, read_form(body.get("facts")), still_authorized=still_authorized)
         elif op == "feedback":
             reason = body.get("reason")
             if not isinstance(reason, str) or reason not in FEEDBACK:
@@ -311,6 +315,7 @@ class Service:
                 confirmed=body.get("confirmed"),
                 choice=body.get("choice", "first"),
                 followup_feeling=body.get("followup_feeling"),
+                still_authorized=still_authorized,
             )
         elif op == "new":
             drafts.reset(ctx)
@@ -403,7 +408,8 @@ class Service:
             snapshot = deepcopy(ctx)
             saved_revision = ctx["revision"]
         try:
-            self.bot.refresh_saved(snapshot, refresh)
+            authorized_revision = saved_revision
+            self.bot.refresh_saved(snapshot, refresh, still_authorized)
         except (
             RuntimeError,
             ValueError,

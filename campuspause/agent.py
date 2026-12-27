@@ -325,7 +325,10 @@ def activity_message(result, composed=None, *, alternative=None):
 class Tools:
     """Evidence is created inside one turn. Only its creator can pass it to planning."""
 
-    def __init__(self, ctx, turn, folder, weather_request=None, backend="python"):
+    def __init__(
+        self, ctx, turn, folder, weather_request=None, backend="python", *, still_authorized=None
+    ):
+        self.still_authorized = still_authorized
         self.backend = backend
         self.ctx = ctx
         self.turn = turn
@@ -428,7 +431,7 @@ class Tools:
             lambda: (
                 dict(deepcopy(cached), attempts=0, cached=True)
                 if reuse
-                else weather(**params, **kw)
+                else weather(**params, still_authorized=self.still_authorized, **kw)
             ),
         )
         self.turn["weather"] = value
@@ -472,6 +475,16 @@ class Assistant:
         self.folder = folder
         self.weather_request = weather_request
 
+    def _tools(self, ctx, turn, still_authorized):
+        return Tools(
+            ctx,
+            turn,
+            self.folder,
+            self.weather_request,
+            self.backend,
+            still_authorized=still_authorized,
+        )
+
     def send(self, ctx, text, *, now=None, still_authorized=None):
         began = perf_counter()
         now = now or ("10:00" if ctx["profile"] != "personal" else local_now().strftime("%H:%M"))
@@ -486,12 +499,12 @@ class Assistant:
             plan=None,
             engine="local",
         )
-        tools = Tools(ctx, turn, self.folder, self.weather_request, self.backend)
+        tools = self._tools(ctx, turn, still_authorized)
         guard = interrupt(text)
         if private_config(text):
             turn["question"] = "〔已隐藏含凭据的输入〕"
             guard = guard or "credentials"
-        if not guard and chat_context.forget_request(text):
+        if not guard and chat_context.forget_request(text) and not local_only(text):
             chat_context.clear(ctx)
             turn.update(
                 kind="listen",
@@ -681,6 +694,12 @@ class Assistant:
                     r"\1",
                     message,
                 ).strip("，,。；;、")
+            plain_chat = (
+                route.get("listen_only")
+                and not mixed
+                and message == turn["question"]
+                and chat_context.allowed(message)
+            )
             if (
                 ctx["settings"].get("online")
                 and self.provider
@@ -689,7 +708,7 @@ class Assistant:
                 and not private_context(message, text)
                 and not mentions_rating(message)
                 and not mentions_measurement(message)
-                and not any(k in preview for k in itinerary.EXTRAS)
+                and (plain_chat or not any(k in preview for k in itinerary.EXTRAS))
                 and route["action"] not in ("review", "unknown_city")
                 and not (route["action"] == "forecast_energy" and availability in ("off", "replay"))
                 and not (route["action"] == "get_weather" and preview.get("skip_weather"))
@@ -736,12 +755,11 @@ class Assistant:
                 def propose():
                     if still_authorized is not None and not still_authorized():
                         return None
-                    if route.get("listen_only") and not mixed and message == turn["question"]:
-                        recent = chat_context.recent(ctx, message)
-                        if recent:
-                            return self.provider.route(
-                                message, dict(recent_chat=recent), route, meta
-                            )
+                    if route.get("listen_only"):
+                        recent = chat_context.recent(ctx, message) if plain_chat else []
+                        return self.provider.route(
+                            message, dict(recent_chat=recent) if recent else {}, route, meta
+                        )
                     return self.provider.route(message, context, route, meta)
 
                 proposal = self.provider.attempt("route", meta, propose)
@@ -787,7 +805,7 @@ class Assistant:
         ctx["turns"].append(turn)
         return turn
 
-    def refresh_saved(self, ctx, previous):
+    def refresh_saved(self, ctx, previous, still_authorized=None):
         """An isolated, local planning pass on an already committed diary."""
         began = perf_counter()
         turn = dict(
@@ -801,7 +819,7 @@ class Assistant:
             question="保存回顾后重新核算明天的安排",
         )
         ctx["current"] = previous["plan"]["id"]
-        tools = Tools(ctx, turn, self.folder, self.weather_request, self.backend)
+        tools = self._tools(ctx, turn, still_authorized)
         tools.cached_weather = previous.get("weather")
         tools.no_external = bool(previous.get("weather_blocked"))
         now = local_now().strftime("%H:%M") if ctx["profile"] == "personal" else "10:00"
@@ -856,7 +874,7 @@ class Assistant:
         turn.update(kind="preview", preview=data, reply=what_if.message(data))
         turn["trace"][-1].update(summary=turn["reply"])
 
-    def apply_preview(self, ctx, trial_id, *, confirmed):
+    def apply_preview(self, ctx, trial_id, *, confirmed, still_authorized=None):
         """Accept a schedule change by id only. Refresh all live dependencies."""
         last = ctx["turns"][-1] if ctx["turns"] else {}
         preview = last.get("preview", {})
@@ -893,7 +911,7 @@ class Assistant:
         self.respond(
             draft,
             turn,
-            Tools(draft, turn, self.folder, self.weather_request, self.backend),
+            self._tools(draft, turn, still_authorized),
             dict(action="plan_activity", updates=changes),
             now,
         )
@@ -908,7 +926,7 @@ class Assistant:
         ctx["turns"].append(turn)
         return turn
 
-    def arrange(self, ctx, facts):
+    def arrange(self, ctx, facts, *, still_authorized=None):
         """Local structured editor. The caller checks the fields before dispatch."""
         begin = perf_counter()
         now = "10:00" if ctx["profile"] != "personal" else local_now().strftime("%H:%M")
@@ -991,7 +1009,7 @@ class Assistant:
         self.respond(
             ctx,
             turn,
-            Tools(ctx, turn, self.folder, self.weather_request, self.backend),
+            self._tools(ctx, turn, still_authorized),
             dict(action="plan_activity", updates=facts),
             now,
         )
@@ -999,7 +1017,17 @@ class Assistant:
         ctx["turns"].append(turn)
         return turn
 
-    def confirm(self, ctx, plan_id, reason, *, confirmed, choice="first", followup_feeling=None):
+    def confirm(
+        self,
+        ctx,
+        plan_id,
+        reason,
+        *,
+        confirmed,
+        choice="first",
+        followup_feeling=None,
+        still_authorized=None,
+    ):
         began = perf_counter()
         if (
             confirmed is not True
@@ -1088,7 +1116,7 @@ class Assistant:
             self.respond(
                 ctx,
                 next_turn,
-                Tools(ctx, next_turn, self.folder, self.weather_request, self.backend),
+                self._tools(ctx, next_turn, still_authorized),
                 follow,
                 now,
             )
@@ -1492,7 +1520,13 @@ class Assistant:
             meta = turn["remote"]
             before = meta["calls"]
             words = self.provider.attempt(
-                "compose", meta, lambda: self.provider.compose(turn, meta)
+                "compose",
+                meta,
+                lambda: (
+                    self.provider.compose(turn, meta)
+                    if tools.still_authorized is None or tools.still_authorized()
+                    else None
+                ),
             )
             attempts = meta["calls"] - before
             meta["compose"] = dict(

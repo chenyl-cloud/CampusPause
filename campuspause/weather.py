@@ -1,14 +1,15 @@
 """Hour-level weather. A built-in scenario never pretends to be a live forecast."""
 
-from datetime import timedelta
 import http.client
 import json
 import math
 import time
 import urllib.parse
-from .transport import https
+from datetime import timedelta
+
 from .clock import minutes, stamp
 from .runtime import day_value
+from .transport import https
 
 CITIES = {
     "上海": (31.23, 121.47),
@@ -60,7 +61,9 @@ def fixture(day, wet):
         hourly={
             "time": [f"{day}T{h:02}:00" for h in range(24)]
             + [f"{day_value(day) + timedelta(days=1)}T00:00"],
-            "temperature_2m": [round(17 + 5 * math.cos((h - 14) * math.pi / 12)) for h in range(25)],
+            "temperature_2m": [
+                round(17 + 5 * math.cos((h - 14) * math.pi / 12)) for h in range(25)
+            ],
             "precipitation_probability": [(75 if wet else 10) + (h - 1) % 3 * 5 for h in range(25)],
             "weather_code": [61 if wet else 1] * 25,
         },
@@ -111,7 +114,7 @@ def _request(url):
         return json.loads(r.read(128_000))
 
 
-def weather(city, day, start, end, source="clear", *, request=_request):
+def weather(city, day, start, end, source="clear", *, request=_request, still_authorized=None):
     day_value(day)
     if city not in CITIES:
         raise ValueError("请选择支持的城市")
@@ -141,6 +144,8 @@ def weather(city, day, start, end, source="clear", *, request=_request):
     )
     url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
     for i in range(0 if source == "off" else 2):
+        if source == "live" and still_authorized is not None and not still_authorized():
+            break
         meta["attempts"] = i + 1
         try:
             if source == "timeout":
