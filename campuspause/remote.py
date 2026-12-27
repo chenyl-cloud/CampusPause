@@ -443,6 +443,8 @@ class DeepSeek:
                 ),
                 {},
             )
+            if re.search("备选|备用|第二种|另一个方案|替代", turn.get("question", "")):
+                context = dict(context, request_backup=True)
             text = expression.verified(answer, body["id"], plan, context)
         except ValueError as exc:
             raise RemoteError("ungrounded_detail") from exc

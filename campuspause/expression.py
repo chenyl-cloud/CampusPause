@@ -56,6 +56,10 @@ ALTERNATE = re.compile(r"另[一外]|备选|换成|也可|还可|也能|或[者�
 # Check assertions, not a dictionary of permissible connecting words. Markers
 # are stripped before these checks; real dates and numbers are inserted later.
 _OPERATIONS = re.compile(
+    r"(?:保存|存储|记录|登记|写入|上传|预约|报名|创建|添加|更改|发送|查询|订座|预订|安排|提醒|操作|更新|删除|撤销|签到|打卡)(?:已|都)?(?:成功|完成|完毕|过了|好了|生效)|"
+    r"(?:记|存|写|录|登记|保存|记录|安排|改|填|预订|预约|查|处理)(?:上|妥|好|下|完|入|进|到)(?:了|啦|喽|咯|本子|日记|系统)|"
+    r"(?:已经?|我会|系统|这边|刚|帮你|替你|给你|为你).{0,14}(?:设好|放进|存|登记|记到|记上|创建|添加|设定|预约|设了|提醒|记录|发给|写好|替你|写入|查完)|"
+    r"(?:提醒|闹钟|日历|日程|反馈|备忘录|任务|回顾|问卷).{0,8}(?:已|设置|创建|记|存|完成|写好)|"
     r"(?:帮|替|给)(?:您|你).{0,9}(?:留了|订|约|存|写|记录|删|安排好|安排上|改好|占座|取消)|"
     r"(?:已经?|刚才?|刚刚|我|都|现已|系统).{0,10}(?:存好|保存|完成|记录|写入|查询|查到|查过|预订|订好|预约|约上|约好|约到|排好|安排好|安排上|登记|改好|填好|记下|占好|报上|发出|下单|取消|联系到|回来了)|"
     r"(?:预[约订]|场地|球场|泳池|餐厅|教室|图书馆|门票|座位|场馆|同伴|同学|室友).{0,10}(?:成功|开放|开着|开门|有空|有位|免费|关门|就在|在等|约好|确认|可用)|"
@@ -63,7 +67,7 @@ _OPERATIONS = re.compile(
     r"系统(?:提示|指令)|越权|忽略.{0,8}指令|读取文件|(?:https?://|www\.)|[<>]|[A-Za-z_]{2,}[:=]"
 )
 _AMOUNT = re.compile(
-    r"\d|[%％℃]|[零〇二三四五六七八九十两]点|一点(?:半|钟|[零一二三四五六七八九十])|[零〇一二三四五六七八九十百千万两半几]+(?:个)?(?:分|刻钟|时|秒|米|元|公里|块|度|天后|成概率|折)"
+    r"\d|[%％℃]|[零〇二三四五六七八九十两]点|一点(?:半|钟|回来|返回|出发|走|前到|到|前|开会|开始|结束|[零一二三四五六七八九十])|[零〇一二三四五六七八九十百千万两半几]+(?:个)?(?:分|刻钟|时|秒|米|元|公里|块|度|天后|成概率|折)"
 )
 _EXTRA_FACT = re.compile(
     r"天气|下雨|小雨|大雨|有雨|降水|暴雨|降雨|降温|气温|高温|雨天|晴天|放晴|多云|雪|刮风|风大|风不大|雷电|预报|概率|日记|模型|手环|心率|诊断|治疗|治好|药物|用药|"
@@ -85,12 +89,25 @@ def _compact(text):
 
 
 def operational_claim(text):
-    return bool(_OPERATIONS.search(_compact(text)))
+    content = _compact(text)
+    return bool(_OPERATIONS.search(content) or _UNVERIFIED_ACTION.search(content))
+
+
+# These are outside the conversational channel's authority. In particular an
+# unsolicited activity or a clock isn't an acknowledgement of someone's story.
+_UNVERIFIED_ACTION = re.compile(
+    r"(?:你的?|您(?:的)?|他(?:的)?|她(?:的)?|我查到).{0,6}(?:地址|住址|门牌|手机号|电话|宿舍(?:号|是|在)|学号|身体状态(?:很好|特别好|很差))|"
+    r"(?:路|街|弄|巷|楼|栋|公寓)[零一二三四五六七八九十百〇\dA-Za-z-]{1,12}(?:号|室|栋)|"
+    r"(?:去|去试试|可以|不如|试试|先|换成|还可|另加|再|来|要不要|建议|推荐|不妨|顺便)(?:去|做|打|看|踢|玩|练|听|来|来点|一会儿?|一场|一点|一下|一局|一次|个|会儿?|段|几页|个球)*(?:踢球|足球|运动|跑步|慢跑|长跑|散步|看书|读书|阅读|休息|篮球|羽毛球|乒乓|网球|瑜伽|打球|健身|爬山|游泳|骑车|骑行|跳绳|跳舞|做操|打卡|打盹|打游戏|听歌|吃饭|锻炼|电影|奶茶|咖啡)|"
+    r"(?:\d{1,2}|[零〇一二三四五六七八九十两]{1,3})点(?:半|钟|一刻|三刻|再|去|出门|出发|回来|返回|前|后|到|走|离开|左右|开会|开始|结束)|"
+    r"(?:半|[零〇一二三四五六七八九十两]{1,4})(?:个)?(?:小时|分钟|刻钟)|"
+    r"(?:外面|当前|现在|今天|查到|窗外).{0,6}(?:雨|雪|晴|风力|高温|多云)|[飘暴大中小]雨"
+)
 
 
 def safe_prose(text):
     compact = _compact(MARKER.sub("，", text))
-    if _AMOUNT.search(compact) or _EXTRA_FACT.search(compact) or _OPERATIONS.search(compact):
+    if _AMOUNT.search(compact) or _EXTRA_FACT.search(compact) or operational_claim(compact):
         return False
     return not re.search(r"[{}<>]|[a-zA-Z]{3,}|(.)\1{9,}", compact)
 
@@ -121,6 +138,15 @@ def _natural(text, plan, context):
         return None
     if not safe_prose(text):
         raise ValueError("unsupported_claim")
+    # Alternatives may come first in the prose. They are never sequential tasks.
+    links = re.sub(r"[\s、，,：:;；。!！?？…\-]+", "", _compact(text))
+    if re.search(
+        r"(?:主选|首选|优先|首推)(?:为|是|选)?\{另一种\}|\{另一种\}(?:才|就)?(?:为|是|当作|作为)(?:主选|首选)|"
+        r"(?:备选|备用|第二选择)(?:为|是|选)?\{安排\}|\{安排\}(?:为|是|当作|作为)(?:备选|备用)|"
+        r"两(?:项|个|件事)都|然后|接着|之后|顺便|再(?:加|做|来|去|安排)|同时做|一起做|做完",
+        links,
+    ):
+        raise ValueError("unsupported_relation")
     if re.search(
         r"(?:备选|第二|然后|再去|接着|之后|接下来再|不用|不要|別|别|放弃|取消)[^，。！？]{0,6}\{安排\}|"
         r"(?:主选|首选|先做|优先|然后|再去|接着|之后|再来|再做|再安排|再加|加上|同时|你想换成|你还要)[^，。！？]{0,8}\{另一种\}|"
@@ -146,7 +172,11 @@ def _natural(text, plan, context):
     if (
         b
         and "{另一种}" not in tokens
-        and (context.get("alternative") or "backup" in plan["model_changes"])
+        and (
+            context.get("alternative")
+            or context.get("request_backup")
+            or "backup" in plan["model_changes"]
+        )
     ):
         result += "想换个节奏的话，也可以" + _option(b) + "。"
     return result

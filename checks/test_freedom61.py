@@ -24,6 +24,24 @@ class NaturalDialogue(unittest.TestCase):
 
         return Assistant(provider=DeepSeek(transport=transport)).send(self.c, message)
 
+    def test_private_accounts_stay_here(self):
+        for message in (
+            "我刚走了半小时",
+            "我刚跑完三公里",
+            "昨天自评3.5",
+            "体温38度",
+            "血糖6.5",
+            "我身高180厘米",
+            "我体重68公斤",
+            "我刚测得脉搏是85",
+        ):
+            with self.subTest(message=message):
+                self.c = workspace("empty")
+                self.c["settings"]["online"] = True
+                self.calls.clear()
+                self.say(message + "。我只想聊聊，先听我说", intent("listen", reply="你接着说。"))
+                self.assertFalse(self.calls)
+
     def test_open_conversation(self):
         paragraphs = "最难开口的，可能就是第一句。你可以先把最想让对方知道的事说清楚，不急着一次说完。\n\n比如，‘上次聊到一半我就急了，想再听听你的想法’。这样说给对方留了回答的空间，也不用逼自己当场把事情都解决。"
         ordinary = {"choices": [{"message": {"content": paragraphs}}]}
@@ -79,6 +97,10 @@ class NaturalDialogue(unittest.TestCase):
 
     def test_new_grammar_does_not_grant_factual_authority(self):
         for bad in (
+            "{安排}。然后，{另一种}。",
+            "{另一种}是首选。{安排}是备选。",
+            "{安排}。两项都做，{另一种}。",
+            "{安排}。一点出门。",
             "{安排}{安排}。",
             "改成{备选}。",
             "{安排}。然后再去{另一种}。",

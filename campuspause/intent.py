@@ -581,17 +581,20 @@ def _cost_edits(s):
 # “一点到两点” denote real times. Keep the latter for the clock parser.
 _DEGREE = re.compile(
     r"(?:[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟远闲]|"
-    r"[多少再][读看走睡跑留歇学玩]|清净|清静|缓过来|提前|推迟|延后|舒服|好受|省时|"
-    r"稍微|稍稍|好转|轻松|平静|冷静|放松|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
+    r"[多少再][读看走睡跑留歇学玩]|清净|暖和|清凉|凉快|随意|清静|缓过来|提前|推迟|延后|舒服|好受|省时|"
+    r"稍微|稍稍|好转|轻松|平静|冷静|放松|放空|休息|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
     r"(?:好受|缓和|轻松|冷静|放松|缓过来|平静|好转|舒服|恢复|开心|消气)了)$"
 )
 
 
 def _degree_words(text):
     def substitute(match):
-        if re.match(r"(?:也|都)(?:没|不)", text[match.end() :]):
+        if re.match(r"(?:儿)?(?:也|都)(?:没|不)", text[match.end() :]):
             return "完全"
-        if match[0] == "一点点":
+        if match[0] == "一点点" or re.match(
+            r"(?:儿|力气|精神|希望|精力|余地|余量|空间|信心|心情|勇气|耐心|动力|兴趣|好感|胃口|睡意|都没有)",
+            text[match.end() :],
+        ):
             return "些"
         if not _DEGREE.search(text[: match.start()]):
             return match[0]
@@ -742,7 +745,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         field = edit["field"]
         span = re.fullmatch(r"(提前|延后|推迟|就|那就)?" + _SPAN + r"(?:左右|吧)?[。!?]?", s)
         value = re.fullmatch(
-            r"(?:那就|改成|换成|就|改到)?(?:凌晨|上午|下午|早上|晚上|中午|傍晚)?\d{1,2}(?:点(?:半|\d{1,2}分?)?|:\d{2})(?:吧)?[。!?]?",
+            r"(?:那就|改成|换成|就|改到|改为|换到|最迟|最晚|提前到|推迟到|延后到)?(?:凌晨|上午|下午|早上|晚上|中午|傍晚)?\d{1,2}(?:点(?:半|\d{1,2}分?)?|:\d{2})(?:吧)?[。!?]?",
             s,
         )
         if span and facts.get(field):

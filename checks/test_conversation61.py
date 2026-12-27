@@ -16,6 +16,38 @@ class Conversation(unittest.TestCase):
     def say(self, text):
         return self.bot.send(self.c, text)
 
+    def test_time_inside_a_story_and_qualifiers_are_not_clock_edits(self):
+        self.say("16点到17点想看书")
+        self.say("我和队友闹了点矛盾，先听我说")
+        for message in (
+            "后来我等到16:40才见到他",
+            "他昨天16点到17点一直没理我",
+            "我们刚才开会到16:40，我现在很烦",
+        ):
+            with self.subTest(message=message):
+                self.assertEqual(self.say(message)["kind"], "listen")
+                self.assertEqual(self.c["facts"]["start"], "16:00")
+                self.assertEqual(self.c["facts"]["end"], "17:00")
+        for message in (
+            "我一点儿也不想见人",
+            "想放空一点",
+            "我想多休息一点",
+            "一点力气都没有了",
+            "想暖和一点",
+        ):
+            with self.subTest(message=message):
+                self.say(message)
+                self.assertEqual(self.c["facts"]["start"], "16:00")
+
+    def test_named_end_adjustment_survives_follow_up(self):
+        for word in ("改为", "最迟", "提前到"):
+            with self.subTest(word=word):
+                self.c = workspace("steady")
+                self.say("16点到17点看书")
+                self.assertEqual(self.say("返回能否提前一点")["kind"], "clarify")
+                plan = self.say(word + "16:40")["plan"]
+                self.assertEqual((plan["start"], plan["end"]), ("16:00", "16:40"))
+
     def test_listen_resume_explain_and_revise(self):
         prior = self.say("15:10到16:20先找朋友聊天，有点累")["plan"]["id"]
         heard = self.say("坐了一会儿好多了。刚跟队友为小组作业吵起来了，先听我说。")

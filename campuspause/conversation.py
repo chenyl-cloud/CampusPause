@@ -11,6 +11,18 @@ def carry_listening(last, route, text):
     """Carry the conversational intent, never reuse raw messages as model context."""
     if not last or not last.get("listening") or route.get("decline_only"):
         return route
+    # A time inside a story isn't a request to move the current appointment.
+    narration = re.search(
+        r"刚才|昨[天晚]|当时|那天|上[周次]|之前|原来|说好|本来说|后来|那会|等到|"
+        r"(?:他|她|同学|队友|老师|经理|室友).{0,7}(?:叫|让|喊|要|说|怪|骂|催|逼)我",
+        text,
+    ) and re.search(r"\d{1,2}[:点时]|[一二两三四五六七八九十]点", text)
+    resume = re.search(
+        r"安排|规划|重排|空档|现在有空|还是|我.{0,6}(?:得走|要走|要回|得回|想去|想要|想自己|想一个人)|帮我排|改到|改成|最晚|别安排要|就得走",
+        text,
+    )
+    if narration and not resume and route["action"] in ("listen", "plan_activity", "clarify"):
+        return dict(action="listen", updates={}, listen_only=True, continuing=True, local_only=True)
     if route["action"] == "listen" and route.get("local_only") and not route.get("response"):
         return dict(route, listen_only=True, continuing=True)
     if (
