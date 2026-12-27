@@ -55,7 +55,9 @@ def carry_listening(last, route, text):
     if narration and not re.search("昨天|昨晚|上周|那天|当时|他说|她说|说错了?话", text):
         resume = resume or re.search("说错|讲错|时间不?对|时间错|应该是", text)
     if narration and not resume and route["action"] in ("listen", "plan_activity", "clarify"):
-        return dict(action="listen", updates={}, listen_only=True, continuing=True, local_only=True)
+        return dict(
+            action="listen", updates={}, listen_only=True, continuing=True, local_only=True
+        )
     if route["action"] == "listen" and route.get("local_only") and not route.get("response"):
         return dict(route, listen_only=True, continuing=True)
     if (
@@ -130,7 +132,9 @@ def local_listener(question, updates, continuing=False):
             return "我现在没法确定你说的是谁。给我一点提示就好。"
         if re.search(r"(?:怎么|怎样|如何).{0,8}道歉", question):
             return "可以先说：“对不起，我想把刚才的事说清楚，也想听听你当时的感受。”接着说你想道歉的具体那件事就好。"
-        if re.search(r"(?:怎么|怎样|如何).{0,8}(?:开口|跟[他她]说|和[他她]说|沟通|和解)", question):
+        if re.search(
+            r"(?:怎么|怎样|如何).{0,8}(?:开口|跟[他她]说|和[他她]说|沟通|和解)", question
+        ):
             return "不妨先发一句：“我有件事想跟你聊聊，你现在方便吗？”不用在第一条消息里把所有话都说完。"
         if re.search(
             r"(?:帮我|替我).{0,10}(?:改|润色|组织|斟酌).{0,10}(?:话|消息|措辞|语言)", question
@@ -353,14 +357,108 @@ _RECALL = re.compile(
 )
 
 
+_KEEP = re.compile(
+    r"(?:先|暂时|现在|还是|就)?(?:别|不要|不用|不必|不想|不|暂缓)(?:给我|再|真的|实际|直接|动手)?(?:改动?|修改|变动|换|调|动|重排)(?!成|为|到|去|一下|个|另一|室内|室外|天)"
+    r"(?:了|吧|约|动|变|换|原来?的?|之前的?|这次的?|现有的?|我的|原)?(?:计划|安排|方案|时间|时段|活动)?(?:了|吧|啊)?$|"
+    r"(?:照旧|不变|不动|维持原样|原样保留|撤回(?:刚才|这次)?(?:的)?(?:修改|改动|改约|请求)?|"
+    r"(?:按|保留|沿用|照|维持|用回|照着)(?:原来?的?|之前的?|先前的?|旧的)(?:计划|安排|那个|方案|来|阅读)?)(?:就行|吧|好了|就好)?$|"
+    r"^(?:那|唉|还是|先|又|啊)?算了(?:吧)?$"
+)
+_WRITE = re.compile(
+    r"(?:帮我|给我|替我|能不能|怎么|请).{0,8}(?:写|起草|润色|回一|回复|组织|婉拒|拒绝|措辞|开口|开场白|道歉|说得|说才)|代写|改写|只是复述|这句话怎么"
+)
+_COMMIT = re.compile(
+    r"(?:(?:给|帮|替)我|请你?|现在|还是|就|决定|这回)?(?:换成|换为|改成|改为|改到|改听|调到|重新排|取消(?:这次|当前)?(?:计划|安排)|重排|重新安排|帮我排|给我安排)|"
+    r"(?:请|帮我|给我|就|直接|现在)?把.{1,14}(?:换|改|留给|用来|拿来|调到)|"
+    r"(?:我|现在|还是|我决定)(?:要|想|想去|打算|改去)(?:去|听|看|跑|学|走|游|读|约|自己|独处|换)|"
+    r"(?:就)?得走|得回|必须回|必须走|最迟|最晚|截止"
+)
+_DUBIOUS = re.compile(
+    r"本来(?:想|打算)|原本|犹豫|拿不准|没决定|随口|考虑过|纠结要不要|只是问|打个比方|只是举例|只是想想|并没答应|没打算"
+)
+_TASK = re.compile(
+    r"帮我|给我|请|安排|推荐|规划|重排|换成|改成|改到|挑个|腾出|留给|空档|来点|有空|想去|我想|想找|希望|打算|准备"
+)
+
+
+@dataclass(frozen=True)
+class Mandate:
+    """Evidence about this turn, independent of the tentative local intent."""
+
+    own: str
+    explicit: bool
+    veto: bool
+    writing: bool
+    tentative: bool
+
+    def permits_plan(self):
+        return not (self.veto or self.writing or self.tentative) and bool(
+            self.explicit or _TASK.search(self.own)
+        )
+
+
+def mandate(text):
+    from .guard import normalize
+
+    compact = re.sub(r"\s+", "", normalize(text)) if text.strip() else ""
+    own = _REPORTED.sub("", _QUOTE.sub("", compact))
+    explicit = veto = tentative = writing = False
+    since = 0
+    for part in re.finditer(r"[^,。;!?]+", own):
+        clause = part[0]
+        if _KEEP.search(clause) and not re.search(
+            r"^(?:开始时间|时间|地点|时段|备选|主选|截止时间|路程|时长|日期|其他|其余|别的|活动本身)(?:都|先|还是)?(?:不变|不改|照旧|别动|按原来)",
+            clause,
+        ):
+            # A refusal of one activity is handled by the activity parser.
+            veto, explicit, since = True, False, part.end()
+        if _WRITE.search(clause):
+            writing = True
+        if _DUBIOUS.search(clause):
+            tentative = True
+        op = _COMMIT.search(clause)
+        if op and not (
+            re.search(
+                r"别|不要|不想|没想|并非|不能|不准|不是|不用|没说|如果|假如|要是|假设|本来|原本|之前|打比方|他让我|她让我",
+                clause[: op.start()],
+            )
+            or re.search(r"会怎样|会如何|怎么样[呢吗]?$|只是问问|^能不能不", clause)
+            or _WRITE.search(clause)
+        ):
+            explicit, veto, tentative, writing = True, False, False, False
+    return Mandate(own[since:].lstrip(",。;!?"), explicit, veto, writing, tentative)
+
+
 def decision(text, facts, now, last, active):
     """Keep a read-only question separate from a change to the current plan."""
     from .intent import understand
     from .guard import normalize
 
     s = re.sub(r"\s+", "", normalize(text)) if text.strip() else ""
-    own = _REPORTED.sub("", _QUOTE.sub("", s))
-    explicit = bool(
+    evidence = mandate(s)
+    own, explicit = evidence.own, evidence.explicit
+    if evidence.writing:
+        return dict(action="listen", updates={}, listen_only=True)
+    if evidence.veto:
+        if active and re.search("为什么|多久|几点|还剩|还在吗|还有效", s):
+            return dict(
+                action="review",
+                updates={},
+                explain=True,
+                local_only=True,
+                aspect="current" if "还在" in s else "timing" if "几点" in s else "reason",
+            )
+        return dict(
+            action="listen",
+            updates={},
+            local_only=True,
+            response="好，原来的安排留着。" if active else "好，先不安排。",
+        )
+    if evidence.tentative and not explicit and not re.search("反馈|打卡|完成了|为什么|几点", s):
+        return dict(action="listen", updates={}, listen_only=True)
+    if explicit and own and s.endswith(own) and _KEEP.search(s[: -len(own)].strip(",。;!?")):
+        text = own
+    explicit = explicit or bool(
         _EDIT.search(re.sub("帮我排(?=了|的)", "", own))
         and not re.search("不想改|别改|不要改|不用改|没打算改|只是问问|并没答应", own)
     )

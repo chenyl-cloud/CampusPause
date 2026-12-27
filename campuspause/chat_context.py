@@ -40,12 +40,22 @@ _FORGET = re.compile(
 )
 
 
-def forget_request(text):
+def forget_request(text, *, reviewing=False):
     if not text.strip():
         return False
     command = re.sub(r"\s+", "", guard.normalize(text))
-    command = re.sub(r"在线(?:对话|聊天)|(?:别|不要|不用)(?:关掉|关闭|清空|删除|忘记)", "", command)
-    return bool(_FORGET.search(command))
+    command = re.sub(
+        r"在线(?:对话|聊天)|(?:别|不要|不用)(?:关掉|关闭|清空|删除|忘记)", "", command
+    )
+    if reviewing and not re.search(_MEMORY, command) and not re.search(_STOP, command):
+        return False
+    return bool(
+        _FORGET.search(command)
+        or re.search(
+            rf"{_DENY}(?:用|沿用|接着用|记住|带上).{{0,10}}(?:闲聊|对话|聊天|上下文|记忆)",
+            command,
+        )
+    )
 
 
 def clear(ctx):

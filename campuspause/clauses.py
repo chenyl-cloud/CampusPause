@@ -1,6 +1,7 @@
 """Separate local records from requests before either parser consumes the text."""
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from .guard import (
@@ -44,6 +45,15 @@ class ClauseAnalysis:
     purpose: str
     evidence: str
     events: tuple
+    offsets: tuple
+    quoted: bool
+    transition: str
+
+    def source(self, start, end):
+        """Map a compact, half-open evidence range back to the original text."""
+        if not 0 <= start < end <= len(self.offsets):
+            raise ValueError("范围无效")
+        return self.offsets[start], self.offsets[end - 1] + 1
 
 
 @dataclass
@@ -70,8 +80,20 @@ _ABSENT = re.compile(
 )
 
 
+_QUOTED = re.compile(r"""[“‘「『"'].*?[”’」』"']""", re.S)
+_TURN = re.compile("但是|不过|其实|后来|可我|还是|改口|不对|算了|照旧|维持|撤回")
+
+
+def _positions(raw, offset):
+    for i, char in enumerate(raw):
+        for value in unicodedata.normalize("NFKC", char):
+            if not value.isspace() and unicodedata.category(value) not in ("Cf", "Cc"):
+                yield offset + i
+
+
 def analyze(text, continuing=False):
     """Keep source offsets. Never reconstruct an outgoing sentence from tokens."""
+    quotes = tuple(match.span() for match in _QUOTED.finditer(text))
     for m in re.finditer(r"[^，,。;；!！?？\n]+", text):
         if not m[0].strip():
             continue
@@ -118,6 +140,9 @@ def analyze(text, continuing=False):
             purpose,
             proof[0] if proof else "",
             events,
+            tuple(_positions(m[0], m.start())),
+            any(lo < m.end() and hi > m.start() for lo, hi in quotes),
+            match[0] if (match := _TURN.search(s)) else "",
         )
 
 

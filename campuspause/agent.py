@@ -84,7 +84,9 @@ def workspace(profile="steady", *, day=None):
 def merge(facts, updates, default_city=None):
     changes = dict(updates)
     merged = facts.copy()
-    if merged.get("venue_only") and any(k in changes for k in ("place", "activity", "alternative")):
+    if merged.get("venue_only") and any(
+        k in changes for k in ("place", "activity", "alternative")
+    ):
         merged.pop("venue_only", None)
         merged.pop("place", None)
     if merged.get("place") == "inside" and not merged.get("venue_only"):
@@ -241,11 +243,15 @@ def activity_message(result, composed=None, *, alternative=None):
             default=None,
         )
     if missing and missing != rejected:
-        title = {"walk": "散步", "study": "自习", "read": "阅读"}.get(alternative, missing["title"])
+        title = {"walk": "散步", "study": "自习", "read": "阅读"}.get(
+            alternative, missing["title"]
+        )
         lines.append(f"备选「{title}」未采用，{missing['reason']}。")
     if not first:
         if result.get("exclusive"):
-            return "".join(lines) + "没有符合你限定条件的选项，暂时留空。可修改时段或允许其他活动。"
+            return (
+                "".join(lines) + "没有符合你限定条件的选项，暂时留空。可修改时段或允许其他活动。"
+            )
         if any(x["reason"] == "只考虑室外" for x in result["excluded"]):
             return "".join(lines) + "目前没有符合条件的室外活动。可以换个时段，或修改场地要求。"
         return (
@@ -516,7 +522,12 @@ class Assistant:
             turn["question"] = "〔已隐藏含凭据的输入〕"
             guard = guard or "credentials"
         # A separate blocked request must never cancel withdrawal of consent.
-        forget = chat_context.forget_request(without_diary_request(text))
+        forget = chat_context.forget_request(
+            without_diary_request(text),
+            reviewing=bool(
+                ctx.get("focus") or mentions_rating(text) or mentions_measurement(text)
+            ),
+        )
         if forget:
             chat_context.clear(ctx)
             if guard != "credentials":
@@ -755,7 +766,9 @@ class Assistant:
                     or (safe_planning_text(message) and not private_context(message, text))
                 )
                 and (route.get("weak") or route["action"] not in ("review", "unknown_city"))
-                and not (route["action"] == "forecast_energy" and availability in ("off", "replay"))
+                and not (
+                    route["action"] == "forecast_energy" and availability in ("off", "replay")
+                )
                 and not (route["action"] == "get_weather" and preview.get("skip_weather"))
             ):
                 meta = dict(calls=0, durations_ms=[], proposed=[], issues=[])
@@ -1093,7 +1106,9 @@ class Assistant:
             or ctx["current"] != plan_id
             or reason not in FEEDBACK
             or choice not in ("first", "backup")
-            or (followup_feeling is not None and (reason != "done" or followup_feeling != "tired"))
+            or (
+                followup_feeling is not None and (reason != "done" or followup_feeling != "tired")
+            )
         ):
             raise ValueError("请确认当前计划和反馈原因，旧计划不能修改")
         match = next(
@@ -1213,7 +1228,9 @@ class Assistant:
             for field in ("start", "end", "span"):
                 facts.pop(field, None)
             ctx["current"] = None
-            turn.update(kind="clarify", reply="你说的是凌晨（上午）还是下午？只要告诉我时段就好。")
+            turn.update(
+                kind="clarify", reply="你说的是凌晨（上午）还是下午？只要告诉我时段就好。"
+            )
             return
         if action == "select_backup":
             # Bind the reference to the active plan, never an expired or unconfirmed one.
@@ -1232,7 +1249,9 @@ class Assistant:
             goal = family(option["kind"])
             previous = ctx["facts"]
             costs = (
-                previous.get("alternative_costs", {}) if previous.get("alternative") == goal else {}
+                previous.get("alternative_costs", {})
+                if previous.get("alternative") == goal
+                else {}
             )
             # Resolve “用备选，返程改为…” against the shown activity first.
             # Its existing leg times cannot override the user's new total.
@@ -1563,7 +1582,9 @@ class Assistant:
             elif name == "get_weather":
                 tools.weather(day, slot)
         if ctx["settings"]["mode"] != "off" and not facts.get("skip_forecast"):
-            recorded = next((r["q4"] for r in ctx["diary"] if r["day"] == day and "q4" in r), None)
+            recorded = next(
+                (r["q4"] for r in ctx["diary"] if r["day"] == day and "q4" in r), None
+            )
             if recorded is not None:
                 planning_facts["day_review"] = "low" if recorded <= 2 else "other"
         tools.schedule(day, planning_facts)
@@ -1621,7 +1642,9 @@ class Assistant:
         elif route.get("lead") and first and not revision:
             intro = route["lead"]
             reply = (
-                intro + ("" if intro.endswith(("。", "，", "！", "？", "!", "?")) else "。") + reply
+                intro
+                + ("" if intro.endswith(("。", "，", "！", "？", "!", "?")) else "。")
+                + reply
             )
         elif not words and facts.get("company") == "solo" and first:
             reply = "想一个人待会儿的话，不用特意约人。" + reply

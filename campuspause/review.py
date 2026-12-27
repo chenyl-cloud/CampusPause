@@ -26,6 +26,9 @@ _START = re.compile(
 _STOP = re.compile(
     r"先到这|先不问|先别问|(?:不用|别|不要|不必)(?:再|继续)?问|不想继续|先停|先这样|就到这|结束回顾|停一下|不问了|不填了|不想答了|停止提问"
 )
+_REFUSE = re.compile(
+    r"(?:不希望|不想|别|不要|不必|无需|不用|不许|先不|不)(?:再|让你|让你帮我|帮我|给我|把这项)?(?:记(?!住我说)|留(?:下|在草稿)|填入|写入|记录|录入|打分)"
+)
 _SKIP = re.compile(r"略过|跳过|这[题项]不(?:打分|答|记|填)|不回答|说不准|不想答|下一题|先不填")
 _SWITCH = re.compile(
     r"聊电影|聊点别的|换个话题|先听|讲.{0,2}笑话|开场白|帮我改|(?:安?排|规划|天气|预测|改约|时段|空档)|几点|怎么跟|听歌|看书|打羽毛球|\d[:点时]|想去"
@@ -281,19 +284,26 @@ def handle(ctx, turn, text):
         drafts.resume(ctx, day)
     skipped = ctx.setdefault("skipped", {}).setdefault(day, [])
     stopping = _STOP.search(s)
-    skip = _SKIP.search(s)
+    skip = _SKIP.search(s) or _REFUSE.search(s)
     hint = _hint(s)
     skipped_field = ""
     if skip:
         # A skip can refer to a different field than an answer in the same turn.
-        segment = next((part for part in re.split("[,;。!?]", s) if _SKIP.search(part)), "")
-        skipped_field = _hint(segment) or field
+        segment = next(
+            (
+                part
+                for part in re.split("[,;。!?]", s)
+                if _SKIP.search(part) or _REFUSE.search(part)
+            ),
+            "",
+        )
+        skipped_field = (
+            _hint(segment) or _hint(s[: skip.start()].rstrip(",。;!?").split(",")[-1]) or field
+        )
     if skip and skipped_field:
         key = skipped_field
         if key not in skipped:
             skipped.append(key)
-        ctx.get("drafts", {}).get(day, {}).pop(key, None)
-        ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
     speaking = re.split("[,;。!?]", s)
     direct = (
         _answer(field, speaking[0])
@@ -377,7 +387,7 @@ def handle(ctx, turn, text):
                 ctx.get("segments", {}).get(day, {}).pop(hint, None)
     if skipped_field:
         row.pop(skipped_field, None)
-        ctx.get("segments", {}).get(day, {}).pop(skipped_field, None)
+        # A refusal concerns the new value only, never an earlier record.
     if stopping and not (len(row) > 1 or day in ctx.get("drafts", {})):
         ctx.pop("focus", None)
         return "", "好，先停在这里。", None
