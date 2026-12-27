@@ -188,9 +188,9 @@ async function say(text) {
       result?.focus({ preventScroll: true });
       result?.scrollIntoView({ block: 'center', behavior: 'instant' });
       scrollChat();
-    } else if (last.kind === 'diary' && last.draft) sheet('核对日记草稿', ui.diaryDraft(ctx, last.draft));
+    } else if (last.kind === 'diary' && last.draft && last.draft.day !== ctx.day) sheet('核对日记草稿', ui.diaryDraft(ctx, last.draft));
     else if (last.kind === 'confirm' && ctx.current)
-      sheet('核对活动反馈', ui.feedbackForm(ui.activeTurn(ctx), last.reason, last.choice));
+      sheet('核对活动反馈', ui.feedbackForm(ui.activeTurn(ctx), last.reason, last.choice,last.followup_feeling));
     else if (page === 'today' && !screens()) $('#question')?.focus({ preventScroll: true });
   });
 }
@@ -405,6 +405,18 @@ async function click(id, arg) {
       return draw();
     case 'fixedCase':
       return archive('retest', 0, 1);
+    case 'resume':
+      return update('resume',{confirmed:true},'已按今天剩余的时间重算');
+    case 'editDraft':
+      if (!ctx.drafts?.[arg]) return;
+      if (ctx.paused?.[arg]) await update('draft',{day:arg,action:'resume'});
+      return sheet('核对日记草稿',ui.diaryDraft(ctx,ctx.drafts[arg]));
+    case 'pauseDraft':
+      return update('draft',{day:arg,action:'pause'},'草稿已暂停，未保存的内容不参与预测');
+    case 'discardDraft':
+      return confirmed('放弃这份草稿？','只清除 '+arg+' 未保存的草稿。已保存的日记不受影响。','doDiscardDraft',arg,'放弃草稿');
+    case 'doDiscardDraft':
+      return update('draft',{day:arg,action:'discard'},'已放弃草稿');
     case 'draft':
       if (t?.draft) return sheet('核对日记草稿', ui.diaryDraft(ctx, t.draft));
       break;
@@ -530,8 +542,15 @@ async function sendForm(form) {
         else if (k !== 'day') f[k] = Number(f[k]);
       }
       diaryDay = f.day;
-      return update('entry', { row: f }, '回顾已保存。重新安排可使用新记录。');
+      return update('entry', { row: f }, '',async ()=>{
+        const t=ctx.turns.at(-1);
+        if(t?.refreshed && ctx.current===t.plan?.id) {
+          if(page!=='today') await go('today');
+          toast('回顾已保存，明天的安排已重新核算');
+        } else toast('回顾已保存。');
+      });
     case 'feedback':
+      if (f.reason !== 'done') delete f.followup_feeling;
       return update('feedback', { ...f, confirmed: true }, '已记录反馈');
     case 'settings': {
       const remember = el.remember?.checked;
@@ -581,6 +600,9 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.form?.id === 'feedback' && el.name==='reason' && el.form.elements.followup_feeling) {
+    el.form.elements.followup_feeling.closest('label').hidden=el.value!=='done';
+  }
   if (el.form?.id === 'arrange') {
     const fields = el.form.elements;
     if (el.name === 'activity') {

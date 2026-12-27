@@ -353,7 +353,7 @@ def _goals(s, evidence=None):
                 break
             if gap.startswith(",") and comma is None:
                 if re.search(
-                    r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)[^,。;!?]{0,16}$",
+                    r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是|到\d{1,2}(?:点|:\d\d))[^,。;!?]{0,16}$",
                     governor(s[:left]),
                 ):
                     break
@@ -420,7 +420,7 @@ _BACKGROUND = re.compile(
 
 
 _FEEDBACK = re.compile(
-    r"没(?:能去|去|完成|做完|来得及|执行|有去|赶上)|做完了|已完成|完成了|反馈|这次不喜欢|最终没|实际没"
+    r"没(?:能去|去|完成|做完|来得及|执行|有去|赶上)|(?:做|走|跑|看|读|游|练|骑|听)完了|已完成|完成了|反馈|这次不喜欢|最终没|实际没"
 )
 
 
@@ -621,11 +621,19 @@ def understand(text, facts, now, *, split=True, pending=None):
         return dict(
             action="listen", updates={}, local_only=True, response="未记录反馈，当前安排保持不变。"
         )
+    completed = bool(event and re.search(r"完了|已完成|完成了", event[0]))
     if split and event:
         separator = re.search("[,。;!?]", s[event.end() :])
         if separator:
             end = event.end() + separator.start()
             follow = understand(s[end + 1 :], facts, now, split=False)
+            if (
+                follow["action"] == "plan_activity"
+                and completed
+                and follow["updates"].get("feeling") == "tired"
+                and set(follow["updates"]) == {"feeling"}
+            ):
+                follow["action"] = "listen"
             if follow["action"] == "plan_activity":
                 report = understand(s[:end], facts, now, split=False)
                 if report["action"] == "feedback":
@@ -710,7 +718,16 @@ def understand(text, facts, now, *, split=True, pending=None):
     )
     s, fields = journey_text.mask(s, duration)
     try:
-        u = _times(_answer_time(s, facts, pending), facts, now)
+        clock_text = _answer_time(s, facts, pending)
+        u = _times(clock_text, facts, now)
+        times = list(_TIME.finditer(clock_text))
+        bare_pair = (
+            (intended_day or facts.get("when")) == "tomorrow"
+            and len(times) == 2
+            and all(not m[1] and not m[3] and 1 <= int(m[2]) <= 6 for m in times)
+            and not re.search("凌晨|上午|早上|下午|中午|午觉|午睡|傍晚|今晚|晚上|明早", clock_text)
+            and not (facts.get("when") == "tomorrow" and facts.get("start") and facts.get("end"))
+        )
     except ValueError as exc:
         return dict(
             action="clarify", updates={}, local_only=True, reason=f"{exc}。请给出同一天内的时段。"
@@ -984,6 +1001,25 @@ def understand(text, facts, now, *, split=True, pending=None):
         u["mood"] = "down"
     elif re.search("开心|心情好|高兴", mood_words):
         u["mood"] = "up"
+    if re.search(
+        "没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了", present
+    ):
+        u["feeling"] = "unknown"
+    if re.search(
+        r"心情(?:现在|已经)?好多了|没那么(?:难过|低落|烦)|心情一般|不(?:再)?低落", present
+    ):
+        u["mood"] = "neutral"
+    if re.fullmatch(r"(?:我|现在|已经|感觉|比刚才|嗯|[,。!])*好多了[。!,]*", present):
+        affected = [k for k, v in (("mood", "down"), ("feeling", "tired")) if facts.get(k) == v]
+        if len(affected) == 1:
+            u[affected[0]] = "neutral" if affected[0] == "mood" else "unknown"
+        elif len(affected) > 1:
+            return dict(
+                action="listen",
+                updates={},
+                local_only=True,
+                response="感觉好些就好。你说的是心情、体力，还是两者都有好转？",
+            )
     if "long_walk" in rejected or "short_walk" in rejected:
         u["preference"] = "auto"
         if "activity" not in u:
@@ -993,7 +1029,7 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         u["preference"] = "long"
     if "short_walk" not in rejected and re.search(
-        "小圈|短版|短一点|短一些|短些|短的|少走一会", scope
+        "小圈|短版|短一点|短一些|短些|短的|少走(?:一会|些|点)?", scope
     ):
         u["preference"] = "short"
     if re.search("都可以|都行|随便|没有偏好|你来选|帮我选", s):
@@ -1060,9 +1096,13 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         return dict(action="review", updates={})
     if re.search("只想(倾诉|聊聊|说说)|先听我|先别安排|不用建议|听我说", s):
-        return dict(action="listen", updates={k: v for k, v in u.items() if k == "mood"})
+        return dict(
+            action="listen", updates={k: v for k, v in u.items() if k in ("mood", "feeling")}
+        )
     if event and not re.search(r"不(?:用|必|要)?(?:记|记录|写入)?反馈|不作反馈|别记反馈", s):
-        if re.search("临时|加课|开会|组会|冲突|有事|来不及", s):
+        if completed and not re.search("没完成|没做完|没走完|没有完成|还没", s):
+            reason = "done"
+        elif re.search("临时|加课|开会|组会|冲突|有事|来不及", s):
             reason = "conflict"
         elif re.search("关门|场地|没开|闭馆", s):
             reason = "venue"
@@ -1079,6 +1119,8 @@ def understand(text, facts, now, *, split=True, pending=None):
             updates={},
             reason=reason,
             goal=matches[0][1] if matches else None,
+            variant="short_walk" if "小圈" in s else "long_walk" if "大圈" in s else None,
+            followup_feeling="tired" if reason == "done" and u.get("feeling") == "tired" else None,
             choice="backup" if "备选" in s else None,
         )
     wants_plan = bool(
@@ -1120,6 +1162,9 @@ def understand(text, facts, now, *, split=True, pending=None):
         if item["target"] in u.get("restore", ()):
             item["polarity"] = "restore"
     route = dict(action="plan_activity", updates=u, mentions=evidence)
+    if bare_pair and "start" in u and "end" in u:
+        route["period_window"] = [u["start"], u["end"]]
+        route["local_only"] = True
     u.update(venue)
     if (
         "pending_event" in u

@@ -5,8 +5,8 @@ from datetime import timedelta
 from threading import RLock
 from time import monotonic
 
-from . import itinerary
-from .agent import Assistant, FEEDBACK, code, workspace
+from . import drafts, itinerary
+from .agent import FEEDBACK, Assistant, code, workspace
 from .clock import local_now, minutes
 from .guard import interrupt, redact
 from .planning import ACTIVITIES
@@ -14,7 +14,6 @@ from .runtime import day_value, validate_diary
 from .schedule import validate as validate_agenda
 from .storage import Records
 from .weather import CITIES
-
 
 EXAMPLES = {
     "agenda": (
@@ -166,9 +165,43 @@ class Service:
             ctx["revision"] = code("R")
         else:
             ctx = self.cache[ident][1]
-        if space == "personal" and ctx["day"] != str(local_now().date()):
-            ctx.pop("superseded", None)
-            ctx.update(current=None, day=str(local_now().date()), facts={}, revision=code("R"))
+        now = local_now() if space == "personal" else None
+        if now and ctx["day"] != str(now.date()):
+            today = str(now.date())
+            previous = next(
+                (
+                    t["plan"]
+                    for t in ctx["turns"]
+                    if t.get("plan") and t["plan"]["id"] == ctx["current"]
+                ),
+                None,
+            )
+            for key in (
+                "superseded",
+                "observed_at",
+                "period_window",
+                "resume",
+                "resume_expired",
+                "refreshing",
+            ):
+                ctx.pop(key, None)
+            if previous and previous.get("first") and previous["day"] == today:
+                if previous["end"] > now.strftime("%H:%M"):
+                    name = ctx["facts"].get("activity", "auto")
+                    ctx["resume"] = dict(
+                        day=today,
+                        start=previous["start"],
+                        end=previous["end"],
+                        activity=name if name != "custom" else "auto",
+                    )
+                else:
+                    ctx["resume_expired"] = True
+            limits = {k: True for k in ("skip_forecast", "skip_weather") if ctx["facts"].get(k)}
+            drafts.reset(ctx)
+            ctx.update(current=None, day=today, facts=limits, turns=[], revision=code("R"))
+        if now and ctx.get("resume") and ctx["resume"]["end"] <= now.strftime("%H:%M"):
+            ctx.pop("resume")
+            ctx.update(resume_expired=True, revision=code("R"))
         self.cache[ident] = (t, ctx)
         return ctx
 
@@ -200,11 +233,33 @@ class Service:
                 raise Conflict("另一窗口已更改记录，已为你刷新。请核对后再试。")
             ctx = deepcopy(old)
         op = body["op"]
+        refresh = None
+        ctx.pop("refreshing", None)
         if op == "chat":
             self.bot.send(ctx, body.get("text"))
+        elif op == "resume" and body.get("confirmed") is True and ctx.get("resume"):
+            old_slot = ctx.pop("resume")
+            start = max(old_slot["start"], local_now().strftime("%H:%M"))
+            if start >= old_slot["end"] or ctx["day"] != old_slot["day"]:
+                raise ValueError("这个时段已经结束，请给一个新的时间。")
+            self.bot.arrange(
+                ctx,
+                dict(activity=old_slot["activity"], start=start, end=old_slot["end"], when="today"),
+            )
+        elif op == "draft" and body.get("day") in ctx.get("drafts", {}):
+            day = body["day"]
+            if body.get("action") in ("discard", "pause"):
+                drafts.close(ctx, day, discard=body["action"] == "discard")
+            elif body.get("action") == "resume":
+                ctx.get("paused", {}).pop(day, None)
+            else:
+                raise ValueError("请检查草稿操作")
         elif op == "apply_preview":
+            drafts.detach(ctx)
             self.bot.apply_preview(ctx, body.get("trial_id"), confirmed=body.get("confirmed"))
         elif op == "arrange":
+            drafts.detach(ctx)
+            ctx.pop("period_window", None)
             self.bot.arrange(ctx, read_form(body.get("facts")))
         elif op == "feedback":
             reason = body.get("reason")
@@ -216,10 +271,13 @@ class Service:
                 reason,
                 confirmed=body.get("confirmed"),
                 choice=body.get("choice", "first"),
+                followup_feeling=body.get("followup_feeling"),
             )
         elif op == "new":
+            drafts.reset(ctx)
             ctx.update(facts={}, turns=[], current=None)
-            ctx.pop("superseded", None)
+            for key in ("superseded", "period_window", "resume", "resume_expired", "observed_at"):
+                ctx.pop(key, None)
         elif op == "settings":
             if (
                 self.offline
@@ -248,11 +306,16 @@ class Service:
                 raise ValueError("没有这一天的记录")
             rows = [dates[k] for k in sorted(dates, reverse=True)]
             validate_diary(rows)
-            ctx.update(diary=rows, current=None)
+            refresh = drafts.eligible(ctx, d) if op == "entry" else None
+            if refresh:
+                ctx["refreshing"] = dict(ctx["tentative"])
             for past in ctx["turns"]:
-                if (past.get("draft") or {}).get("day") == d:
+                if (past.get("draft") or {}).get("day") == d and past["kind"] == "diary":
                     past.pop("draft", None)
-                    past["reply"] = "这份日记草稿已关闭。可在精力日记页核对当前记录。"
+                    past["reply"] = "草稿已关闭。可在日记页核对当前记录。"
+            drafts.close(ctx, d, discard=True)
+            drafts.detach(ctx)
+            ctx.update(diary=rows, current=None)
         elif op == "example" and space == "demo":
             ctx = self.example(body.get("name"))
         elif op == "remember" and space == "personal" and type(body.get("enabled")) is bool:
@@ -262,6 +325,9 @@ class Service:
             ctx["remember"] = False
         else:
             raise ValueError("操作无效或尚未确认")
+        if ctx["current"]:
+            ctx.pop("resume", None)
+            ctx.pop("resume_expired", None)
         history = ctx["turns"]
         ctx["turns"] = history[-60:]
         # Pin the active plan until it is replaced, even in a long thread of
@@ -287,5 +353,49 @@ class Service:
                     self.records.save(owner, ctx)
                 elif not ctx["remember"] and (old["remember"] or op == "erase"):
                     self.records.remove(owner)
+            # Publish the diary and consume its version before calling any tool.
             self.cache[(owner, space)] = (monotonic(), ctx)
-            return self._view(ctx, space)
+            if not refresh:
+                return self._view(ctx, space)
+            snapshot = deepcopy(ctx)
+            saved_revision = ctx["revision"]
+        try:
+            self.bot.refresh_saved(snapshot, refresh)
+        except (
+            RuntimeError,
+            ValueError,
+            TypeError,
+            KeyError,
+            IndexError,
+            OSError,
+            ArithmeticError,
+            ImportError,
+        ):
+            snapshot = deepcopy(ctx)
+            from .clock import stamp
+
+            snapshot["turns"].append(
+                dict(
+                    id=code("T"),
+                    at=stamp(),
+                    engine="local",
+                    trace=[],
+                    ms=0,
+                    kind="clarify",
+                    question="保存回顾后核算",
+                    reply="日记已保存，安排未更新。可以重新告诉我活动时间。",
+                    energy=None,
+                    weather=None,
+                    plan=None,
+                )
+            )
+        with self.lock:
+            current = self._load(owner, space)
+            if current["revision"] != saved_revision or current.get("refreshing") != snapshot.get(
+                "refreshing"
+            ):
+                return self._view(current, space)
+            snapshot.pop("refreshing", None)
+            snapshot.update(revision=code("R"), turns=snapshot["turns"][-60:])
+            self.cache[(owner, space)] = (monotonic(), snapshot)
+            return self._view(snapshot, space)

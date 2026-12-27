@@ -10,7 +10,7 @@ from .guard import (
     normalize,
     private_context,
 )
-from .notes import DURATIONS, LENGTH, extract_draft, normalize_durations
+from .notes import DURATIONS, LENGTH, normalize_durations
 
 _RECALL = re.compile(
     r"(?<!别)(?<!不)(?<!要)记下(?!来)|记一下|补记|记.{0,6}日记|填日记|回顾|记录.{0,10}(?:体力|身体|精力|睡眠|今天|昨天)"
@@ -55,14 +55,27 @@ class Parts:
     local: bool = False
     mixed: bool = False
     no_external: bool = False
+    public: str = ""
 
 
 def split_message(text, *, continuing=False):
     """Only whitelist a separate request. An uncertain split stays on device."""
     s = re.sub(r"\s+", "", normalize(text))
     s = re.sub(r"(心情|体力|精力|睡眠质量|注意力|专注)[,、](?=[1-5一二两三四五]分(?!钟))", r"\1", s)
-    activity_report = _DURATION.search(normalize_durations(s)) and (
-        continuing or re.search("运动了|社交了|锻炼了|昨天|已经运动|今天共|时长", s)
+    absent = r"(?:今天|昨晚|昨天|今日|昨日|今晚)?(?:完全)?(?:没有|没)(?:运动|社交|锻炼|步行)$"
+    activity_report = any(
+        re.search(absent, part)
+        or (
+            _DURATION.search(normalize_durations(part))
+            and not _PLAN.search(part)
+            and (
+                continuing
+                or re.search(
+                    "运动了|社交了|锻炼了|昨天|已经运动|今天|昨晚|今日|今晚|时长|社交", part
+                )
+            )
+        )
+        for part in re.split(r"[,。;!?]+", s)
     )
     if not (mentions_rating(s) or _RECALL.search(s) or activity_report or historical_activity(s)):
         return Parts(text)
@@ -89,6 +102,7 @@ def split_message(text, *, continuing=False):
             mentions_rating(clause)
             or _RECALL.search(clause)
             or (duration and not _PLAN.search(clause))
+            or re.search(absent, clause)
             or _BARE.search(clause)
             or mentions_measurement(clause)
         ):
@@ -116,20 +130,19 @@ def split_message(text, *, continuing=False):
     # qualitative translation of the student's score. Merge live cues locally.
     if not _PLAN.search(plan):
         return Parts(plan, note, live, local=True, mixed=bool(plan))
+    public = ",".join(
+        part
+        for part in request
+        if not re.fullmatch(r"(?:往返|来回|单程|路上)(?:共计|合计|共|约|需要|要)?\d{1,3}分钟", part)
+    )
     unsafe = bool(
-        not safe_planning_text(plan)
+        not safe_planning_text(public)
+        or not _PLAN.search(public)
         or _BARE.search(plan)
         or _DIARY_WORD.search(plan)
         or mentions_rating(plan)
         or mentions_measurement(plan)
-        or private_context(plan, text)
+        or private_context(public, text)
         or uncertain
     )
-    return Parts(plan, note, live, local=unsafe, mixed=True, no_external=unsafe)
-
-
-def draft_from(parts, day):
-    note = parts.diary
-    if not note:
-        return None
-    return extract_draft(re.sub("记下", "记一下", note), day)
+    return Parts(plan, note, live, local=unsafe, mixed=True, no_external=unsafe, public=public)

@@ -3,12 +3,12 @@
 import re
 import secrets
 from copy import deepcopy
-from datetime import timedelta
+from datetime import datetime, timedelta
 from time import perf_counter
 
-from . import itinerary
+from . import drafts, itinerary
 from . import preview as what_if
-from .clauses import draft_from, split_message
+from .clauses import split_message
 from .clock import clock, local_now, minutes, stamp
 from .guard import (
     interrupt,
@@ -21,7 +21,7 @@ from .guard import (
     separate_refusal,
     trial_permissions,
 )
-from .intent import opt_outs, understand
+from .intent import opt_outs, self_statement, understand
 from .notes import extract_draft, without_diary_request
 from .planning import CATALOG, PAIRS, family, needs_weather, observation_applies, plan
 from .runtime import MODELS, day_value, forecast
@@ -312,6 +312,7 @@ class Tools:
         self.folder = folder
         self.request = weather_request
         self.no_external = False
+        self.cached_weather = None
 
     def call(self, name, params, function):
         start = perf_counter()
@@ -380,7 +381,25 @@ class Tools:
             source=settings["source"],
         )
         kw = {"request": self.request} if self.request else {}
-        value = self.call("get_weather", params, lambda: weather(**params, **kw))
+        cached = self.cached_weather
+        reuse = bool(
+            cached
+            and cached.get("ok")
+            and all(cached[k] == params[k] for k in ("day", "city", "start", "end"))
+            and cached["source"] == {"live": "open-meteo"}.get(settings["source"], "scenario")
+            and 0
+            <= (local_now() - datetime.fromisoformat(cached["fetched_at"])).total_seconds()
+            < 600
+        )
+        value = self.call(
+            "get_weather",
+            params,
+            lambda: (
+                dict(deepcopy(cached), attempts=0, cached=True)
+                if reuse
+                else weather(**params, **kw)
+            ),
+        )
         self.turn["weather"] = value
         self.turn["trace"][-1].update(
             summary=(
@@ -458,18 +477,24 @@ class Assistant:
             ctx["settings"].update(online=False, source="off")
             ctx["current"] = None
             turn["network_disabled"] = True
-        refusals = opt_outs(trial_permissions(question) if trial else question)
+        request, status, draft = question, "", None
+        if not (guard or trial):
+            request, status, draft = drafts.command(ctx, question)
+        refusals = opt_outs(trial_permissions(question) if trial else request) if request else {}
+        if "skip_forecast" in refusals or trial:
+            drafts.detach(ctx)
         if refusals:
             ctx["facts"].update(refusals)
             if guard:
                 ctx["current"] = None
-        request = without_diary_request(question)
+        before = request
+        request = without_diary_request(request) if request else ""
         # The original message has already been checked for whole-turn vetoes.
-        declined = request != question
+        declined = before != request
         local_rating = declined or mentions_rating(text)
         parts = None
-        if not (guard or trial or declined):
-            parts = split_message(question, continuing=bool(ctx.get("drafts")))
+        if request and not (guard or trial or declined):
+            parts = split_message(request, continuing=bool(ctx.get("drafts")))
             if parts.mixed or parts.live:
                 request = parts.request or parts.live
             if parts.live or parts.diary:
@@ -483,7 +508,10 @@ class Assistant:
             )
         if local_rating and guard != "credentials":
             turn["question"] = "涉及个人日记（仅本机处理）"
-        draft = draft_from(parts, ctx["day"]) if parts else None
+        if parts and parts.diary:
+            draft = drafts.collect(ctx, self_statement(parts.diary))
+        if status:
+            turn["question"] = "管理本机日记草稿"
         mixed = bool(parts and parts.mixed)
         if (parts and parts.no_external) or private_context("检查", text):
             tools.no_external = True
@@ -505,6 +533,8 @@ class Assistant:
                 kind="safety",
                 reply="先暂停这次活动安排。我无法判断身体状况或运动是否安全，请尽快联系身边能提供帮助的人或现场专业人员。如有紧急危险，请立即联系当地急救服务。",
             )
+        elif status and not request:
+            turn.update(kind="diary", reply=status, draft=None)
         elif draft is not None and not mixed:
             turn.update(
                 kind="diary",
@@ -521,6 +551,23 @@ class Assistant:
                 turn["question"] = "涉及个人记录的假设（仅本机处理）"
             self._preview(ctx, turn, tools, trial, now)
         else:
+            window_reply = ctx.get("period_window")
+            period = (
+                re.fullmatch(
+                    r"(?:是|指|选|我说的是|明天|我指的是)*(上午|早上|凌晨|中午|下午|傍晚|晚上)(?:的|吧|那个)?[，,。!！]?([^。]*)[。!]?",
+                    request.strip(),
+                )
+                if window_reply
+                else None
+            )
+            if period and not re.search(r"点|:", period[2]):
+                period_h = 12 if period[1] in ("中午", "下午", "傍晚", "晚上") else 0
+
+                def resolve(value):
+                    return clock(minutes(value) % 720 + period_h * 60)
+
+                request = "到".join(resolve(v) for v in window_reply) + "，" + period[2]
+                ctx.pop("period_window", None)
             route = understand(
                 request, ctx["facts"], now, pending=ctx["turns"][-1] if ctx["turns"] else None
             )
@@ -532,6 +579,9 @@ class Assistant:
             if (
                 (local_rating and not mixed)
                 or (parts and parts.local)
+                or period
+                or status
+                or route.get("period_window")
                 or route["action"] == "feedback"
                 or (mixed and route["action"] != "plan_activity")
             ):
@@ -566,7 +616,7 @@ class Assistant:
                 turn["question"] = "含个人设备或睡眠资料（仅本机处理）"
             preview = merge(ctx["facts"], route["updates"], ctx["settings"]["city"])
             availability = forecast_status(ctx, preview, target(ctx, preview))
-            message = route.get("message", request if mixed else question)
+            message = parts.public if mixed else route.get("message", question)
             # A standalone, locally understood cost can be omitted as a unit.
             # Keep origins, destinations and ambiguous journey clauses local.
             if not mixed and "travel" in route["updates"]:
@@ -653,6 +703,11 @@ class Assistant:
                     suggested = meta["normalized"]
                     meta["added"] = [k for k in meta["executed"] if k not in suggested]
                     meta["removed"] = [k for k in suggested if k not in meta["executed"]]
+        if turn.get("plan") or turn["kind"] in ("cancel", "safety"):
+            ctx.pop("period_window", None)
+        if mixed and draft == {}:
+            turn["reply"] += " 回顾还没有归属日期，请说明是今天还是昨天。"
+        drafts.associate(ctx, turn, mixed)
         if trial and refusals:
             skipped = "、".join(
                 name
@@ -663,6 +718,33 @@ class Assistant:
         if turn.get("network_disabled"):
             turn["reply"] += " 已关闭该空间的在线对话和天气查询，可在设置中重新开启。"
         turn["ms"] = round((perf_counter() - began) * 1000, 2)
+        ctx["turns"].append(turn)
+        return turn
+
+    def refresh_saved(self, ctx, previous):
+        """An isolated, local planning pass on an already committed diary."""
+        began = perf_counter()
+        turn = dict(
+            id=code("T"),
+            at=stamp(),
+            engine="local",
+            trace=[],
+            energy=None,
+            weather=None,
+            plan=None,
+            question="保存回顾后重新核算明天的安排",
+        )
+        ctx["current"] = previous["plan"]["id"]
+        tools = Tools(ctx, turn, self.folder, self.weather_request, self.backend)
+        tools.cached_weather = previous.get("weather")
+        tools.no_external = bool(previous.get("weather_blocked"))
+        now = local_now().strftime("%H:%M") if ctx["profile"] == "personal" else "10:00"
+        self.respond(ctx, turn, tools, dict(action="plan_activity", updates={}), now)
+        if turn.get("model_failure") or not turn["energy"] or not turn["plan"]:
+            raise ValueError("无法安全重算")
+        turn["reply"] = "已保存回顾，并用新记录核对了明天的安排。" + turn["reply"]
+        turn["refreshed"] = True
+        turn["ms"] = round(1000 * (perf_counter() - began), 2)
         ctx["turns"].append(turn)
         return turn
 
@@ -851,7 +933,7 @@ class Assistant:
         ctx["turns"].append(turn)
         return turn
 
-    def confirm(self, ctx, plan_id, reason, *, confirmed, choice="first"):
+    def confirm(self, ctx, plan_id, reason, *, confirmed, choice="first", followup_feeling=None):
         began = perf_counter()
         if (
             confirmed is not True
@@ -859,6 +941,7 @@ class Assistant:
             or ctx["current"] != plan_id
             or reason not in FEEDBACK
             or choice not in ("first", "backup")
+            or (followup_feeling is not None and (reason != "done" or followup_feeling != "tired"))
         ):
             raise ValueError("请确认当前计划和反馈原因，旧计划不能修改")
         match = next(
@@ -891,7 +974,7 @@ class Assistant:
             if reason == "conflict":
                 facts.pop("start", None)
                 facts.pop("end", None)
-            if reason == "tired":
+            if reason == "tired" or followup_feeling == "tired":
                 facts.update(feeling="tired")
             if reason in ("venue", "dislike"):
                 k = family(item["kind"])
@@ -903,6 +986,7 @@ class Assistant:
             return dict(ok=True)
 
         follow = pending_request(ctx)
+        drafts.detach(ctx)
         tools.call("record_feedback", record, save)
         t["trace"][-1]["summary"] = FEEDBACK[reason]
         t["reply"] = (
@@ -921,6 +1005,8 @@ class Assistant:
         )
         t["ms"] = round((perf_counter() - began) * 1000, 2)
         ctx["turns"].append(t)
+        if followup_feeling:
+            t["reply"] += " 这次对话里会考虑你还有点累，不写入日记。"
         if follow:
             now = "10:00" if ctx["profile"] != "personal" else local_now().strftime("%H:%M")
             next_turn = dict(
@@ -967,6 +1053,14 @@ class Assistant:
                 u["avoid"] = [*u.get("avoid", []), old]
         facts = merge(ctx["facts"], u, ctx["settings"]["city"])
         day = target(ctx, facts)
+        if route.get("period_window"):
+            ctx["period_window"] = route["period_window"]
+            ctx["facts"] = facts
+            for field in ("start", "end", "span"):
+                facts.pop(field, None)
+            ctx["current"] = None
+            turn.update(kind="clarify", reply="你说的是凌晨（上午）还是下午？只要告诉我时段就好。")
+            return
         if action == "select_backup":
             # Bind the reference to the active plan, never an expired or unconfirmed one.
             active = next(
@@ -1119,6 +1213,7 @@ class Assistant:
                     if current[key]
                     and (not goal or family(current[key]["kind"]) == goal)
                     and (not route.get("choice") or key == route["choice"])
+                    and (not route.get("variant") or current[key]["kind"] == route["variant"])
                 ),
                 None,
             )
@@ -1144,14 +1239,24 @@ class Assistant:
                     choice=choice,
                     reply=f"要把备选「{title}」记为「{FEEDBACK[reason]}」吗？请核对后确认。",
                 )
+            if route.get("followup_feeling"):
+                turn["followup_feeling"] = route["followup_feeling"]
+                turn["reply"] += " 你还提到有些累。确认后只在这次对话中参考。"
             if route.get("followup"):
                 turn["followup"] = route["followup"]
                 turn["reply"] += "确认后会继续新安排。也可以回复“只改约”跳过记录。"
             return
         if action == "listen":
+            for key in ("mood", "feeling"):
+                if key in u:
+                    ctx["facts"][key] = u[key]
             if u.get("mood") == "down":
                 ctx["facts"]["mood"] = "down"
                 msg = "听起来这件事让你挺难受的。你想从哪一段说起？我在听。"
+            elif u.get("feeling") == "unknown" or u.get("mood") == "neutral":
+                msg = "听到你说好些了。我会按你现在的感受来。"
+            elif u.get("feeling") == "tired":
+                msg = "听起来你有点累了。想说说刚才发生了什么，还是先歇一会儿？"
             elif "只想" in turn["question"] or "先听" in turn["question"]:
                 msg = "好，我们先不安排活动。刚才发生了什么？"
             else:

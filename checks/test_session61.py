@@ -40,6 +40,16 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.send("昨天")["draft"]["q2"], 3)
         self.assertFalse(self.c["diary"])
 
+    def test_duration_report_alongside_next_day(self):
+        t = self.send("今天运动半小时，社交45分钟。明天17点到18点，想散步")
+        self.assertEqual(t["draft"], dict(day=self.c["day"], q6_7=2, q6_6=2))
+        self.assertNotIn("duration", self.c["facts"])
+        self.assertEqual(t["plan"]["start"], "17:00")
+        t = self.send("今天没运动，心情2分，明天下午四点到五点想看书")
+        self.assertEqual(t["draft"]["q6_7"], 1)
+        self.assertEqual(t["draft"]["q5"], 2)
+        self.assertEqual(self.c["facts"]["activity"], "read")
+
     def test_pause_and_discard(self):
         self.send("今天体力4分")
         self.send("跳过日记，直接安排明天16点到17点散步")
@@ -173,6 +183,55 @@ class SaveAndRefresh(unittest.TestCase):
         self.assertEqual(c["diary"], [row])
         self.assertIn("未更新", c["turns"][-1]["reply"])
         self.assertFalse(c["current"])
+
+    def test_change_in_flight_wins_and_refresh_is_discarded(self):
+        row = self.do("chat", text=MIXED)["draft"]
+        post = self.request("entry", row=row)
+        entered, release = Event(), Event()
+        original = self.app.bot.refresh_saved
+
+        def slow(*args):
+            value = original(*args)
+            entered.set()
+            release.wait(4)
+            return value
+
+        with (
+            patch.object(self.app.bot, "refresh_saved", side_effect=slow),
+            ThreadPoolExecutor(2) as pool,
+        ):
+            future = pool.submit(self.app.change, OWNER, post)
+            self.assertTrue(entered.wait(2))
+            try:
+                self.c = self.app.read(OWNER, "personal")
+                self.do("settings", values={"mode": "off"})
+            finally:
+                release.set()
+            result = future.result(timeout=3)
+        self.assertEqual(result["settings"]["mode"], "off")
+        self.assertFalse(result["current"])
+        self.assertEqual(result["diary"], [row])
+
+    def test_reuse_fresh_weather_only_and_preserve_conditions(self):
+        from campuspause.weather import fixture
+
+        calls = []
+        self.app.bot.weather_request = lambda url: (
+            calls.append(url) or fixture(self.c["tomorrow"], False)
+        )
+        self.do("settings", values=dict(source="live"))
+        t = self.do(
+            "chat",
+            text="记一下今天体力2分。明天16点到17点想散步，往返8分钟，跑步和游泳不要，预留10分钟",
+        )
+        self.assertEqual(len(calls), 1)
+        before = self.c["facts"].copy()
+        after = self.do("entry", row=t["draft"])
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(after["weather"]["cached"])
+        self.assertEqual(before, self.c["facts"])
+        self.assertEqual(after["weather"]["attempts"], 0)
+        self.assertNotEqual(after["weather"]["id"], t["weather"]["id"])
 
     def test_midnight_expires_confirmation_and_restores_only_the_window(self):
         self.do("chat", text="明天16点到17点想散步，有点累，别查天气，别用日记")

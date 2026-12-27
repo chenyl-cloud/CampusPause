@@ -803,6 +803,74 @@ async function responsive(browser, base) {
   }
 }
 
+async function checkSession(browser,base,width) {
+  const p=await make(browser,base,width,width<600?795:900);
+  await press(p,'space','personal');
+  await wait(p);
+  await input(p,'明天16:00到17:00想散步');
+  assert.match(await p.locator('.dialogue').last().innerText(),/天气未确认/);
+  assert.doesNotMatch(await current(p).innerText(),/校园/);
+  await press(p,'space','demo');
+  await wait(p);
+  await press(p,'examples');
+  await press(p,'example','empty');
+  await wait(p);
+  await press(p,'new');
+  await wait(p);
+  await press(p,'settings');
+  await p.selectOption('#settings select[name=mode]', 'full');
+  await confirm(p,'settings');
+  await wait(p);
+  await input(p,'帮我记一下今天，身体精力3分，运动半小时');
+  assert.match(await p.locator('.session-note').innerText(),/2 \/ 6/);
+  await input(p,'睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要');
+  assert.match(await p.locator('.session-note').innerText(),/6 \/ 6/);
+  assert.match(await p.locator('.dialogue').last().innerText(),/上午.*下午/);
+  assert.equal(await current(p).count(),0);
+  await input(p, '下午，预留十分钟');
+  assert.match(await current(p).innerText(),/校园/);
+  assert.match(await p.locator('.dialogue').last().innerText(),/暂定/);
+  await verifyRoom(p,'mixed turn '+width);
+  await shot(p,'v61-draft-'+width,true);
+  await input(p,'体力改为2分');
+  await press(p,'editDraft');
+  assert.match(await p.locator('#sheet').innerText(),/身体精力.*3.*→.*2/);
+  assert.ok(await key(p,'q4').nth(1).isChecked());
+  await verifyRoom(p,'draft confirmation '+width);
+  await shot(p,'v61-confirm-'+width);
+  await confirm(p,'diary');
+  await wait(p);
+  assert.equal(await p.locator('[data-act=editDraft]').count(),0);
+  assert.match(await p.locator('.dialogue').last().innerText(),/已保存.*明天/);
+  assert.match(await current(p).innerText(),/校园/);
+  await input(p,'走小圈');
+  await input(p,'小圈走完了，还是有点累');
+  assert.equal(await p.locator('#sheet select[name=reason]').inputValue(),'done');
+  assert.ok(await key(p,'followup_feeling').isChecked());
+  await verifyRoom(p,'completion and feeling '+width);
+  await press(p,'close');
+  assert.match(await current(p).innerText(),/小圈/);
+  await p.locator('.dialogue').last().locator('[data-act=feedback]').click();
+  await confirm(p,'feedback');
+  await wait(p);
+  assert.match(await p.locator('.dialogue').last().innerText(),/已记录.*顺利完成/);
+  await input(p,'今天专注4分');
+  await press(p,'pauseDraft');
+  await wait(p);
+  assert.match(await p.locator('.session-note').innerText(),/已暂停/);
+  await press(p,'editDraft');
+  await p.locator('#sheet #diary').waitFor();
+  await press(p,'close');
+  await press(p,'discardDraft');
+  await press(p,'doDiscardDraft');
+  await wait(p);
+  assert.equal(await p.locator('[data-act=editDraft]').count(),0);
+  await nav(p,'diary');
+  assert.equal(await p.locator('.history-table tbody tr').count(),1);
+  await p.close();
+  console.log('V6.1 at '+width+': draft, clarification, confirmed refresh, feedback and discard passed.');
+}
+
 (async () => {
   let browser;
   try {
@@ -812,6 +880,13 @@ async function responsive(browser, base) {
       headless: true,
       ...(process.env.CP_CHROME ? { channel: 'chrome' } : {}),
     });
+    if(!process.argv.some(x=>['--trip-only','--preview-only','--agenda-only'].includes(x))) {
+      for(const width of [1440,390,320]) await checkSession(browser,base,width);
+      if(process.argv.includes('--session-only')) {
+        assert.deepEqual(errors,[]);
+        return;
+      }
+    }
     if (!process.argv.includes('--preview-only') && !process.argv.includes('--agenda-only'))
       for (const width of [1440, 390, 320]) await checkJourney(browser, base, width);
     if (process.argv.includes('--trip-only')) {

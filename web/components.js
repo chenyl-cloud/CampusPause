@@ -191,6 +191,29 @@ export function header(c, page) {
 export function subhead(c, title, desc, action = '') {
   return `<div class="page-head"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="actions">${action}</div></div>`;
 }
+function resumedSlot(c) {
+  if (c.resume_expired) return '<p class="note">昨天计划的时段已结束。接下来哪段时间有空？</p>';
+  const slot = c.resume;
+  if (!slot) return '';
+  return `<div class="session-note"><strong>继续昨天安排的${esc(names[slot.activity])}？</strong>
+    <p>今天 ${esc(slot.start)}–${esc(slot.end)}。确认后按剩余时间重算。只带入时段和活动，原有日程和路程请重新核对。</p>
+    <div>${act('resume', '确认沿用并重算', 'soft')}${act('form', '重新填条件', 'link')}</div></div>`;
+}
+
+function draftCards(c) {
+  return Object.entries(c.drafts || {}).map(([day, row]) => {
+    const paused = c.paused?.[day];
+    const conflicts = Object.keys(c.draft_changes?.[day] || {});
+    return `<section class="session-note" aria-label="本机会话草稿">
+      <div class="draft-label">${icon('diary',16)}<strong>${day === c.day ? '今天' : '昨天'}的回顾</strong>
+        <small>${Object.keys(row).length-1} / 6 · ${paused?'已暂停':'未保存'}</small></div>
+      ${paused ? '' : `<p>${conflicts.length?'有分值变更，请核对。':!row.q4?'还缺全天身体精力自评。':Object.keys(row).length===7?'六项已填齐，请核对后保存。':'可继续补充，也可只保存已填的项目。'}</p>`}
+      <div>${act('editDraft', paused?'继续填写':'核对日记草稿', 'soft', day)}
+      ${paused?'':act('pauseDraft','跳过日记','link',day)}
+      ${act('discardDraft','放弃','link',day)}</div></section>`;
+  }).join('');
+}
+
 export function today(c, draft) {
   const demo = c.space === 'demo',
     t = activeTurn(c);
@@ -208,7 +231,7 @@ export function today(c, draft) {
         ${act('new', icon('plus', 16) + '新对话', 'ghost')}</div>
         <div class="messages" id="messages" tabindex="0" aria-label="对话内容">
         ${c.turns.length ? c.turns.map((r, i) => bubble(c, r, i)).join('') : emptyChat(c)}
-        </div>
+        ${resumedSlot(c)}${draftCards(c)}</div>
         <div class="bottom">${suggestions(c, t)}
           <form id="composer" class="composer">
             <textarea id="question" name="text" rows="2" maxlength="1000" placeholder="说说你有多少时间，想做点什么…" aria-label="输入安排或问题" required>${esc(draft)}</textarea>
@@ -256,9 +279,9 @@ function comparison(c, r, i) {
 
 function bubble(c, r, i) {
   const showConfirm = r.kind === 'confirm' && r.for_plan === c.current && i === c.turns.length - 1;
-  const diaryButton = r.draft ? act('draft', icon('diary', 15) + '核对日记草稿', 'soft', r.id) : '';
+  const diaryButton = r.draft && !c.drafts ? act('draft', icon('diary', 15) + '核对日记草稿', 'soft', r.id) : '';
   const feedbackButton = showConfirm
-    ? act('feedback', icon('check', 14) + '核对并确认记录', 'soft', [r.reason, r.choice || 'first'].join('/'))
+    ? act('feedback', icon('check', 14) + '核对并确认记录', 'soft', [r.reason, r.choice || 'first', r.followup_feeling || ''].join('/'))
     : '';
   const detail = r.trace.length
     ? act('trace', icon('branch', 15) + r.trace.length + ' 个工具' + icon('right', 13), 'chip', r.id)
@@ -807,13 +830,14 @@ export function settings(c) {
     ${demo ? '' : act('erase', '清空个人数据', 'link destructive')}
     ${footer('保存设置')}</form>`;
 }
-export function feedbackForm(t, reason, choice = 'first') {
+export function feedbackForm(t, reason, choice = 'first', feeling='') {
   const p = t.plan,
     map = { first: p.first.title };
   if (p.backup) map.backup = p.backup.title;
   return `<form id="feedback" class="stack">
    ${label('实际尝试的安排', select('choice', map, choice))}
    ${label('执行结果', select('reason', { '': '请选择', ...feedback }, reason || '', 'required'))}
+   ${feeling==='tired'?'<label class="followup"><input type="checkbox" name="followup_feeling" value="tired" checked>现在还有点累，仅供本次对话参考</label>':''}
    <p class="note">计划 ${esc(p.id)} · 反馈与当前安排绑定。只影响本次对话的后续建议，不修改精力日记或训练标签。</p>
    <input type="hidden" name="plan_id" value="${esc(p.id)}">
    ${footer('确认记录')}</form>`;
@@ -839,10 +863,19 @@ const bins = {
 const scores = { '': '未填写', 1: '1 · 很低', 2: '2 · 较低', 3: '3 · 一般', 4: '4 · 较高', 5: '5 · 很高' };
 export function diaryDraft(c, row) {
   const found = c.diary.find((r) => r.day === row.day);
+  const changes = {...(c.draft_changes?.[row.day]||{})};
+  if (found) for (const k of Object.keys(qNames)) {
+    if (found[k] && row[k] && found[k]!==row[k] && !changes[k]) changes[k]=[found[k],row[k]];
+  }
+  const conflicts = Object.entries(changes).map(([k,[old,v]])=>{
+    const labels = k.startsWith('q6') ? bins : scores;
+    return `<li>${qNames[k]}　${esc(labels[old])} → ${esc(labels[v])}</li>`;
+  }).join('');
   return (
     '<p class="note">只在本机提取明确的分数与时长。' +
     (found ? '该日已有记录，未提及的项目沿用原值。' : '未识别或互相矛盾的字段留空。') +
     '请逐项核对。</p>' +
+    (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>下方已选中最新值，保存前仍可更改。</div>`:'') +
     dailyForm(c, { ...found, ...row }, true)
   );
 }
@@ -859,8 +892,8 @@ function dailyForm(c, row, isDraft = false) {
         )
         .join('')}</div>
     </details>
-    <p class="micro">请在一天结束后回顾全天。当天补记后，对当天的预测仅供回放。缺项可留空。保存会使旧安排失效。</p>
-    <div class="formfoot">${filled && !isDraft ? act('delete', '删除这天', 'ghost destructive', row.day) : ''}<button class="primary" type="submit">${filled ? '更新回顾' : '保存回顾'}</button></div>
+    <p class="micro">请在一天结束后回顾全天。当天补记后，对当天的预测仅供回放。缺项可留空。${c.tentative?.day===row.day && c.tentative.plan===c.current ? "保存后将用已核对的分数重算明天的暂定安排。":"保存会使旧安排失效。"}</p>
+    <div class="formfoot">${isDraft ? act('close','继续对话','secondary') : ''}${filled && !isDraft ? act('delete', '删除这天', 'ghost destructive', row.day) : ''}<button class="primary" type="submit">${filled ? '更新回顾' : '保存回顾'}</button></div>
   </form>`;
 }
 function chart(c) {

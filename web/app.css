@@ -3105,3 +3105,33 @@ p.cost-caveat {
 #arrange [hidden] {
   display: none;
 }
+
+.session-note {
+  margin: 14px 0;
+  border: 1px solid #d8e1fa;
+  background: #f6f8ff;
+  padding: 12px 15px;
+  line-height: 1.6;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.session-note p {
+  margin: 4px 0 8px;
+  color: var(--muted);
+}
+.session-note > div, .draft-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.draft-label small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.session-note ul { padding-left: 19px; }
+.followup {
+  line-height: 1.7;
+  font-size: 14px;
+}

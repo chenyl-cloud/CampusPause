@@ -14,7 +14,7 @@ RATINGS = {
     "q5": r"情绪(?:精力)?|心情",
 }
 DURATIONS = {"q6_7": "运动|身体活动|锻炼|步行", "q6_6": "社交|和朋友聊天"}
-SCORE = r"(?:是|为|给|打|有|打了|评分|:)*([1-5一二两三四五])分(?!钟)"
+SCORE = r"(?:是|为|给|打|有|打了|改成|改为|改到|更正为|评分|:)*([1-5一二两三四五])分(?!钟)"
 LENGTH = (
     r"(?:时长|了|共|有|为|:)*"
     r"(?:([0-9]{1,2})个?小时(?:([0-9]{1,2})分(?:钟)?|(半))?|"
@@ -77,7 +77,7 @@ def without_diary_request(text):
     return stripped if stripped != compact else text
 
 
-def extract_draft(text, day):
+def extract_draft(text, day, *, allow_duration=False):
     """None means unrelated, an empty dict means an ambiguous or missing day."""
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
     if _DECLINE_DIARY.search(s) or (_SHORT_DECLINE.search(s) and mentions_rating(text)):
@@ -92,6 +92,14 @@ def extract_draft(text, day):
         }
         if options:
             scores[k] = options
+    if allow_duration:
+        s = re.sub(r"(?:没有|没)(运动|社交|锻炼|步行)(?=[,。;!?、]|$)", r"\1没有", s)
+    if (
+        allow_duration
+        and re.search("(?:" + "|".join(DURATIONS.values()) + ")" + LENGTH, normalize_durations(s))
+        and not re.search("想|打算|计划|安排|明天", s)
+    ):
+        requested = True
     if not scores and (not requested or re.search("不想填|不要填|不填|不想记", s)):
         return None
     yesterday = bool(re.search("昨天|昨晚|昨日", s))
