@@ -71,11 +71,16 @@ DETAILS = dict(
     activity=describe(choice(*ACTIVITIES), ACTIVITY_GUIDE),
     alternative=choice(*(a for a in ACTIVITIES if a not in ("auto", "custom"))),
     alternative_costs=obj(COSTS),
-    buffer=describe(integer(), "结束前必须预留的分钟数"),
+    buffer=describe(integer(), "end 是最晚返回时刻。预留只从可用时长扣一次，勿提前改 end。"),
     company=choice("any", "solo", "together"),
     place=choice("any", "inside", "outside", "outside_only"),
-    preference=choice("auto", "short", "long"),
-    feeling=choice("unknown", "good", "tired"),
+    preference=describe(
+        choice("auto", "short", "long"),
+        "只有本人明确选择短版或常规版才传 short 或 long。委托系统选长短用 auto，让求解器根据实际结果排序。",
+    ),
+    feeling=describe(
+        choice("unknown", "good", "tired"), "当下的本人自述。预测、假如和备选条件均不算体感。"
+    ),
     pool=choice("open", "closed", "unknown"),
     pool_hours=obj(WINDOW, "start", "end"),
     activity_site=choice(*SITES),
@@ -114,9 +119,15 @@ DIARY_OP = obj(
     dict(
         op=choice("set", "adjust", "remove", "skip", "fragment", "suggest"),
         field=choice(*FIELDS),
-        value=integer(-1440, 1440),
+        value=describe(
+            integer(-1440, 1440),
+            "set、adjust、suggest、fragment 都必传。suggest 也须给出具体候选分 1 至 5。",
+        ),
         source=choice("explicit", "suggested"),
-        scope=choice("day", "fragment"),
+        scope=describe(
+            choice("day", "fragment"),
+            "全天分钟必须同时用 set、unit=minutes、scope=day。单次用 fragment。",
+        ),
         unit=choice("score", "bin", "minutes", "step"),
         evidence=PROOF,
     ),
@@ -171,7 +182,7 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。只要求保存或查看时直接指向原卡，不调用此工具。",
+        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。只要求保存或查看时直接指向原卡，不调用此工具。返回 retry_missing_parameters_only 时，引用新版本只补这些项缺少的参数，不重提已接受项。",
         DIARY,
     ),
     "propose_feedback": (

@@ -69,6 +69,15 @@ def check(ctx, reply, turn):
     ):
         if issue := bound_return_error(current["plan"], reply):
             return issue
+    # Only a direct, present-tense assertion. Quoted, previous and hypothetical
+    # deadlines can differ from the active one.
+    if current and not ctx.get("preview"):
+        deadline = re.match(
+            r"(?:现在的?|当前的?)?\s*最晚返回(?:时间|时刻)?\s*(?:是|为|[:：])?\s*(\d{1,2})[:：](\d{2})(?!\d)",
+            reply.replace("**", "").strip(),
+        )
+        if deadline and f"{int(deadline[1]):02d}:{deadline[2]}" != current["plan"]["end"]:
+            return "最晚返回时间取当前 end，finish_by 只是扣除预留后的活动边界"
     if current and (
         any(e["tool"] in ("plan_activity", "preview_change") for e in traces)
         or re.search(r"预计.{0,9}(?:返回|回来)|主选|备选|出发时间", reply)

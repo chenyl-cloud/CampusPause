@@ -114,3 +114,95 @@ class FieldRegression(Dialogue):
         with self.assertRaises(ValueError) as err:
             protocol.validate({"未知用户内容": True}, schema)
         self.assertNotIn("未知用户内容", str(err.exception))
+
+    def test_partial_repair_requires_the_same_field_version_and_evidence(self):
+        text = "昨天社交合计70分钟，体力3分，专注拿不准你给个建议。"
+        total = dict(
+            op="set", field="q6_6", unit="minutes", value=70, evidence="昨天社交合计70分钟"
+        )
+        energy = dict(op="set", field="q4", unit="score", value=3, evidence="体力3分")
+        suggestion = dict(op="suggest", field="q3", unit="score", evidence="专注拿不准你给个建议")
+
+        def patch(payload):
+            before = json.loads(payload["messages"][-1]["content"])
+            self.assertEqual(before["answers"], {"q4": 3})
+            self.assertEqual({e["field"] for e in before["ignored"]}, {"q6_6", "q3"})
+            return call(
+                "update_diary_draft",
+                uid="repair",
+                day=before["day"],
+                base_version=before["version"],
+                operations=[dict(total, scope="day"), dict(suggestion, value=3)],
+            )
+
+        turn = self.send(
+            text,
+            call(
+                "update_diary_draft",
+                day="yesterday",
+                base_version="d0",
+                operations=[total, energy, suggestion],
+            ),
+            patch,
+            "请核对卡片。",
+        )
+        d = self.ctx["drafts"]["2026-12-23"]
+        self.assertEqual(d["answers"], {"q6_6": 3, "q4": 3})
+        self.assertEqual(d["suggestions"], {"q3": 3})
+        self.assertEqual(d["last_user_fields"], ["q6_6", "q4"])
+        self.assertEqual([r["ok"] for r in turn["trace"]], [True, True])
+        self.assertFalse(self.ctx["diary"])
+
+    def test_repair_cannot_silently_replace_values_or_apply_adjustments_twice(self):
+        text = "社交合计80分钟，体力3分"
+        total = dict(op="set", field="q6_6", unit="minutes", value=80, evidence="社交合计80分钟")
+        energy = dict(op="set", field="q4", value=3, evidence="体力3分")
+
+        def bad(payload):
+            v = json.loads(payload["messages"][-1]["content"])["version"]
+            return call(
+                "update_diary_draft",
+                uid="bad",
+                day="today",
+                base_version=v,
+                operations=[
+                    dict(total, scope="day", value=160),
+                    dict(energy, op="adjust", value=1),
+                ],
+            )
+
+        turn = self.send(
+            text,
+            call("update_diary_draft", day="today", base_version="d0", operations=[energy, total]),
+            bad,
+            "请再核对。",
+        )
+        self.assertEqual(self.ctx["drafts"][self.ctx["day"]]["answers"], {"q4": 3})
+        self.assertFalse(turn["trace"][-1]["executed"])
+
+    def test_return_deadline_is_not_reduced_twice(self):
+        text = "下午一点到三点读书，最后空一刻钟。"
+        self.send(
+            text,
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                activity="read",
+                start="13:00",
+                end="15:00",
+                buffer=15,
+                evidence=text,
+            ),
+            "预留十五分钟。",
+        )
+        a = self.ctx["current"]["id"]
+        question = "现在截止几点，留了多久？"
+        answer = "最晚返回时间是 15:00，活动 14:45 前结束，留出 15 分钟。"
+        t = self.send(question, "最晚返回时间是 14:45，另外留一刻钟。", answer)
+        self.assertEqual(t["reply"], answer)
+        self.assertTrue(t["corrected"])
+        self.assertFalse(t["trace"])
+        self.assertEqual(self.ctx["current"]["id"], a)
+        hypothetical = "如果最晚返回时间是 14:45，预留 15 分钟会更紧。"
+        self.assertEqual(self.send("假设少一刻钟呢？", hypothetical)["reply"], hypothetical)

@@ -88,6 +88,8 @@ def apply_one(d, op, text, seen):
         "suggested" if action == "suggest" else "explicit"
     ):
         raise ValueError("来源与动作不一致")
+    if action == "suggest" and v is None:
+        raise ValueError("建议也要由你提供 value（1 至 5），unit=score，待本人确认")
     if action == "fragment":
         if (
             k not in BINS
@@ -127,7 +129,7 @@ def apply_one(d, op, text, seen):
         if op.get("unit") == "minutes" and op.get("scope") == "day":
             v = bucket(v)
         elif op.get("unit") != "bin":
-            raise ValueError("请明确是全天总分钟还是本人档位")
+            raise ValueError("全天总分钟必须同时指定 unit=minutes、scope=day。本人选档用 unit=bin")
     elif op.get("unit", "score") != "score":
         raise ValueError("四项量表只接受分数")
     valid(k, v)
@@ -149,7 +151,7 @@ def update(ctx, day, base_version, operations, *, text, focus=None, state="activ
             apply_one(d, item, text, seen)
             accepted += 1
         except ValueError as e:
-            issues.append(dict(index=i, reason=str(e)))
+            issues.append(dict(index=i, field=item["field"], reason=str(e)))
     if not accepted and (issues or (state == d["state"] and focus in (None, "none", d["focus"]))):
         raise ValueError(
             issues[0]["reason"] if issues else "草稿无变化。请让本人在原卡确认，无需更新草稿。"
@@ -161,6 +163,67 @@ def update(ctx, day, base_version, operations, *, text, focus=None, state="activ
         d["focus"] = None
     d["state"] = state
     return publish(ctx, d), issues
+
+
+class PartialUpdate:
+    """A single turn may fill omitted parameters only on failed, unambiguous operations."""
+
+    def __init__(self, draft, operations, ignored):
+        self.day = draft["day"]
+        self.version = draft["version"]
+        self.pending = {}
+        self.order = []
+        self.repaired = set()
+        failed = {x["index"] for x in ignored}
+        for i, op in enumerate(operations):
+            field = op["field"]
+            if i not in failed:
+                if op["op"] in ("set", "adjust"):
+                    self.order.append(field)
+                continue
+            if sum(other["field"] == field for other in operations) != 1:
+                continue
+            if (op["op"] == "suggest" and "value" not in op) or (
+                op["op"] == "set"
+                and "value" in op
+                and field in BINS
+                and ("unit" not in op or (op["unit"] == "minutes" and "scope" not in op))
+            ):
+                self.pending[field] = op
+                if op["op"] == "set":
+                    self.order.append(field)
+
+    def check(self, ctx, args):
+        fields = set()
+        if resolve_day(ctx, args["day"]) != self.day or args["base_version"] != self.version:
+            raise ValueError("补充参数只能引用刚返回的草稿版本")
+        for op in args["operations"]:
+            field = op["field"]
+            original = self.pending.get(field)
+            if (
+                not original
+                or field in fields
+                or any(op.get(k) != v for k, v in original.items() if k != "source")
+            ):
+                raise ValueError("只能补足被忽略项缺少的参数，不可改动原值、依据或重复提交")
+            fields.add(field)
+        if not fields:
+            raise ValueError("本轮草稿已更新")
+        self.repaired = fields
+        draft = ctx["drafts"][self.day]
+        args.update(state=draft["state"], focus=draft["focus"])
+
+    def restore_order(self, draft, ignored):
+        valid = self.repaired - {item["field"] for item in ignored}
+        fields = [
+            k
+            for k in self.order
+            if (k not in self.pending or k in valid)
+            and k in draft["answers"]
+            and k not in draft["conflicts"]
+        ]
+        if fields:
+            draft["last_user_fields"] = list(dict.fromkeys(fields))
 
 
 def edit(ctx, body):

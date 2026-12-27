@@ -217,6 +217,7 @@ def prepare(ctx, args):
 class Actions:
     def __init__(self, bot, ctx, turn, authorized):
         self.bot, self.ctx, self.turn, self.authorized = bot, ctx, turn, authorized
+        self.partial = None
 
     def forecast_energy(self, target_day):
         ctx = self.ctx
@@ -360,8 +361,21 @@ class Actions:
     def update_diary_draft(self, **args):
         from . import drafts
 
+        pending = self.partial
+        if pending is not None:
+            self.partial = None
+            pending.check(self.ctx, args)
         draft, issues = drafts.update(self.ctx, **args)
-        return dict(context.draft_view(self.ctx, draft), status="ok", ignored=issues, saved=False)
+        if pending is not None:
+            pending.restore_order(draft, issues)
+        elif issues:
+            repair = drafts.PartialUpdate(draft, args["operations"], issues)
+            if repair.pending:
+                self.partial = repair
+        result = dict(context.draft_view(self.ctx, draft), status="ok", ignored=issues, saved=False)
+        if self.partial:
+            result["retry_missing_parameters_only"] = list(self.partial.pending)
+        return result
 
     def preview_change(self, base_id, change, **params):
         ctx = self.ctx
