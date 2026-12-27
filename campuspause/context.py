@@ -56,6 +56,7 @@ def clear(ctx):
         focus_day=None,
         turns=[],
         history=[],
+        history_clipped=False,
         outdated=None,
         retry=None,
         limits={},
@@ -331,7 +332,9 @@ def retain(ctx, text, reply, trace):
         return
     if reply:
         ctx["history"].append([text, reply])
-        del ctx["history"][:-HISTORY_LIMIT]
+        if len(ctx["history"]) > HISTORY_LIMIT:
+            ctx["history_clipped"] = True
+            del ctx["history"][:-HISTORY_LIMIT]
 
 
 def messages(ctx, text, system):
@@ -344,15 +347,29 @@ def messages(ctx, text, system):
             )
     # Snapshot data is untrusted, at user priority. No synthesized assistant memory.
     state = snapshot(ctx)
+
     # A limited window cannot support claims about earlier messages.
-    state["history_limited"] = (len(prefix) - 1) // 2 >= HISTORY_LIMIT
-    current = dict(role="user", content=dump(dict(state=state, message=text)))
+    def encode(limited):
+        state["history_limited"] = limited
+        if limited:
+            state["history_boundary"] = (
+                "部分上文缺失。回忆用户决定时须能指出对应的用户原话。"
+                "同一话题中不同对象或属性不能相互替代。没有依据就说明无法确认。"
+                "仍有效的安排可看 active。"
+            )
+        return dump(dict(state=state, message=text))
+
+    current = dict(
+        role="user",
+        content=encode(
+            bool(ctx.get("history_clipped")) or (len(prefix) - 1) // 2 < len(ctx["history"])
+        ),
+    )
     while (
         len(prefix) > 1
         and sum(len(m["content"]) for m in prefix[1:]) + len(current["content"]) > CHAR_BUDGET
     ):
         del prefix[1:3]
         if not state["history_limited"]:
-            state["history_limited"] = True
-            current["content"] = dump(dict(state=state, message=text))
+            current["content"] = encode(True)
     return prefix + [current]

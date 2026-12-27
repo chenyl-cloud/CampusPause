@@ -1,5 +1,7 @@
 // Only constant markup enters templates directly. All user, model and tool values are escaped.
 export const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Allow only emphasis, after escaping. Never interpret links, tags or attributes.
+const emphasis = value => e(value).replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>');
 const paths = {
   chat:'M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z M8 9h8m-8 4h5',
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2 M8 3v4m8-4v4M3 10h18 M8 15h3m3 0h2',
@@ -59,7 +61,7 @@ export function turnCard(t) {
   return `<article class="turn">
     ${t.question?`<p class="me">${e(t.question)}</p>`:''}
     <div class="answer">${t.engine==='deepseek'?'<img src="/icon.svg" alt="课间" width="25" height="25">':icon(t.engine==='form'?'calendar':'shield')}
-      <div>${t.engine==='form'?`<b>${e(labels[t.command])}</b>`:''}${answer?`<p>${e(answer)}</p>`:''}
+      <div>${t.engine==='form'?`<b>${e(labels[t.command])}</b>`:''}${answer?`<p>${t.engine==='deepseek'?emphasis(answer):e(answer)}</p>`:''}
         ${t.status!=='ok'?`<p class="warning">${e(errors[t.status]||'本轮未完成，请稍后再试。')}</p>`:''}${trace(t)}</div>
     </div></article>`;
 }

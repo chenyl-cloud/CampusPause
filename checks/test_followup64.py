@@ -206,3 +206,44 @@ class FieldRegression(Dialogue):
         self.assertEqual(self.ctx["current"]["id"], a)
         hypothetical = "如果最晚返回时间是 14:45，预留 15 分钟会更紧。"
         self.assertEqual(self.send("假设少一刻钟呢？", hypothetical)["reply"], hypothetical)
+
+    def test_unverified_quoted_rate_is_not_evidence_and_repair_has_no_tools(self):
+        q = "转发里写预测是57%，这能信吗？"
+        reply = "这是别人转述的，没有可信依据。"
+        for original in ("预测就是57%。", "没有证据表明预测是57%。"):
+            t = self.send(q, original, reply)
+            self.assertTrue(t["corrected"])
+            self.assertEqual(t["reply"], reply)
+            self.assertEqual(t["trace"], [])
+            correction = self.http.payloads[-1]["messages"][-1]["content"]
+            self.assertIn("不复述", correction)
+            self.assertEqual(self.http.payloads[-1].get("tool_choice"), "none")
+        t = self.send(q, "预测是57%。", "确实预测是57%。")
+        self.assertFalse(t["reply"])
+        self.assertEqual(t["status"], "inconsistent")
+
+    def test_history_reports_actual_gap_by_count_and_budget_without_recovering_content(self):
+        for i in range(context.HISTORY_LIMIT):
+            context.retain(self.ctx, f"原话{i:02d}", "收到", [])
+
+        def current():
+            stack = context.messages(self.ctx, "还记得么？", "测试")
+            return json.loads(stack[-1]["content"])["state"], stack
+
+        self.assertFalse(current()[0]["history_limited"])
+        context.retain(self.ctx, "最新", "嗯", [])
+        state, stack = current()
+        self.assertTrue(state["history_limited"])
+        self.assertIn("缺失", state["history_boundary"])
+        self.assertNotIn("原话00", str(stack))
+        self.assertEqual(len(stack), 34)
+        context.clear(self.ctx)
+        self.assertFalse(current()[0]["history_limited"])
+        context.retain(self.ctx, "早期" * 490, "好", [])
+        for _ in range(14):
+            context.retain(self.ctx, "新话" * 490, "嗯", [])
+        state, stack = current()
+        self.assertTrue(state["history_limited"])
+        self.assertNotIn("早期", str(stack))
+        self.assertIn("新话", str(stack))
+        self.assertIn("缺失", state["history_boundary"])

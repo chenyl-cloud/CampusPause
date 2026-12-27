@@ -64,6 +64,10 @@ async function run(empty) {
           await page.getByText(text,{exact:true}).last().waitFor();
           await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
         }
+        await say("强调一处");
+        assert.equal(await sel('.turn .answer p strong').innerText(),'要点');
+        assert.equal(await page.locator('.turn .answer p img').count(),0);
+        assert.match(await sel('.turn .answer p').innerText(),/<img src=x/);
         await say("请安排阅读");
         await say("改成听歌");
         await snap('plan');

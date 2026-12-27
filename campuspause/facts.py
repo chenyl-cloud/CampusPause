@@ -4,6 +4,10 @@ import re
 
 from . import context, guard
 
+# A number in the user's quote cannot authorize a numerical claim. The model
+# can still discuss the quote without reasserting the unsupported percentage.
+UNVERIFIED = "没有支持这项说法的工具结果。若在辨析引文，说明为何不能证实，不复述未经证实的比例。"
+
 
 def bound_return_error(plan, text):
     """Check numeric claims explicitly attached to the primary or alternative.
@@ -45,7 +49,7 @@ def check(ctx, reply, turn):
             r"已(?:经)?(?:查询|查到|查过).{0,12}(?:天气|预报)|根据(?:今天的|最新)?(?:实时天气|逐时预报)|(?:预测|偏低).{0,12}\d+(?:\.\d+)?[%％]",
             reply,
         ):
-            return "没有可证实的实时天气或预测结果"
+            return UNVERIFIED
         return
     evidence = [current.get("energy"), ctx.get("forecast")]
     weather = [current.get("weather"), ctx.get("weather")]
@@ -61,7 +65,7 @@ def check(ctx, reply, turn):
     if re.search(r"天气|降水|降雨|概率|预测|阈值", reply):
         for pct in re.findall(r"(\d+(?:\.\d+)?)\s*[%％]", reply):
             if not any(abs(float(pct) - v) <= 0.501 for v in pcts):
-                return "概率和实际结果不一致"
+                return UNVERIFIED
     if (
         current
         and not ctx.get("preview")

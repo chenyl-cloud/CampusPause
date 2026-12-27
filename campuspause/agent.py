@@ -96,6 +96,7 @@ class Assistant:
                 context.retain(ctx, safe, turn["reply"], turn["trace"])
             else:
                 ctx["history"] = []
+                ctx["history_clipped"] = False
                 turn.update(private=True, reply="")
                 # A call id also comes from the model and may echo the refused fragment.
                 for row in turn["trace"]:

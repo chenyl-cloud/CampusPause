@@ -61,6 +61,8 @@ def respond(payload, timeout):
                 evidence=text,
             )
         )
+    if text == "强调一处":
+        return completion("**要点** <img src=x onerror=alert(1)>")
     return completion("你好，今天过得怎样？")
 
 
