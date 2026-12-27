@@ -63,6 +63,26 @@ class LocalAPI(unittest.TestCase):
         self.body = data
         return self.status
 
+    def test_independent_cookie_lifetimes(self):
+        self.visit("/api/state?space=personal")
+        cookie = self.headers["Set-Cookie"].split(";")[0]
+
+        def call(op, **kw):
+            body = dict(revision=json.loads(self.body)["revision"], op=op, space="personal", **kw)
+            self.assertEqual(
+                self.visit("/api/change", body=body, cookie=cookie), 200, self.body[:120]
+            )
+            return self.headers["Set-Cookie"]
+
+        self.assertNotIn("Max-Age", call("preference", action="enable"))
+        call("preference", action="choose", field="company", value="solo")
+        self.assertRegex(
+            call("preference", action="confirm", confirmed=True), r"Max-Age=259(?:2000|199[0-9])"
+        )
+        self.assertIn("Max-Age=31536000", call("remember", enabled=True))
+        self.assertRegex(call("remember", enabled=False), "Max-Age=259")
+        self.assertNotIn("Max-Age", call("preference", action="disable"))
+
     def test_host_origin_json_method_and_revision_boundaries(self):
         self.assertEqual(self.visit(), 200)
         cookie = self.headers["Set-Cookie"].split(";")[0]

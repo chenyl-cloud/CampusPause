@@ -10,7 +10,7 @@ import urllib.request
 
 from . import chat_context, expression
 from .clock import minutes
-from .grounding import reconcile
+from .grounding import reconcile, SIGNALS, verified_cues
 from .guard import (
     interrupt,
     local_only,
@@ -18,7 +18,6 @@ from .guard import (
     mentions_rating,
     private_config,
     private_context,
-    redact,
 )
 from .planning import ACTIVITIES
 from .transport import https
@@ -26,13 +25,17 @@ from .weather import CITIES
 
 TOOL_MODEL = "deepseek-flash"
 ENDPOINT = "https://api.deepseek.com/chat/completions"
-LISTEN = """你是课间。朋友来找你说话，回应对方刚才说的那件具体的事。把 reply 当成真正发给对方的聊天消息。
+CUE_GUIDE = " 当前自述有明确依据时，可在 listen 里附 cues，用本轮连续原话逐条引用。只取本人当下的专注困难、心情受挫、身体疲惫、想独处或想结伴。不要推断分数。他人的话、否定与假设都跳过。拿不准可只给回复。"
+LISTEN = (
+    """你是课间。朋友来找你说话，回应对方刚才说的那件具体的事。把 reply 当成真正发给对方的聊天消息。
 语气、长短和节奏跟着对方走。可以只接一句，可以聊开，也可以回答实际问题。别背安慰话术，不必每次都总结或追问。
 对方只想被听见时，给他继续说的空间。问怎么开口，可以直接帮忙想一句说得出口的话。沿用对方给的时间和事实，别替人编日期、动机和立场。
-不要给人打分、追问日程或安排活动，别声称做了任何操作。"""
+不要给人打分、追问日程或安排活动，别声称做了任何操作。想听笑话就讲一个，要举例可以直接举例，不知道的事情不要假装记得。"""
+    + CUE_GUIDE
+)
 INTERPRET = """你是课间，可以陪大学生聊天，也能帮忙安排两件事之间的空档。先听懂这句话，用最合适的一个工具回应。
 倾诉、闲聊、一般提问用 listen，reply 就是发给对方的话。顺着对方的语气，直接接住具体内容，不需要固定结构或结尾提问。不要强行引回规划。
-只在对方真的想安排或修改空档时规划。
+只在对方真的想安排或修改空档时规划。问已给建议的理由、余量、时间或区别，用 explain_plan。提到某件事不等于要改计划。
 你也可以用 lead 在给出计划前回应用户这次说的难处。只在能接住一句具体的话时写，没必要客套或复述。别提计划事实、工具和未经用户提过的感受。
 仅提取本轮新说的事实，别重复上下文或捏造缺失信息。不能写入日记或反馈。
 对主动提取的字段在 evidence 中给出本轮的连续原文短语，字段名相同，包含否定词或限定词。不要摘录帐号等隐私。
@@ -143,7 +146,17 @@ TOOLS = [
             reply=dict(
                 type="string",
                 description="直接回应对方，像平常聊天。不要声称操作已完成或提供医疗建议。",
-            )
+            ),
+            cues=dict(
+                type="array",
+                maxItems=5,
+                items=dict(
+                    type="object",
+                    additionalProperties=False,
+                    required=["tag", "quote"],
+                    properties=dict(tag=enum(*SIGNALS), quote=dict(type="string")),
+                ),
+            ),
         ),
         ["reply"],
     ),
@@ -290,13 +303,13 @@ class DeepSeek:
         self.transport = transport or self.post
         self.reserve = reserve
 
-    def post(self, payload):
+    def post(self, payload, timeout=8):
         req = urllib.request.Request(
             ENDPOINT,
             data=json.dumps(payload, ensure_ascii=False).encode(),
             headers={"Authorization": "Bearer " + self._key, "Content-Type": "application/json"},
         )
-        with https(req, timeout=16) as reply:
+        with https(req, timeout=timeout) as reply:
             return json.loads(reply.read(128_000))
 
     def request(self, prompt, body, stage, meta):
@@ -339,6 +352,9 @@ class DeepSeek:
             )
         else:
             params.update(response_format={"type": "json_object"})
+        remaining = 8 - sum(meta["durations_ms"]) / 1000
+        if remaining <= 0:
+            raise TimeoutError
         if self.reserve:
             self.reserve()
         if meta["issues"] and meta["issues"][-1]["stage"] == stage:
@@ -347,7 +363,13 @@ class DeepSeek:
         meta["calls"] += 1
         start = time.perf_counter()
         try:
-            result = self.transport(params)
+            result = (
+                self.post(params, timeout=remaining)
+                if self.transport == self.post
+                else self.transport(params)
+            )
+            if time.perf_counter() - start > remaining:
+                raise TimeoutError
             return result["choices"][0]["message"]
         finally:
             meta["durations_ms"].append(round((time.perf_counter() - start) * 1000, 2))
@@ -399,7 +421,7 @@ class DeepSeek:
             message = self.request(prompt, body, "route", meta)
         else:
             message = self.request(
-                INTERPRET + guide, dict(message=question, **context), "route", meta
+                INTERPRET + CUE_GUIDE + guide, dict(message=question, **context), "route", meta
             )
         calls = message.get("tool_calls") or []
         if local.get("listen_only") and not calls and message.get("content"):
@@ -412,6 +434,9 @@ class DeepSeek:
             args = json.loads(tool["arguments"])
         if self.schema == "list" and name == "plan_activity":
             flatten(args)
+        if name == "listen" and isinstance(args, dict):
+            cues = verified_cues(question, args.pop("cues", None))
+            meta["cue_count"] = len(cues)
         validate(name, args)
         # Permissions and releases always require the host's own evidence.
         if name == "plan_activity":
@@ -448,10 +473,25 @@ class DeepSeek:
             return dict(
                 action="review", explain=True, updates={}, aspect=args.get("aspect", "reason")
             )
+        if local.get("weak") and name == "listen":
+            local = dict(action="listen", updates={})
+            meta["read_only_correction"] = True
+            expected = "listen"
         if (must_listen or expected != "listen") and name != expected:
             meta["issues"].append(dict(stage="tools", reason="explicit_intent"))
             return None
         if name == "explain_plan":
+            return None
+        if (
+            expected == "listen"
+            and name != "listen"
+            and (
+                name != "plan_activity"
+                or not re.search(
+                    "想|希望|帮我|打算|找个|安排|有空|[点:]|空档|计划|来点|准备|能不能|换", question
+                )
+            )
+        ):
             return None
         u = reconcile(
             question,
@@ -464,24 +504,22 @@ class DeepSeek:
         if name == "ask_feedback":
             return local if expected == "ask_feedback" else None
         if name == "listen":
-            answer = redact(args["reply"])
-            if (
-                interrupt(answer)
-                or private_config(args["reply"])
-                or not answer.strip()
-                or expression.operational_claim(answer)
-                or expression.added_past_date(question, answer)
-                or expression.reversed_listener(answer)
-                or re.search(
-                    r"(?:已经?|帮你|替你|给你|我|这边).{0,10}(?:安排好|排好|订好|约好|已排|存好|记下|保存了|写入|调好|改好)|(?:去|不妨|可以|先|试试)(?:跑步|游泳|散步|运动|锻炼|健身)",
-                    re.sub(r"\s+", "", answer),
-                )
-                or re.search(
-                    r"\d{1,2}[:：]\d{2}|\d+\s*(?:点|分|小时|[%％])|天气|概率|预测|治疗|诊断|用药|[<>]|晴天|降雨|已.{0,8}(?:保存|完成|记录|写入|查询|预约|登记)",
-                    answer,
-                )
-            ):
+            answer = expression.conversational_answer(question, args["reply"])
+            if not answer:
                 raise RemoteError("unsupported_response")
+            if chat_context.unsupported_reference(question, answer, context.get("recent_chat", [])):
+                meta["issues"].append(dict(stage="validation", reason="unresolved_reference"))
+                return None
+            if re.search("别问|不要问|不用问|不追问", question) and re.search("[?？]", answer):
+                answer = "好，我先听，你慢慢说。"
+            if cues and answer.strip("！!。 ") in ("我在听", "我听着", "嗯", "理解"):
+                answer = {
+                    "unfocused": "读了好几遍还是很难集中，确实挺磨人的。",
+                    "upset": "这事听着就让人心里不好受。",
+                    "physically_tired": "听着身体已经很累了，先不用勉强自己。",
+                    "alone": "想留一点自己的空间也挺好。",
+                    "company": "想找个人一起待会儿，我懂。",
+                }[next(iter(cues))]
             return dict(local, action="listen", updates=u, response=answer)
         result = dict(action=name, updates=u, use=before)
         if name == "plan_activity" and lead:

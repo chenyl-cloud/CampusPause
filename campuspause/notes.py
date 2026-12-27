@@ -108,6 +108,17 @@ def extract_draft(text, day, *, allow_duration=False):
     requested = re.search(
         "记日记|填日记|记.{0,6}日记|补记|记一下|记录.{0,15}(?:身体|精力|睡眠|日记)", s
     )
+    s = ",".join(
+        part
+        for part in re.split("[,。;!?、]", s)
+        if not _OTHER.search(part)
+        and not re.search(
+            r"谁说|他让我|她让我|(?:室友|同学|朋友)的|[“‘「『]|如果|假如|要是|没说|没给|不觉得|不是|没有打|举例|刚才说的|假设|不确定|可能是|并非|[”’」』]",
+            part,
+        )
+    )
+    if "?" in s or "？" in text or "?" in text:
+        return None
     scores = {}
     for k, pattern in RATINGS.items():
         options = {
@@ -147,6 +158,8 @@ def duration_events(text):
     total = False
     for part in re.finditer(r"[^,;。!?、，]+", text):
         s = normalize_durations(part[0])
+        if re.search("上午|下午|晚上|另外|还有|又|后来", s):
+            total = False
         if (
             _FUTURE.search(s)
             or _OTHER.search(s)

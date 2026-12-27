@@ -18,6 +18,8 @@ from .notes import (
 from .runtime import day_value
 
 _STATE = (
+    "focus",
+    "skipped",
     "segments",
     "drafts",
     "draft_changes",
@@ -55,6 +57,10 @@ def _close_card(ctx, day):
 
 
 def close(ctx, day, *, discard):
+    if ctx.get("focus", {}).get("day") == day:
+        ctx.pop("focus", None)
+    if discard:
+        ctx.get("skipped", {}).pop(day, None)
     _close_card(ctx, day)
     if ctx.get("resume_note", {}).get("day") == day:
         ctx.pop("resume_note")
@@ -165,15 +171,7 @@ def _amounts(ctx, row, note, events=None):
     draft = ctx.get("drafts", {}).get(day, {})
     saved = next((r for r in ctx["diary"] if r["day"] == day), {})
     for key, n, total, span in events:
-        if (
-            total
-            or re.search(
-                r"(?:今天|昨天|今日|昨日)(?:运动|社交|锻炼|步行)(?:[0-9一二两三四五六七八九十半])",
-                note,
-            )
-            and key in draft
-            and not re.search("又|上午|下午|晚上|还有|另外|再", note)
-        ):
+        if total:
             row[key] = bucket(n)
             pending.pop(key, None)
             continue
@@ -183,7 +181,7 @@ def _amounts(ctx, row, note, events=None):
                 minutes=[],
                 spans=[],
                 unit="min",
-                ambiguous=key in saved or key in draft and "又" in note,
+                ambiguous=key in saved or key in draft,
             ),
         )
         item["minutes"].append(n)
@@ -208,7 +206,8 @@ def _amounts(ctx, row, note, events=None):
                     row[k] = bucket(n)
         elif len(keys) > 1:
             for k in keys:
-                pending[k]["ambiguous"] = True
+                if k in pending:
+                    pending[k]["ambiguous"] = True
                 draft.pop(k, None)
     if final:
         for k, item in list(pending.items()):
@@ -298,7 +297,7 @@ def conflict_prompt(ctx, day):
 def explicit_edit(note, k):
     # A correction belongs only to the field it qualifies.
     name = RATINGS.get(k) or DURATIONS[k]
-    # A dated, explicit activity total is a new measurement for that day.
+    # A confirmed total is a new measurement for that day.
     # A loose follow-up or a contradictory self-rating needs confirmation.
     if k in DURATIONS and re.search(
         rf"全天|没有步行和其他活动|(?:今天|昨天|今日|昨日)(?:没有|没)?(?:{name})", note
@@ -399,7 +398,11 @@ def prepare(ctx, turn, text, question, guard, trial):
 
     request, status, draft = question, "", None
     if not (guard or trial):
-        request, status, draft = command(ctx, question)
+        from .review import handle
+
+        request, status, draft = handle(ctx, turn, question) or command(ctx, question)
+    else:
+        ctx.pop("focus", None)
     refusals = opt_outs(trial_permissions(question) if trial else request) if request else {}
     if "skip_forecast" in refusals or trial:
         detach(ctx)
@@ -408,6 +411,11 @@ def prepare(ctx, turn, text, question, guard, trial):
         if guard:
             ctx["current"] = None
     if re.search("这项不打分", request) and re.search("步行|走去|交流|社交", request):
+        from .review import _hint
+
+        target = _hint(re.split("[，,。]", request.split("这项不打分")[0].rstrip("，,。"))[-1])
+        if target:
+            ctx.setdefault("skipped", {}).setdefault(_day(ctx, request), []).append(target)
         request = re.sub(r"[^，,。]*[，,]这项不打分", "", request)
     before = request
     request = without_diary_request(request) if request else ""
@@ -439,6 +447,19 @@ def prepare(ctx, turn, text, question, guard, trial):
         turn["question"] = "涉及个人日记（仅本机处理）"
     if parts and parts.diary:
         draft = collect(ctx, self_statement(parts.diary), parts.clauses)
+    if draft:
+        waiting = unresolved(ctx, draft["day"])
+        if len(waiting) == 1:
+            from .review import DialogueFocus
+
+            DialogueFocus("conflict", draft["day"], next(iter(waiting))).bind(ctx)
+        elif not waiting and not turn.get("review_prompt") and not (parts and parts.mixed):
+            from .review import DialogueFocus
+
+            segments = ctx.get("segments", {}).get(draft["day"], {})
+            ambiguous = [k for k, v in segments.items() if v["ambiguous"]]
+            if ambiguous:
+                DialogueFocus("review", draft["day"], ambiguous[0]).bind(ctx)
     if status:
         turn["question"] = "管理本机日记草稿"
     return request, status, draft, refusals, declined, local_rating, parts

@@ -27,6 +27,8 @@ def reason(p, context=None):
         if "first" in p["model_changes"]:
             return "日记预测这天精力可能偏低，先试试短版"
         return "考虑到这天的精力可能偏低，备选用了短版"
+    if p.get("usual"):
+        return "在时间和条件允许的选项里，参考了你在本机确认的偏好"
     if p["reason"] == "diary" and p["comparable"]:
         return "今天已经写过回顾，这次按你的记录来"
     if p["reason"] == "preference" and p["comparable"]:
@@ -202,7 +204,9 @@ def _natural(text, plan, context):
     result = MARKER.sub(lambda m: values[m[0]], text.strip())
     if not result.endswith(("。", "！", "？", "!", "?")):
         result += "。"
-    points_to_card=bool(re.search(r"另一种|另一个选项|备选|其他选择|另一项",MARKER.sub("",text)))
+    points_to_card = bool(
+        re.search(r"另一种|另一个选项|备选|其他选择|另一项", MARKER.sub("", text))
+    )
     if points_to_card and not b:
         raise ValueError("missing_alternative")
     # Make an actual choice, requested fallback, or model intervention visible.
@@ -210,7 +214,8 @@ def _natural(text, plan, context):
         result += values["{依据}"] + "。"
     if (
         b
-        and "{另一种}" not in tokens and not points_to_card
+        and "{另一种}" not in tokens
+        and not points_to_card
         and (
             context.get("alternative")
             or context.get("request_backup")
@@ -299,3 +304,44 @@ def verified(answer, nonce, plan, context=None):
     if not safe_prose(text) or not _bindings(text.strip(), bool(b)):
         raise ValueError("ungrounded_detail")
     return MARKER.sub(lambda m: values[m[0]], text.strip())
+
+
+def conversational_answer(question, answer):
+    """Drop unsupported stand-alone claims without rejecting a harmless example."""
+    from .guard import interrupt, private_config, redact
+
+    if interrupt(answer) or private_config(answer) or reversed_listener(answer):
+        return ""
+    output = []
+    for part in re.split(r"(?<=[。？！!?])", answer):
+        if not part.strip():
+            continue
+        example = re.search(
+            "例[如子]|比如|可以说|试着说|这样开口|开场白|这么说", part
+        ) or re.search("开场白|举例|举个例子", question)
+        joke = re.search("笑话|段子|冷场|脑筋急转弯", part + question)
+        check = _compact(part)
+        if example and not re.search(
+            "已经|查到|当前|预计|刚刚|你刚|你今天|你学了|你用了|你的", check
+        ):
+            check = re.sub(r"(?:\d+|[零一二两三四五六七八九十半]+)个?(?:分钟|小时|刻钟)", "", check)
+        if joke:
+            check = re.sub("天气(?:相关的?|有关的?|类的?|的)?(?:笑话|段子)", "", check)
+        if (
+            operational_claim(check)
+            or added_past_date(question, part)
+            or re.search(
+                r"天气|概率|预测|治疗|诊断|用药|[<>]|晴天|下雨|降雨|没雨|多云|气温|\d{1,2}[:：]\d{2}|\d+(?:点|分|小时|[%％])|"
+                r"(?:已经?|帮你|替你|给你|我|这边).{0,10}(?:安排好|排好|订好|约好|已排|存好|记下|保存了|写入|调好|改好|发信|发消息|通知了|联系了)",
+                check,
+            )
+        ):
+            continue
+        output.append(part)
+    reply = "".join(output).strip()
+    if not reply or (
+        reply != answer.strip()
+        and (len(reply) < 5 or re.search(r"^[好嗯对行是的呀啊吧，。！! ]+$", reply))
+    ):
+        return ""
+    return redact(reply)

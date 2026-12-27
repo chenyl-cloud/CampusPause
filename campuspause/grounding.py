@@ -190,3 +190,54 @@ def reconcile(question, local, args, meta, *, mentions=(), prior_avoid=()):
         meta["rejected"].append(key)
         meta["issues"].append(dict(stage="validation", reason=reason + key))
     return updates
+
+
+# These are ephemeral interpretations, never authorisation to change a plan.
+SIGNALS = {
+    "unfocused": r"走神|分心|读不进|看不进|没进去|注意力.{0,8}(?:散|断|集中不了)|思绪.{0,6}飞|飘去|集中不了|无法集中|脑子.{0,6}飘",
+    "physically_tired": r"腿.{0,6}(?:铅|沉|软|酸)|灌了铅|累|疲惫|没劲|没力气|筋疲力尽|体力不支|没电",
+    "upset": r"火|生气|不开心|烦|丧|闷|气死|委屈|焦虑|难过|挫败|失落|伤心|压抑|心情差|崩溃",
+    "alone": r"找个角落|谁也别|独处|一个人|自己待|不想见人|独自",
+    "company": r"作伴|有人陪|找人陪|结伴|一起|叫上|搭个伴",
+}
+
+
+def verified_cues(question, items):
+    """Check quote/label pairs in their full clause, including surrounding negation."""
+    if not isinstance(items, list) or len(items) > 5:
+        return {}
+    found = {}
+    for item in items:
+        if not isinstance(item, dict) or set(item) != {"tag", "quote"}:
+            continue
+        tag, q = item["tag"], item["quote"]
+        if not (
+            isinstance(tag, str)
+            and tag in SIGNALS
+            and isinstance(q, str)
+            and q.strip()
+            and question.count(q) == 1
+            and re.search(SIGNALS[tag], q)
+        ):
+            continue
+        prefix, _, suffix = question.partition(q)
+        before = re.split("[，,。；;！？!?]", prefix)[-1]
+        whole = before + q + re.split("[，,。；;！？!?]", suffix)[0]
+        sentence = re.split("[。；;！？!?]", prefix)[-1] + q
+        if re.search(r"要是|假如|如果|万一|假设|可能会|明天|[“‘「『]", sentence):
+            continue
+        if re.search(
+            r"室友|同学|队友|同伴|朋友|他|她|老师|别人|曾经|昨[晚天]|以前|之前|原来|过去|没说|并不|不是|不再|不想|没那么|不累|不走神|不觉得|没有|没觉得|不怎么|不太|不需要|难道|吗|[”’」』]",
+            whole,
+        ):
+            continue
+        if re.search("现在反而|不对|改口|其实不|已经好|缓过来|好多了|不想了", suffix):
+            continue
+        if tag in found:
+            found[tag] = None
+        else:
+            found[tag] = q
+    if "alone" in found and "company" in found:
+        found.pop("alone")
+        found.pop("company")
+    return {k: v for k, v in found.items() if v}

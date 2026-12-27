@@ -1,5 +1,7 @@
 """Discourse across turns. Questions about a plan never recreate it."""
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from datetime import timedelta
@@ -90,7 +92,17 @@ def local_listener(question, updates, continuing=False):
     # An explicit invitation to talk takes precedence over advice, even
     # when the person is quoting something they said in an argument.
     just_listen = re.search("先听|听我说|不想听|不用给|别给|别分析|让我说完", question)
+    if re.search("先别问|不要问|不用问|别追问", question):
+        return "好，我先听，你慢慢说。"
     if not just_listen:
+        if re.search("笑话|段子|逗我笑", question):
+            return "同学问我，为什么每次去图书馆都带把尺子？我说，想看看自己到底进步了多少。"
+        if re.search("开场白|写一句|写句|说开", question):
+            return "可以这样说：“刚才我有点急，怕没把自己的意思说清楚。咱们找个时间聊聊？”"
+        if re.search("两个办法|两个主意|两种办法", question):
+            return "一是先发一句“刚才有点急，咱们能再聊聊吗？”二是把最想解决的事写下来，见面时先听听对方怎么想。"
+        if re.search("上次.*谁|上面说谁|记得我.*谁", question):
+            return "我现在没法确定你说的是谁。给我一点提示就好。"
         if re.search(r"(?:怎么|怎样|如何).{0,8}道歉", question):
             return "可以先说：“对不起，我想把刚才的事说清楚，也想听听你当时的感受。”接着说你想道歉的具体那件事就好。"
         if re.search(r"(?:怎么|怎样|如何).{0,8}(?:开口|跟[他她]说|和[他她]说|沟通|和解)", question):
@@ -99,6 +111,8 @@ def local_listener(question, updates, continuing=False):
             r"(?:帮我|替我).{0,10}(?:改|润色|组织|斟酌).{0,10}(?:话|消息|措辞|语言)", question
         ):
             return "把想说的原话发来吧，哪一句最担心对方听了会误会？"
+    if re.search("看了.{0,4}遍|读不进|看不进|走神", question):
+        return "同一段来回读还是进不了脑子，确实磨人。你接着说。"
     if re.search("争执|分歧|争论|吵|闹了?矛盾", question):
         if re.search("作业|分工", question):
             return "还得一起做作业，偏偏这时候又吵了一架。你接着说，我听着。"
@@ -287,7 +301,7 @@ _EDIT = re.compile(
     r"(?:[帮给]我|请|我也想|我想|还是|再|直接)?(?:调到|改成|换成|改为|改到|调成|改一下|重排|安排一下|重新安排|换一下|帮我排)|(?:我想|我要|我也想|现在想|想去)(?:去|换|听|看|跑|读|练|自己|独处|找|约|一个人)|得走|得回|最晚|截止|到.{0,4}点"
 )
 _NARRATION = re.compile(
-    r"吐槽|提到|笑我|说我|总?让我|没答应|没同意|好委屈|发愁|崩溃|挫败|考砸|看不进去|读不进去|难过|先听|烦死|我只是说|不是要改|不用改|别改计划|没打算改|讲笑话|举个例子|打个比方|开场白|想聊电影|写代码老出错"
+    r"吐槽|提到|笑我|说我|总?让我|没答应|没同意|好委屈|发愁|崩溃|挫败|考砸|看不进去|读不进去|难过|先听|就想有人陪|烦死|我只是说|不是要改|不用改|别改计划|没打算改|讲笑话|举个例子|打个比方|开场白|想聊电影|写代码老出错"
 )
 _QUOTE = re.compile(r"""[“‘「『"'].*?[”’」』"']""")
 _REPORTED = re.compile(
@@ -306,6 +320,11 @@ def decision(text, facts, now, last, active):
         _EDIT.search(own)
         and not re.search("不想改|别改|不要改|不用改|没打算改|只是问问|并没答应", own)
     )
+    if not explicit and re.fullmatch(
+        r"(?:我(?:的)?)?(?:室友|舍友|队友|朋友|老师|同学|他|她)(?:们)?(?:今天|现在|最近|说|觉得|好|太|很|有点|挺|真|非常)*(?:累|困|烦|难过|生气|没劲|疲惫|焦虑|走神|没精神|读不进|看不进)[^,。!?;]*[。!?]?",
+        s,
+    ):
+        return dict(action="listen", updates={}, listen_only=True)
     story = _NARRATION.search(s) or (
         s != own and re.search("没答应|没同意|先听|只是|并不|没说|可没", s)
     )
@@ -320,6 +339,8 @@ def decision(text, facts, now, last, active):
             updates={k: v for k, v in observed["updates"].items() if k in ("feeling", "mood")},
             listen_only=True,
         )
+    if re.search("上次.*谁|上面说谁|你记得|问你个事|有没有印象|记得我.*谁", s):
+        return dict(action="listen", updates={}, listen_only=True)
     if active and re.search("宽裕|有富余|挤得下|松快|空出来|来得及吗", s) and not explicit:
         return dict(action="review", explain=True, updates={}, weak=True)
     route = understand(text, facts, now, pending=last)

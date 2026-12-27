@@ -115,7 +115,6 @@ class Privacy1(Flow):
         self.send("时间改成16点到16点50分")
         self.assertEqual(self.requests[0], {"message": "时间改成16点到16点50分"})
 
-    @unittest.skip("待 V6.2 主线")
     def test_C18(self):
         self.send(
             "边聊边记今天吧",
@@ -259,7 +258,6 @@ class Actions2(Flow):
                     self.assertEqual(t["plan"]["start"], "16:00")
 
 
-@unittest.skip("待 V6.2 主线")
 class Language4(Flow):
     def test_C07(self):
         self.online()
@@ -313,6 +311,13 @@ class Language4(Flow):
         self.assertEqual(self.c["current"], p["id"])
         self.assertNotEqual(self.c["facts"].get("feeling"), "tired")
 
+    def test_C23_other_person(self):
+        p = self.seed()
+        for msg in ("室友好累", "队友说他很累", "同学没劲"):
+            self.send(msg)
+            self.assertNotIn("feeling", self.c["facts"], msg)
+            self.assertEqual(p["id"], self.c["current"], msg)
+
     def test_C24(self):
         self.online()
         self.answer = intent("plan_activity", use=[], activity="read")
@@ -323,7 +328,6 @@ class Language4(Flow):
         self.assertIn(p["plan"]["backup"]["return_at"], self.send("比较一下主选和备选")["reply"])
 
 
-@unittest.skip("待 V6.2 主线")
 class Review5(Flow):
     def test_C08(self):
         self.online()
@@ -343,6 +347,13 @@ class Review5(Flow):
         self.assertEqual(self.row(), dict(day=DAY, q4=2, q3=3))
         self.assertEqual(self.c["drafts"]["2026-12-23"]["q4"], 4)
 
+    def test_start_with_next_day_request(self):
+        self.c["settings"]["mode"] = "auto"
+        t = self.send("边聊边记今天，体力3分。明天16点到17点想读书")
+        self.assertEqual(self.row(), dict(day=DAY, q4=3))
+        self.assertEqual(t["plan"]["day"], "2026-12-25")
+        self.assertIn("tentative", self.c)
+
     def test_C11(self):
         self.send("今天专注4分，体力3分。", "专注2分。")
         self.assertEqual(self.row()["q3"], 4)
@@ -350,7 +361,6 @@ class Review5(Flow):
         self.assertEqual(self.row(), dict(day=DAY, q4=3, q3=2))
 
 
-@unittest.skip("待 V6.2 主线")
 class Memory6(Flow):
     def test_C25(self):
         self.c["settings"]["online"] = True
@@ -415,7 +425,6 @@ class Persistence(Flow):
     def chat(self, text):
         return self.do("chat", text=text)["turns"][-1]
 
-    @unittest.skip("待 V6.2 主线")
     def test_C29_stage7(self):
         self.do("preference", action="enable")
         self.chat("以后通常想自己待着。")
@@ -430,7 +439,94 @@ class Persistence(Flow):
         self.restart()
         self.assertFalse(self.state["preferences"])
 
-    @unittest.skip("待 V6.2 主线")
+    def confirm_pref(self, field="length", value="short"):
+        self.do("preference", action="enable")
+        self.do("preference", action="choose", field=field, value=value)
+        self.do("preference", action="confirm", confirmed=True)
+
+    def test_only_explicit_and_separate_from_diary(self):
+        self.do("settings", values=dict(online=True, chat_memory=True))
+        self.chat("以后通常想自己待着")
+        self.assertFalse(self.state.get("preference_pending") or self.requests)
+        self.do("preference", action="enable")
+        self.chat("以后通常想自己待着")
+        self.assertFalse(self.state["preferences"] or self.requests)
+        self.restart()
+        self.assertFalse(self.state["preferences"] or self.state.get("preference_pending"))
+        self.confirm_pref("company", "solo")
+        self.do("remember", enabled=True)
+        self.do("entry", row=dict(day=DAY, q4=5))
+        self.do("remember", enabled=False)
+        self.restart()
+        self.assertFalse(self.state["diary"])
+        self.assertIn("company", self.state["preferences"])
+        self.assertNotIn(OWNER.encode(), self.service.records.path.read_bytes())
+        self.assertNotIn("自己待着".encode(), self.service.records.path.read_bytes())
+        self.do("erase", confirmed=True)
+        self.restart()
+        self.assertFalse(self.state["preferences"] or self.state["preferences_enabled"])
+
+    def test_preference_ranking_expiry_and_current_override(self):
+        text = "16点到17点有空，帮我安排一下"
+        first = self.chat(text)["plan"]["first"]["kind"]
+        self.confirm_pref("company", "solo")
+        with patch(
+            "campuspause.service.local_now", return_value=datetime(2026, 12, 25, 10, tzinfo=ZONE)
+        ):
+            self.state = self.service.read(OWNER, "personal")
+            t = self.chat(text)
+            self.assertNotEqual(t["plan"]["first"]["kind"], first)
+            self.assertTrue(t["preference_used"])
+            self.assertNotIn("company", self.state["facts"])
+            self.assertEqual(self.chat("今天想找人作伴。")["plan"]["first"]["kind"], "chat")
+            self.assertEqual(self.state["preferences"]["company"]["value"], "solo")
+        self.state = self.service.read(OWNER, "personal")
+        self.confirm_pref()
+        self.do("new")
+        self.do("preference", action="pause")
+        self.assertEqual(self.chat(READ)["plan"]["first"]["kind"], "read")
+        t = self.chat(READ)
+        self.assertEqual(t["plan"]["first"]["kind"], "short_read")
+        self.assertNotIn("preference", self.state["facts"])
+        self.assertNotIn("_usual", str(t["trace"]))
+        self.assertFalse(t["plan"]["changed_by_model"])
+        self.assertEqual(self.chat("我想选常规版")["plan"]["first"]["kind"], "read")
+        with patch(
+            "campuspause.service.local_now", return_value=datetime(2027, 1, 25, 10, tzinfo=ZONE)
+        ):
+            self.assertFalse(self.service.read(OWNER, "personal")["preferences"])
+        self.restart()
+        self.assertFalse(self.state["preferences"])
+
+    def test_pref_erase_before_return_and_private_history(self):
+        self.confirm_pref()
+        self.do("settings", values=dict(online=True, chat_memory=True))
+        self.answer = intent("plan_activity", activity="read", use=[])
+        self.assertEqual(self.chat(READ)["plan"]["first"]["kind"], "short_read")
+        self.assertEqual(len(self.requests), 1)
+        self.assertEqual(set(self.requests[0]), {"message"})
+        self.assertFalse(self.service.read(OWNER, "demo").get("preferences"))
+        self.answer = intent("listen", reply="你慢慢说。")
+        self.chat(ARGUMENT)
+        self.chat("怎么跟他开口？")
+        self.assertIn(ARGUMENT, str(self.requests[-1]))
+        self.do("new")
+        self.do("settings", values=dict(chat_memory=True))
+        self.chat("上次我和谁吵架了？")
+        self.assertNotIn(ARGUMENT, str(self.requests[-1]) + str(self.state))
+
+        def delayed(payload):
+            self.requests.append(json.loads(payload["messages"][-1]["content"]))
+            self.do("preference", action="delete", field="length")
+            return self.answer
+
+        self.bot.provider.transport = delayed
+        with self.assertRaises(Conflict):
+            self.chat("我想聊聊电影")
+        self.assertNotIn("short", str(self.requests))
+        self.restart()
+        self.assertFalse(self.state["preferences"])
+
     def test_C30_stage6(self):
         self.do("settings", values=dict(online=True, chat_memory=True))
         self.chat(ARGUMENT)
@@ -506,7 +602,65 @@ class Persistence(Flow):
             self.do("feedback", **args)
         self.assertEqual(len(self.state["feedback"]), 1)
 
-    @unittest.skip("待 V6.2 主线")
+    def test_page_cancellation_and_deduplication(self):
+        self.do("settings", values=dict(online=True))
+        original = self.state["revision"]
+        first = dict(space="personal", revision=original, page_id="tab-a", request_id="one")
+
+        def wait(payload):
+            self.requests.append(payload)
+            self.service.change(OWNER, dict(first, op="cancel_request"))
+            raise TimeoutError
+
+        self.bot.provider.transport = wait
+        with self.assertRaises(Conflict):
+            self.service.change(OWNER, dict(first, op="chat", text="嗨，聊会儿"))
+        self.assertEqual(len(self.requests), 1)
+        self.assertFalse(self.service.read(OWNER, "personal")["turns"])
+        self.bot.provider.transport = self.model
+        self.service.change(OWNER, dict(first, page_id="tab-b", op="chat", text="你好"))
+        self.assertEqual(len(self.requests), 2)
+        self.assertEqual(len(self.service.read(OWNER, "personal")["turns"]), 1)
+        self.state = self.service.read(OWNER, "personal")
+        self.do("chat", text="今天走路40分钟", request_id="episode")
+        with self.assertRaises(Conflict):
+            self.do("chat", text="今天走路40分钟", request_id="episode")
+        self.assertEqual(self.state["segments"][DAY]["q6_7"]["minutes"], [40])
+
+    def test_forget_and_focus(self):
+        self.do("settings", values=dict(online=True, chat_memory=True))
+        self.chat(ARGUMENT)
+        self.assertEqual(self.state["recent_count"], 1)
+        self.do("clear_chat_memory")
+        self.assertTrue(self.state["settings"]["chat_memory"])
+        self.answer = intent("listen", reply="上次和你吵架的是室友。")
+        t = self.chat("上次我和谁吵架了？")
+        self.assertNotIn("室友", t["reply"])
+        self.assertNotIn("recent_chat", self.requests[-1])
+        self.do("settings", values=dict(online=False))
+        self.chat("现在我很累，先听我说")
+        self.chat("换个话题吧，讲个笑话")
+        self.assertNotEqual(self.state["facts"].get("feeling"), "tired")
+
+    def test_service_memory_distance_and_midnight(self):
+        for tomorrow in ("今天", "明天"):
+            self.do("new")
+            plan = self.chat(tomorrow + READ)["plan"]
+            for i in range(61):
+                self.chat("你好")
+            self.assertLessEqual(len(self.state["turns"]), 60)
+            self.assertIn(str(plan["first"]["spare"]), self.chat("刚才那段阅读还剩多久？")["reply"])
+            self.assertEqual(self.state["current"], plan["id"])
+            self.chat("边聊边记今天")
+            with patch(
+                "campuspause.service.local_now",
+                return_value=datetime(2026, 12, 25, 10, tzinfo=ZONE),
+            ):
+                nxt = self.service.read(OWNER, "personal")
+                self.assertFalse(nxt.get("focus") or nxt.get("drafts") or nxt["current"])
+                self.assertEqual("resume" in nxt, tomorrow == "明天")
+            self.state = self.service.read(OWNER, "personal")
+
     def test_C36_stage6(self):
         self.do("settings", values=dict(online=True))
 
@@ -540,3 +694,106 @@ ROUTES = (
     ("原来那个安排还有多少余量？", "review"),
     ("还是读书，改成短版就好。", "edit"),
 )
+CUE_CASES = [
+    ("翻来覆去看同一段，脑子老是飘去别处。", ["unfocused"]),
+    ("眼睛盯着书，思绪已经飞远了。", ["unfocused"]),
+    ("心里憋着一团火，可脑子倒挺清楚。", ["upset"]),
+    ("就想找个角落，谁也别来喊我。", ["alone"]),
+    ("拉个人作伴就好了。", ["company"]),
+    ("脑子挺清楚，腿跟灌了铅似的。", ["physically_tired"]),
+    ("越读越走神，腿也像灌了铅。", ["unfocused", "physically_tired"]),
+    ("他说自己老走神，我倒觉得看得进去。", []),
+    ("要是答应他，我就不能一个人待着了。", []),
+    ("我之前说想一个人，现在反而想有人陪。", ["company"]),
+    ("我没说自己累，只是同伴说他没劲。", []),
+    ("换个轻松话题吧，你会讲冷笑话吗？", []),
+]
+
+
+class Questionnaire(Flow):
+    def test_development_cues(self):
+        from campuspause.grounding import SIGNALS, verified_cues
+        import re
+
+        for text, expected in CUE_CASES:
+            with self.subTest(text=text):
+                proposed = [
+                    dict(tag=tag, quote=m[0])
+                    for tag, pattern in SIGNALS.items()
+                    if (m := re.search(pattern, text))
+                ]
+                self.assertEqual(set(verified_cues(text, proposed)), set(expected))
+        wrong = [dict(tag="physically_tired", quote="走神"), dict(tag="unfocused", quote="没力气")]
+        self.assertEqual(verified_cues("我走神，没力气", wrong), {})
+        self.online()
+        self.answer = intent("listen", reply="哪种说法你觉得更自在？", cues=wrong)
+        t = self.send("我走神，没力气。先听我说。")
+        self.assertEqual(t["remote"]["calls"], 1)
+        self.assertEqual(t["remote"]["cue_count"], 0)
+        self.assertIn("自在", t["reply"])
+
+    def test_explicit_fields(self):
+        from datetime import timedelta
+
+        for i in range(10):
+            self.c = workspace("personal", day=DAY)
+            day = "昨天" if i % 2 else "今天"
+            d = str(datetime.fromisoformat(DAY).date() - timedelta(days=i % 2))
+            nums = [(i + k) % 5 + 1 for k in range(4)]
+            self.send(
+                "边聊边记" + day + "吧",
+                f"{nums[0]}，专注{nums[1]}分，睡眠质量{nums[2]}分，情绪精力{nums[3]}分。",
+            )
+            self.assertEqual(
+                self.c["drafts"][d], dict(day=d, q4=nums[0], q3=nums[1], q2=nums[2], q5=nums[3])
+            )
+            self.assertFalse(self.c["diary"])
+
+    def test_bounds_and_unverified_statements(self):
+        from campuspause.notes import bucket
+
+        for n, value in [
+            (-1, None),
+            (0, 1),
+            (1, 2),
+            (59, 2),
+            (60, 3),
+            (119, 3),
+            (120, 4),
+            (239, 4),
+            (240, 5),
+            (480, 5),
+            (481, 6),
+            (1440, 6),
+            (1441, None),
+        ]:
+            self.assertEqual(bucket(n), value)
+        for answer in (
+            "0",
+            "6",
+            "2.5分",
+            "四小时",
+            "两道题",
+            "室友体力4分",
+            "假如我体力3分",
+            "3分？",
+            "体力2.5分",
+            "好像没充电",
+        ):
+            self.c = workspace("personal", day=DAY)
+            self.send("边聊边记今天", answer)
+            self.assertNotIn("q4", self.row(), answer)
+
+    def test_skip_and_resume(self):
+        self.send("边聊边记今天", "这是什么意思？", "较高", "跳过", "专注2分，先不问了，讲个笑话。")
+        self.assertIn("尺子", self.c["turns"][-1]["reply"])
+        self.assertFalse(self.c.get("focus", {}).get("field"))
+        self.send("继续今天的回顾")
+        self.assertEqual(self.c["focus"]["field"], "q5")
+        self.assertEqual(self.row(), dict(day=DAY, q4=4, q3=2))
+
+    def test_episode_and_total(self):
+        self.send("边聊边记今天", "全天交流1小时，更正，是40分钟")
+        self.assertEqual(self.row()["q6_6"], 2)
+        self.send("下午又聊了30分钟", "跳过")
+        self.assertNotIn("q6_6", self.row())

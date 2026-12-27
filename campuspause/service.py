@@ -4,8 +4,9 @@ from copy import deepcopy
 from datetime import timedelta
 from threading import RLock
 from time import monotonic
+import re
 
-from . import chat_context, drafts, itinerary
+from . import chat_context, drafts, itinerary, preferences
 from .conversation import PlanEvidence
 from .agent import FEEDBACK, Assistant, code, workspace
 from .clock import clock, local_now, minutes
@@ -155,6 +156,38 @@ class Service:
         self.records = Records(root)
         self.cache = {}
         self.lock = RLock()
+        # Empty after a restart, as are the random session revisions. No messages here.
+        self.requests = {}
+
+    def _request(self, owner, space, body):
+        """Bind retries and cancellations to one browser page and one exact operation."""
+        page = body.get("page_id", "")
+        nonce = body.get("request_id")
+        cancel = body["op"] == "cancel_request"
+        if nonce is None and not page and not cancel:
+            return None
+        if (
+            not isinstance(page, str)
+            or not re.fullmatch(r"[\w-]{0,80}", page)
+            or not isinstance(nonce, str)
+            or not re.fullmatch(r"[\w-]{1,80}", nonce)
+            or cancel
+            and not page
+        ):
+            raise ValueError("请重新打开页面后操作。")
+        now = monotonic()
+        self.requests = {k: v for k, v in self.requests.items() if v[0] > now}
+        key = owner, space, page, nonce
+        known = self.requests.get(key)
+        if known and (not cancel or known[1] != body["revision"]):
+            raise Conflict("这条操作已经提交，请核对最新记录。")
+        if len(self.requests) >= 4096 and not known:
+            raise Conflict("本机请求较多，请稍后再试。")
+        self.requests[key] = (now + 120, body["revision"], cancel)
+        return key
+
+    def _cancelled(self, key):
+        return key is not None and (key not in self.requests or self.requests[key][2])
 
     def example(self, name):
         if not isinstance(name, str) or name not in EXAMPLES:
@@ -183,6 +216,8 @@ class Service:
                 ctx = self.example("pool")
             else:
                 ctx = workspace("personal")
+                items = self.records.preferences(owner, local_now())
+                ctx.update(preferences=items, preferences_enabled=bool(items))
                 saved = self.records.read(owner)
                 ctx["remember"] = bool(saved)
                 if saved:
@@ -195,6 +230,12 @@ class Service:
         else:
             ctx = self.cache[ident][1]
         now = local_now() if space == "personal" else None
+        if now and any(
+            not preferences.valid(item, now) for item in ctx.get("preferences", {}).values()
+        ):
+            items = self.records.preferences(owner, now)
+            preferences.remove(ctx)
+            ctx.update(preferences=items, preferences_enabled=bool(items), revision=code("R"))
         if now and ctx["day"] != str(now.date()):
             today = str(now.date())
             previous = next(
@@ -212,6 +253,13 @@ class Service:
                 "resume",
                 "resume_expired",
                 "refreshing",
+                "_observations",
+                "_consumed_state",
+                "_private_order",
+                "preference_pause",
+                "preference_pending",
+                "_depends_from",
+                "needs_review",
             ):
                 ctx.pop(key, None)
             if previous and previous.get("first") and previous["day"] == today:
@@ -237,7 +285,25 @@ class Service:
     def _view(self, ctx, space):
         day = day_value(ctx["day"])
         out = deepcopy(ctx)
-        out.pop("_chat_ids", None)
+        if not out.get("focus") and out["turns"]:
+            last = out["turns"][-1]
+            task = {
+                "listen": "listen",
+                "confirm": "feedback",
+                "plan": "plan",
+                "review": "plan",
+            }.get(last["kind"])
+            if task:
+                out["focus"] = dict(task=task, question=last["id"], plan=out["current"])
+        out["recent_count"] = len(set(out.pop("_chat_ids", ())) & {t["id"] for t in out["turns"]})
+        if space == "personal":
+            out["preference_max_age"] = max(
+                (
+                    max(0, item["expires"] - int(local_now().timestamp()))
+                    for item in ctx.get("preferences", {}).values()
+                ),
+                default=0,
+            )
         out.update(
             space=space,
             yesterday=str(day - timedelta(days=1)),
@@ -259,8 +325,14 @@ class Service:
         space = body.get("space")
         with self.lock:
             old = self._load(owner, space)
-            if body.get("revision") != old["revision"]:
+            if not isinstance(body.get("revision"), str):
+                raise Conflict("请刷新后重新操作。")
+            if body["op"] == "cancel_request":
+                key = self._request(owner, space, body)
+                return dict(cancelled=True)
+            if body["revision"] != old["revision"]:
                 raise Conflict("另一窗口已更改记录，已为你刷新。请核对后再试。")
+            request_key = self._request(owner, space, body)
             ctx = deepcopy(old)
         op = body["op"]
         refresh = None
@@ -270,10 +342,16 @@ class Service:
         # changes the revision. Stop stale calls before *each* outbound attempt.
         def still_authorized():
             with self.lock:
-                return self._load(owner, space)["revision"] == authorized_revision
+                return (
+                    not self._cancelled(request_key)
+                    and self._load(owner, space)["revision"] == authorized_revision
+                )
 
-        authorized_revision = old["revision"]
-        if op == "chat":
+        authorized_revision = body["revision"]
+        if op == "preference" and space == "personal":
+            preferences.action(ctx, body, local_now())
+            ctx.pop("focus", None)
+        elif op == "chat":
             self.bot.send(ctx, body.get("text"), still_authorized=still_authorized)
         elif op == "resume" and body.get("confirmed") is True and ctx.get("resume"):
             old_slot = ctx.pop("resume")
@@ -318,10 +396,12 @@ class Service:
                 followup_feeling=body.get("followup_feeling"),
                 still_authorized=still_authorized,
             )
+        elif op == "clear_chat_memory":
+            ctx.pop("_chat_ids", None)
         elif op == "new":
             drafts.reset(ctx)
             chat_context.clear(ctx)
-            ctx.pop("needs_review",None)
+            ctx.pop("needs_review", None)
             ctx.update(facts={}, turns=[], current=None)
             for key in ("superseded", "period_window", "resume", "resume_expired", "observed_at"):
                 ctx.pop(key, None)
@@ -346,17 +426,19 @@ class Service:
                 raise ValueError("这一天的对话草稿已暂停，请先继续核对或放弃草稿")
             dates = {r["day"]: r for r in ctx["diary"]}
             if op == "entry":
-                version=ctx.get("draft_versions",{}).get(d)
-                if body.get("draft_version",version)!=version:
+                version = ctx.get("draft_versions", {}).get(d)
+                if body.get("draft_version", version) != version:
                     raise Conflict("草稿已更新，请核对后再保存。")
-                merged={**dates.get(d,{}),**row}
-                clear=body.get("clear",[])
-                if not isinstance(clear,list) or any(k not in ("q2","q3","q5","q6_6","q6_7") or k in row for k in clear):
+                merged = {**dates.get(d, {}), **row}
+                clear = body.get("clear", [])
+                if not isinstance(clear, list) or any(
+                    k not in ("q2", "q3", "q5", "q6_6", "q6_7") or k in row for k in clear
+                ):
                     raise ValueError("只能明确清除未重新填写的选填项")
                 for k in clear:
-                    merged.pop(k,None)
-                changed=merged!=dates.get(d)
-                dates[d]=merged
+                    merged.pop(k, None)
+                changed = merged != dates.get(d)
+                dates[d] = merged
                 if changed:
                     ctx["entered"][d] = ctx["day"]
             elif d in dates:
@@ -374,9 +456,9 @@ class Service:
                     past.pop("draft", None)
                     past["reply"] = "草稿已关闭。可在日记页核对当前记录。"
             drafts.close(ctx, d, discard=True)
-            if op=="delete_entry" or changed or refresh:
+            if op == "delete_entry" or changed or refresh:
                 _expire_queries(ctx, "energy")
-                PlanEvidence.expire(ctx,d)
+                PlanEvidence.expire(ctx, d)
             ctx.update(diary=rows)
         elif op == "example" and space == "demo":
             ctx = self.example(body.get("name"))
@@ -384,12 +466,31 @@ class Service:
             ctx["remember"] = body["enabled"]
         elif op == "erase" and space == "personal" and body.get("confirmed") is True:
             ctx = workspace("personal")
-            ctx["remember"] = False
+            ctx.update(remember=False, preferences={}, preferences_enabled=False)
         else:
             raise ValueError("操作无效或尚未确认")
         if ctx["current"]:
             ctx.pop("resume", None)
             ctx.pop("resume_expired", None)
+        if op in (
+            "arrange",
+            "apply_preview",
+            "feedback",
+            "resume",
+            "example",
+            "entry",
+            "delete_entry",
+        ):
+            ctx.pop("focus", None)
+        if op in ("new", "erase", "example"):
+            for transient in (
+                "_observations",
+                "_consumed_state",
+                "_private_order",
+                "preference_pause",
+                "preference_pending",
+            ):
+                ctx.pop(transient, None)
         history = ctx["turns"]
         ctx["turns"] = history[-60:]
         # Pin the active plan until it is replaced, even in a long thread of
@@ -408,12 +509,16 @@ class Service:
             ctx["current"] = None
         ctx["revision"] = code("R")
         with self.lock:
-            if self._load(owner, space)["revision"] != body["revision"]:
+            if not still_authorized():
                 raise Conflict("处理期间记录已更新。请核对后再试。")
             if space == "personal":
+                if op == "erase" or ctx.get("preferences", {}) != old.get("preferences", {}):
+                    self.records.save_preferences(
+                        owner, ctx["preferences"], local_now(), erase=op == "erase"
+                    )
                 if ctx["remember"] and op in ("entry", "delete_entry", "remember", "feedback"):
                     self.records.save(owner, ctx)
-                elif not ctx["remember"] and (old["remember"] or op == "erase"):
+                elif not ctx["remember"] and old["remember"] and op != "erase":
                     self.records.remove(owner)
             # Publish the diary and consume its version before calling any tool.
             self.cache[(owner, space)] = (monotonic(), ctx)
@@ -457,6 +562,10 @@ class Service:
             if current["revision"] != saved_revision or current.get("refreshing") != snapshot.get(
                 "refreshing"
             ):
+                return self._view(current, space)
+            if self._cancelled(request_key):
+                current.pop("refreshing", None)
+                current["needs_review"] = True
                 return self._view(current, space)
             snapshot.pop("refreshing", None)
             snapshot.update(revision=code("R"), turns=snapshot["turns"][-60:])

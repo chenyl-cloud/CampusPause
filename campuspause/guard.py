@@ -177,9 +177,12 @@ def personal_prose(text):
 def private_context(message, original):
     """Final check on the actual outgoing text, including early conversational routes."""
     from .journey_text import has_legs
+    from .preferences import managed
 
     return bool(
-        "〔已隐藏〕" in redact(original)
+        managed(original)
+        or managed(message)
+        or "〔已隐藏〕" in redact(original)
         or _IDENTITY.search(normalize(original))
         or contains_address(original)
         or personal_prose(original)

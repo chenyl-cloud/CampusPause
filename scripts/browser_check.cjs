@@ -1089,6 +1089,45 @@ async function checkSession(browser,base,width) {
   console.log('V6.1 at '+width+': draft, clarification, confirmed refresh, feedback and discard passed.');
 }
 
+async function checkReview62(browser, base, width) {
+  const p = await make(browser, base, width, width < 600 ? 795 : 910);
+  const step = async (id, arg) => {
+    await press(p, id, arg);
+    await wait(p);
+  };
+  await step('space', 'personal');
+  await step('say', '边聊边记今天吧。');
+  await step('say', '4');
+  await step('say', '跳过');
+  await input(p, '2，情绪精力3分。');
+  await step('say', '先停一下');
+  await input(p, '给我讲个笑话');
+  assert.match(await p.locator('.dialogue').last().innerText(), /尺子/);
+  await input(p, '继续今天的回顾');
+  await verifyRoom(p, 'guided review '+width);
+  await step('editDraft');
+  assert.equal(await key(p,'q4').nth(3).isChecked(),true);
+  for (const [key,value] of [['q2',''], ['q3','2'], ['q5','3']])
+    assert.equal(await p.locator('#sheet [name='+key+']').inputValue(), value);
+  await confirm(p,'diary');
+  await wait(p);
+  await step('settings');
+  await step('preference','enable');
+  await verifyRoom(p,'personal settings '+width);
+  await step('close');
+  await input(p,'以后通常想自己待着。');
+  await step('preference','confirm');
+  await step('settings');
+  await p.locator('#preferences [data-arg=delete-company]').waitFor();
+  await verifyRoom(p,'preference confirmation '+width);
+  assert.ok((await p.context().cookies()).some(c=>c.expires>0));
+  await step('preference','delete-company');
+  assert.ok((await p.context().cookies()).every(c=>c.expires===-1));
+  await step('close');
+  await p.close();
+  console.log('V6.2 review, return to draft, save, preferences and deletion passed at '+width);
+}
+
 (async () => {
   let browser;
   try {
@@ -1098,6 +1137,11 @@ async function checkSession(browser,base,width) {
       headless: true,
       ...(process.env.CP_CHROME ? { channel: 'chrome' } : {}),
     });
+    if (process.argv.includes('--v62-only') || !process.argv.slice(2).some(x=>x.endsWith('-only'))) {
+      for (const width of [1440,390,320]) await checkReview62(browser,base,width);
+      assert.deepEqual(errors, []);
+      if (process.argv.includes('--v62-only')) return;
+    }
     if(!process.argv.some(x=>['--trip-only','--preview-only','--agenda-only'].includes(x))) {
       for (const width of [1440, 390, 320]) {
         await onboarding(browser, base, width);

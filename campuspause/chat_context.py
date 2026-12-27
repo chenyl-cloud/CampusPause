@@ -114,3 +114,36 @@ def recent(ctx, question):
     if not enabled(ctx) or not ctx.get("_chat_ids") or not allowed(question):
         return []
     return [pair for t in ctx["turns"] if t["id"] in ctx["_chat_ids"] and (pair := _pair(t))][-2:]
+
+
+def consume_state(ctx):
+    """Allow a stated feeling in a conversation to influence one local ordering."""
+    for key in ctx.pop("_observations", {}):
+        ctx["facts"].pop(key, None)
+
+
+def track(ctx, turn):
+    """Keep task references local. Never turn ineligible messages into topic summaries."""
+    # Plan, listening and feedback references live in the last turn itself.
+    if turn["kind"] in ("blocked", "safety", "cancel", "weather", "diary", "energy") or re.search(
+        r"换个话题|聊点别的|聊电影|讲.{0,3}笑话|换个问题|换个事|先不说这个", turn["question"]
+    ):
+        consume_state(ctx)
+
+
+def unsupported_reference(question, answer, recent):
+    """A pronoun alone cannot disambiguate two different people or recover erased context."""
+    if not re.search(r"开口|跟[他她]|和[他她]|上次.*谁|说谁|记得.*谁|还记得|上回.*谁", question):
+        return False
+    people = r"室友|同学|队友|朋友|老师|舍友|同桌|学长|学姐|同事"
+    known = set(re.findall(people, question))
+    prior = {person for pair in recent for person in re.findall(people, pair["user"])}
+    reported = set(re.findall(people, answer))
+    if not known and len(prior) > 1 and reported:
+        return True
+    if not prior and not known and re.search("上次|说谁|还记得|上回|记得我", question):
+        return not re.search(
+            r"不确定|不清楚|记不|不知道|不记得|没有.{0,8}(?:信息|上下文|提到|印象)|没法确定|不能确定|没看到",
+            answer,
+        ) or bool(reported)
+    return bool(reported - known - prior) and not known

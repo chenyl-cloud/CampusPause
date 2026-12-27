@@ -15,6 +15,27 @@ let ctx = null,
   draft = '',
   timer;
 const library = {};
+const token = () => crypto.getRandomValues(new Uint32Array(4)).join('-');
+const pageId = token();
+let generation = 0, inFlight = null, retry = null;
+const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('campuspause-state') : null;
+let refreshSpace = null;
+async function syncSpace() {
+  if (!ctx || busy || refreshSpace !== ctx.space) return;
+  refreshSpace = null;
+  const old = ctx;
+  const updated = await load(old.space);
+  if (ctx !== old || busy || updated.revision === old.revision) return;
+  close();
+  ctx = updated;
+  suite = traceId = diaryDay = draft = '';
+  await draw();
+}
+if (tabs) tabs.onmessage = ({ data }) => {
+  refreshSpace = data.space;
+  if (data.reset && ctx?.space === data.space) draft = '';
+  syncSpace().catch(() => {});
+};
 let suite = '',
   record = 0,
   ordinal = 0;
@@ -124,9 +145,24 @@ async function go(target) {
   else location.hash = target;
 }
 async function command(op, args = {}) {
-  const updated = await request('/api/change', { op, revision: ctx.revision, space: ctx.space, ...args });
-  ctx = updated;
-  return ctx;
+  const key = JSON.stringify([op, ctx.revision, ctx.space, args]);
+  const id = retry?.key === key ? retry.id : token();
+  const operation = { revision: ctx.revision, space: ctx.space, page_id: pageId, request_id: id };
+  inFlight = operation;
+  try {
+    const updated = await request('/api/change', { op, ...operation, ...args });
+    if (operation !== inFlight || ctx.space !== operation.space || updated.space !== ctx.space)
+      throw Object.assign(new Error(), { cancelled: true });
+    ctx = updated;
+    retry = null;
+    tabs?.postMessage({space: ctx.space, reset: ['new','erase'].includes(op)});
+    return ctx;
+  } catch (e) {
+    if (operation === inFlight && !e.status && !e.cancelled) retry = {key, id};
+    throw e;
+  } finally {
+    if (inFlight === operation) inFlight = null;
+  }
 }
 async function update(op, args, notice, after) {
   await command(op, args);
@@ -141,9 +177,11 @@ async function update(op, args, notice, after) {
 
 async function task(fn) {
   if (busy) return;
+  const epoch = ++generation;
   busy = true;
   document.body.setAttribute('aria-busy', 'true');
   const delay = setTimeout(() => {
+    if (epoch !== generation) return;
     if ($('#messages') && !dialog.open) {
       $('#messages').insertAdjacentHTML(
         'beforeend',
@@ -156,9 +194,12 @@ async function task(fn) {
   try {
     await fn();
   } catch (e) {
+    if (epoch !== generation || e.cancelled) return;
     if (e.status === 409) {
       close();
       ctx = await load(ctx.space);
+      draft = diaryDay = traceId = '';
+      retry = null;
       await draw();
     }
     const msg = e.status ? e.message : '连接中断，请检查本机服务并刷新页面。';
@@ -170,11 +211,13 @@ async function task(fn) {
       dialog.querySelector('.sheet-body').scrollTop = 0;
     } else toast(msg);
   } finally {
-    busy = false;
     clearTimeout(delay);
+    if (epoch !== generation) return;
+    busy = false;
     document.body.classList.remove('pending');
     document.body.removeAttribute('aria-busy');
     $('#working')?.remove();
+    syncSpace().catch(() => {});
   }
 }
 
@@ -189,7 +232,7 @@ async function say(text) {
       result?.focus({ preventScroll: true });
       result?.scrollIntoView({ block: 'center', behavior: 'instant' });
       scrollChat();
-    } else if (last.kind === 'diary' && last.draft && last.draft.day !== ctx.day) sheet('核对日记草稿', ui.diaryDraft(ctx, last.draft));
+    } else if (last.kind === 'diary' && last.draft && last.draft.day !== ctx.day && ctx.focus?.task !== 'review') sheet('核对日记草稿', ui.diaryDraft(ctx, last.draft));
     else if (last.kind === 'confirm' && ctx.current)
       sheet('核对活动反馈', ui.feedbackForm(ui.activeTurn(ctx), last.reason, last.choice,last.followup_feeling));
     else if (page === 'today' && !screens()) $('#question')?.focus({ preventScroll: true });
@@ -292,6 +335,8 @@ function download() {
 }
 async function changeSpace(arg) {
   if (ctx.space === arg) return;
+  retry = null;
+  close();
   ctx = await load(arg);
   suite = traceId = diaryDay = draft = '';
   await draw(true);
@@ -313,8 +358,33 @@ async function click(id, arg) {
       return sheet('选择体验示例', ui.exampleList());
     case 'example':
       return update('example', { name: arg }, '已载入虚构示例');
+    case 'preference': {
+      const [action, value] = arg.split('-');
+      const args = { action };
+      if (action === 'confirm') args.confirmed = true;
+      if (action === 'choose') {
+        args.field = ['solo','together'].includes(value) ? 'company' : 'length';
+        args.value = value;
+      }
+      if (action === 'delete') args.field = value;
+      await command('preference', args);
+      if (dialog.open && $('#preferences')) {
+        $('#preferences').outerHTML = ui.preferencePanel(ctx);
+        const next = $('#preferences [data-arg="confirm"]') || $('#preferences button');
+        next?.focus();
+      }
+      await draw();
+      if (action === 'confirm') toast('已确认，将在本机保留 30 天。');
+      if (action === 'delete' || action === 'disable') toast('已删除。');
+      return;
+    }
+    case 'clearMemory':
+      return update('clear_chat_memory', {}, '已清除闲聊引用，开关保持原状。');
     case 'new':
       return update('new', {}, '已开启新对话，保留日记与反馈', () => $('#question')?.focus());
+    case 'beginReview':
+      await go('today');
+      return say('边聊边记今天吧。');
     case 'say':
       return say(arg);
     case 'demoAdjust': {
@@ -461,7 +531,7 @@ async function click(id, arg) {
     case 'erase':
       return confirmed(
         '清空个人数据',
-        '删除此浏览器对应的本机日记、反馈及当前会话。这项操作无法撤销。',
+        '删除此浏览器对应的本机日记、反馈、跨天偏好及当前会话。这项操作无法撤销。',
         'doErase',
         '',
         '确认清空',
@@ -601,7 +671,16 @@ document.addEventListener('toggle', (e) => {
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-act]');
   if (button && !button.disabled) {
-    if (button.dataset.act === 'removeBlock') {
+    if (busy && inFlight && button.dataset.act === 'space' && ctx.space !== button.dataset.arg) {
+      const cancel = inFlight;
+      inFlight = null;
+      ++generation;
+      busy = false;
+      task(async () => {
+        await request('/api/change', { op: 'cancel_request', ...cancel });
+        await changeSpace(button.dataset.arg);
+      });
+    } else if (button.dataset.act === 'removeBlock') {
       if (!busy) button.closest('.fixed-row').remove();
     } else if (button.dataset.act === 'close') close();
     else task(() => click(button.dataset.act, button.dataset.arg));

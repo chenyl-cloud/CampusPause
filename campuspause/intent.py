@@ -287,7 +287,7 @@ def _times(s, facts, now):
 _THIRD_PARTY = re.compile(
     r"(?<!和)(?<!跟)(?<!陪)(?<!找)(?<!约)(?<!与)(?<!其)"
     r"(?:我(?:的)?)?(?:室友|舍友|同学|朋友|同伴|队友|老师|同桌|(?:小(?!时|组|圈|憩)|老)[\u4e00-\u9fff]|他|她)(?:们)?"
-    r"(?=(?:自己|也|说|叫我|喊我|约我|邀请我|觉得|建议|想|打算|准备|喜欢|不|要|希望|刚|决定|计划|已经|很|感觉|最近|现在|有点|今天|昨天|明天|明早|晚上|上午|下午|后天|挺))"
+    r"(?=(?:自己|也|好累|太累|累|好困|疲惫|没劲|看不进|走神|好烦|说|叫我|喊我|约我|邀请我|觉得|建议|想|打算|准备|喜欢|不|要|希望|刚|决定|计划|已经|很|感觉|最近|现在|有点|今天|昨天|明天|明早|晚上|上午|下午|后天|挺))"
     r"[^,。;!?]*?(?=[,。;!?]|(?:但|可是|而)?我(?:更|还是|想|要|只|不|自己|打算)|$)"
 )
 
@@ -687,8 +687,11 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
-    if re.search(r"开场白|你先别问|帮我想.{0,4}(?:办法|主意)|笑话|(?:写论文|背单词|写作业|写代码|报告|作业).{0,10}(?:难|烦|压力|出错|好累)",s) and not re.search("安排|改成|换成|规划|重排|反馈",s):
-        return dict(action="listen",updates={},listen_only=True)
+    if re.search(
+        r"开场白|你先别问|帮我想.{0,4}(?:办法|主意)|笑话|(?:写论文|背单词|写作业|写代码|报告|作业).{0,10}(?:难|烦|压力|出错|好累)",
+        s,
+    ) and not re.search("安排|改成|换成|规划|重排|反馈", s):
+        return dict(action="listen", updates={}, listen_only=True)
     if _PAST_CHAT.search(s):
         background = re.split(r"[,。;!?]", s, maxsplit=1)
         if (
@@ -738,7 +741,9 @@ def understand(text, facts, now, *, split=True, pending=None):
     # A question followed by an explicit new instruction contains two windows.
     # Resolve only the new command; a question alone remains read-only.
     correction = re.split(
-        r"[?,。;!](?=(?:请|帮我|那就|给我|再)?(?:改到|改成|改为|换成|重新安排|重排|取消安排))", s, maxsplit=1
+        r"[?,。;!](?=(?:请|帮我|那就|给我|再)?(?:改到|改成|改为|换成|重新安排|重排|取消安排))",
+        s,
+        maxsplit=1,
     )
     if len(correction) == 2 and explanation(correction[0], pending):
         s = correction[1]
@@ -1156,7 +1161,7 @@ def understand(text, facts, now, *, split=True, pending=None):
             )
         )
     if re.search(
-        "一起|结伴|和朋友|和同学|跟朋友|跟同学|约人|搭子|找人陪|有人陪|找人聊|找朋友聊|(?:找|约|跟|和|与)(?:别人|同学|室友|队友)(?:一起)?聊",
+        "一起|结伴|和朋友|和同学|跟朋友|跟同学|约人|搭子|找人陪|找人作伴|有人陪|找人聊|找朋友聊|(?:找|约|跟|和|与)(?:别人|同学|室友|队友)(?:一起)?聊",
         s,
     ):
         u["company"] = "together"
@@ -1231,7 +1236,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         part
         for part in re.split(r"[,。!?;]", s)
         if not re.search(
-            r"昨天|昨晚|前天|上周|如果|假如|要是|会不会|可能会|(?:室友|他|她|朋友|同学)(?:最近|现在|今天|很|说|感觉|有点|挺)",
+            r"昨天|昨晚|前天|上周|如果|假如|要是|会不会|可能会|(?:室友|舍友|他|她|朋友|同学|队友|同伴)(?:最近|现在|今天|很|说|感觉|有点|挺|好|太|累|没劲|疲惫)",
             part,
         )
     )

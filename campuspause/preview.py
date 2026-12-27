@@ -35,6 +35,10 @@ def read(text):
     # A real request may include weather/venue alternatives. Ignore only
     # those clauses, never a separate hypothetical about the active plan.
     if not explicit:
+        if re.search(
+            "读不进|看不进|不专心|走神|怎么开口|吵架|不理我|不同意|生气", s
+        ) and not re.search("安?排|改约|重排|提前|推迟|预报|天气", s):
+            return None
         residual = re.sub(
             rf"(?:{IF_RAIN.pattern}|{_IF_CLOSED})(?:的话)?[,]?(?:我)?(?:就|则|改成|改去|换成|想去|备选|还是去)",
             "",

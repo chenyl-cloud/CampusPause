@@ -3256,3 +3256,10 @@ p.cost-caveat {
 @media (max-width: 365px) {
   .start-link .i { display: none; }
 }
+.review-choices { flex-wrap: wrap; gap: 5px; max-height: 108px; overflow-y: auto; }
+.review-choices .quick { padding: 5px 9px; font-size: 13px; }
+.starter > .link { font-size: 13px; min-height: 26px; }
+
+#preferences { display: grid; gap: 10px; }
+.preference-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pending button[data-act="space"] { cursor: pointer; }

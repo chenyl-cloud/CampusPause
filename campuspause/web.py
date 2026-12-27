@@ -124,10 +124,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, compare(data))
         view = self.server.app.change(owner, data)
         cookie = None
-        if data["op"] in ("remember", "erase"):
+        if view.get("space") == "personal" and data["op"] in (
+            "remember",
+            "erase",
+            "preference",
+            "chat",
+        ):
             cookie = self.name + "=" + owner + "; Path=/; HttpOnly; SameSite=Strict"
             if view["remember"]:
                 cookie += "; Max-Age=31536000"
+            elif view.get("preference_max_age"):
+                cookie += f"; Max-Age={view['preference_max_age']}"
         self.respond(200, view, cookie=cookie)
 
     def dispatch(self):

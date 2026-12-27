@@ -28,13 +28,18 @@ class Records:
         conn.execute(
             "CREATE TABLE IF NOT EXISTS records (owner TEXT PRIMARY KEY, payload TEXT NOT NULL)"
         )
+        conn.execute("""CREATE TABLE IF NOT EXISTS preferences (
+            owner TEXT NOT NULL, space TEXT NOT NULL, field TEXT NOT NULL, payload TEXT NOT NULL,
+            expires INTEGER NOT NULL, PRIMARY KEY(owner,space,field))""")
         return conn
 
     def read(self, owner):
         if not self.path.exists():
             return None
         with closing(self.connect()) as db:
-            row = db.execute("SELECT payload FROM records WHERE owner=?", (self.key(owner),)).fetchone()
+            row = db.execute(
+                "SELECT payload FROM records WHERE owner=?", (self.key(owner),)
+            ).fetchone()
         if not row:
             return None
         data = json.loads(row[0])
@@ -53,3 +58,41 @@ class Records:
         if self.path.exists():
             with closing(self.connect()) as db, db:
                 db.execute("DELETE FROM records WHERE owner=?", (self.key(owner),))
+
+    def preferences(self, owner, now):
+        from .preferences import valid
+
+        if not self.path.exists():
+            return {}
+        result = {}
+        with closing(self.connect()) as db, db:
+            db.execute("DELETE FROM preferences WHERE expires<=?", (int(now.timestamp()),))
+            rows = db.execute(
+                "SELECT field,payload FROM preferences WHERE owner=? AND space='personal'",
+                (self.key(owner),),
+            )
+            for key, raw in rows:
+                item = json.loads(raw)
+                if valid(item, now) and item["field"] == key:
+                    result[key] = item
+        return result
+
+    def save_preferences(self, owner, entries, now, *, erase=False):
+        from .preferences import valid
+
+        if not entries and not self.path.exists():
+            return
+        if any(not valid(item, now) or item["field"] != k for k, item in entries.items()):
+            raise ValueError("偏好已过期，请重新选择。")
+        key = self.key(owner)
+        with closing(self.connect()) as db, db:
+            db.execute("DELETE FROM preferences WHERE owner=?", (key,))
+            if erase:
+                db.execute("DELETE FROM records WHERE owner=?", (key,))
+            db.executemany(
+                "INSERT INTO preferences VALUES(?,?,?,?,?)",
+                [
+                    (key, "personal", field, json.dumps(item), item["expires"])
+                    for field, item in entries.items()
+                ],
+            )

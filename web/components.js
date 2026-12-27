@@ -221,6 +221,7 @@ function draftCards(c) {
         <small>${count} / 6 · ${paused?'已暂停':'未保存'}</small></div>
       ${paused ? '' : `<p>${hint}</p>`}
       <div>${act('editDraft', paused?'继续填写':'核对日记草稿', 'soft', day)}
+      ${c.focus?.day===day && c.focus.task==='review'?'':act('say','接着聊','link','继续'+(day===c.day?'今天':'昨天')+'的回顾')}
       ${paused?'':act('pauseDraft','跳过日记','link',day)}
       ${act('discardDraft','放弃','link',day)}</div></section>`;
   }).join('');
@@ -244,7 +245,7 @@ export function today(c, draft) {
         ${demo && c.example === 'pool' && c.turns.length === 1 ? startActions(c) : ''}
         <div class="messages" id="messages" tabindex="0" aria-label="对话内容">
         ${c.turns.length ? c.turns.map((r, i) => bubble(c, r, i)).join('') : emptyChat(c)}
-        ${resumedSlot(c)}${draftCards(c)}</div>
+        ${resumedSlot(c)}${draftCards(c)}${pendingPreference(c)}</div>
         <div class="bottom">${suggestions(c, t)}
           <form id="composer" class="composer">
             <textarea id="question" name="text" rows="2" maxlength="1000" placeholder="${c.turns.at(-1)?.kind === 'listen' ? '接着说，我在听…' : '聊聊近况，或告诉我空档时间…'}" aria-label="输入安排或问题" required>${esc(draft)}</textarea>
@@ -283,9 +284,10 @@ function startActions(c) {
       ${act('settings', c.settings.online ? '已联网' : '无需密钥', 'link')}</div>
     <div class="start-actions">
       ${act('form', icon('calendar', 16) + '安排活动', 'start-link')}
-      ${act('recordToday', icon('diary', 16) + diaryAction, 'start-link')}
+      ${act('say', icon('diary', 16) + '边聊边记', 'start-link','边聊边记今天吧。')}
       ${act('say', icon('chat', 16) + '只想聊聊', 'start-link', '我只想聊聊，先别安排')}
     </div>
+    ${act('recordToday',diaryAction+' · 用表单','link')}
     ${gettingStarted(c, progress)}
   </div>`;
 }
@@ -358,6 +360,12 @@ function bubble(c, r, i) {
 function suggestions(c, t) {
   let items = [];
   const f = c.facts;
+  if (c.focus?.task === 'review') {
+    const list = c.focus.field.startsWith('q6') ? [] : ['1 很低','2 较低','3 一般','4 较高','5 很高'];
+    return '<div class="prompts review-choices">'+list.map((s,i)=>act('say',s,'quick',String(i+1))).join('')+
+      act('say','跳过此项','quick','跳过')+act('say','先停一下','quick','先停一下')+'</div>';
+  }
+  if (c.focus?.task === 'date') return '<div class="prompts">'+['今天','昨天'].map(s=>act('say',s,'quick',s)).join('')+'</div>';
   if (c.turns.at(-1)?.kind === 'listen' && !c.undated && !c.period_window) return '';
   if (c.facts.agenda && c.turns.at(-1)?.kind === 'plan') {
     const meeting = c.facts.agenda.blocks.find((e) => e.name === '组会');
@@ -880,6 +888,35 @@ export function formFields(c, item = null) {
     ${footer('计算安排')}</form>`;
 }
 
+const usual = { solo: '通常想独处', together: '通常想结伴', short: '通常选短版', long: '通常选常规版' };
+function pendingPreference(c) {
+  const pending = c.preference_pending;
+  if (!pending || !c.preferences_enabled) return '';
+  return `<div class="session-note" aria-label="偏好确认">
+    <strong>${usual[pending.value]}</strong>
+    <p>只在这台设备上保留 30 天，用于活动排序。可以随时删改。</p>
+    ${act('preference','确认记住','soft','confirm')}${act('preference','这次不存','link','dismiss')}</div>`;
+}
+
+export function preferencePanel(c) {
+  const enabled = c.preferences_enabled;
+  const items = Object.entries(c.preferences || {}).map(([field,p]) => {
+    const d = new Date(p.expires*1000).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'});
+    return `<div class="row"><div><strong>${usual[p.value]}</strong>
+      <p class="micro">${p.source === 'chat' ? '对话' : '设置'}确认 · ${esc(d)} 到期</p></div>
+      ${act('preference','删除','link destructive','delete-'+field)}</div>`;
+  }).join('');
+  return `<section id="preferences" aria-label="跨天偏好">
+    <div class="row"><strong>跨天偏好</strong>
+      ${act('preference',enabled ? '关闭并删除' : '开启偏好确认',enabled ? 'link destructive':'soft',enabled?'disable':'enable')}</div>
+    <p class="micro">逐项确认后，只在本机保留 30 天。用于活动排序，这次说的要求优先。共用浏览器的人也能看到。</p>
+    ${enabled ? `<div>${items}
+      <div class="preference-choices">${Object.entries(usual).map(([v,title]) => act('preference',title,'quick','choose-'+v)).join('')}</div>
+      ${pendingPreference(c)}
+      ${items ? (c.preference_pause ? '<p class="micro">下一次安排暂停使用偏好。</p>' : act('preference','下次安排暂停使用','link','pause')) : ''}
+      </div>` : ''}</section>`;
+}
+
 export function settings(c) {
   const s = c.settings,
     demo = c.space === 'demo';
@@ -908,6 +945,7 @@ export function settings(c) {
     ${switcher('online', '使用 DeepSeek 对话', remote, s.online, !c.remote_available)}
     <div id="chat-consent" ${s.online ? '' : 'hidden'}>
       ${switcher('chat_memory', '接续最近两轮闲聊', '仅在闲聊时，把开启后通过筛查的问答原文带给 DeepSeek。计划、日记与工具结果不参与。关闭或新建对话会清空接续内容。', s.chat_memory, !c.remote_available || !s.online)}
+      ${s.chat_memory ? `<p class="micro">本次对话有 ${c.recent_count || 0} 对闲聊可接续。清除引用后，屏幕上的历史仍保留。要移除历史，可点新对话。</p>${act('clearMemory','清除闲聊引用','link')}` : ''}
       <p class="micro">筛查可能遗漏姓名等信息，请勿输入隐私。关闭后，已发出的内容无法撤回。</p>
     </div>
     <details class="key-help"><summary>如何在本机配置 DeepSeek？</summary>
@@ -919,6 +957,7 @@ export function settings(c) {
     </details>
     ${demo ? '' : switcher('remember', '本机保存日记和反馈', '保存在本机 SQLite 文件中，未加密。此浏览器以 Cookie 找回记录。关闭会删除已存副本，当前会话暂时保留。', c.remember)}
     <p class="micro">聊天记录仅存于服务内存，重启或闲置 8 小时后清除。不要输入姓名、账号等隐私内容。${demo ? '' : '清理浏览器前请在此删除本机记录。'}</p>
+    ${demo ? '' : preferencePanel(c)}
     ${demo ? '' : act('erase', '清空个人数据', 'link destructive')}
     ${footer('保存设置')}</form>`;
 }
@@ -956,6 +995,13 @@ const scores = { '': '未填写', 1: '1 · 很低', 2: '2 · 较低', 3: '3 · �
 export function diaryDraft(c, row, inline = false) {
   const found = c.diary.find((r) => r.day === row.day);
   const changes = {...(c.draft_changes?.[row.day]||{})};
+  const sources=Object.entries(row).filter(([key])=>qNames[key]).map(([key,value])=>{
+    const labels=key.startsWith('q6')?bins:scores;
+    return '<li>'+qNames[key]+' · '+esc(labels[value])+(c.segments?.[row.day]?.[key]?'（单段候选）':'（本人回答）')+'</li>';
+  }).join('');
+  const segments=Object.entries(c.segments?.[row.day]||{}).map(([key,item])=>
+    '<p>'+qNames[key]+' · '+item.minutes.map(n=>esc(n)+' 分钟').join('、')+
+      (item.ambiguous?'。有重叠或更正，请选全天档位。留空会保留原记录。':'。请确认这一段能代表全天，也可以换一档或留空。')+'</p>').join('');
   if (found) for (const k of Object.keys(qNames)) {
     if (found[k] && row[k] && found[k]!==row[k] && !changes[k]) changes[k]=[found[k],row[k]];
   }
@@ -966,7 +1012,7 @@ export function diaryDraft(c, row, inline = false) {
   return (
     '<p class="note">只在本机提取明确的分数与时长。' +
     (found ? '该日已有记录，未提及的项目沿用原值。' : '未识别或互相矛盾的字段留空。') +
-    '请逐项核对。</p>' +
+    '请逐项核对。</p>' + segments + (sources?'<details><summary>查看填写依据</summary><ul>'+sources+'</ul></details>':'') +
     (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>明确改过的项目已更新，有疑问的项目保留原值。请在下方选定后保存。</div>`:'') +
     dailyForm(c, { ...found, ...row }, !inline)
   );
@@ -1032,7 +1078,7 @@ export function diaryPage(c, chosen) {
         ? '当前是虚构记录，编辑不会写入个人空间。'
         : '今晚记今天，明天可用。只填身体精力也可以。',
       act('settings', icon('sliders', 16) + modes[c.settings.mode], 'secondary') +
-        act('day', icon('plus', 15) + '记录今天', 'primary', c.day),
+        act('beginReview', '边聊边记', 'soft') + act('day', icon('plus', 15) + '记录今天', 'primary', c.day),
     ) +
     `<div class="diary-layout">
     <section class="card edit-day" id="editor">

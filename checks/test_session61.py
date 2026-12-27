@@ -56,7 +56,8 @@ class Conversation(unittest.TestCase):
         self.assertEqual(t["draft"], dict(day=self.c["day"], q6_7=2, q6_6=3))
         self.assertEqual(t["plan"]["start"], "16:00")
         self.assertFalse(self.c["diary"])
-        self.assertEqual(self.send("今天社交0.75小时")["draft"]["q6_6"], 2)
+        self.assertNotIn("q6_6", self.send("今天社交0.75小时")["draft"])
+        self.assertEqual(self.send("今天全天社交0.75小时")["draft"]["q6_6"], 2)
 
     def test_pause_and_discard(self):
         self.send("今天体力4分")

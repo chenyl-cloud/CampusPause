@@ -160,6 +160,11 @@ def _choices(facts):
         if activity == "walk" and facts.get("only_walk") and not facts.get("duration"):
             options = [o for o in options if family(o) != "walk" or o == facts["only_walk"]]
         return list(dict.fromkeys(options))
+    # Private defaults order feasible options only. They never change _exclude.
+    if activity == "auto" and facts.get("_usual_company") == "together":
+        options.append("chat")
+    if activity == "auto" and facts.get("_usual_company") == "solo":
+        options.extend(["rest", "music"])
     if activity == "auto" and facts.get("company") == "together":
         options.append("chat")
     if activity == "auto" and facts.get("company") == "solo":
@@ -367,6 +372,9 @@ def _rank(facts, energy, weather):
     elif feeling in ("tired", "good"):
         reason = "feeling"
         short = feeling == "tired"
+    elif comparable and facts.get("_usual_length"):
+        reason = "usual"
+        short = facts["_usual_length"] == "short"
     elif facts.get("day_review") in ("low", "other"):
         reason = "diary"
         short = facts["day_review"] == "low"
@@ -390,6 +398,14 @@ def _rank(facts, energy, weather):
         if reason == "forecast" and before != options[i]["kind"]
     ]
     return dict(
+        **(
+            {"usual": True}
+            if reason == "usual"
+            or facts.get("_usual_company")
+            and options
+            and options[0]["kind"] in ("rest", "music", "chat")
+            else {}
+        ),
         available=available,
         start=facts["start"],
         end=facts["end"],
