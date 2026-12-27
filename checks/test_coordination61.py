@@ -17,6 +17,18 @@ class Demo(unittest.TestCase):
         self.assertEqual(data["request"], "offline")
         self.assertTrue(data["verified"])
         self.assertNotIn("remote", data["turns"][0])
+        for mutate in (
+            lambda r: r.update(reply=r["reply"].replace("还剩 40", "还剩 90")),
+            lambda r: r.update(reply=r["reply"].replace("含往返共 20", "含往返共 80")),
+            lambda r: r["trace"][0]["params"].update(day="wrong"),
+            lambda r: r["trace"][1]["params"].update(end="18:05"),
+            lambda r: r["trace"][2]["params"].update(buffer=48),
+            lambda r: r["plan"]["backup"].update(travel=8, prep=2),
+            lambda r: r["weather"].update(start="13:00"),
+        ):
+            changed = deepcopy(data)
+            mutate(changed["turns"][0])
+            self.assertFalse(verify(changed))
         data["turns"][1]["plan"]["energy_id"] = "unlinked"
         self.assertFalse(verify(data))
 

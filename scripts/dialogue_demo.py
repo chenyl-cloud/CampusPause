@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -108,6 +109,15 @@ def _verify(data):
             "day"
         ]:
             return False
+        if any(step["params"]["day"] != e["day"] for step in steps):
+            return False
+        if any(
+            (x["start"], x["end"]) != (p["start"], p["end"])
+            for x in (w, steps[1]["params"], params)
+        ):
+            return False
+        if params["buffer"] != p["buffer"] or steps[1]["params"]["city"] != w["city"]:
+            return False
         if [(h["time"], h["until"]) for h in w["hours"]] != [(p["start"], p["end"])]:
             return False
         for option in (p["first"], p.get("backup")):
@@ -125,12 +135,29 @@ def _verify(data):
                 option["duration"]
             ]:
                 return False
+            if option["total"] != option["duration"] + option["travel"] + option["prep"]:
+                return False
+            if option["travel"] != sum(
+                b["minutes"] for b in option["timeline"] if b["label"] in ("去程", "返程")
+            ):
+                return False
             if (option["title"] + " " + str(option["duration"]) + " 分钟") not in r["reply"]:
                 return False
             if (
                 cursor - minutes(p["start"]) != option["total"]
                 or cursor != minutes(option["return_at"])
                 or option["spare"] != minutes(p["end"]) - p["buffer"] - cursor
+            ):
+                return False
+        if any(
+            int(n) != p["first"]["spare"] for n in re.findall(r"还剩\s*(\d+)\s*分钟", r["reply"])
+        ):
+            return False
+        for match in re.finditer(r"含往返共\s*(\d+)\s*分钟", r["reply"]):
+            prior = r["reply"][: match.start()]
+            options = [o for o in (p["first"], p.get("backup")) if o and o["title"] in prior]
+            if not options or max(options, key=lambda o: prior.rfind(o["title"]))["total"] != int(
+                match[1]
             ):
                 return False
         if not bound_returns(r, r["reply"]):
