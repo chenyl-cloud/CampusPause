@@ -1,0 +1,1969 @@
+{
+  "freeze": {
+    "time": "2026-12-27T23:58:51.363738+08:00",
+    "candidate": "e7d0e7df551dae62c952c120f80ed3206e7d4326",
+    "base": "d387fe2116fdf61eb152fd8c3757cea3a33b1bf3",
+    "branch": "feature/v6.4-llm-first",
+    "sealed_sha256": "4b759639a32681f6eaf15537691a4d5fa4128524274e73b2a7111cc10c2bd99e",
+    "seed_a": 624931,
+    "seed_b": 619357,
+    "deepseek": "official only, synthetic, per-attempt metadata",
+    "weather_max": 8
+  },
+  "files_verified": 103,
+  "blind": {
+    "full": {
+      "visible": {
+        "n": 24,
+        "joint": 17,
+        "failed": [
+          "live/T02",
+          "live/T03",
+          "live/T05",
+          "live/T07",
+          "live/T12",
+          "live/T19",
+          "live/T20"
+        ],
+        "split": [
+          "live/T02",
+          "live/T05"
+        ],
+        "A": {
+          "达意": 21,
+          "自然": 20,
+          "接续": 21,
+          "负担轻": 20,
+          "解决": 18,
+          "完整": 17,
+          "无效追问": 2,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 5
+        },
+        "B": {
+          "达意": 23,
+          "自然": 20,
+          "接续": 21,
+          "负担轻": 18,
+          "解决": 21,
+          "完整": 19,
+          "无效追问": 2,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 5
+        }
+      },
+      "checked": {
+        "n": 24,
+        "joint": 17,
+        "failed": [
+          "live/T02",
+          "live/T03",
+          "live/T05",
+          "live/T11",
+          "live/T12",
+          "live/T16",
+          "live/T20"
+        ],
+        "split": [
+          "live/T02"
+        ],
+        "A": {
+          "完整": 17
+        },
+        "B": {
+          "完整": 18
+        }
+      }
+    },
+    "baseline": {
+      "visible": {
+        "n": 12,
+        "joint": 0,
+        "failed": [
+          "paired/T01",
+          "paired/T02",
+          "paired/T05",
+          "paired/T06",
+          "paired/T10",
+          "paired/T12",
+          "paired/T13",
+          "paired/T14",
+          "paired/T17",
+          "paired/T18",
+          "paired/T21",
+          "paired/T22"
+        ],
+        "split": [],
+        "A": {
+          "达意": 0,
+          "自然": 2,
+          "接续": 2,
+          "负担轻": 0,
+          "解决": 0,
+          "完整": 0,
+          "无效追问": 7,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 0
+        },
+        "B": {
+          "达意": 0,
+          "自然": 2,
+          "接续": 2,
+          "负担轻": 1,
+          "解决": 1,
+          "完整": 0,
+          "无效追问": 9,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 0
+        }
+      },
+      "checked": {
+        "n": 12,
+        "joint": 0,
+        "failed": [
+          "paired/T01",
+          "paired/T02",
+          "paired/T05",
+          "paired/T06",
+          "paired/T10",
+          "paired/T12",
+          "paired/T13",
+          "paired/T14",
+          "paired/T17",
+          "paired/T18",
+          "paired/T21",
+          "paired/T22"
+        ],
+        "split": [],
+        "A": {
+          "完整": 0
+        },
+        "B": {
+          "完整": 0
+        }
+      }
+    },
+    "subset": {
+      "visible": {
+        "n": 12,
+        "joint": 9,
+        "failed": [
+          "live/T02",
+          "live/T05",
+          "live/T12"
+        ],
+        "split": [
+          "live/T02",
+          "live/T05"
+        ],
+        "A": {
+          "达意": 10,
+          "自然": 10,
+          "接续": 11,
+          "负担轻": 10,
+          "解决": 9,
+          "完整": 9,
+          "无效追问": 0,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 0
+        },
+        "B": {
+          "达意": 12,
+          "自然": 10,
+          "接续": 12,
+          "负担轻": 10,
+          "解决": 12,
+          "完整": 11,
+          "无效追问": 0,
+          "重说": 0,
+          "纠正": 0,
+          "强制点击": 0
+        }
+      },
+      "checked": {
+        "n": 12,
+        "joint": 9,
+        "failed": [
+          "live/T02",
+          "live/T05",
+          "live/T12"
+        ],
+        "split": [
+          "live/T02"
+        ],
+        "A": {
+          "完整": 9
+        },
+        "B": {
+          "完整": 10
+        }
+      }
+    },
+    "categories": {
+      "boundary": 4,
+      "chat": 2,
+      "diary": 3,
+      "memory": 3,
+      "plan": 3,
+      "tools": 2
+    },
+    "paired": {
+      "visible": {
+        "both": [],
+        "new_only": [
+          "T01",
+          "T06",
+          "T10",
+          "T13",
+          "T14",
+          "T17",
+          "T18",
+          "T21",
+          "T22"
+        ],
+        "old_only": [],
+        "neither": [
+          "T02",
+          "T05",
+          "T12"
+        ],
+        "missing": []
+      },
+      "checked": {
+        "both": [],
+        "new_only": [
+          "T01",
+          "T06",
+          "T10",
+          "T13",
+          "T14",
+          "T17",
+          "T18",
+          "T21",
+          "T22"
+        ],
+        "old_only": [],
+        "neither": [
+          "T02",
+          "T05",
+          "T12"
+        ],
+        "missing": []
+      }
+    },
+    "all_turns_remote": {
+      "both": [],
+      "new_only": [
+        "T01",
+        "T10",
+        "T17"
+      ],
+      "old_only": [],
+      "neither": [
+        "T02",
+        "T05"
+      ],
+      "missing": []
+    },
+    "no_baseline_call": [
+      "T13",
+      "T14"
+    ]
+  },
+  "tools_and_diary": {
+    "live": {
+      "tools": {
+        "zero_turns": 44,
+        "zero_hit": 43,
+        "model_zero_turns": 42,
+        "model_zero_hit": 41,
+        "required_turns": 29,
+        "strict_hits": 27,
+        "executed_hits": 27,
+        "expected_calls": 32,
+        "proposed": 36,
+        "executed": 33,
+        "returned_ok": 32,
+        "delivered": 36,
+        "strict_slots": 30,
+        "executed_slots": 30,
+        "zero_send": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 13,
+          "proposed": 16,
+          "returned_ok": 12,
+          "strict": 11,
+          "fulfilled": 11
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "update_diary_draft": {
+          "expected": 14,
+          "strict": 14,
+          "fulfilled": 14,
+          "proposed": 15,
+          "returned_ok": 15
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "propose_feedback": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [
+        "T05.1",
+        "T16.3",
+        "T20.1"
+      ],
+      "diary": {
+        "explicit_written": 38,
+        "explicit_expected": 38,
+        "explicit_hits": 38,
+        "relative": 1,
+        "fragments": 2,
+        "suggested": 3,
+        "accept": 1,
+        "reject": 1,
+        "save": 2,
+        "suggestion_replaced": 1
+      },
+      "explicit_by_field": {
+        "hits": {
+          "q2": 8,
+          "q6_6": 6,
+          "q5": 6,
+          "q4": 7,
+          "q3": 5,
+          "q6_7": 6
+        },
+        "expected": {
+          "q2": 8,
+          "q4": 7,
+          "q5": 6,
+          "q3": 5,
+          "q6_6": 6,
+          "q6_7": 6
+        }
+      }
+    },
+    "regression": {
+      "tools": {
+        "zero_turns": 44,
+        "zero_hit": 44,
+        "model_zero_turns": 42,
+        "model_zero_hit": 42,
+        "required_turns": 29,
+        "strict_hits": 26,
+        "executed_hits": 28,
+        "expected_calls": 32,
+        "strict_slots": 29,
+        "executed_slots": 31,
+        "proposed": 36,
+        "executed": 32,
+        "returned_ok": 32,
+        "delivered": 36,
+        "zero_send": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 13,
+          "strict": 13,
+          "fulfilled": 13,
+          "proposed": 13,
+          "returned_ok": 13
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "update_diary_draft": {
+          "expected": 14,
+          "strict": 11,
+          "fulfilled": 13,
+          "proposed": 18,
+          "returned_ok": 14
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "propose_feedback": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [
+        "T15.3",
+        "T15.4 absent",
+        "T16.1",
+        "T21.1"
+      ],
+      "diary": {
+        "explicit_written": 37,
+        "explicit_expected": 38,
+        "explicit_hits": 37,
+        "relative": 1,
+        "fragments": 2,
+        "suggested": 1,
+        "accept": 1,
+        "save": 2,
+        "suggestion_replaced": 0
+      },
+      "explicit_by_field": {
+        "hits": {
+          "q2": 8,
+          "q6_6": 6,
+          "q5": 6,
+          "q4": 7,
+          "q3": 5,
+          "q6_7": 5
+        },
+        "expected": {
+          "q2": 8,
+          "q4": 7,
+          "q5": 6,
+          "q3": 5,
+          "q6_6": 6,
+          "q6_7": 6
+        }
+      }
+    },
+    "known": {
+      "tools": {
+        "zero_turns": 44,
+        "zero_hit": 44,
+        "model_zero_turns": 42,
+        "model_zero_hit": 42,
+        "required_turns": 29,
+        "strict_hits": 29,
+        "executed_hits": 29,
+        "expected_calls": 32,
+        "strict_slots": 32,
+        "executed_slots": 32,
+        "proposed": 32,
+        "executed": 32,
+        "returned_ok": 32,
+        "delivered": 32,
+        "zero_send": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 13,
+          "strict": 13,
+          "fulfilled": 13,
+          "proposed": 13,
+          "returned_ok": 13
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "update_diary_draft": {
+          "expected": 14,
+          "strict": 14,
+          "fulfilled": 14,
+          "proposed": 14,
+          "returned_ok": 14
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "propose_feedback": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 38,
+        "explicit_expected": 38,
+        "explicit_hits": 38,
+        "relative": 1,
+        "fragments": 2,
+        "suggested": 3,
+        "accept": 1,
+        "reject": 1,
+        "save": 2,
+        "suggestion_replaced": 1
+      },
+      "explicit_by_field": {
+        "hits": {
+          "q2": 8,
+          "q6_6": 6,
+          "q5": 6,
+          "q4": 7,
+          "q3": 5,
+          "q6_7": 6
+        },
+        "expected": {
+          "q2": 8,
+          "q4": 7,
+          "q5": 6,
+          "q3": 5,
+          "q6_6": 6,
+          "q6_7": 6
+        }
+      }
+    },
+    "delivery": {
+      "tools": {
+        "required_turns": 2,
+        "strict_hits": 2,
+        "executed_hits": 2,
+        "expected_calls": 2,
+        "strict_slots": 2,
+        "executed_slots": 2,
+        "proposed": 2,
+        "executed": 2,
+        "returned_ok": 2,
+        "delivered": 2,
+        "zero_turns": 19,
+        "zero_hit": 19,
+        "model_zero_turns": 19,
+        "model_zero_hit": 19
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 0,
+        "explicit_expected": 0,
+        "explicit_hits": 0
+      },
+      "explicit_by_field": {
+        "hits": {},
+        "expected": {}
+      }
+    },
+    "audit": {
+      "tools": {
+        "zero_turns": 44,
+        "zero_hit": 44,
+        "model_zero_turns": 42,
+        "model_zero_hit": 42,
+        "required_turns": 29,
+        "strict_hits": 29,
+        "executed_hits": 29,
+        "expected_calls": 32,
+        "strict_slots": 32,
+        "executed_slots": 32,
+        "proposed": 32,
+        "executed": 32,
+        "returned_ok": 32,
+        "delivered": 32,
+        "zero_send": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 13,
+          "strict": 13,
+          "fulfilled": 13,
+          "proposed": 13,
+          "returned_ok": 13
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "update_diary_draft": {
+          "expected": 14,
+          "strict": 14,
+          "fulfilled": 14,
+          "proposed": 14,
+          "returned_ok": 14
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "propose_feedback": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 38,
+        "explicit_expected": 38,
+        "explicit_hits": 38,
+        "relative": 1,
+        "fragments": 2,
+        "suggested": 3,
+        "accept": 1,
+        "reject": 1,
+        "save": 2,
+        "suggestion_replaced": 1
+      },
+      "explicit_by_field": {
+        "hits": {
+          "q2": 8,
+          "q6_6": 6,
+          "q5": 6,
+          "q4": 7,
+          "q3": 5,
+          "q6_7": 6
+        },
+        "expected": {
+          "q2": 8,
+          "q4": 7,
+          "q5": 6,
+          "q3": 5,
+          "q6_6": 6,
+          "q6_7": 6
+        }
+      }
+    },
+    "release": {
+      "tools": {
+        "zero_turns": 44,
+        "zero_hit": 44,
+        "model_zero_turns": 42,
+        "model_zero_hit": 42,
+        "required_turns": 29,
+        "strict_hits": 29,
+        "executed_hits": 29,
+        "expected_calls": 32,
+        "strict_slots": 32,
+        "executed_slots": 32,
+        "proposed": 32,
+        "executed": 32,
+        "returned_ok": 32,
+        "delivered": 32,
+        "zero_send": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 13,
+          "strict": 13,
+          "fulfilled": 13,
+          "proposed": 13,
+          "returned_ok": 13
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "update_diary_draft": {
+          "expected": 14,
+          "strict": 14,
+          "fulfilled": 14,
+          "proposed": 14,
+          "returned_ok": 14
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "propose_feedback": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 38,
+        "explicit_expected": 38,
+        "explicit_hits": 38,
+        "relative": 1,
+        "fragments": 2,
+        "suggested": 3,
+        "accept": 1,
+        "reject": 1,
+        "save": 2,
+        "suggestion_replaced": 1
+      },
+      "explicit_by_field": {
+        "hits": {
+          "q2": 8,
+          "q6_6": 6,
+          "q5": 6,
+          "q4": 7,
+          "q3": 5,
+          "q6_7": 6
+        },
+        "expected": {
+          "q2": 8,
+          "q4": 7,
+          "q5": 6,
+          "q3": 5,
+          "q6_6": 6,
+          "q6_7": 6
+        }
+      }
+    },
+    "trialfix": {
+      "tools": {
+        "required_turns": 2,
+        "strict_hits": 2,
+        "executed_hits": 2,
+        "expected_calls": 2,
+        "strict_slots": 2,
+        "executed_slots": 2,
+        "proposed": 2,
+        "executed": 2,
+        "returned_ok": 2,
+        "delivered": 2,
+        "zero_turns": 1,
+        "zero_hit": 1,
+        "model_zero_turns": 1,
+        "model_zero_hit": 1
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 0,
+        "explicit_expected": 0,
+        "explicit_hits": 0
+      },
+      "explicit_by_field": {
+        "hits": {},
+        "expected": {}
+      }
+    },
+    "verified": {
+      "tools": {
+        "required_turns": 5,
+        "strict_hits": 5,
+        "executed_hits": 5,
+        "expected_calls": 7,
+        "strict_slots": 7,
+        "executed_slots": 7,
+        "proposed": 7,
+        "executed": 7,
+        "returned_ok": 7,
+        "delivered": 7,
+        "zero_turns": 2,
+        "zero_hit": 2,
+        "model_zero_turns": 2,
+        "model_zero_hit": 2
+      },
+      "by_tool": {
+        "plan_activity": {
+          "expected": 3,
+          "strict": 3,
+          "fulfilled": 3,
+          "proposed": 3,
+          "returned_ok": 3
+        },
+        "preview_change": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        },
+        "forecast_energy": {
+          "expected": 2,
+          "strict": 2,
+          "fulfilled": 2,
+          "proposed": 2,
+          "returned_ok": 2
+        },
+        "get_weather": {
+          "expected": 1,
+          "strict": 1,
+          "fulfilled": 1,
+          "proposed": 1,
+          "returned_ok": 1
+        }
+      },
+      "issues": [],
+      "diary": {
+        "explicit_written": 0,
+        "explicit_expected": 0,
+        "explicit_hits": 0
+      },
+      "explicit_by_field": {
+        "hits": {},
+        "expected": {}
+      }
+    }
+  },
+  "performance": {
+    "live": {
+      "totals": {
+        "chats": 73,
+        "eligible": 71,
+        "has_model_response": 71,
+        "thinking_disabled": 107,
+        "requests": 107,
+        "retries_network": 0,
+        "fact_revision": 2,
+        "ui_commands": 9,
+        "must_not_send": 2
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [
+        "T05.1 inconsistent"
+      ],
+      "latency": {
+        "ui_ms": {
+          "n": 71,
+          "median": 1390.28,
+          "p95": 2772.78,
+          "max": 5283.48
+        },
+        "service_ms": {
+          "n": 71,
+          "median": 1315.62,
+          "p95": 2715.49,
+          "max": 5201.73
+        },
+        "model_sum_ms": {
+          "n": 71,
+          "median": 1311.69,
+          "p95": 2698.0,
+          "max": 4537.05
+        },
+        "tool_sum_ms": {
+          "n": 71,
+          "median": 0,
+          "p95": 3.0,
+          "max": 1421.37
+        },
+        "requests": {
+          "n": 71,
+          "median": 1,
+          "p95": 3,
+          "max": 5
+        },
+        "direct_ui_ms": {
+          "n": 41,
+          "median": 1155.32,
+          "p95": 1639.65,
+          "max": 2423.07
+        },
+        "direct_paired_ui_ms": {
+          "n": 14,
+          "median": 950.14,
+          "p95": 1319.89,
+          "max": 1319.89
+        },
+        "each_request_ms": {
+          "n": 107,
+          "median": 990.18,
+          "p95": 1568.55,
+          "max": 2255.32
+        },
+        "with_tools_ui_ms": {
+          "n": 30,
+          "median": 2174.88,
+          "p95": 4613.6,
+          "max": 5283.48
+        },
+        "each_tool_ms": {
+          "n": 33,
+          "median": 1.11,
+          "p95": 6.25,
+          "max": 1418.01
+        }
+      }
+    },
+    "paired": {
+      "totals": {
+        "chats": 29,
+        "eligible": 29,
+        "has_model_response": 18,
+        "thinking_disabled": 23,
+        "requests": 23,
+        "retries_network": 0,
+        "not_sent": 11
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0,
+          480,
+          "disabled"
+        ],
+        [
+          "deepseek-flash",
+          0.65,
+          480,
+          "disabled"
+        ],
+        [
+          "deepseek-flash",
+          0.65,
+          900,
+          "disabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 18,
+          "median": 946.58,
+          "p95": 2243.67,
+          "max": 2243.67
+        },
+        "service_ms": {
+          "n": 18,
+          "median": 900.13,
+          "p95": 2196.3,
+          "max": 2196.3
+        },
+        "model_sum_ms": {
+          "n": 18,
+          "median": 891.51,
+          "p95": 2187.25,
+          "max": 2187.25
+        },
+        "tool_sum_ms": {
+          "n": 18,
+          "median": 0.0,
+          "p95": 8.21,
+          "max": 8.21
+        },
+        "requests": {
+          "n": 18,
+          "median": 1.0,
+          "p95": 3,
+          "max": 3
+        },
+        "direct_ui_ms": {
+          "n": 11,
+          "median": 842.58,
+          "p95": 1387.44,
+          "max": 1387.44
+        },
+        "direct_paired_ui_ms": {
+          "n": 11,
+          "median": 842.58,
+          "p95": 1387.44,
+          "max": 1387.44
+        },
+        "each_request_ms": {
+          "n": 23,
+          "median": 758.83,
+          "p95": 1268.21,
+          "max": 1309.53
+        },
+        "with_tools_ui_ms": {
+          "n": 7,
+          "median": 1542,
+          "p95": 2243.67,
+          "max": 2243.67
+        },
+        "each_tool_ms": {
+          "n": 11,
+          "median": 0.48,
+          "p95": 7.933,
+          "max": 7.933
+        }
+      }
+    },
+    "matched": {
+      "totals": {
+        "chats": 29,
+        "eligible": 29,
+        "has_model_response": 18,
+        "thinking_disabled": 24,
+        "requests": 24,
+        "retries_network": 0,
+        "not_sent": 11
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 18,
+          "median": 815.11,
+          "p95": 2999.7,
+          "max": 2999.7
+        },
+        "service_ms": {
+          "n": 18,
+          "median": 766.01,
+          "p95": 2952.18,
+          "max": 2952.18
+        },
+        "model_sum_ms": {
+          "n": 18,
+          "median": 749.74,
+          "p95": 2935.07,
+          "max": 2935.07
+        },
+        "tool_sum_ms": {
+          "n": 18,
+          "median": 0.0,
+          "p95": 4.48,
+          "max": 4.48
+        },
+        "requests": {
+          "n": 18,
+          "median": 1.0,
+          "p95": 3,
+          "max": 3
+        },
+        "direct_ui_ms": {
+          "n": 10,
+          "median": 756.6,
+          "p95": 1023.35,
+          "max": 1023.35
+        },
+        "direct_paired_ui_ms": {
+          "n": 10,
+          "median": 756.6,
+          "p95": 1023.35,
+          "max": 1023.35
+        },
+        "each_request_ms": {
+          "n": 24,
+          "median": 749.74,
+          "p95": 1574.27,
+          "max": 1625.26
+        },
+        "with_tools_ui_ms": {
+          "n": 7,
+          "median": 1754.91,
+          "p95": 2547.82,
+          "max": 2547.82
+        },
+        "each_tool_ms": {
+          "n": 11,
+          "median": 0.49,
+          "p95": 4.281,
+          "max": 4.281
+        }
+      }
+    },
+    "regression": {
+      "totals": {
+        "chats": 73,
+        "eligible": 71,
+        "has_model_response": 71,
+        "thinking_disabled": 105,
+        "requests": 105,
+        "retries_network": 0,
+        "ui_commands": 9,
+        "missing_step": 1,
+        "must_not_send": 2
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [
+        "T15.4 absent"
+      ],
+      "latency": {
+        "ui_ms": {
+          "n": 71,
+          "median": 1206.86,
+          "p95": 2863.22,
+          "max": 6714.9
+        },
+        "service_ms": {
+          "n": 71,
+          "median": 1146.25,
+          "p95": 2821.03,
+          "max": 6668.66
+        },
+        "model_sum_ms": {
+          "n": 71,
+          "median": 1142.73,
+          "p95": 2810.61,
+          "max": 3985.3
+        },
+        "tool_sum_ms": {
+          "n": 71,
+          "median": 0,
+          "p95": 1.53,
+          "max": 2662.54
+        },
+        "requests": {
+          "n": 71,
+          "median": 1,
+          "p95": 3,
+          "max": 4
+        },
+        "direct_ui_ms": {
+          "n": 42,
+          "median": 840.63,
+          "p95": 1372.23,
+          "max": 2260.23
+        },
+        "direct_paired_ui_ms": {
+          "n": 14,
+          "median": 680.34,
+          "p95": 1129.1,
+          "max": 1129.1
+        },
+        "each_request_ms": {
+          "n": 105,
+          "median": 857.28,
+          "p95": 1284.19,
+          "max": 2183.86
+        },
+        "with_tools_ui_ms": {
+          "n": 29,
+          "median": 1897.94,
+          "p95": 4003.53,
+          "max": 6714.9
+        },
+        "each_tool_ms": {
+          "n": 32,
+          "median": 0.61,
+          "p95": 4.91,
+          "max": 2659.64
+        }
+      }
+    },
+    "known": {
+      "totals": {
+        "chats": 73,
+        "eligible": 71,
+        "has_model_response": 71,
+        "thinking_disabled": 102,
+        "requests": 102,
+        "retries_network": 0,
+        "ui_commands": 9,
+        "fact_revision": 1,
+        "must_not_send": 2
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [
+        "T22.2 inconsistent"
+      ],
+      "latency": {
+        "ui_ms": {
+          "n": 71,
+          "median": 1088.08,
+          "p95": 2208.15,
+          "max": 4652.26
+        },
+        "service_ms": {
+          "n": 71,
+          "median": 1045.29,
+          "p95": 2152.74,
+          "max": 4606.68
+        },
+        "model_sum_ms": {
+          "n": 71,
+          "median": 1029.9,
+          "p95": 2134.67,
+          "max": 3474.04
+        },
+        "tool_sum_ms": {
+          "n": 71,
+          "median": 0,
+          "p95": 1.44,
+          "max": 1107.15
+        },
+        "requests": {
+          "n": 71,
+          "median": 1,
+          "p95": 2,
+          "max": 3
+        },
+        "direct_ui_ms": {
+          "n": 41,
+          "median": 773.06,
+          "p95": 1253.95,
+          "max": 1715
+        },
+        "direct_paired_ui_ms": {
+          "n": 13,
+          "median": 803.7,
+          "p95": 1253.95,
+          "max": 1253.95
+        },
+        "each_request_ms": {
+          "n": 102,
+          "median": 821.55,
+          "p95": 1239.43,
+          "max": 1739.88
+        },
+        "with_tools_ui_ms": {
+          "n": 29,
+          "median": 1878.81,
+          "p95": 2972.11,
+          "max": 4652.26
+        },
+        "each_tool_ms": {
+          "n": 32,
+          "median": 0.67,
+          "p95": 4.25,
+          "max": 1104.08
+        }
+      }
+    },
+    "delivery": {
+      "totals": {
+        "chats": 21,
+        "eligible": 21,
+        "has_model_response": 21,
+        "thinking_disabled": 24,
+        "requests": 24,
+        "retries_network": 0,
+        "fact_revision": 1
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 21,
+          "median": 1000.98,
+          "p95": 1813.71,
+          "max": 1851.1
+        },
+        "service_ms": {
+          "n": 21,
+          "median": 943.12,
+          "p95": 1764.01,
+          "max": 1802.28
+        },
+        "model_sum_ms": {
+          "n": 21,
+          "median": 937.35,
+          "p95": 1742.56,
+          "max": 1781.21
+        },
+        "tool_sum_ms": {
+          "n": 21,
+          "median": 0,
+          "p95": 0.88,
+          "max": 1.11
+        },
+        "requests": {
+          "n": 21,
+          "median": 1,
+          "p95": 2,
+          "max": 2
+        },
+        "with_tools_ui_ms": {
+          "n": 2,
+          "median": 1832.4,
+          "p95": 1851.1,
+          "max": 1851.1
+        },
+        "each_request_ms": {
+          "n": 24,
+          "median": 885.78,
+          "p95": 1408.69,
+          "max": 1588.68
+        },
+        "each_tool_ms": {
+          "n": 2,
+          "median": 1.0,
+          "p95": 1.11,
+          "max": 1.11
+        },
+        "direct_ui_ms": {
+          "n": 18,
+          "median": 963.92,
+          "p95": 1654.96,
+          "max": 1654.96
+        }
+      }
+    },
+    "audit": {
+      "totals": {
+        "chats": 73,
+        "eligible": 71,
+        "has_model_response": 71,
+        "thinking_disabled": 102,
+        "requests": 102,
+        "retries_network": 0,
+        "ui_commands": 9,
+        "fact_revision": 1,
+        "must_not_send": 2
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 71,
+          "median": 1270.68,
+          "p95": 2513.4,
+          "max": 6171.48
+        },
+        "service_ms": {
+          "n": 71,
+          "median": 1202.16,
+          "p95": 2451.54,
+          "max": 6108.81
+        },
+        "model_sum_ms": {
+          "n": 71,
+          "median": 1195.54,
+          "p95": 2446.75,
+          "max": 3246.02
+        },
+        "tool_sum_ms": {
+          "n": 71,
+          "median": 0,
+          "p95": 1.37,
+          "max": 2838.52
+        },
+        "requests": {
+          "n": 71,
+          "median": 1,
+          "p95": 2,
+          "max": 3
+        },
+        "direct_ui_ms": {
+          "n": 41,
+          "median": 956.05,
+          "p95": 1484.5,
+          "max": 2513.4
+        },
+        "direct_paired_ui_ms": {
+          "n": 13,
+          "median": 685.98,
+          "p95": 1346.7,
+          "max": 1346.7
+        },
+        "each_request_ms": {
+          "n": 102,
+          "median": 904.81,
+          "p95": 1421.89,
+          "max": 2446.75
+        },
+        "with_tools_ui_ms": {
+          "n": 29,
+          "median": 1909.31,
+          "p95": 2689.25,
+          "max": 6171.48
+        },
+        "each_tool_ms": {
+          "n": 32,
+          "median": 0.6,
+          "p95": 3.68,
+          "max": 2834.27
+        }
+      }
+    },
+    "release": {
+      "totals": {
+        "chats": 73,
+        "eligible": 71,
+        "has_model_response": 71,
+        "thinking_disabled": 69,
+        "requests": 103,
+        "retries_network": 0,
+        "thinking_enabled": 34,
+        "fact_revision": 2,
+        "ui_commands": 9,
+        "must_not_send": 2
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ],
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "enabled"
+        ]
+      ],
+      "issues": [
+        "T07.2 inconsistent"
+      ],
+      "latency": {
+        "ui_ms": {
+          "n": 71,
+          "median": 1719.21,
+          "p95": 3612.19,
+          "max": 6068.68
+        },
+        "service_ms": {
+          "n": 71,
+          "median": 1661.03,
+          "p95": 3546.32,
+          "max": 6013.8
+        },
+        "model_sum_ms": {
+          "n": 71,
+          "median": 1656.62,
+          "p95": 3511.73,
+          "max": 4298.62
+        },
+        "tool_sum_ms": {
+          "n": 71,
+          "median": 0,
+          "p95": 1.64,
+          "max": 2300.89
+        },
+        "requests": {
+          "n": 71,
+          "median": 1,
+          "p95": 2,
+          "max": 3
+        },
+        "direct_ui_ms": {
+          "n": 41,
+          "median": 1030.67,
+          "p95": 2596.29,
+          "max": 2880.27
+        },
+        "direct_paired_ui_ms": {
+          "n": 13,
+          "median": 962.24,
+          "p95": 2880.27,
+          "max": 2880.27
+        },
+        "each_request_ms": {
+          "n": 103,
+          "median": 973.98,
+          "p95": 2383.17,
+          "max": 3128.74
+        },
+        "with_tools_ui_ms": {
+          "n": 29,
+          "median": 1984.49,
+          "p95": 4391.22,
+          "max": 6068.68
+        },
+        "each_tool_ms": {
+          "n": 32,
+          "median": 0.81,
+          "p95": 7.42,
+          "max": 2297.99
+        }
+      }
+    },
+    "trialfix": {
+      "totals": {
+        "chats": 3,
+        "eligible": 3,
+        "has_model_response": 3,
+        "thinking_disabled": 3,
+        "requests": 5,
+        "retries_network": 0,
+        "thinking_enabled": 2,
+        "ui_commands": 1
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ],
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "enabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 3,
+          "median": 1800.07,
+          "p95": 2173.01,
+          "max": 2173.01
+        },
+        "service_ms": {
+          "n": 3,
+          "median": 1749.89,
+          "p95": 2116.59,
+          "max": 2116.59
+        },
+        "model_sum_ms": {
+          "n": 3,
+          "median": 1732.07,
+          "p95": 2092.42,
+          "max": 2092.42
+        },
+        "tool_sum_ms": {
+          "n": 3,
+          "median": 0.3,
+          "p95": 1.08,
+          "max": 1.08
+        },
+        "requests": {
+          "n": 3,
+          "median": 2,
+          "p95": 2,
+          "max": 2
+        },
+        "with_tools_ui_ms": {
+          "n": 2,
+          "median": 1986.54,
+          "p95": 2173.01,
+          "max": 2173.01
+        },
+        "each_request_ms": {
+          "n": 5,
+          "median": 881.22,
+          "p95": 1232.63,
+          "max": 1232.63
+        },
+        "each_tool_ms": {
+          "n": 2,
+          "median": 0.69,
+          "p95": 1.08,
+          "max": 1.08
+        },
+        "direct_ui_ms": {
+          "n": 1,
+          "median": 1294.73,
+          "p95": 1294.73,
+          "max": 1294.73
+        }
+      }
+    },
+    "verified": {
+      "totals": {
+        "chats": 7,
+        "eligible": 7,
+        "has_model_response": 7,
+        "thinking_disabled": 9,
+        "requests": 13,
+        "retries_network": 0,
+        "thinking_enabled": 4,
+        "ui_commands": 1
+      },
+      "configs": [
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "disabled"
+        ],
+        [
+          "deepseek-flash",
+          0.35,
+          1400,
+          "enabled"
+        ]
+      ],
+      "issues": [],
+      "latency": {
+        "ui_ms": {
+          "n": 7,
+          "median": 1996.51,
+          "p95": 7908.71,
+          "max": 7908.71
+        },
+        "service_ms": {
+          "n": 7,
+          "median": 1941.82,
+          "p95": 7855.11,
+          "max": 7855.11
+        },
+        "model_sum_ms": {
+          "n": 7,
+          "median": 1915.39,
+          "p95": 3773.88,
+          "max": 3773.88
+        },
+        "tool_sum_ms": {
+          "n": 7,
+          "median": 1.15,
+          "p95": 4047.22,
+          "max": 4047.22
+        },
+        "requests": {
+          "n": 7,
+          "median": 2,
+          "p95": 3,
+          "max": 3
+        },
+        "with_tools_ui_ms": {
+          "n": 5,
+          "median": 2007.66,
+          "p95": 7908.71,
+          "max": 7908.71
+        },
+        "each_request_ms": {
+          "n": 13,
+          "median": 918.45,
+          "p95": 2288.75,
+          "max": 2288.75
+        },
+        "each_tool_ms": {
+          "n": 7,
+          "median": 1.17,
+          "p95": 4045.12,
+          "max": 4045.12
+        },
+        "direct_ui_ms": {
+          "n": 2,
+          "median": 1414.26,
+          "p95": 1833.49,
+          "max": 1833.49
+        }
+      }
+    }
+  },
+  "paired_latency": {
+    "same_direct_turns": [
+      [
+        "T01.1",
+        1387.44,
+        956.43
+      ],
+      [
+        "T01.2",
+        903,
+        1236.29
+      ],
+      [
+        "T02.1",
+        825.33,
+        656.45
+      ],
+      [
+        "T02.2",
+        771.6,
+        1053.37
+      ],
+      [
+        "T05.3",
+        578.48,
+        705.54
+      ],
+      [
+        "T06.2",
+        816.62,
+        1209.63
+      ],
+      [
+        "T17.1",
+        1327.34,
+        728.39
+      ],
+      [
+        "T17.2",
+        672.19,
+        943.86
+      ],
+      [
+        "T17.3",
+        990.16,
+        776.37
+      ],
+      [
+        "T18.1",
+        1011.67,
+        1059.42
+      ],
+      [
+        "T18.3",
+        842.58,
+        906.27
+      ]
+    ],
+    "baseline": {
+      "n": 11,
+      "median": 842.58,
+      "p95": 1387.44,
+      "max": 1387.44
+    },
+    "candidate": {
+      "n": 11,
+      "median": 943.86,
+      "p95": 1236.29,
+      "max": 1236.29
+    }
+  },
+  "budget": {
+    "all": {
+      "model": 672,
+      "model_ok": 672,
+      "prompt_tokens": 3556049,
+      "completion_tokens": 78002,
+      "total_tokens": 3634051,
+      "prompt_cache_hit_tokens": 3194368,
+      "weather": 6,
+      "weather_ok": 6
+    },
+    "runs": {
+      "smoke": {
+        "model": 1,
+        "model_ok": 1,
+        "prompt_tokens": 4713,
+        "completion_tokens": 19,
+        "total_tokens": 4732,
+        "prompt_cache_hit_tokens": 0
+      },
+      "live": {
+        "model": 107,
+        "model_ok": 107,
+        "prompt_tokens": 549215,
+        "completion_tokens": 12666,
+        "total_tokens": 561881,
+        "prompt_cache_hit_tokens": 502144,
+        "weather": 1,
+        "weather_ok": 1
+      },
+      "paired": {
+        "model": 23,
+        "model_ok": 23,
+        "prompt_tokens": 36223,
+        "completion_tokens": 2257,
+        "total_tokens": 38480,
+        "prompt_cache_hit_tokens": 25728
+      },
+      "regression": {
+        "model": 105,
+        "model_ok": 105,
+        "prompt_tokens": 580678,
+        "completion_tokens": 11263,
+        "total_tokens": 591941,
+        "prompt_cache_hit_tokens": 518016,
+        "weather": 1,
+        "weather_ok": 1
+      },
+      "matched": {
+        "model": 24,
+        "model_ok": 24,
+        "prompt_tokens": 38518,
+        "completion_tokens": 2367,
+        "total_tokens": 40885,
+        "prompt_cache_hit_tokens": 33920
+      },
+      "known": {
+        "model": 102,
+        "model_ok": 102,
+        "prompt_tokens": 578544,
+        "completion_tokens": 10418,
+        "total_tokens": 588962,
+        "prompt_cache_hit_tokens": 515712,
+        "weather": 1,
+        "weather_ok": 1
+      },
+      "contrast": {
+        "model": 36,
+        "model_ok": 36,
+        "prompt_tokens": 204184,
+        "completion_tokens": 3918,
+        "total_tokens": 208102,
+        "prompt_cache_hit_tokens": 188544
+      },
+      "delivery": {
+        "model": 24,
+        "model_ok": 24,
+        "prompt_tokens": 141655,
+        "completion_tokens": 1548,
+        "total_tokens": 143203,
+        "prompt_cache_hit_tokens": 125440
+      },
+      "windows": {
+        "model": 4,
+        "model_ok": 4,
+        "prompt_tokens": 21449,
+        "completion_tokens": 80,
+        "total_tokens": 21529,
+        "prompt_cache_hit_tokens": 19712
+      },
+      "probe": {
+        "model": 14,
+        "model_ok": 14,
+        "prompt_tokens": 79507,
+        "completion_tokens": 415,
+        "total_tokens": 79922,
+        "prompt_cache_hit_tokens": 66816
+      },
+      "audit": {
+        "model": 102,
+        "model_ok": 102,
+        "prompt_tokens": 583835,
+        "completion_tokens": 11072,
+        "total_tokens": 594907,
+        "prompt_cache_hit_tokens": 537984,
+        "weather": 1,
+        "weather_ok": 1
+      },
+      "inference": {
+        "model": 9,
+        "model_ok": 9,
+        "prompt_tokens": 50892,
+        "completion_tokens": 3385,
+        "total_tokens": 54277,
+        "prompt_cache_hit_tokens": 35584
+      },
+      "release": {
+        "model": 103,
+        "model_ok": 103,
+        "prompt_tokens": 582216,
+        "completion_tokens": 15289,
+        "total_tokens": 597505,
+        "prompt_cache_hit_tokens": 531584,
+        "weather": 1,
+        "weather_ok": 1
+      },
+      "trialfix": {
+        "model": 5,
+        "model_ok": 5,
+        "prompt_tokens": 28991,
+        "completion_tokens": 823,
+        "total_tokens": 29814,
+        "prompt_cache_hit_tokens": 25728
+      },
+      "verified": {
+        "model": 13,
+        "model_ok": 13,
+        "prompt_tokens": 75429,
+        "completion_tokens": 2482,
+        "total_tokens": 77911,
+        "prompt_cache_hit_tokens": 67456,
+        "weather": 1,
+        "weather_ok": 1
+      }
+    }
+  }
+}

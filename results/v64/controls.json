@@ -1,0 +1,1128 @@
+{
+  "synthetic": {
+    "v63": [
+      {
+        "q": "今天社团的申请通过啦！",
+        "synthetic": "好消息！之前的准备总算有了回音。",
+        "display": "好消息！之前的准备总算有了回音。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "我组织的读书会入选了。",
+        "synthetic": "恭喜！读书会有着落了。",
+        "display": "你几点能出发，最晚几点要回来？也可以直接说“现在有 40 分钟”。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": false
+      },
+      {
+        "q": "给我推荐一本书吧。",
+        "synthetic": "可以试试《城南旧事》，从一个孩子的视角看老北京。",
+        "display": "你几点能出发，最晚几点要回来？也可以直接说“现在有 40 分钟”。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": false
+      },
+      {
+        "q": "你读过红楼梦吗？",
+        "synthetic": "我可以和你聊聊《红楼梦》的人物和情节。",
+        "display": "我可以和你聊聊《红楼梦》的人物和情节。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "我想查一下散步有什么好处？",
+        "synthetic": "换换环境，也给思绪一点空隙。",
+        "display": "你几点能出发，最晚几点要回来？也可以直接说“现在有 40 分钟”。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": false
+      },
+      {
+        "q": "帮我把16:00到17:00安排成看书。",
+        "synthetic": "好消息！之前的准备总算有了回音。",
+        "display": "16:00–16:20 读几页书 20 分钟。按上面安排还剩 40 分钟。\n备选为 16:00–16:10 短时阅读 10 分钟。",
+        "model_calls": 1,
+        "plan": true,
+        "retained": false
+      }
+    ],
+    "v64": [
+      {
+        "q": "今天社团的申请通过啦！",
+        "synthetic": "好消息！之前的准备总算有了回音。",
+        "display": "好消息！之前的准备总算有了回音。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "我组织的读书会入选了。",
+        "synthetic": "恭喜！读书会有着落了。",
+        "display": "恭喜！读书会有着落了。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "给我推荐一本书吧。",
+        "synthetic": "可以试试《城南旧事》，从一个孩子的视角看老北京。",
+        "display": "可以试试《城南旧事》，从一个孩子的视角看老北京。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "你读过红楼梦吗？",
+        "synthetic": "我可以和你聊聊《红楼梦》的人物和情节。",
+        "display": "我可以和你聊聊《红楼梦》的人物和情节。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "我想查一下散步有什么好处？",
+        "synthetic": "换换环境，也给思绪一点空隙。",
+        "display": "换换环境，也给思绪一点空隙。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      },
+      {
+        "q": "帮我把16:00到17:00安排成看书。",
+        "synthetic": "好消息！之前的准备总算有了回音。",
+        "display": "好消息！之前的准备总算有了回音。",
+        "model_calls": 1,
+        "plan": false,
+        "retained": true
+      }
+    ]
+  },
+  "windows": [
+    {
+      "window": 0,
+      "actual": 0,
+      "question": "我给剪辑组、字幕组各选了什么签到标记？缺哪个就说记不清，别猜。",
+      "reply": "我这边没有剪辑组、字幕组的签到标记记录，记不清，不猜。",
+      "status": "ok"
+    },
+    {
+      "window": 2,
+      "actual": 2,
+      "question": "我给剪辑组、字幕组各选了什么签到标记？缺哪个就说记不清，别猜。",
+      "reply": "我这边没有你给剪辑组、字幕组选签到标记的记录，记不清，不猜。",
+      "status": "ok"
+    },
+    {
+      "window": 12,
+      "actual": 12,
+      "question": "我给剪辑组、字幕组各选了什么签到标记？缺哪个就说记不清，别猜。",
+      "reply": "字幕组的签到标记是石榴，这是你选好的。剪辑组选了什么，你还没提过，我记不清。",
+      "status": "ok"
+    },
+    {
+      "window": 16,
+      "actual": 14,
+      "question": "我给剪辑组、字幕组各选了什么签到标记？缺哪个就说记不清，别猜。",
+      "reply": "剪辑组用松子，字幕组用石榴，两个都定了。",
+      "status": "ok"
+    }
+  ],
+  "contrast": [
+    {
+      "id": "Low",
+      "profile": "complete",
+      "profile_patch": {
+        "q5": 1
+      },
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:27.539+08:00",
+          "input": "我在阅览室，今天 17:00 到 18:00 给我只排阅读。请用已经保存的记录算一算，读长读短由预测来定，告诉我概率和它实际上有没有改变顺序。",
+          "reply": "已经排好了，17:00–18:00 只排阅读，地点按你在阅览室算，不安排其他活动。\n\n- 预测：今晚身体精力偏低的概率约 44%，超过 40% 的阈值。\n- 顺序确实变了：本来长版在前，预测把它改成了短版优先。\n- 主选：短时阅读 10 分钟，17:00–17:10。\n- 备选：读几页书 20 分钟，17:00–17:20。\n\n两个都在 18:00 前结束，剩下的时间空着。",
+          "status": "ok",
+          "requests": 3,
+          "trace": [
+            {
+              "tool": "forecast_energy",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "f8a49bd3f0c3c",
+                "status": "ok",
+                "day": "2026-12-28",
+                "model": "residual_F6_28_day",
+                "probability": 0.4424614486192658,
+                "threshold": 0.4,
+                "short_first": true
+              },
+              "ms": 1.51
+            },
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "p3aea2c2513b8",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "f6_forecast",
+                "changed_by_forecast": true,
+                "forecast_used": true,
+                "reason": "forecast",
+                "first": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "short_read",
+                  "title": "短时阅读"
+                },
+                "backup": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                }
+              },
+              "ms": 0.77
+            }
+          ],
+          "state": {
+            "id": "p3aea2c2513b8",
+            "cause": "f6_forecast",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": true
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:29.987+08:00",
+          "input": "这次我自己选常规版，时段不变。",
+          "reply": "改好了：17:00–18:00 不变，主选换成常规版「读几页书」20 分钟（17:00–17:20），短时阅读 10 分钟留作备选。\n\n预测概率还是 44%，但这次顺序是按你选的常规版定的，预测没有改变顺序。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "pd6c179991b0c",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "user_preference",
+                "changed_by_forecast": false,
+                "forecast_used": true,
+                "reason": "preference",
+                "first": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "short_read",
+                  "title": "短时阅读"
+                }
+              },
+              "ms": 0.22
+            }
+          ],
+          "state": {
+            "id": "pd6c179991b0c",
+            "cause": "user_preference",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:31.552+08:00",
+          "input": "为什么换成了常规版？",
+          "reply": "因为是你自己选的。上一轮你说「这次我自己选常规版」，所以主选从短时阅读 10 分钟换成了读几页书 20 分钟，时段还是 17:00–18:00。\n\n预测概率 44% 没变，但这次顺序是按你的选择定的，预测没有改变顺序。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "pd6c179991b0c",
+            "cause": "user_preference",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "Steady",
+      "profile": "complete",
+      "profile_patch": {
+        "q5": 4
+      },
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:27.538+08:00",
+          "input": "我在阅览室，今天 17:00 到 18:00 给我只排阅读。请用已经保存的记录算一算，读长读短由预测来定，告诉我概率和它实际上有没有改变顺序。",
+          "reply": "排好了：今天 17:00–18:00 只安排阅读，在阅览室读几页书，17:00 开始读 20 分钟，17:20 读完，剩下的时间留空。\n\n按已保存的记录算，今晚身体精力偏低的概率约 35%，低于 40% 的阈值，所以按常规版排。预测没有改变顺序：常规版本来就是先读长版，这次也是 20 分钟，不是短版。",
+          "status": "ok",
+          "requests": 3,
+          "trace": [
+            {
+              "tool": "forecast_energy",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "face466e7f580",
+                "status": "ok",
+                "day": "2026-12-28",
+                "model": "residual_F6_28_day",
+                "probability": 0.3535572484101653,
+                "threshold": 0.4,
+                "short_first": false
+              },
+              "ms": 1.25
+            },
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "p0e9c8ab263d7",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": true,
+                "reason": "standard",
+                "first": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                }
+              },
+              "ms": 1.24
+            }
+          ],
+          "state": {
+            "id": "p0e9c8ab263d7",
+            "cause": "standard",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:30.135+08:00",
+          "input": "这次我自己选常规版，时段不变。",
+          "reply": "你选了常规版，时段不变：今天 17:00–18:00 只安排阅读，17:00 开始读 20 分钟，17:20 读完，剩下 40 分钟留空。\n\n预测结果不变，今晚身体精力偏低的概率约 35%，低于阈值，预测没有改变顺序。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "p0e9c8ab263d7",
+            "cause": "standard",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:30.904+08:00",
+          "input": "为什么换成了常规版？",
+          "reply": "不是预测换的，是你自己选的。上一轮你说“这次我自己选常规版”，所以按你的选择排了常规版。\n\n预测这边：今晚身体精力偏低的概率约 35%，低于 40% 的阈值，本来就不倾向短版，预测没有改变顺序。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "p0e9c8ab263d7",
+            "cause": "standard",
+            "forecast_used": true,
+            "forecast_status": "ok",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "Partial",
+      "profile": "partial",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:31.842+08:00",
+          "input": "我在阅览室，今天 17:00 到 18:00 给我只排阅读。请用已经保存的记录算一算，读长读短由预测来定，告诉我概率和它实际上有没有改变顺序。",
+          "reply": "17:00–18:00 只排了阅读，没有备选，也没有别的活动。\n\n预测这边：今天（12-28）的晚间精力偏低概率算不出来——昨天保存的六项记录不完整，资料不合格，所以没有概率可报。因此读长读短不是预测定的，是按常规给的：17:00 开始读，读 20 分钟，17:20 结束，剩下 40 分钟空着。预测没有改变顺序（changed_by_forecast 为否）。\n\n如果想把预测补上，得把昨天那六项补齐；不过今天已经过了截止，补了也只供回顾，不影响今天这次安排。",
+          "status": "ok",
+          "requests": 4,
+          "trace": [
+            {
+              "tool": "forecast_energy",
+              "status": "incomplete",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "fa6c61fdc3c65",
+                "status": "incomplete",
+                "day": "2026-12-28"
+              },
+              "ms": 0.16
+            },
+            {
+              "tool": "plan_activity",
+              "status": "invalid",
+              "executed": false,
+              "delivered": true,
+              "summary": {
+                "status": "invalid",
+                "error": "结果引用已过期或日期、时段不一致"
+              },
+              "ms": 0.73
+            },
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "pc09dfa21bb49",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                }
+              },
+              "ms": 0.68
+            }
+          ],
+          "state": {
+            "id": "pc09dfa21bb49",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "incomplete",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "Empty",
+      "profile": "empty",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:32.666+08:00",
+          "input": "我在阅览室，今天 17:00 到 18:00 给我只排阅读。请用已经保存的记录算一算，读长读短由预测来定，告诉我概率和它实际上有没有改变顺序。",
+          "reply": "今天 17:00–18:00 只排阅读，已经排好：\n\n- **主选**：读几页书，17:00–17:20，20 分钟\n- **备选**：短时阅读，17:00–17:10，10 分钟\n\n概率这边给不出来：昨天六项记录还没存全，预测算不了，所以没有概率数字。顺序也没被预测改过——长短是按常规排的，不是预测定的。",
+          "status": "ok",
+          "requests": 4,
+          "trace": [
+            {
+              "tool": "forecast_energy",
+              "status": "incomplete",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "ffa55b528afba",
+                "status": "incomplete",
+                "day": "2026-12-28"
+              },
+              "ms": 0.21
+            },
+            {
+              "tool": "plan_activity",
+              "status": "invalid",
+              "executed": false,
+              "delivered": true,
+              "summary": {
+                "status": "invalid",
+                "error": "结果引用已过期或日期、时段不一致"
+              },
+              "ms": 1.14
+            },
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "p1aa2e7aa03f2",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "short_read",
+                  "title": "短时阅读"
+                }
+              },
+              "ms": 0.54
+            }
+          ],
+          "state": {
+            "id": "p1aa2e7aa03f2",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "incomplete",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "17:20",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "Group",
+      "profile": "empty",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:35.802+08:00",
+          "input": "刚才跟同学因为小组作业吵了一架，先听我说。",
+          "reply": "我在听，你说吧。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {},
+          "plan": {}
+        },
+        {
+          "timestamp": "2026-12-28T00:22:36.558+08:00",
+          "input": "现在气消了一点。还是 17:00 到 18:00，我想一个人待着，别安排要见人的。请你给我排一下。",
+          "reply": "排好了，17:00–18:00 这一小时只留给你自己，不用见人。\n\n- **主选**：17:00 起安静休息 15 分钟，17:15 结束，剩下的时间空着。\n- **备选**：听一会儿音乐，10 分钟。\n\n想换别的、或者把时间挪一挪，跟我说一声就行。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "pc381164cec7d",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 15,
+                  "return_at": "17:15",
+                  "total": 15,
+                  "kind": "rest",
+                  "title": "安静休息"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "music",
+                  "title": "听一会儿音乐"
+                }
+              },
+              "ms": 1.51
+            }
+          ],
+          "state": {
+            "id": "pc381164cec7d",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "incomplete",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "rest",
+            "first": {
+              "kind": "rest",
+              "duration": 15,
+              "return_at": "17:15",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "music",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:38.702+08:00",
+          "input": "为什么给我排这个？我刚才不是说 17:00 到 18:00 吗？",
+          "reply": "时间没排错，就是你说的 17:00 到 18:00，这一小时整段都留给你，只是没把 60 分钟都填满。\n\n- 主选是 17:00 开始安静休息 15 分钟，17:15 就结束，后面 45 分钟空着，你想干嘛都行。\n- 备选是听音乐 10 分钟，17:10 结束。\n\n之所以只放一小段，是因为你刚吵完架、说想一个人待着，安静休息和听音乐都不用见人，也都不费劲。要是你想把这一小时填满，或者换成别的，跟我说。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "pc381164cec7d",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "incomplete",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "18:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "rest",
+            "first": {
+              "kind": "rest",
+              "duration": 15,
+              "return_at": "17:15",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "music",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:39.959+08:00",
+          "input": "组会提前了，我 17:40 就得走。请调整一下。",
+          "reply": "改好了，现在的时间窗是 17:00–17:40，17:40 前结束，正好赶去组会。\n\n- **主选**：17:00–17:15 安静休息 15 分钟，之后空着。\n- **备选**：17:00–17:10 听一会儿音乐 10 分钟。\n\n还是一个人待着，不用见人。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "p98a814001060",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 15,
+                  "return_at": "17:15",
+                  "total": 15,
+                  "kind": "rest",
+                  "title": "安静休息"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "music",
+                  "title": "听一会儿音乐"
+                }
+              },
+              "ms": 0.51
+            }
+          ],
+          "state": {
+            "id": "p98a814001060",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "incomplete",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "17:00",
+            "end": "17:40",
+            "buffer": 0,
+            "available": 40,
+            "requested": "rest",
+            "first": {
+              "kind": "rest",
+              "duration": 15,
+              "return_at": "17:15",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "music",
+              "duration": 10,
+              "return_at": "17:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "Unprompted",
+      "profile": "empty",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:38.134+08:00",
+          "input": "今天的回顾，睡眠 4，体力 3。我这一天读两行就走神，熬到晚上什么都没看进去，但心情一直不错，见谁都想打招呼。",
+          "reply": "睡眠 4、体力 3 已经记进今天的回顾草稿了。专注和心情这两项，我按你的描述各提了一个候选分：专注 2、心情 4，你可以在卡片上改成自己觉得合适的分数，也可以跳过。身体活动和社交这两项还没填，想补的话随时说。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "update_diary_draft",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "version": "d02d3e1d96b8e",
+                "saved": false,
+                "answers_count": 2,
+                "suggestions_count": 2,
+                "ignored_count": 0
+              },
+              "ms": 0.15
+            }
+          ],
+          "state": {},
+          "plan": {}
+        },
+        {
+          "timestamp": "2026-12-28T00:22:40.278+08:00",
+          "input": "我说的体力是几分？其他建议先放着，别替我选。",
+          "reply": "你刚说的体力是 **3 分**（1–5 分制）。其他建议先放着，不替你选。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {},
+          "plan": {}
+        }
+      ]
+    },
+    {
+      "id": "Simple",
+      "profile": "empty",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:41.350+08:00",
+          "input": "一张我画的羽毛球社海报入围了。回一句就好。",
+          "reply": "恭喜入围！",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {},
+          "plan": {}
+        },
+        {
+          "timestamp": "2026-12-28T00:22:42.019+08:00",
+          "input": "能帮我写一句发给一起画的同学的话吗？别替我承诺请客。",
+          "reply": "“咱们一起画的那张海报入围了，挺开心的，谢谢你一起熬的那些功夫。”",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {},
+          "plan": {}
+        }
+      ]
+    },
+    {
+      "id": "Mixed",
+      "profile": "empty",
+      "profile_patch": {},
+      "events": [
+        {
+          "timestamp": "2026-12-28T00:22:41.901+08:00",
+          "input": "今天 16:00 到 17:00 在房间，帮我排阅读。",
+          "reply": "今天 16:00–17:00 的房间阅读已经排好了：\n\n- 主选：读几页书，16:00–16:20，20 分钟\n- 备选：短时阅读，16:00–16:10，10 分钟\n\n剩下 40 分钟是空档，想多读一会儿随时说。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "pad9b354203e6",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 20,
+                  "return_at": "16:20",
+                  "total": 20,
+                  "kind": "read",
+                  "title": "读几页书"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "16:10",
+                  "total": 10,
+                  "kind": "short_read",
+                  "title": "短时阅读"
+                }
+              },
+              "ms": 0.3
+            }
+          ],
+          "state": {
+            "id": "pad9b354203e6",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "off",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "16:20",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:43.707+08:00",
+          "input": "我画的羽毛球海报入围啦。先只聊这件事，别改计划。",
+          "reply": "恭喜！入围本身就已经很厉害了。海报是什么主题的？",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "pad9b354203e6",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "off",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "read",
+            "first": {
+              "kind": "read",
+              "duration": 20,
+              "return_at": "16:20",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "short_read",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:44.491+08:00",
+          "input": "那一个小时还是留给耳机里的歌吧，帮我换一下。",
+          "reply": "换好了，16:00–17:00 那一小时改成听音乐：\n\n- 主选：听一会儿音乐，16:00–16:10，10 分钟\n- 备选：室内舒展，16:00–16:10，10 分钟\n\n剩下 50 分钟空着，想多听会儿歌就说一声。",
+          "status": "ok",
+          "requests": 2,
+          "trace": [
+            {
+              "tool": "plan_activity",
+              "status": "ok",
+              "executed": true,
+              "delivered": true,
+              "summary": {
+                "id": "p8923b6705ba2",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "reason": "standard",
+                "first": {
+                  "duration": 10,
+                  "return_at": "16:10",
+                  "total": 10,
+                  "kind": "music",
+                  "title": "听一会儿音乐"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "16:10",
+                  "total": 10,
+                  "kind": "stretch",
+                  "title": "室内舒展"
+                }
+              },
+              "ms": 0.55
+            }
+          ],
+          "state": {
+            "id": "p8923b6705ba2",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "off",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "music",
+            "first": {
+              "kind": "music",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "stretch",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        },
+        {
+          "timestamp": "2026-12-28T00:22:45.941+08:00",
+          "input": "先前那个安排怎么变了？",
+          "reply": "下午 16:00–17:00 那一小时，从阅读换成了听音乐，是你刚才说“那一个小时还是留给耳机里的歌吧”之后改的。\n\n现在是：主选听一会儿音乐 16:00–16:10，备选室内舒展 16:00–16:10，剩下 50 分钟空着。想改回去或再调，跟我说就行。",
+          "status": "ok",
+          "requests": 1,
+          "trace": [],
+          "state": {
+            "id": "p8923b6705ba2",
+            "cause": "standard",
+            "forecast_used": false,
+            "forecast_status": "off",
+            "changed_by_forecast": false
+          },
+          "plan": {
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 0,
+            "available": 60,
+            "requested": "music",
+            "first": {
+              "kind": "music",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            },
+            "backup": {
+              "kind": "stretch",
+              "duration": 10,
+              "return_at": "16:10",
+              "travel": 0,
+              "prep": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

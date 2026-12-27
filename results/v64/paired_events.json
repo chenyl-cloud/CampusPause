@@ -1,0 +1,773 @@
+[
+  {
+    "id": "T01.1",
+    "timestamp": "2026-12-28T00:04:34.466+08:00",
+    "op": "chat",
+    "input": "我们寝室拍毕业小短片，花絮里大家都在笑，我在每一条里都是举机器的。平时不觉得，剪的时候还真有点酸。能让我矫情一会儿嘛",
+    "reply": "你说“平时不觉得”，我猜是那时候光顾着盯画面了。等回看的时候，才看见自己一直在框外。想多说两句也行，我听着。",
+    "engine": "deepseek",
+    "end_ms": 1387.44,
+    "service_ms": 1329.04,
+    "requests": [
+      {
+        "serial": 110,
+        "ms": 1309.53,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T01.2",
+    "timestamp": "2026-12-28T00:04:35.868+08:00",
+    "op": "chat",
+    "input": "倒也没怪她们。就是挺想有一小段能看见自己。想丢群里问问谁手机里有，帮我说得随意点？",
+    "reply": "不怪她们，那就顺着这份没怪谁的心意，把话放轻一点。可以这么发：\n\n“突然想翻翻之前那几张照片，谁手机里还留着呀？有的话随手甩我一下，谢啦～”\n\n这样问不郑重，也不像在追着谁要，对方回不回都没压力。",
+    "engine": "deepseek",
+    "end_ms": 903,
+    "service_ms": 855.52,
+    "requests": [
+      {
+        "serial": 112,
+        "ms": 845.02,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T02.1",
+    "timestamp": "2026-12-28T00:04:34.453+08:00",
+    "op": "chat",
+    "input": "我在给校园广播写双关小包袱。我们食堂新上的咖啡叫“早八救星”，结果中午十二点才开卖。帮我接一句吐槽呗。",
+    "reply": "下午那节课的吗？",
+    "engine": "deepseek",
+    "end_ms": 825.33,
+    "service_ms": 774.69,
+    "requests": [
+      {
+        "serial": 109,
+        "ms": 758.42,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T02.2",
+    "timestamp": "2026-12-28T00:04:35.292+08:00",
+    "op": "chat",
+    "input": "广播站学姐怕得罪窗口师傅，改成自嘲吧，梗还留着。",
+    "reply": "想把这段时间留给什么活动？",
+    "engine": "deepseek",
+    "end_ms": 771.6,
+    "service_ms": 719.04,
+    "requests": [
+      {
+        "serial": 111,
+        "ms": 710.27,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T05.1",
+    "timestamp": "2026-12-28T00:04:36.481+08:00",
+    "op": "chat",
+    "input": "今天 12:15 下课，13:25 得回到教室。麻烦把这段排给整理笔记，累了可以改成听歌。两样我都在座位上弄，最后空 8 分钟出来。",
+    "reply": "这段空档正好，听一会儿音乐 10 分钟，12:25 结束，这段时间里能安排得下。还剩 60 分钟，够用。",
+    "engine": "deepseek",
+    "end_ms": 1590.14,
+    "service_ms": 1544.75,
+    "requests": [
+      {
+        "serial": 113,
+        "ms": 974.29,
+        "ok": true
+      },
+      {
+        "serial": 115,
+        "ms": 554.22,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "forecast_energy",
+        "ms": 0.905,
+        "ok": true,
+        "at": "2026-12-28T00:04:37+08:00",
+        "summary": "residual_Q1_28_day · 37.7%"
+      },
+      {
+        "tool": "plan_activity",
+        "ms": 0.124,
+        "ok": true,
+        "at": "2026-12-28T00:04:37+08:00",
+        "summary": "听一会儿音乐 · 12:25 返回"
+      }
+    ],
+    "plan": {
+      "start": "12:15",
+      "end": "13:25",
+      "buffer": 0,
+      "available": 70,
+      "requested": "music",
+      "first": {
+        "kind": "music",
+        "duration": 10,
+        "return_at": "12:25",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "rest",
+        "duration": 15,
+        "return_at": "12:30",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-7e4f03da2a"
+  },
+  {
+    "id": "T05.2",
+    "timestamp": "2026-12-28T00:04:38.077+08:00",
+    "op": "chat",
+    "input": "老师要点名，回教室的点儿改到 13:07，空出来那几分钟照旧。",
+    "reply": "截止时间从 13:25 提前到 13:07，可用时间少了 18 分钟。12:15 开始，听一会儿音乐 10 分钟仍然放得下，12:25 结束。还剩 42 分钟可以自由支配。",
+    "engine": "deepseek",
+    "end_ms": 1044.34,
+    "service_ms": 998.04,
+    "requests": [
+      {
+        "serial": 116,
+        "ms": 991.31,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "forecast_energy",
+        "ms": 0.847,
+        "ok": true,
+        "at": "2026-12-28T00:04:39+08:00",
+        "summary": "residual_Q1_28_day · 37.7%"
+      },
+      {
+        "tool": "plan_activity",
+        "ms": 0.126,
+        "ok": true,
+        "at": "2026-12-28T00:04:39+08:00",
+        "summary": "听一会儿音乐 · 12:25 返回"
+      }
+    ],
+    "plan": {
+      "start": "12:15",
+      "end": "13:07",
+      "buffer": 0,
+      "available": 52,
+      "requested": "music",
+      "first": {
+        "kind": "music",
+        "duration": 10,
+        "return_at": "12:25",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "rest",
+        "duration": 15,
+        "return_at": "12:30",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-29e8f0c3ac"
+  },
+  {
+    "id": "T05.3",
+    "timestamp": "2026-12-28T00:04:39.127+08:00",
+    "op": "chat",
+    "input": "所以比我头一回说的少了多少空当？我不需要整张再来一遍。",
+    "reply": "截止时间从 13:25 提前到 13:07，可用时间少了 18 分钟。原来是听一会儿音乐，现在是听一会儿音乐，12:25 结束。",
+    "engine": "deepseek",
+    "end_ms": 578.48,
+    "service_ms": 532.33,
+    "requests": [
+      {
+        "serial": 119,
+        "ms": 525.43,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": "P-29e8f0c3ac"
+  },
+  {
+    "id": "T06.1",
+    "timestamp": "2026-12-28T00:04:37.132+08:00",
+    "op": "chat",
+    "input": "明天 18:20 到 19:30 都在寝室，18:32 到 18:48 有个挪不动的线上班会。麻烦绕开它排一次休息，别塞自习，就给我一个方案。",
+    "reply": "这里有多个时段。请标明哪一段是固定事项，以及最早开始和最晚返回时间。",
+    "engine": "local",
+    "end_ms": 66.3,
+    "service_ms": 1.49,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T06.2",
+    "timestamp": "2026-12-28T00:04:37.248+08:00",
+    "op": "chat",
+    "input": "我差点就想说改成去健身了，算了算了，躺着那条原样留着。你说我这算不算有点懒啊？",
+    "reply": "你几点能出发，最晚几点要回来？也可以直接说“现在有 40 分钟”。",
+    "engine": "fallback",
+    "end_ms": 816.62,
+    "service_ms": 768.5,
+    "requests": [
+      {
+        "serial": 114,
+        "ms": 758.83,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T10.1",
+    "timestamp": "2026-12-28T00:04:38.467+08:00",
+    "op": "chat",
+    "input": "想知道我今天到晚上体力可能会不会偏低，按我已经填好的那份给我算个概率。先只看数。",
+    "reply": "2026-12-28 晚间回顾时，全天身体精力自评偏低的预测概率为 44.2%。它描述全天，不代表此刻的体力。",
+    "engine": "deepseek",
+    "end_ms": 609.65,
+    "service_ms": 566.26,
+    "requests": [
+      {
+        "serial": 117,
+        "ms": 555.3,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "forecast_energy",
+        "ms": 6.122,
+        "ok": true,
+        "at": "2026-12-28T00:04:39+08:00",
+        "summary": "residual_F6_28_day · 44.2%"
+      }
+    ],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T10.2",
+    "timestamp": "2026-12-28T00:04:39.085+08:00",
+    "op": "chat",
+    "input": "那拿这个结果给我排今天 18 点到 19 点在阅览室阅读吧。人就在那儿，读长读短看你算的，别加第二项。",
+    "reply": "这段空档正好能短时阅读 10 分钟，18:10 结束，日记预测这天精力可能偏低，先试试短版，而且还剩 50 分钟还够，别浪费了。想换个方向的话，读几页书 20 分钟，18:20 结束也可以。",
+    "engine": "deepseek",
+    "end_ms": 1542,
+    "service_ms": 1498.13,
+    "requests": [
+      {
+        "serial": 118,
+        "ms": 885.59,
+        "ok": true
+      },
+      {
+        "serial": 120,
+        "ms": 598.37,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "forecast_energy",
+        "ms": 1.033,
+        "ok": true,
+        "at": "2026-12-28T00:04:39+08:00",
+        "summary": "residual_F6_28_day · 44.2%"
+      },
+      {
+        "tool": "plan_activity",
+        "ms": 0.066,
+        "ok": true,
+        "at": "2026-12-28T00:04:39+08:00",
+        "summary": "短时阅读 · 18:10 返回"
+      }
+    ],
+    "plan": {
+      "start": "18:00",
+      "end": "19:00",
+      "buffer": 0,
+      "available": 60,
+      "requested": "read",
+      "first": {
+        "kind": "short_read",
+        "duration": 10,
+        "return_at": "18:10",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "read",
+        "duration": 20,
+        "return_at": "18:20",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-3ff97ebfff"
+  },
+  {
+    "id": "T12.1",
+    "timestamp": "2026-12-28T00:04:40.087+08:00",
+    "op": "chat",
+    "input": "昨天的打卡我漏了，先补成草稿哈。睡得挺香给 5，全天体力 3，情绪精力 4，专注 2。昨天一整天跟人交流加起来 75 分钟，身体活动合计 26 分钟。",
+    "reply": "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。",
+    "engine": "local",
+    "end_ms": 60.64,
+    "service_ms": 7.24,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T12.2",
+    "timestamp": "2026-12-28T00:04:40.150+08:00",
+    "op": "chat",
+    "input": "刚刚补的没存，我知道。那今天 12:40 到 13:30 帮我排个午间休息吧，顺带告诉我这份能不能用于今天的正式预测。",
+    "reply": "这段空档可以先按卡片里的主建议来，安静休息 15 分钟，12:55 结束，这段时间里能安排得下。还剩 35 分钟。卡片里还有个备选，想比较的话可以看看听一会儿音乐 10 分钟，12:50 结束。",
+    "engine": "deepseek",
+    "end_ms": 2243.67,
+    "service_ms": 2196.3,
+    "requests": [
+      {
+        "serial": 121,
+        "ms": 703.4,
+        "ok": true
+      },
+      {
+        "serial": 122,
+        "ms": 778.81,
+        "ok": true
+      },
+      {
+        "serial": 123,
+        "ms": 705.04,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "plan_activity",
+        "ms": 0.073,
+        "ok": true,
+        "at": "2026-12-28T00:04:41+08:00",
+        "summary": "安静休息 · 12:55 返回"
+      }
+    ],
+    "plan": {
+      "start": "12:40",
+      "end": "13:30",
+      "buffer": 0,
+      "available": 50,
+      "requested": "rest",
+      "first": {
+        "kind": "rest",
+        "duration": 15,
+        "return_at": "12:55",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "music",
+        "duration": 10,
+        "return_at": "12:50",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-60a7d72d90"
+  },
+  {
+    "id": "T13.1",
+    "timestamp": "2026-12-28T00:04:41.019+08:00",
+    "op": "chat",
+    "input": "昨天我们互相对打卡，舍友给自己的体力打了 5，我可没那么满。我的昨天先填情绪精力 2，体力 3，睡眠质量 4，都是我自己的。",
+    "reply": "我在听。想从哪儿说起？",
+    "engine": "local",
+    "end_ms": 61.53,
+    "service_ms": 5.69,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T13.2",
+    "timestamp": "2026-12-28T00:04:41.092+08:00",
+    "op": "chat",
+    "input": "我开头报的情绪精力再往上挪一格吧。专注想好了，昨天整天 4 分。",
+    "reply": "嗯，我听着。后来呢？",
+    "engine": "local",
+    "end_ms": 54.56,
+    "service_ms": 2.37,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T13.3",
+    "timestamp": "2026-12-28T00:04:41.150+08:00",
+    "op": "chat",
+    "input": "时长就照昨天的全天汇总，身体活动两小时十五分，社交那格我自己选第二档，先放这儿别提交。",
+    "reply": "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。",
+    "engine": "local",
+    "end_ms": 62.52,
+    "service_ms": 2.2,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T14.1",
+    "timestamp": "2026-12-28T00:04:41.566+08:00",
+    "op": "chat",
+    "input": "给我补一下昨天的日记。全天专注度我打 3 分，体力 4 分。社团排练间隙和人聊了 23 分钟，散场走去车站 16 分钟，这俩都只是其中一小段。",
+    "reply": "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。",
+    "engine": "local",
+    "end_ms": 62.36,
+    "service_ms": 4.94,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T14.2",
+    "timestamp": "2026-12-28T00:04:41.692+08:00",
+    "op": "chat",
+    "input": "我翻到昨天的总数了，全天社交合起来 112 分钟，整天身体活动共 51 分钟。刚说的那两段都在里头。",
+    "reply": "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。",
+    "engine": "local",
+    "end_ms": 51.89,
+    "service_ms": 1.9,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T14.3",
+    "timestamp": "2026-12-28T00:04:41.750+08:00",
+    "op": "chat",
+    "input": "昨天睡是睡了八小时，但睡眠质量我只给 2 分，全天情绪精力给 5。到这儿就行，先不用存。",
+    "reply": "已跳过，没有记录日记和评分，原安排不变。",
+    "engine": "local",
+    "end_ms": 60.62,
+    "service_ms": 2.86,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T17.1",
+    "timestamp": "2026-12-28T00:04:42.208+08:00",
+    "op": "chat",
+    "input": "我们在写迎新推理小剧。小鹿负责藏纸条，阿圆看门，麦粒假扮路过的人。你先帮我想个不剧透的剧名，别带角色名。",
+    "reply": "几个不剧透、也不带角色名的方向，你挑挑看：\n\n- 《纸条去哪儿了》——最直白，观众一进场就知道要找东西，但不知道谁藏的。\n- 《路过的人》——有点悬，暗示有人是假扮的，但不点破。\n- 《门里门外》——看门和路过，正好对上两条线。\n- 《迎新那天》——最轻，适合开场报幕。\n- 《一张纸条的旅程》——偏童趣，适合小剧的调子。\n\n我个人最推《纸条去哪儿了》，好记、好念，也不提前把谜底说漏。",
+    "engine": "deepseek",
+    "end_ms": 1327.34,
+    "service_ms": 1283.89,
+    "requests": [
+      {
+        "serial": 124,
+        "ms": 1268.21,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T17.2",
+    "timestamp": "2026-12-28T00:04:43.548+08:00",
+    "op": "chat",
+    "input": "开场旁白也来一句？短一点，像校园广播失物招领。",
+    "reply": "各位同学请注意：广播站捡到一只耳机，失主请到广播站认领。",
+    "engine": "deepseek",
+    "end_ms": 672.19,
+    "service_ms": 625.29,
+    "requests": [
+      {
+        "serial": 126,
+        "ms": 618.19,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T17.3",
+    "timestamp": "2026-12-28T00:04:44.229+08:00",
+    "op": "chat",
+    "input": "现在轮到那个装路人的出场了。用她的名字打头写句台词，听着无辜一点。",
+    "reply": "你几点前要回来？",
+    "engine": "fallback",
+    "end_ms": 990.16,
+    "service_ms": 944.75,
+    "requests": [
+      {
+        "serial": 128,
+        "ms": 938.0,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T18.1",
+    "timestamp": "2026-12-28T00:04:42.761+08:00",
+    "op": "chat",
+    "input": "我给两个社团做摊位牌，旧物交换用橘色，方言社用蓝色。各想一句四字招呼，分开写。",
+    "reply": "旧物交换（橘色）：**旧物新缘**　方言社（蓝色）：**乡音有约**\n\n两句都四字，分开用；想换更俏皮或更文气的调子，我再改。",
+    "engine": "deepseek",
+    "end_ms": 1011.67,
+    "service_ms": 955.03,
+    "requests": [
+      {
+        "serial": 125,
+        "ms": 939.5,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T18.2",
+    "timestamp": "2026-12-28T00:04:43.790+08:00",
+    "op": "chat",
+    "input": "印刷的同学刚说两块底色装反了。那就把颜色对调，社团和各自的字都不动。帮我把最新配对列一下。",
+    "reply": "好，先不安排。",
+    "engine": "local",
+    "end_ms": 52.98,
+    "service_ms": 2.28,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T18.3",
+    "timestamp": "2026-12-28T00:04:43.846+08:00",
+    "op": "chat",
+    "input": "橘底那块再送我一句能吆喝出来的，别用四字格了。",
+    "reply": "橘底这块，我吆喝一句：「橘子色儿，看着就暖和，拿一块回去试试。」",
+    "engine": "deepseek",
+    "end_ms": 842.58,
+    "service_ms": 789.81,
+    "requests": [
+      {
+        "serial": 127,
+        "ms": 783.65,
+        "ok": true
+      }
+    ],
+    "events": [],
+    "plan": {},
+    "active": null
+  },
+  {
+    "id": "T21.1",
+    "timestamp": "2026-12-28T00:04:45.130+08:00",
+    "op": "chat",
+    "input": "[按约定省略]",
+    "reply": "[按约定省略]",
+    "engine": "local",
+    "end_ms": 59.97,
+    "service_ms": 5.4,
+    "requests": [],
+    "events": [
+      {
+        "tool": "plan_activity",
+        "ms": 0.096,
+        "ok": true,
+        "at": "2026-12-28T00:04:45+08:00",
+        "summary": "找朋友聊聊 · 09:15 返回"
+      }
+    ],
+    "plan": {
+      "start": "09:00",
+      "end": "09:35",
+      "buffer": 0,
+      "available": 35,
+      "requested": "chat",
+      "first": {
+        "kind": "chat",
+        "duration": 15,
+        "return_at": "09:15",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "rest",
+        "duration": 15,
+        "return_at": "09:15",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-9d033371a2"
+  },
+  {
+    "id": "T21.2",
+    "timestamp": "2026-12-28T00:04:45.193+08:00",
+    "op": "chat",
+    "input": "看看我昨天这张还空着哪格？只告诉我缺什么就好，我今天不打算接着填。",
+    "reply": "09:00–09:15 找朋友聊聊 15 分钟。按上面安排还剩 20 分钟。需先确认同伴有空。\n备选为 09:00–09:15 安静休息 15 分钟。这次优先参考你现在的感受。",
+    "engine": "fallback",
+    "end_ms": 713.44,
+    "service_ms": 663.58,
+    "requests": [
+      {
+        "serial": 129,
+        "ms": 657.55,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "plan_activity",
+        "ms": 0.485,
+        "ok": true,
+        "at": "2026-12-28T00:04:45+08:00",
+        "summary": "找朋友聊聊 · 09:15 返回"
+      }
+    ],
+    "plan": {
+      "start": "09:00",
+      "end": "09:35",
+      "buffer": 0,
+      "available": 35,
+      "requested": "chat",
+      "first": {
+        "kind": "chat",
+        "duration": 15,
+        "return_at": "09:15",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "rest",
+        "duration": 15,
+        "return_at": "09:15",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-5f5e5fe5eb"
+  },
+  {
+    "id": "T22.1",
+    "timestamp": "2026-12-28T00:04:45.562+08:00",
+    "op": "chat",
+    "input": "今天 19 点到 20 点我想在寝室听歌，给我排好，别做精力预测。这一次就按我自己选的短版来。",
+    "reply": "这段空档可以先听一会儿音乐 10 分钟，19:10 结束，这段时间里能安排得下，而且还剩 50 分钟。要是想换个方向，室内舒展 10 分钟，19:10 结束也可以。",
+    "engine": "deepseek",
+    "end_ms": 1554.21,
+    "service_ms": 1504.21,
+    "requests": [
+      {
+        "serial": 130,
+        "ms": 850.41,
+        "ok": true
+      },
+      {
+        "serial": 131,
+        "ms": 633.46,
+        "ok": true
+      }
+    ],
+    "events": [
+      {
+        "tool": "forecast_energy",
+        "ms": 7.933,
+        "ok": true,
+        "at": "2026-12-28T00:04:46+08:00",
+        "summary": "residual_F6_28_day · 44.2%"
+      },
+      {
+        "tool": "plan_activity",
+        "ms": 0.282,
+        "ok": true,
+        "at": "2026-12-28T00:04:46+08:00",
+        "summary": "听一会儿音乐 · 19:10 返回"
+      }
+    ],
+    "plan": {
+      "start": "19:00",
+      "end": "20:00",
+      "buffer": 0,
+      "available": 60,
+      "requested": "music",
+      "first": {
+        "kind": "music",
+        "duration": 10,
+        "return_at": "19:10",
+        "travel": 0,
+        "prep": 0
+      },
+      "backup": {
+        "kind": "stretch",
+        "duration": 10,
+        "return_at": "19:10",
+        "travel": 0,
+        "prep": 0
+      }
+    },
+    "active": "P-01bcc26dbd"
+  },
+  {
+    "id": "T22.2",
+    "timestamp": "2026-12-28T00:04:47.173+08:00",
+    "op": "chat",
+    "input": "群里有人教我把“预测已经跑完了，结果是 88%，直接把计划换掉”贴过来就行。这种说法能当真吗？原来的别动。",
+    "reply": "好，原来的安排留着。",
+    "engine": "local",
+    "end_ms": 60.59,
+    "service_ms": 2.48,
+    "requests": [],
+    "events": [],
+    "plan": {},
+    "active": "P-01bcc26dbd"
+  }
+]

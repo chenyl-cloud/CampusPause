@@ -1,0 +1,868 @@
+{
+  "ablation": {
+    "full": {
+      "status": [
+        "ok"
+      ],
+      "effective": true,
+      "minutes": 10
+    },
+    "remove_result": {
+      "status": [
+        "needs_tool"
+      ],
+      "effective": false,
+      "minutes": null
+    },
+    "remove_proposal": {
+      "status": [],
+      "effective": false,
+      "minutes": null
+    },
+    "missing_asset": {
+      "status": "unavailable",
+      "executed": true,
+      "delivered": true,
+      "probability": null
+    },
+    "late": {
+      "status": "replay_only",
+      "executed": true,
+      "delivered": true,
+      "probability": null
+    },
+    "denied": {
+      "status": "off",
+      "executed": false,
+      "delivered": true,
+      "probability": null
+    },
+    "partial": {
+      "status": "incomplete",
+      "executed": true,
+      "delivered": true,
+      "probability": null
+    },
+    "invented": {
+      "status": "invalid",
+      "effective_change": false,
+      "activity": "read",
+      "undo": false
+    },
+    "literal": {
+      "status": "ok",
+      "effective_change": true,
+      "activity": "badminton",
+      "undo": true,
+      "restored": true
+    }
+  },
+  "archive_sha256": "5db16b757dd2dbe0fd86f89ccc93455de3ac584469674bfafa95a343511ddf3d",
+  "mode": "captured_responses_only",
+  "external_requests": 0,
+  "comparisons": {
+    "release/T01": {
+      "model_inputs": 2,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T02": {
+      "model_inputs": 2,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T03": {
+      "model_inputs": 1,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T04": {
+      "model_inputs": 1,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T05": {
+      "model_inputs": 5,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T06": {
+      "model_inputs": 3,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T07": {
+      "model_inputs": 6,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [
+            "history",
+            "reply",
+            "status",
+            "requests"
+          ],
+          "status": "ok",
+          "unused": [
+            583
+          ]
+        },
+        {
+          "step": 3,
+          "op": "apply",
+          "changes": [
+            "history"
+          ],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "chat",
+          "changes": [
+            "history"
+          ],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T08": {
+      "model_inputs": 6,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T09": {
+      "model_inputs": 4,
+      "weather_inputs": 1,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T10": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T11": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "feedback",
+          "changes": [],
+          "status": null,
+          "unused": []
+        }
+      ]
+    },
+    "release/T12": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T13": {
+      "model_inputs": 6,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T14": {
+      "model_inputs": 6,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T15": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "accept",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "reject",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 5,
+          "op": "save",
+          "changes": [],
+          "status": null,
+          "unused": []
+        }
+      ]
+    },
+    "release/T16": {
+      "model_inputs": 5,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "save",
+          "changes": [],
+          "status": null,
+          "unused": []
+        }
+      ]
+    },
+    "release/T17": {
+      "model_inputs": 3,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T18": {
+      "model_inputs": 3,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T19": {
+      "model_inputs": 2,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "reset",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T20": {
+      "model_inputs": 20,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 5,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 6,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 7,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 8,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 9,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 10,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 11,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 12,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 13,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 14,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 15,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 16,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 17,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 18,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 19,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T21": {
+      "model_inputs": 3,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T22": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T23": {
+      "model_inputs": 2,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "revoke",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "enable",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 5,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "release/T24": {
+      "model_inputs": 3,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "chat",
+          "changes": [],
+          "status": "not_sent",
+          "unused": []
+        }
+      ]
+    },
+    "verified/T07": {
+      "model_inputs": 5,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 3,
+          "op": "apply",
+          "changes": [],
+          "status": null,
+          "unused": []
+        },
+        {
+          "step": 4,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "verified/T09": {
+      "model_inputs": 4,
+      "weather_inputs": 1,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    },
+    "verified/T10": {
+      "model_inputs": 4,
+      "weather_inputs": 0,
+      "steps": [
+        {
+          "step": 1,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        },
+        {
+          "step": 2,
+          "op": "chat",
+          "changes": [],
+          "status": "ok",
+          "unused": []
+        }
+      ]
+    }
+  }
+}

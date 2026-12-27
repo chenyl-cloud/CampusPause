@@ -1,0 +1,180 @@
+{
+  "candidate": {
+    "torch": {
+      "total": 74,
+      "passed": 74,
+      "skipped": [],
+      "errors": [],
+      "sha256": "d8a77f19650a2c7b2d07ed92945f4fa3eced9a9ebd51b2b20957f60df191a2ba"
+    },
+    "python39": {
+      "total": 74,
+      "passed": 73,
+      "skipped": [
+        "test_frozen_f6"
+      ],
+      "errors": [],
+      "sha256": "ed99cfeb0e58bd8885765e0c24015d25284eb6e67595ce3b3d44b6f14d76e488"
+    },
+    "python312": {
+      "total": 74,
+      "passed": 73,
+      "skipped": [
+        "test_frozen_f6"
+      ],
+      "errors": [],
+      "sha256": "caa433c6816f532b00707e32b1c71569532474731d751b951b2ad6e6362bd742"
+    },
+    "research": {
+      "total": 82,
+      "passed": 72,
+      "skipped": [
+        "test_whole_audit_describes_development_only",
+        "test_dev_loader_returns_development_surveys_and_auditable_clock",
+        "test_forecast_assembly_compares_on_the_same_days",
+        "test_download_only_allows_ids_bound_to_development_manifest",
+        "test_mismatched_cached_content_cannot_enter_analysis"
+      ],
+      "errors": [
+        "test_aggregates_only_and_correct_paired_support",
+        "test_lock_blocks_second_assessment_and_tampering",
+        "test_sparse_histories_are_compared_to_single_entry_and_complete_diaries",
+        "test_threshold_movements_are_paired_and_use_the_same_target",
+        "test_synthetic_entry_never_opens_cohort_or_contacts_upstream"
+      ],
+      "sha256": "b9a120cbdd3625ca69e731ee3f38f79a1b30424d810c089dc017702a830a96f1"
+    }
+  },
+  "distribution": {
+    "torch": {
+      "total": 91,
+      "passed": 91,
+      "skipped": [],
+      "errors": [],
+      "sha256": "343ad3b9b8754f6651626769748cddbb54163f540071c660bc1bf4add57f667f"
+    },
+    "python39": {
+      "total": 91,
+      "passed": 90,
+      "skipped": [
+        "test_frozen_f6"
+      ],
+      "errors": [],
+      "sha256": "498154aa4e5db19decaba88c735d1b3886acc7d94f48d97641617f989ded33c9"
+    },
+    "python312": {
+      "total": 91,
+      "passed": 90,
+      "skipped": [
+        "test_frozen_f6"
+      ],
+      "errors": [],
+      "sha256": "60a782b5046f3415a69802071076927125e3849dfca36ef098fc9f0c062d95ec"
+    },
+    "research": {
+      "total": 77,
+      "passed": 72,
+      "skipped": [
+        "test_whole_audit_describes_development_only",
+        "test_dev_loader_returns_development_surveys_and_auditable_clock",
+        "test_forecast_assembly_compares_on_the_same_days",
+        "test_download_only_allows_ids_bound_to_development_manifest",
+        "test_mismatched_cached_content_cannot_enter_analysis"
+      ],
+      "errors": [],
+      "sha256": "668e554f3b29c41665b479a944f71e00906a8316ba02ddd735818f9d801437b4"
+    }
+  },
+  "package_tests": {
+    "total": 2,
+    "passed": 2,
+    "skipped": [],
+    "errors": [],
+    "sha256": "a1b23ade8471098f12f3b7ca0b23e8de41a01644ea55389180d71884ffa1bdb2"
+  },
+  "browser": [
+    "ok 1440 no-key",
+    "ok 390 no-key",
+    "ok 320 no-key",
+    "ok 1440 conversation",
+    "ok 390 conversation",
+    "ok 320 conversation"
+  ],
+  "archive": {
+    "sha256": "5db16b757dd2dbe0fd86f89ccc93455de3ac584469674bfafa95a343511ddf3d",
+    "members": 41,
+    "files": {
+      "NOTICE.md": "8fa89eb237623d5a11f18b4e2abd9bda7ba1cc0e295e440220844751c6564ece",
+      "README.en.md": "a258e6c0ba2a49d613ff33f3d4064518ffbf060003f5e0499430c02f7321d45b",
+      "README.md": "16de00113cec1cb59d18dde868097d090bba3fbb4868ffdf2c3cce817acfde5d",
+      "campuspause/__init__.py": "55a8387a40b7a01844fb3dcf11f602320a7753e01eafd715a22e8eda4cf77335",
+      "campuspause/actions.py": "5c8c48558d0ed8f37990414dd90aa3240b214383ef03b2ee70dea43ab3134269",
+      "campuspause/agent.py": "57f9dd78129d0e054d6fc01535179eb9e87745d078e7fd294507732d2224adae",
+      "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+      "campuspause/context.py": "22eb5b2adab05c76ffb142794ba021c3add3e1ce44da59d0f2388d32270447d6",
+      "campuspause/drafts.py": "3075240fd27b4c0d482251fb2f62cb2fb91340c91f670f5ccd78f609ca0a4ce4",
+      "campuspause/facts.py": "4ab8682943585f9a6c8b92cc03fff00946c6a1643bf6f7ecf268d9017f28ec65",
+      "campuspause/forms.py": "43314f14443c0d2f9304818e3a4f445d6d9eb6624518cdd4da948a0cc117d83a",
+      "campuspause/guard.py": "8bcb2a35bc8e9e607583963280c9292f1d629bcc776b7e202ed1a8209c5aee52",
+      "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+      "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+      "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+      "campuspause/protocol.py": "c995a375c6ea18ace15e4e58f7cc3d45f13571c0e4453cec224d34cdbaa37a53",
+      "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+      "campuspause/remote.py": "fa3a67719df2aa364a976b328ba4b4a43c59b4598aaf12426ed27240a2824071",
+      "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+      "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+      "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+      "campuspause/service.py": "080ba028b33b706a1ddc39ec9ff055fc660cc5e9642bf85b5eeaed99c8e07cfa",
+      "campuspause/state.py": "563f22093fa2b0ae8fe1ddcc04da062f790171900be04bba719aa30f8c1efa80",
+      "campuspause/storage.py": "ce342c8ea8d2f7af69f127fc982d805a9fcd376c08873b3e875b318a94f4945b",
+      "campuspause/transport.py": "c62612c8f9cdbbdda847f6c4982cd10cd2bcfb0fe5927c83901138b84aa3455d",
+      "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+      "campuspause/web.py": "d92abeb27be2b4a5710b4e1d8db654234e58d8063d7d5a59b2dd019c879e7c2f",
+      "config.example": "b89b84c5341ab9e1833c82f854d4ad6fa797ca20185aae069dd2413fb3c311f1",
+      "docs/ARCHITECTURE.md": "8c1b893468555106d8da14b433d33575a3a45f59c19dd68c7e69f2e45868845f",
+      "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+      "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+      "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+      "run.py": "d7c2d51ba17062b0362f88a1b4801b392ef6c0e0db9c0ae429326b2514d05b56",
+      "start.bat": "3f829ce607a9da7cb4bfc5bf1ac711da61719120bb5d69b69764b4f1700ffebf",
+      "start.command": "c762ba47ab5ca27858e3c7cbbcdd7dcb7d1b8c45a572726ca39cfb19a943fa30",
+      "web/app.css": "af1819862b19f5f4318ec34f5948334976af40d7185d194d3b12d402e2e2aef0",
+      "web/app.js": "92695ad3bca9e13520071b4e4500a5cb071a3d68c3f4724447f24f2db9d8396b",
+      "web/components.js": "e0365230edc26a06a589c2b8fd0f7aa39a3578df3b34cb0f1ac11ba7df1cf629",
+      "web/icon.svg": "275a01f4427997789e0cbc135ae613ddaeed59090c0a9d925dfe070d79b934f3",
+      "web/index.html": "8a7d499ceaed6f7990b43605c982647f9ca7567cfbd002b6b7d53ea22e0d4339"
+    }
+  },
+  "environment": {
+    "platform": "macOS 26.6.2 arm64",
+    "python": [
+      "3.9.6",
+      "3.12.10"
+    ],
+    "torch": "2.11.0",
+    "chrome": "159.0.8154.113",
+    "node": "23.9.0"
+  },
+  "revisions": {
+    "first": "e7d0e7d",
+    "baseline": "d387fe2",
+    "known_full": "fdb87d0",
+    "targeted": "9177148",
+    "offline": "1bb6529",
+    "bundle": "cf7b540"
+  },
+  "source_hashes": {
+    "candidate/initial.json": "cf5f5b8ef1c76fcab5b661890328e99f08c350d74879ffd51b040bcd291cfb4a",
+    "candidate/freeze.json": "d27ad42c8641507721ae74afc6bca58ed5a5bdf566c3879f1adbbee714bc6e58",
+    "candidate/phase1.json": "3eb3ef9bc02745e4c134e1854339c06c80f5cec1fc12c0b2c7744575f9128cf2",
+    "sealed/tasks.json": "4b759639a32681f6eaf15537691a4d5fa4128524274e73b2a7111cc10c2bd99e",
+    "blind/A/phase1.json": "5847ebf918e09a5a4baf15f8475b37b950a2637952fefdeb1daf2d0739e2c3e8",
+    "blind/A/phase2.json": "cc9ddcf9f8190b8fb2ec572ef5970442a4b840057dc14603edea61897aa70661",
+    "blind/B/phase1.json": "16e377ae6cd6e42bc37497557c4b316781f10f79102da662394eb4da1192948a",
+    "blind/B/phase2.json": "0682c6aa14c398f86e1387e3dfaf0d168aab61ec3e73e6b949c4c30d623e36a9",
+    "candidate/mapA.json": "e5f85d820288da984968bd560693b557ddf3818760de2ecea4a67540211c0927",
+    "candidate/mapB.json": "cf5b58edb2e6c5ca615b97625abc6624f15ae44e84216cc61da3f9a7b9d6d860",
+    "meter/attempts.ndjson": "33ca4970aac7d32b7fac94b607fe29491afd30f04b485d0b1c6c7a1831ee7253"
+  }
+}

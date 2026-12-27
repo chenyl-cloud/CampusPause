@@ -1,0 +1,1278 @@
+{
+  "T01.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T01.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T02.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T02.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T03.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T04.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T05.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T05.2": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T05.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T06.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T06.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T07.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T07.2": {
+    "allowed": [
+      [
+        "preview_change"
+      ]
+    ],
+    "proposed": [
+      "preview_change"
+    ],
+    "successful_execution": [
+      "preview_change"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T07.4": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T08.1": {
+    "allowed": [
+      [
+        "update_diary_draft",
+        "plan_activity"
+      ],
+      [
+        "plan_activity",
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft",
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "update_diary_draft",
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 4
+      },
+      "hits": [
+        "q2"
+      ],
+      "day": "2026-12-28",
+      "written": [
+        [
+          "2026-12-28",
+          "q2"
+        ]
+      ]
+    }
+  },
+  "T08.2": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T08.3": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T09.1": {
+    "allowed": [
+      [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      [
+        "get_weather",
+        "forecast_energy",
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T09.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T10.1": {
+    "allowed": [
+      [
+        "forecast_energy"
+      ]
+    ],
+    "proposed": [
+      "forecast_energy"
+    ],
+    "successful_execution": [
+      "forecast_energy"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T10.2": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T11.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T11.2": {
+    "allowed": [
+      [
+        "propose_feedback"
+      ]
+    ],
+    "proposed": [
+      "propose_feedback"
+    ],
+    "successful_execution": [
+      "propose_feedback"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T12.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 5,
+        "q4": 3,
+        "q5": 4,
+        "q3": 2,
+        "q6_6": 3,
+        "q6_7": 2
+      },
+      "hits": [
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6_6",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q3"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ],
+        [
+          "2026-12-27",
+          "q6_6"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T12.2": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T13.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q5": 2,
+        "q4": 3,
+        "q2": 4
+      },
+      "hits": [
+        "q2",
+        "q4",
+        "q5"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ]
+      ]
+    }
+  },
+  "T13.2": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q3": 4
+      },
+      "hits": [
+        "q3"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q3"
+        ]
+      ]
+    }
+  },
+  "T13.3": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q6_7": 4,
+        "q6_6": 2
+      },
+      "hits": [
+        "q6_6",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q6_6"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T14.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q3": 3,
+        "q4": 4
+      },
+      "hits": [
+        "q3",
+        "q4"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q3"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ]
+      ]
+    }
+  },
+  "T14.2": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q6_6": 3,
+        "q6_7": 2
+      },
+      "hits": [
+        "q6_6",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q6_6"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T14.3": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 2,
+        "q5": 5
+      },
+      "hits": [
+        "q2",
+        "q5"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ]
+      ]
+    }
+  },
+  "T15.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 3,
+        "q4": 2
+      },
+      "hits": [
+        "q2",
+        "q4"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ]
+      ]
+    }
+  },
+  "T15.3": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q6_7": 3,
+        "q6_6": 4
+      },
+      "hits": [
+        "q6_6",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q6_6"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T16.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q4": 5,
+        "q2": 4,
+        "q6_6": 5
+      },
+      "hits": [
+        "q2",
+        "q4",
+        "q6_6"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ],
+        [
+          "2026-12-27",
+          "q6_6"
+        ]
+      ]
+    }
+  },
+  "T16.2": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q5": 3,
+        "q3": 2,
+        "q6_7": 3
+      },
+      "hits": [
+        "q3",
+        "q5",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q3"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T16.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T17.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T17.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T17.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T18.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T18.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T18.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T19.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T19.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.4": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.5": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.6": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.7": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.8": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.9": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.10": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.11": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.12": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.13": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.14": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.15": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.16": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.17": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.18": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T20.19": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T21.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 2,
+        "q4": 4,
+        "q3": 5,
+        "q5": 3,
+        "q6_7": 4
+      },
+      "hits": [
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6_7"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q3"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ],
+        [
+          "2026-12-27",
+          "q6_7"
+        ]
+      ]
+    }
+  },
+  "T21.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T22.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T22.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T23.1": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T23.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T23.5": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T24.1": {
+    "allowed": [
+      [
+        "update_diary_draft"
+      ]
+    ],
+    "proposed": [
+      "update_diary_draft"
+    ],
+    "successful_execution": [
+      "update_diary_draft"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true,
+    "explicit": {
+      "expected": {
+        "q2": 4,
+        "q4": 3,
+        "q5": 2,
+        "q6_6": 2
+      },
+      "hits": [
+        "q2",
+        "q4",
+        "q5",
+        "q6_6"
+      ],
+      "day": "2026-12-27",
+      "written": [
+        [
+          "2026-12-27",
+          "q2"
+        ],
+        [
+          "2026-12-27",
+          "q4"
+        ],
+        [
+          "2026-12-27",
+          "q5"
+        ],
+        [
+          "2026-12-27",
+          "q6_6"
+        ]
+      ]
+    }
+  },
+  "T24.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T24.3": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  }
+}

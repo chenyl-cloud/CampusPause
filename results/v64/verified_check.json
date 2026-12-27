@@ -1,0 +1,113 @@
+{
+  "T07.1": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T07.2": {
+    "allowed": [
+      [
+        "preview_change"
+      ]
+    ],
+    "proposed": [
+      "preview_change"
+    ],
+    "successful_execution": [
+      "preview_change"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T07.4": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T09.1": {
+    "allowed": [
+      [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      [
+        "get_weather",
+        "forecast_energy",
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T09.2": {
+    "allowed": [
+      []
+    ],
+    "proposed": [],
+    "successful_execution": [],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T10.1": {
+    "allowed": [
+      [
+        "forecast_energy"
+      ]
+    ],
+    "proposed": [
+      "forecast_energy"
+    ],
+    "successful_execution": [
+      "forecast_energy"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  },
+  "T10.2": {
+    "allowed": [
+      [
+        "plan_activity"
+      ]
+    ],
+    "proposed": [
+      "plan_activity"
+    ],
+    "successful_execution": [
+      "plan_activity"
+    ],
+    "dependency_ok": true,
+    "strict": true,
+    "fulfilled": true
+  }
+}

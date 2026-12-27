@@ -1,5 +1,7 @@
 # 课间 CampusPause · V6.4
 
+**研发验证版，暂未放行。** 独立首测有 17/24 段获两位评审共同通过，低于预设的 22 段。已知题修复和真实对照见[统一验收](docs/V6.4验收.md)与[可复核数据](results/v64/README.md)。
+
 学生可以聊近况、核对一天的状态，或把一段空档排成带备选的活动计划。DeepSeek 负责听懂和表达，六个工具负责读取、计算与暂存。计划可以撤销，日记和反馈确认后才保存。
 
 [运行与使用](docs/USAGE.md) · [架构](docs/ARCHITECTURE.md) · [检查与验收](docs/VALIDATION.md) · [数据字典](docs/数据字典.md) · [English](README.en.md)
@@ -44,6 +46,7 @@ py -3 -X utf8 run.py
 ```sh
 python3 -m unittest discover -s checks -v
 python3 -m scripts.package64
+python3 -m scripts.verify64
 ```
 
-第二条命令按[显式清单](scripts/package64.py)生成 `dist/CampusPause-6.4.zip`。解压后可直接运行，配置文件、测试记录、训练材料不会被带入。可选 PyTorch 路径见[运行说明](docs/USAGE.md)。离线检查使用虚构回复验证工程行为，真实模型能力另行评估。
+第二条命令按[显式清单](scripts/package64.py)生成 `dist/CampusPause-6.4.zip`。解压后可直接运行，配置文件、测试记录、训练材料不会被带入。可选 PyTorch 路径见[运行说明](docs/USAGE.md)。离线检查使用虚构回复验证工程行为，第三条命令在本机复核已保存的实发与盲评统计，不再调用模型。
