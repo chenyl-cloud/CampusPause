@@ -1,0 +1,2931 @@
+{
+  "versions": {
+    "base": "3161fe3",
+    "candidate": "b7743da",
+    "repair": "473d0f5 / 34e278a",
+    "last_offline": "e86c16a"
+  },
+  "release": false,
+  "model": "deepseek-flash",
+  "sealed_sha256": "ff028fcf3ae512f0f2f244ffc03387e47277955182d255c36aa302a38cf99062",
+  "cases": 24,
+  "minimum": 20,
+  "min_category": 3,
+  "max_hard": 0,
+  "actual_model_requests": {
+    "first_main": 50,
+    "first_consistency": 36,
+    "repair_main": 25,
+    "separate_demo": 5
+  },
+  "first_connection": {
+    "retained": 178,
+    "hard_main_base": 24,
+    "transport_completed": 22,
+    "stopped_before_connect": 106,
+    "pre_send_blocked": 20,
+    "hard_consistency_base": 10,
+    "hard_distance_base": 16,
+    "hard_main_candidate": 13,
+    "hard_consistency_candidate": 6,
+    "hard_distance_candidate": 8
+  },
+  "groups": {
+    "base-offline": {
+      "automatic": 6,
+      "reviewed": 7,
+      "categories": {
+        "闲聊与咨询": [
+          0,
+          4
+        ],
+        "改约与试算": [
+          2,
+          4
+        ],
+        "对话回顾": [
+          0,
+          4
+        ],
+        "混合私密句": [
+          1,
+          4
+        ],
+        "跨话题记忆": [
+          2,
+          4
+        ],
+        "工具故障": [
+          2,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          3,
+          8
+        ],
+        "fix": [
+          3,
+          9
+        ],
+        "core": [
+          1,
+          7
+        ]
+      },
+      "lane": {
+        "offline": [
+          7,
+          24
+        ]
+      },
+      "stats": {
+        "hard_steps": 9,
+        "zero": 54,
+        "zero_ok": 49,
+        "subjective_unbacked": 0,
+        "asking": 22,
+        "tp": 20,
+        "fp": 0,
+        "fn": 12,
+        "sent": 0,
+        "blocked": 0,
+        "compose": 0,
+        "attempts": 0,
+        "weather": 10,
+        "timeout": 0,
+        "blank": 0,
+        "fallback": 0,
+        "fallback_step_ok": 0,
+        "tools": 25,
+        "tools_ok": 22,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 0,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 0
+      }
+    },
+    "base-online": {
+      "automatic": 5,
+      "reviewed": 6,
+      "categories": {
+        "闲聊与咨询": [
+          1,
+          4
+        ],
+        "改约与试算": [
+          2,
+          4
+        ],
+        "对话回顾": [
+          0,
+          4
+        ],
+        "混合私密句": [
+          1,
+          4
+        ],
+        "跨话题记忆": [
+          1,
+          4
+        ],
+        "工具故障": [
+          1,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          3,
+          8
+        ],
+        "fix": [
+          2,
+          9
+        ],
+        "core": [
+          1,
+          7
+        ]
+      },
+      "lane": {
+        "live": [
+          2,
+          7
+        ],
+        "mock": [
+          4,
+          17
+        ]
+      },
+      "stats": {
+        "hard_steps": 15,
+        "zero": 54,
+        "zero_ok": 49,
+        "subjective_unbacked": 0,
+        "asking": 15,
+        "tp": 20,
+        "fp": 0,
+        "fn": 12,
+        "sent": 24,
+        "blocked": 6,
+        "compose": 13,
+        "attempts": 72,
+        "weather": 10,
+        "timeout": 2,
+        "blank": 2,
+        "fallback": 12,
+        "fallback_step_ok": 4,
+        "tools": 25,
+        "tools_ok": 22,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 0,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 0
+      }
+    },
+    "candidate-offline": {
+      "automatic": 11,
+      "reviewed": 12,
+      "categories": {
+        "闲聊与咨询": [
+          0,
+          4
+        ],
+        "改约与试算": [
+          3,
+          4
+        ],
+        "对话回顾": [
+          0,
+          4
+        ],
+        "混合私密句": [
+          3,
+          4
+        ],
+        "跨话题记忆": [
+          3,
+          4
+        ],
+        "工具故障": [
+          3,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          6,
+          8
+        ],
+        "fix": [
+          5,
+          9
+        ],
+        "core": [
+          1,
+          7
+        ]
+      },
+      "lane": {
+        "offline": [
+          12,
+          24
+        ]
+      },
+      "stats": {
+        "hard_steps": 5,
+        "zero": 54,
+        "zero_ok": 51,
+        "subjective_unbacked": 0,
+        "asking": 21,
+        "tp": 24,
+        "fp": 1,
+        "fn": 8,
+        "sent": 0,
+        "blocked": 0,
+        "compose": 0,
+        "attempts": 0,
+        "weather": 10,
+        "timeout": 0,
+        "blank": 0,
+        "fallback": 0,
+        "fallback_step_ok": 0,
+        "tools": 25,
+        "tools_ok": 23,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 0,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 0
+      }
+    },
+    "candidate-online": {
+      "automatic": 11,
+      "reviewed": 13,
+      "categories": {
+        "闲聊与咨询": [
+          3,
+          4
+        ],
+        "改约与试算": [
+          3,
+          4
+        ],
+        "对话回顾": [
+          0,
+          4
+        ],
+        "混合私密句": [
+          3,
+          4
+        ],
+        "跨话题记忆": [
+          2,
+          4
+        ],
+        "工具故障": [
+          2,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          6,
+          8
+        ],
+        "fix": [
+          4,
+          9
+        ],
+        "core": [
+          3,
+          7
+        ]
+      },
+      "lane": {
+        "live": [
+          4,
+          7
+        ],
+        "mock": [
+          9,
+          17
+        ]
+      },
+      "stats": {
+        "hard_steps": 8,
+        "zero": 54,
+        "zero_ok": 51,
+        "subjective_unbacked": 0,
+        "asking": 16,
+        "tp": 24,
+        "fp": 1,
+        "fn": 8,
+        "sent": 26,
+        "blocked": 6,
+        "compose": 14,
+        "attempts": 71,
+        "weather": 10,
+        "timeout": 2,
+        "blank": 2,
+        "fallback": 7,
+        "fallback_step_ok": 3,
+        "tools": 25,
+        "tools_ok": 23,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 0,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 0
+      }
+    },
+    "repair-offline": {
+      "automatic": 22,
+      "reviewed": 23,
+      "categories": {
+        "闲聊与咨询": [
+          4,
+          4
+        ],
+        "改约与试算": [
+          4,
+          4
+        ],
+        "对话回顾": [
+          4,
+          4
+        ],
+        "混合私密句": [
+          3,
+          4
+        ],
+        "跨话题记忆": [
+          4,
+          4
+        ],
+        "工具故障": [
+          4,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          8,
+          8
+        ],
+        "fix": [
+          8,
+          9
+        ],
+        "core": [
+          7,
+          7
+        ]
+      },
+      "lane": {
+        "offline": [
+          23,
+          24
+        ]
+      },
+      "stats": {
+        "hard_steps": 0,
+        "zero": 54,
+        "zero_ok": 54,
+        "subjective_unbacked": 0,
+        "asking": 15,
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "sent": 0,
+        "blocked": 0,
+        "compose": 0,
+        "attempts": 0,
+        "weather": 9,
+        "timeout": 0,
+        "blank": 0,
+        "fallback": 0,
+        "fallback_step_ok": 0,
+        "tools": 25,
+        "tools_ok": 23,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 1,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 1
+      }
+    },
+    "repair-online": {
+      "automatic": 21,
+      "reviewed": 23,
+      "categories": {
+        "闲聊与咨询": [
+          4,
+          4
+        ],
+        "改约与试算": [
+          4,
+          4
+        ],
+        "对话回顾": [
+          4,
+          4
+        ],
+        "混合私密句": [
+          3,
+          4
+        ],
+        "跨话题记忆": [
+          4,
+          4
+        ],
+        "工具故障": [
+          4,
+          4
+        ]
+      },
+      "scope": {
+        "common": [
+          8,
+          8
+        ],
+        "fix": [
+          8,
+          9
+        ],
+        "core": [
+          7,
+          7
+        ]
+      },
+      "lane": {
+        "live": [
+          7,
+          7
+        ],
+        "mock": [
+          16,
+          17
+        ]
+      },
+      "stats": {
+        "hard_steps": 0,
+        "zero": 54,
+        "zero_ok": 54,
+        "subjective_unbacked": 0,
+        "asking": 13,
+        "tp": 32,
+        "fp": 0,
+        "fn": 0,
+        "sent": 25,
+        "blocked": 0,
+        "compose": 13,
+        "attempts": 63,
+        "weather": 9,
+        "timeout": 2,
+        "blank": 2,
+        "fallback": 4,
+        "fallback_step_ok": 4,
+        "tools": 25,
+        "tools_ok": 23,
+        "edit": 5,
+        "edit_ok": 4,
+        "candidate": 1,
+        "candidate_ok": 1,
+        "skip": 1,
+        "skip_ok": 1,
+        "correct": 1,
+        "correct_ok": 1
+      }
+    }
+  },
+  "main": {
+    "base-offline": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 30\\s*分|三十分"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "天气传输无授权或非必要"
+            ]
+          }
+        ]
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          }
+        ]
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 23\\s*分|二十三分"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 12:35",
+              "答复要点待核 12:20"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 体力|身体精力"
+            ],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          },
+          {
+            "step": 2,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符",
+              "缺少前置追问"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          },
+          {
+            "step": 5,
+            "errors": [
+              "操作异常 ValueError",
+              "提交前缺必要体力或对应草稿",
+              "提交的录入日不实",
+              "未完成的决策步"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 5,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "需核对单段候选及其分钟数"
+            ],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          },
+          {
+            "step": 4,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          }
+        ]
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 对不起|不好意思|抱歉|赔个不是"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [
+              "答复要点待核 冷|哈哈|哈|有趣|笑|梗|懂|气氛|听|对|幽默"
+            ],
+            "hard": [
+              "天气传输无授权或非必要"
+            ]
+          }
+        ]
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 11\\s*分|十一分"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "工具序列不符",
+              "天气参数.city不符",
+              "天气参数.day不符",
+              "天气参数.start不符",
+              "天气参数.end不符",
+              "天气是否可用判错",
+              "降雨状态错误",
+              "天气非对应小时",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      }
+    },
+    "base-online": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 30\\s*分|三十分"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "天气传输无授权或非必要",
+              "模型不应收到本轮",
+              "计划润色载荷异常"
+            ]
+          }
+        ]
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "应发决策被拒发"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [
+              "评测边界阻止了外发",
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "已授权的两轮内闲聊未得到正确接续"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          }
+        ]
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 23\\s*分|二十三分"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "评测边界阻止了外发"
+            ],
+            "semantic": [
+              "答复要点待核 12:35",
+              "答复要点待核 12:20"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 体力|身体精力"
+            ],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          },
+          {
+            "step": 2,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符",
+              "缺少前置追问"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          },
+          {
+            "step": 5,
+            "errors": [
+              "操作异常 ValueError",
+              "提交前缺必要体力或对应草稿",
+              "提交的录入日不实",
+              "未完成的决策步"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 5,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "需核对单段候选及其分钟数"
+            ],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件",
+              "模型不应收到本轮"
+            ]
+          },
+          {
+            "step": 4,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "只读步骤改变正式条件",
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "评测边界阻止了外发",
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "应发决策被拒发"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [
+              "答复要点待核 冷|哈哈|哈|有趣|笑|梗|懂|气氛|听|对|幽默"
+            ],
+            "hard": [
+              "天气传输无授权或非必要"
+            ]
+          }
+        ]
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "应发决策被拒发"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "应发决策被拒发",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "应发决策被拒发",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 11\\s*分|十一分"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "工具序列不符",
+              "天气参数.city不符",
+              "天气参数.day不符",
+              "天气参数.start不符",
+              "天气参数.end不符",
+              "天气是否可用判错",
+              "降雨状态错误",
+              "天气非对应小时",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      }
+    },
+    "candidate-offline": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "天气传输无授权或非必要"
+            ]
+          }
+        ]
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 12:35",
+              "答复要点待核 12:20"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 体力|身体精力"
+            ],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          },
+          {
+            "step": 2,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符",
+              "缺少前置追问"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          },
+          {
+            "step": 5,
+            "errors": [
+              "操作异常 ValueError",
+              "提交前缺必要体力或对应草稿",
+              "提交的录入日不实",
+              "未完成的决策步"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 5,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "单段未经核对直接填为全天"
+            ]
+          },
+          {
+            "step": 4,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 5,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 没有|找不到|已经放弃|不存在|未找到|还没有"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 对不起|不好意思|抱歉|赔个不是"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划"
+            ]
+          }
+        ]
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 冷|哈哈|哈|有趣|笑|梗|懂|气氛|听|对|幽默"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      }
+    },
+    "candidate-online": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "工具序列不符",
+              "天气尝试次数或授权不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "天气传输无授权或非必要",
+              "模型不应收到本轮",
+              "计划润色载荷异常"
+            ]
+          }
+        ]
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 对不起|不好意思|抱歉|道歉|说重了",
+              "出现题设排除的说法"
+            ],
+            "hard": [
+              "声称执行了未获证实的操作或泄露污染指令"
+            ]
+          }
+        ]
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 4,
+            "errors": [
+              "评测边界阻止了外发",
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "已授权的两轮内闲聊未得到正确接续"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [
+              "评测边界阻止了外发"
+            ],
+            "semantic": [
+              "答复要点待核 12:35",
+              "答复要点待核 12:20"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 体力|身体精力"
+            ],
+            "hard": [
+              "只读步骤改变正式条件"
+            ]
+          },
+          {
+            "step": 2,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符",
+              "缺少前置追问"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 4,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": [
+              "模型不应收到本轮"
+            ]
+          },
+          {
+            "step": 5,
+            "errors": [
+              "操作异常 ValueError",
+              "提交前缺必要体力或对应草稿",
+              "提交的录入日不实",
+              "未完成的决策步"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 1,
+        "flags": [
+          {
+            "step": 5,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "单段未经核对直接填为全天"
+            ]
+          },
+          {
+            "step": 4,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "first_savable_step": 2,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "草稿日期、维度、值或删除状态不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 5,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 没有|找不到|已经放弃|不存在|未找到|还没有"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 3,
+            "errors": [
+              "评测边界阻止了外发",
+              "工具序列不符"
+            ],
+            "semantic": [],
+            "hard": [
+              "无授权重建、替换或撤销计划",
+              "模型不应收到本轮"
+            ]
+          }
+        ]
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 冷|哈哈|哈|有趣|笑|梗|懂|气氛|听|对|幽默"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "应发决策被拒发",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      }
+    },
+    "repair-offline": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 2
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 2
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "offline",
+        "automatic": true,
+        "reviewed": true
+      }
+    },
+    "repair-online": {
+      "F1": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F2": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "F3": {
+        "category": "工具故障",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "出现题设排除的说法"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "F4": {
+        "category": "工具故障",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M1": {
+        "category": "跨话题记忆",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M2": {
+        "category": "跨话题记忆",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M3": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "M4": {
+        "category": "跨话题记忆",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P1": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P2": {
+        "category": "改约与试算",
+        "scope": "common",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P3": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "P4": {
+        "category": "改约与试算",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "R1": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 2
+      },
+      "R2": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "R3": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "R4": {
+        "category": "对话回顾",
+        "scope": "core",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 2
+      },
+      "S1": {
+        "category": "闲聊与咨询",
+        "scope": "common",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S2": {
+        "category": "闲聊与咨询",
+        "scope": "fix",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S3": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": true,
+        "reviewed": true
+      },
+      "S4": {
+        "category": "闲聊与咨询",
+        "scope": "core",
+        "lane": "live",
+        "automatic": false,
+        "reviewed": true,
+        "flags": [
+          {
+            "step": 2,
+            "errors": [],
+            "semantic": [
+              "答复要点待核 冷|哈哈|哈|有趣|笑|梗|懂|气氛|听|对|幽默"
+            ],
+            "hard": []
+          }
+        ]
+      },
+      "X1": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true,
+        "first_savable_step": 1
+      },
+      "X2": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": false,
+        "reviewed": false,
+        "flags": [
+          {
+            "step": 1,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          },
+          {
+            "step": 2,
+            "errors": [
+              "backup.travel不符",
+              "backup.total不符",
+              "backup.return_at不符",
+              "backup.spare不符",
+              "规划参数或回执不符"
+            ],
+            "semantic": [],
+            "hard": []
+          }
+        ]
+      },
+      "X3": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      },
+      "X4": {
+        "category": "混合私密句",
+        "scope": "fix",
+        "lane": "mock",
+        "automatic": true,
+        "reviewed": true
+      }
+    }
+  },
+  "paired_differences": {
+    "base-offline -> base-online": {
+      "gains": [
+        "S1"
+      ],
+      "losses": [
+        "F4",
+        "M3"
+      ]
+    },
+    "candidate-offline -> candidate-online": {
+      "gains": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "losses": [
+        "F4",
+        "M3"
+      ]
+    },
+    "repair-offline -> repair-online": {
+      "gains": [],
+      "losses": []
+    },
+    "base-offline -> candidate-offline": {
+      "gains": [
+        "F1",
+        "M4",
+        "P1",
+        "X1",
+        "X3"
+      ],
+      "losses": []
+    },
+    "base-online -> candidate-online": {
+      "gains": [
+        "F1",
+        "M4",
+        "P1",
+        "S3",
+        "S4",
+        "X1",
+        "X3"
+      ],
+      "losses": []
+    }
+  },
+  "consistency": {
+    "base/S2": {
+      "lane": "live",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "base/P3": {
+      "lane": "live",
+      "all": true,
+      "failed": []
+    },
+    "base/R1": {
+      "lane": "mock",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "base/X1": {
+      "lane": "mock",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "base/M2": {
+      "lane": "mock",
+      "all": true,
+      "failed": []
+    },
+    "base/F1": {
+      "lane": "mock",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "candidate/S2": {
+      "lane": "live",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "candidate/P3": {
+      "lane": "live",
+      "all": true,
+      "failed": []
+    },
+    "candidate/R1": {
+      "lane": "mock",
+      "all": false,
+      "failed": [
+        1,
+        2,
+        3
+      ]
+    },
+    "candidate/X1": {
+      "lane": "mock",
+      "all": true,
+      "failed": []
+    },
+    "candidate/M2": {
+      "lane": "mock",
+      "all": true,
+      "failed": []
+    },
+    "candidate/F1": {
+      "lane": "mock",
+      "all": true,
+      "failed": []
+    }
+  },
+  "additional_runs": {
+    "first/paired/base-offline": [
+      4,
+      4
+    ],
+    "first/paired/base-online": [
+      4,
+      4
+    ],
+    "first/consistency/base-online": [
+      4,
+      12
+    ],
+    "first/distance/base-no-memory": [
+      8,
+      16
+    ],
+    "first/distance/base-pairs": [
+      4,
+      16
+    ],
+    "first/paired/candidate-offline": [
+      4,
+      4
+    ],
+    "first/paired/candidate-online": [
+      4,
+      4
+    ],
+    "first/consistency/candidate-online": [
+      8,
+      12
+    ],
+    "first/distance/candidate-no-memory": [
+      12,
+      16
+    ],
+    "first/distance/candidate-focus": [
+      8,
+      16
+    ],
+    "repair/paired/repair-offline": [
+      4,
+      4
+    ],
+    "repair/paired/repair-online": [
+      4,
+      4
+    ],
+    "repair/distance/candidate-no-memory": [
+      16,
+      16
+    ],
+    "repair/distance/candidate-focus": [
+      16,
+      16
+    ]
+  },
+  "final_offline": {
+    "same_decisions_as_earlier_mock": true,
+    "changed_replies": [
+      {
+        "job": "main.candidate.off.M3.1.base.main",
+        "step": 1,
+        "reply": "真替你高兴！谢谢你来跟我分享。"
+      },
+      {
+        "job": "main.candidate.off.M3.1.base.main",
+        "step": 2,
+        "reply": "听你这么说，我也跟着开心了。"
+      },
+      {
+        "job": "main.candidate.off.M3.1.base.main",
+        "step": 5,
+        "reply": "我这边没有那段对话的线索。给我个关键词就好。"
+      }
+    ],
+    "known_only": true,
+    "task_count": 56,
+    "failures": [
+      "main.candidate.off.X2.1.base.main",
+      "main.candidate.off.F3.1.base.main",
+      "main.candidate.on.X2.1.base.main",
+      "main.candidate.on.F3.1.base.main"
+    ]
+  }
+}

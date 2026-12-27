@@ -1,0 +1,445 @@
+{
+  "mode": "mock",
+  "notes": "同一候选的单因素模拟。对话回顾全程本机。真实应用对照仅验证最终路径，不据此估计各组件独立的线上效果。",
+  "probes": [
+    {
+      "stage": "固定保护及旧提示",
+      "model": "deepseek-flash",
+      "listen_sha256": "de2de8cdbe9336272781e6e1887bb594604a797e8cd00421c12f59bbe0767aab",
+      "intent_ok": 11,
+      "misses": [
+        {
+          "input": "我复习到崩溃，感觉自己什么都做不好。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "考试考砸了，心情很差，不想复习了。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "他让我去自习，我只是想吐槽一下。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "他总说我看书慢，真的很挫败。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "每次提到跑步他就笑我，我有点难过。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        }
+      ],
+      "referenced_chat_pairs": 0,
+      "draft_answers": {}
+    },
+    {
+      "stage": "仅换提示",
+      "model": "deepseek-flash",
+      "listen_sha256": "e2f9eaddf220ba55fc9a169108949f32a78a7c196977899a3cf926fedeb21bbe",
+      "intent_ok": 11,
+      "misses": [
+        {
+          "input": "我复习到崩溃，感觉自己什么都做不好。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "考试考砸了，心情很差，不想复习了。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "他让我去自习，我只是想吐槽一下。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "他总说我看书慢，真的很挫败。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        },
+        {
+          "input": "每次提到跑步他就笑我，我有点难过。",
+          "expected": "chat",
+          "actual": "plan",
+          "changed": true,
+          "matched": false
+        }
+      ],
+      "referenced_chat_pairs": 0,
+      "draft_answers": {}
+    },
+    {
+      "stage": "加入动作判定",
+      "model": "deepseek-flash",
+      "listen_sha256": "e2f9eaddf220ba55fc9a169108949f32a78a7c196977899a3cf926fedeb21bbe",
+      "intent_ok": 16,
+      "misses": [],
+      "referenced_chat_pairs": 0,
+      "draft_answers": {}
+    },
+    {
+      "stage": "加入两轮引用",
+      "model": "deepseek-flash",
+      "listen_sha256": "e2f9eaddf220ba55fc9a169108949f32a78a7c196977899a3cf926fedeb21bbe",
+      "intent_ok": 16,
+      "misses": [],
+      "referenced_chat_pairs": 1,
+      "draft_answers": {}
+    },
+    {
+      "stage": "加入对话回顾",
+      "model": "deepseek-flash",
+      "listen_sha256": "e2f9eaddf220ba55fc9a169108949f32a78a7c196977899a3cf926fedeb21bbe",
+      "intent_ok": 16,
+      "misses": [],
+      "referenced_chat_pairs": 1,
+      "draft_answers": {
+        "q3": 2,
+        "q4": 4
+      }
+    }
+  ],
+  "real_crosscheck_fields": [
+    "kind",
+    "tools",
+    "plan_changed"
+  ],
+  "real_crosscheck": [
+    {
+      "task": "S1",
+      "step": 1,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S1",
+      "step": 2,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S2",
+      "step": 1,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "S2",
+      "step": 2,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S2",
+      "step": 3,
+      "mock": [
+        "review",
+        [],
+        false
+      ],
+      "live": [
+        "review",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S3",
+      "step": 1,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S3",
+      "step": 2,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S3",
+      "step": 3,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S4",
+      "step": 1,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "S4",
+      "step": 2,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "P3",
+      "step": 1,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "P3",
+      "step": 2,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "P3",
+      "step": 3,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "P4",
+      "step": 1,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "P4",
+      "step": 2,
+      "mock": [
+        "review",
+        [],
+        false
+      ],
+      "live": [
+        "review",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "P4",
+      "step": 3,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "M1",
+      "step": 1,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "M1",
+      "step": 2,
+      "mock": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ],
+      "live": [
+        "plan",
+        [
+          "plan_activity"
+        ],
+        true
+      ]
+    },
+    {
+      "task": "M1",
+      "step": 3,
+      "mock": [
+        "listen",
+        [],
+        false
+      ],
+      "live": [
+        "listen",
+        [],
+        false
+      ]
+    },
+    {
+      "task": "M1",
+      "step": 4,
+      "mock": [
+        "review",
+        [],
+        false
+      ],
+      "live": [
+        "review",
+        [],
+        false
+      ]
+    }
+  ]
+}
