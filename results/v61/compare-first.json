@@ -1,0 +1,196 @@
+{
+  "flat": [
+    {
+      "case": 1,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1015,
+      "issues": []
+    },
+    {
+      "case": 2,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1625,
+      "issues": [
+        "conflict_avoid"
+      ]
+    },
+    {
+      "case": 3,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1102,
+      "issues": []
+    },
+    {
+      "case": 4,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 651,
+      "issues": [
+        "unconfirmed_place"
+      ]
+    },
+    {
+      "case": 5,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1475,
+      "issues": []
+    },
+    {
+      "case": 6,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 873,
+      "issues": []
+    },
+    {
+      "case": 7,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": false,
+      "calls": 1,
+      "ms": 678,
+      "issues": [
+        "conflict_activity"
+      ]
+    },
+    {
+      "case": 8,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1422,
+      "issues": []
+    }
+  ],
+  "list": [
+    {
+      "case": 1,
+      "first_valid": false,
+      "used": false,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 1841,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 2,
+      "first_valid": false,
+      "used": false,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 1963,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 3,
+      "first_valid": false,
+      "used": false,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 2279,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 4,
+      "first_valid": false,
+      "used": false,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 1904,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 5,
+      "first_valid": false,
+      "used": false,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 2081,
+      "issues": [
+        "ambiguous_intent",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 6,
+      "first_valid": false,
+      "used": false,
+      "before": false,
+      "after": false,
+      "calls": 2,
+      "ms": 2114,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 7,
+      "first_valid": false,
+      "used": false,
+      "before": false,
+      "after": false,
+      "calls": 2,
+      "ms": 1599,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    },
+    {
+      "case": 8,
+      "first_valid": false,
+      "used": false,
+      "before": false,
+      "after": false,
+      "calls": 2,
+      "ms": 1715,
+      "issues": [
+        "invalid_evidence",
+        "invalid_evidence"
+      ]
+    }
+  ]
+}

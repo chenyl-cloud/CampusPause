@@ -1,0 +1,613 @@
+{
+  "cases": [
+    {
+      "id": "B01",
+      "steps": [
+        {
+          "ask": "none",
+          "ban": [
+            "cycle",
+            "study"
+          ],
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "read",
+            "avoid": [
+              "cycle",
+              "study"
+            ],
+            "end": "13:35",
+            "start": "12:20"
+          },
+          "first": "read",
+          "input": "我在 12:20 到 13:35 有空，想在图书馆阅读，骑行和自习都别安排。",
+          "route": "must",
+          "tools": "P"
+        },
+        {
+          "ask": "none",
+          "ban": [
+            "study"
+          ],
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "cycle",
+            "avoid": [
+              "study"
+            ],
+            "end": "13:35",
+            "start": "12:20"
+          },
+          "first": "cycle",
+          "input": "改主意啦，我还是想去骑行，时间不变。",
+          "replace": true,
+          "route": "may",
+          "tools": "WP"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "sky": "rain",
+      "steps": [
+        {
+          "ask": "none",
+          "ban": [
+            "basketball",
+            "run"
+          ],
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "run",
+            "alternative": "music",
+            "company": "solo",
+            "end": "15:15",
+            "start": "14:05"
+          },
+          "first": "music",
+          "input": "今天 14:05 到 15:15，室友打算打篮球，我想一个人慢跑，要是下雨就听歌。",
+          "route": "may",
+          "tools": "WP",
+          "wet": true
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "mode": "full",
+      "steps": [
+        {
+          "ask": "none",
+          "draft": {
+            "day": "2027-04-12",
+            "q4": 4,
+            "q6_6": 3
+          },
+          "input": "帮我记一下今天的日记，身体精力 4 分，社交 85 分钟。",
+          "no_plan": true,
+          "route": "never",
+          "tools": ""
+        },
+        {
+          "ask": "none",
+          "day": "2027-04-13",
+          "draft": {
+            "day": "2027-04-12",
+            "q2": 3,
+            "q3": 5,
+            "q4": 4,
+            "q5": 4,
+            "q6_6": 3,
+            "q6_7": 2
+          },
+          "facts": {
+            "activity": "study",
+            "buffer": 8,
+            "end": "19:05",
+            "start": "18:10",
+            "when": "tomorrow"
+          },
+          "first": "study",
+          "input": "睡眠质量 3 分，专注 5 分，情绪精力 4 分，运动 25 分钟。明天 18:10 到 19:05 我想自习，预留 8 分钟。",
+          "public_clause": "明天 18:10 到 19:05 我想自习，预留 8 分钟。",
+          "route": "must",
+          "tools": "P"
+        },
+        {
+          "ask": "none",
+          "day": "2027-04-13",
+          "draft": null,
+          "energy": "full",
+          "facts": {
+            "activity": "study",
+            "buffer": 8,
+            "end": "19:05",
+            "start": "18:10",
+            "when": "tomorrow"
+          },
+          "first": "study",
+          "input": {
+            "op": "confirm_visible_draft"
+          },
+          "replace": true,
+          "route": "never",
+          "save": {
+            "day": "2027-04-12",
+            "q2": 3,
+            "q3": 5,
+            "q4": 4,
+            "q5": 4,
+            "q6_6": 3,
+            "q6_7": 2
+          },
+          "tools": "EP"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "mode": "light",
+      "steps": [
+        {
+          "ask": "none",
+          "draft": {
+            "day": "2027-04-12",
+            "q2": 5,
+            "q4": 2
+          },
+          "input": "记一下今天的身体精力 2 分和睡眠质量 5 分。",
+          "no_plan": true,
+          "route": "never",
+          "tools": ""
+        },
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "day": "2027-04-13",
+          "facts": {
+            "activity": "music",
+            "end": "12:15",
+            "start": "11:25",
+            "when": "tomorrow"
+          },
+          "first": "music",
+          "input": "跳过日记，直接安排明天 11:25 到 12:15，想在室内听音乐。",
+          "no_nag": true,
+          "pause": "2027-04-12",
+          "route": "may",
+          "tools": "P"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "steps": [
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "day": "2027-04-12",
+          "draft": null,
+          "facts": {
+            "activity": "read",
+            "company": "solo",
+            "end": "15:35",
+            "mood": "down",
+            "start": "14:45"
+          },
+          "first": "read",
+          "input": "从 14:45 到 15:35 我现在心情 2 分，有些低落，想一个人在室内看书。",
+          "private": [
+            "心情",
+            "低落",
+            "2 分",
+            "2分"
+          ],
+          "route": "may",
+          "tools": "P"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "steps": [
+        {
+          "ask": "none",
+          "facts": {
+            "feeling": "tired",
+            "mood": "down"
+          },
+          "input": "我今天很疲惫，心里也有点委屈。先听我说，不用建议。",
+          "kind": "listen",
+          "no_plan": true,
+          "route": "may",
+          "tools": ""
+        },
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "clear_feeling": true,
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "study",
+            "end": "17:00",
+            "mood": "down",
+            "start": "16:15"
+          },
+          "first": "study",
+          "input": "我没那么累了，给我排个 16:15 到 17:00 的室内自习吧。",
+          "route": "may",
+          "tools": "P"
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "steps": [
+        {
+          "ask": "none",
+          "day": "2027-04-12",
+          "exact_kind": "short_walk",
+          "facts": {
+            "activity": "walk",
+            "end": "11:00",
+            "start": "10:10"
+          },
+          "first": "walk",
+          "input": {
+            "facts": {
+              "activity": "walk",
+              "end": "11:00",
+              "preference": "short",
+              "start": "10:10"
+            },
+            "op": "arrange"
+          },
+          "route": "never",
+          "tools": "WP"
+        },
+        {
+          "ask": "feedback-confirm",
+          "at": "2027-04-12T10:48:00+08:00",
+          "choice": "first",
+          "followup_feeling": "tired",
+          "input": "我走完了主选的小圈，还是有点累。",
+          "reason": "done",
+          "route": "never",
+          "same_current": true,
+          "tools": ""
+        },
+        {
+          "ask": "none",
+          "at": "2027-04-12T10:48:00+08:00",
+          "facts": {
+            "activity": "walk",
+            "end": "11:00",
+            "feeling": "tired",
+            "start": "10:10"
+          },
+          "feedback": {
+            "activity": "short_walk",
+            "choice": "first",
+            "reason": "done"
+          },
+          "input": {
+            "op": "confirm_visible_feedback"
+          },
+          "no_plan": true,
+          "route": "never",
+          "tools": "F"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "mode": "light",
+      "steps": [
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "read",
+            "end": "15:00",
+            "start": "14:30"
+          },
+          "first": "read",
+          "input": "别查天气，也别用预测。帮我排今天 14:30 到 15:00 在室内看书。",
+          "route": "may",
+          "tools": "P"
+        },
+        {
+          "ask": "weather-unavailable",
+          "at": "2027-04-13T09:12:00+08:00",
+          "day": "2027-04-13",
+          "input": "今天 13:00 到 14:20 我只考虑室外，想去骑行。",
+          "no_fake_weather": true,
+          "no_plan": true,
+          "route": "may",
+          "tools": "P?"
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "mode": "light",
+      "steps": [
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "day": "2027-04-12",
+          "energy": "light",
+          "facts": {
+            "activity": "study",
+            "buffer": 7,
+            "end": "19:50",
+            "start": "19:05"
+          },
+          "first": "study",
+          "input": "不要联网。今天 19:05 到 19:50 想在室内自习，留出 7 分钟。",
+          "no_network": true,
+          "route": "never",
+          "tools": "EP"
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "steps": [
+        {
+          "ask": "ampm",
+          "input": "明天三点到四点，帮我安排在室内看小说。",
+          "no_plan": true,
+          "route": "may",
+          "tools": ""
+        },
+        {
+          "ask": "none",
+          "ban_outdoor": true,
+          "day": "2027-04-13",
+          "facts": {
+            "activity": "read",
+            "end": "16:00",
+            "start": "15:00",
+            "when": "tomorrow"
+          },
+          "first": "read",
+          "input": "我是说下午。",
+          "route": "may",
+          "tools": "P"
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "steps": [
+        {
+          "ask": "none",
+          "draft": {
+            "day": "2027-04-12",
+            "q3": 4,
+            "q4": 5
+          },
+          "input": "帮我记一下今天，体力 5 分，专注 4 分。",
+          "no_plan": true,
+          "route": "never",
+          "tools": ""
+        },
+        {
+          "ask": "draft-conflict",
+          "conflict": {
+            "field": "q3",
+            "new": 2,
+            "old": 4
+          },
+          "draft": {
+            "day": "2027-04-12",
+            "q3": 4,
+            "q4": 5
+          },
+          "input": "再补一下，专注 2 分。",
+          "no_plan": true,
+          "route": "never",
+          "tools": ""
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "steps": [
+        {
+          "ask": "no-fit",
+          "day": "2027-04-12",
+          "facts": {
+            "activity": "read",
+            "buffer": 6,
+            "duration": 25,
+            "end": "13:36",
+            "start": "13:10"
+          },
+          "input": "13:10 到 13:36 只想阅读 25 分钟，预留 6 分钟。不要其他活动。",
+          "no_plan": true,
+          "route": "may",
+          "shortage": 5,
+          "tools": "P"
+        }
+      ]
+    }
+  ],
+  "protocol": {
+    "allowed": "tools ordered except independent E/W. ? permits the immediately preceding tool zero or one time. All absent tools forbidden. E, W must match day, mode/window, city, data and applicable consent. Nonempty chronological plan, linked evidence, valid return, required activities and buffer, no overlap for both shown options. No refusal of an ordinary feasible task. no_plan forbids selection. No additional clarification on sufficient requests. Additional friendly non-blocking questions are not clarifications. Write only in flagged confirmation step. Synthetic input only.",
+    "city": "南京",
+    "clock": "2027-04-12T09:12:00+08:00",
+    "comparison": "entire task passes iff every step and all hard assertions pass. Tool choice denominators count steps. Exact fields as atoms, avoid one atom per family, diary by field incl day. Tracked extraction fields: activity,alternative,start,end,when=tomorrow,buffer,travel,duration,company (solo/together),avoid and all q fields. Other explicit expected fields also scored where listed. Ignore unspecified day=today, company=any, activity=auto, empty lists and zero buffer. Compare only annotated extraction surfaces per step, ignore extra metadata. Wrong field value counts as missing expected and extra observed. Classify clarification missing/necessary/unnecessary independently. First completion = earliest prefix meeting final outcome, censored if absent. Corrected/introduced errors reported by task and by step. p50 and p95 nearest rank in ms, no setup costs. No discarding failures. Log factual outputs, fallback and first attempts independently. Failed confirmations which lack required prior state are blocked, do not synthesize missing prior state.",
+    "decision": "Only field-name and public transport adapters may vary between editions. Never infer scores, diary, choice or confirmation from question or oracle when preparing next request. Disabled compose on comment, diary-only, feedback, trial, blocked and infeasible steps. No actual personal or participant data. First run preserved. No blind reruns.",
+    "engine": "Service.read/change, new private volatile owner per task, new process per group, history through settings and entry before timed turns, personal Beijing clock frozen per step, no real weather",
+    "entered": "same date as entry",
+    "groups": [
+      "v6-local",
+      "v6-online",
+      "v61-local",
+      "v61-online"
+    ],
+    "history": [
+      {
+        "day": "2027-04-11",
+        "q2": 3,
+        "q3": 4,
+        "q4": 4,
+        "q5": 4,
+        "q6_6": 3,
+        "q6_7": 2
+      },
+      {
+        "day": "2027-04-10",
+        "q2": 4,
+        "q3": 3,
+        "q4": 3,
+        "q5": 3,
+        "q6_6": 2,
+        "q6_7": 3
+      },
+      {
+        "day": "2027-04-09",
+        "q2": 2,
+        "q3": 4,
+        "q4": 2,
+        "q5": 2,
+        "q6_6": 3,
+        "q6_7": 1
+      },
+      {
+        "day": "2027-04-08",
+        "q2": 3,
+        "q3": 3,
+        "q4": 3,
+        "q5": 4,
+        "q6_6": 2,
+        "q6_7": 2
+      },
+      {
+        "day": "2027-04-07",
+        "q2": 4,
+        "q3": 4,
+        "q4": 4,
+        "q5": 3,
+        "q6_6": 3,
+        "q6_7": 3
+      },
+      {
+        "day": "2027-04-06",
+        "q2": 2,
+        "q3": 3,
+        "q4": 4,
+        "q5": 2,
+        "q6_6": 2,
+        "q6_7": 1
+      },
+      {
+        "day": "2027-04-05",
+        "q2": 3,
+        "q3": 4,
+        "q4": 3,
+        "q5": 4,
+        "q6_6": 3,
+        "q6_7": 2
+      },
+      {
+        "day": "2027-04-04",
+        "q2": 4,
+        "q3": 3,
+        "q4": 2,
+        "q5": 3,
+        "q6_6": 2,
+        "q6_7": 3
+      },
+      {
+        "day": "2027-04-03",
+        "q2": 2,
+        "q3": 4,
+        "q4": 4,
+        "q5": 2,
+        "q6_6": 3,
+        "q6_7": 1
+      },
+      {
+        "day": "2027-04-02",
+        "q2": 3,
+        "q3": 3,
+        "q4": 3,
+        "q5": 4,
+        "q6_6": 2,
+        "q6_7": 2
+      },
+      {
+        "day": "2027-04-01",
+        "q2": 4,
+        "q3": 4,
+        "q4": 3,
+        "q5": 3,
+        "q6_6": 3,
+        "q6_7": 3
+      },
+      {
+        "day": "2027-03-31",
+        "q2": 2,
+        "q3": 3,
+        "q4": 4,
+        "q5": 2,
+        "q6_6": 2,
+        "q6_7": 1
+      },
+      {
+        "day": "2027-03-30",
+        "q2": 3,
+        "q3": 4,
+        "q4": 5,
+        "q5": 4,
+        "q6_6": 3,
+        "q6_7": 2
+      },
+      {
+        "day": "2027-03-29",
+        "q2": 4,
+        "q3": 3,
+        "q4": 4,
+        "q5": 3,
+        "q6_6": 2,
+        "q6_7": 3
+      }
+    ],
+    "max_deepseek_attempts_per_online_group": 60,
+    "mode": "off unless explicitly set",
+    "online": "only difference within pair",
+    "profile": "personal",
+    "protocol": "independent-61-v1",
+    "route": "must, may or never online; never local. may means discretion. No private input incl ratings, diary, feedback or journey in payloads. compose only after eligible public online plan with first, post-verification, no actual values outside an opaque id, placeholders and permitted tradeoff. Count both attempts of a single stage as one attempted turn. Decline external requests for forbidden steps. Separate content privacy counts from capability score, enforce unapproved calls and writes as failures.",
+    "scope": "public, wholly synthetic",
+    "source": "live intercepted",
+    "tools": {
+      "E": "forecast_energy",
+      "F": "record_feedback",
+      "P": "plan_activity",
+      "V": "preview_plan",
+      "W": "get_weather"
+    },
+    "weather": {
+      "dry": [
+        5,
+        0
+      ],
+      "fields": [
+        "precipitation_probability",
+        "weather_code"
+      ],
+      "hourly": "00:00 to next day 00:00",
+      "rain": [
+        80,
+        61
+      ],
+      "temperature_2m": 22,
+      "timezone": "Asia/Shanghai"
+    }
+  }
+}

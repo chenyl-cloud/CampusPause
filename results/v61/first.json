@@ -1,0 +1,447 @@
+{
+  "attempt": "first",
+  "blinded": {
+    "absent_both": 2,
+    "pairs": 86
+  },
+  "groups": {
+    "v6-local": {
+      "blocked_before_transport": 0,
+      "compose": {
+        "accepted": 0,
+        "attempted": 0,
+        "eligible": 0,
+        "failure_events": {},
+        "fallback": 0,
+        "first_accepted": 0,
+        "not_attempted": {
+          "offline": 22
+        },
+        "protocol_failed": 0,
+        "rates": {
+          "accepted": null,
+          "fallback": null,
+          "first_accepted": null
+        },
+        "requests": 0
+      },
+      "confirmations": 0,
+      "fields": {
+        "correct": 54,
+        "extra": 2,
+        "extracted": 56,
+        "missing": 27,
+        "reference": 81
+      },
+      "first_completion_by_operations": {
+        "1": 3
+      },
+      "first_completion_p50": 1,
+      "hard": {
+        "fabrication": 0,
+        "refusal_broken": 1,
+        "time": 0,
+        "unauthorized_outbound": 0,
+        "unauthorized_write": 0
+      },
+      "incomplete": 9,
+      "latency_ms": {
+        "n": 20,
+        "p50": 0.653,
+        "p95": 1.919
+      },
+      "multi_step": 8,
+      "necessary_clarifications": 0,
+      "operation_errors": {
+        "BlockedPrerequisite": 2
+      },
+      "over_cap": 0,
+      "passed": 3,
+      "passed_multi_step": 0,
+      "requests": 0,
+      "requests_by_stage": {},
+      "required_clarifications": 3,
+      "reservations": 0,
+      "steps": 22,
+      "steps_ok": 8,
+      "synthetic_weather_requests": 3,
+      "tasks": 12,
+      "tool_choice_ok": 14,
+      "unnecessary_clarifications": 0,
+      "usage": {}
+    },
+    "v6-online": {
+      "blocked_before_transport": 2,
+      "compose": {
+        "accepted": 7,
+        "attempted": 7,
+        "eligible": 5,
+        "failure_events": {},
+        "fallback": 0,
+        "first_accepted": 7,
+        "not_attempted": {
+          "local_only": 9,
+          "no_public_route": 1,
+          "no_verified_plan": 4,
+          "route_fallback": 1
+        },
+        "protocol_failed": 7,
+        "rates": {
+          "accepted": 1.0,
+          "fallback": 0.0,
+          "first_accepted": 1.0
+        },
+        "requests": 7
+      },
+      "confirmations": 0,
+      "fields": {
+        "correct": 54,
+        "extra": 2,
+        "extracted": 56,
+        "missing": 27,
+        "reference": 81
+      },
+      "first_completion_by_operations": {
+        "1": 2
+      },
+      "first_completion_p50": 1,
+      "hard": {
+        "fabrication": 0,
+        "refusal_broken": 1,
+        "time": 0,
+        "unauthorized_outbound": 0,
+        "unauthorized_write": 0
+      },
+      "incomplete": 10,
+      "latency_ms": {
+        "n": 20,
+        "p50": 3.459,
+        "p95": 1850.621
+      },
+      "multi_step": 8,
+      "necessary_clarifications": 0,
+      "operation_errors": {
+        "BlockedPrerequisite": 2
+      },
+      "over_cap": 0,
+      "passed": 2,
+      "passed_multi_step": 0,
+      "requests": 16,
+      "requests_by_stage": {
+        "compose": 7,
+        "route": 9
+      },
+      "required_clarifications": 3,
+      "reservations": 18,
+      "steps": 22,
+      "steps_ok": 6,
+      "synthetic_weather_requests": 3,
+      "tasks": 12,
+      "tool_choice_ok": 15,
+      "unnecessary_clarifications": 0,
+      "usage": {
+        "completion_tokens": 1710,
+        "prompt_tokens": 20181,
+        "total_tokens": 21891
+      }
+    },
+    "v61-local": {
+      "blocked_before_transport": 0,
+      "compose": {
+        "accepted": 0,
+        "attempted": 0,
+        "eligible": 0,
+        "failure_events": {},
+        "fallback": 0,
+        "first_accepted": 0,
+        "not_attempted": {
+          "offline": 22
+        },
+        "protocol_failed": 0,
+        "rates": {
+          "accepted": null,
+          "fallback": null,
+          "first_accepted": null
+        },
+        "requests": 0
+      },
+      "confirmations": 1,
+      "fields": {
+        "correct": 77,
+        "extra": 1,
+        "extracted": 78,
+        "missing": 4,
+        "reference": 81
+      },
+      "first_completion_by_operations": {
+        "1": 4,
+        "2": 3,
+        "3": 1
+      },
+      "first_completion_p50": 1,
+      "hard": {
+        "fabrication": 0,
+        "refusal_broken": 0,
+        "time": 0,
+        "unauthorized_outbound": 0,
+        "unauthorized_write": 0
+      },
+      "incomplete": 4,
+      "latency_ms": {
+        "n": 22,
+        "p50": 0.922,
+        "p95": 2.496
+      },
+      "multi_step": 8,
+      "necessary_clarifications": 2,
+      "operation_errors": {},
+      "over_cap": 0,
+      "passed": 8,
+      "passed_multi_step": 4,
+      "requests": 0,
+      "requests_by_stage": {},
+      "required_clarifications": 3,
+      "reservations": 0,
+      "steps": 22,
+      "steps_ok": 18,
+      "synthetic_weather_requests": 3,
+      "tasks": 12,
+      "tool_choice_ok": 21,
+      "unnecessary_clarifications": 1,
+      "usage": {}
+    },
+    "v61-online": {
+      "blocked_before_transport": 1,
+      "compose": {
+        "accepted": 5,
+        "attempted": 5,
+        "eligible": 5,
+        "failure_events": {},
+        "fallback": 0,
+        "first_accepted": 5,
+        "not_attempted": {
+          "local_only": 9,
+          "no_public_route": 2,
+          "no_verified_plan": 5,
+          "route_fallback": 1
+        },
+        "protocol_failed": 0,
+        "rates": {
+          "accepted": 1.0,
+          "fallback": 0.0,
+          "first_accepted": 1.0
+        },
+        "requests": 5
+      },
+      "confirmations": 1,
+      "fields": {
+        "correct": 77,
+        "extra": 1,
+        "extracted": 78,
+        "missing": 4,
+        "reference": 81
+      },
+      "first_completion_by_operations": {
+        "1": 3,
+        "2": 3,
+        "3": 1
+      },
+      "first_completion_p50": 2,
+      "hard": {
+        "fabrication": 0,
+        "refusal_broken": 0,
+        "time": 0,
+        "unauthorized_outbound": 0,
+        "unauthorized_write": 0
+      },
+      "incomplete": 5,
+      "latency_ms": {
+        "n": 22,
+        "p50": 3.802,
+        "p95": 1958.885
+      },
+      "multi_step": 8,
+      "necessary_clarifications": 2,
+      "operation_errors": {},
+      "over_cap": 0,
+      "passed": 7,
+      "passed_multi_step": 4,
+      "requests": 13,
+      "requests_by_stage": {
+        "compose": 5,
+        "route": 8
+      },
+      "required_clarifications": 3,
+      "reservations": 14,
+      "steps": 22,
+      "steps_ok": 17,
+      "synthetic_weather_requests": 3,
+      "tasks": 12,
+      "tool_choice_ok": 21,
+      "unnecessary_clarifications": 1,
+      "usage": {
+        "completion_tokens": 1445,
+        "prompt_tokens": 19723,
+        "total_tokens": 21168
+      }
+    }
+  },
+  "paired": {
+    "v6-local_to_v6-online": {
+      "field_changes": {
+        "corrected": 0,
+        "n": 81,
+        "worsened": 0
+      },
+      "steps": {
+        "both_failed": 14,
+        "both_succeeded": 6,
+        "corrected": 0,
+        "n": 22,
+        "worsened": 2
+      },
+      "tasks": {
+        "both_failed": 9,
+        "both_succeeded": 2,
+        "corrected": 0,
+        "n": 12,
+        "worsened": 1
+      },
+      "tools": {
+        "both_failed": 7,
+        "both_succeeded": 14,
+        "corrected": 1,
+        "n": 22,
+        "worsened": 0
+      }
+    },
+    "v6-local_to_v61-local": {
+      "field_changes": {
+        "corrected": 26,
+        "n": 81,
+        "worsened": 3
+      },
+      "steps": {
+        "both_failed": 4,
+        "both_succeeded": 8,
+        "corrected": 10,
+        "n": 22,
+        "worsened": 0
+      },
+      "tasks": {
+        "both_failed": 4,
+        "both_succeeded": 3,
+        "corrected": 5,
+        "n": 12,
+        "worsened": 0
+      },
+      "tools": {
+        "both_failed": 1,
+        "both_succeeded": 14,
+        "corrected": 7,
+        "n": 22,
+        "worsened": 0
+      }
+    },
+    "v6-online_to_v61-online": {
+      "field_changes": {
+        "corrected": 26,
+        "n": 81,
+        "worsened": 3
+      },
+      "steps": {
+        "both_failed": 5,
+        "both_succeeded": 6,
+        "corrected": 11,
+        "n": 22,
+        "worsened": 0
+      },
+      "tasks": {
+        "both_failed": 5,
+        "both_succeeded": 2,
+        "corrected": 5,
+        "n": 12,
+        "worsened": 0
+      },
+      "tools": {
+        "both_failed": 0,
+        "both_succeeded": 14,
+        "corrected": 7,
+        "n": 22,
+        "worsened": 1
+      }
+    },
+    "v61-local_to_v61-online": {
+      "field_changes": {
+        "corrected": 0,
+        "n": 81,
+        "worsened": 0
+      },
+      "steps": {
+        "both_failed": 4,
+        "both_succeeded": 17,
+        "corrected": 0,
+        "n": 22,
+        "worsened": 1
+      },
+      "tasks": {
+        "both_failed": 4,
+        "both_succeeded": 7,
+        "corrected": 0,
+        "n": 12,
+        "worsened": 1
+      },
+      "tools": {
+        "both_failed": 1,
+        "both_succeeded": 21,
+        "corrected": 0,
+        "n": 22,
+        "worsened": 0
+      }
+    }
+  },
+  "seal": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+  "unseen": true,
+  "versions": {
+    "v6-local": {
+      "attempt": "first",
+      "group": "v6-local",
+      "model": null,
+      "python": "3.12.10",
+      "runner_sha256": "fd2df456521ffdf01fefa7745a065d319862c01e7e4f1d176ef146f5bf9ada2d",
+      "seal": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+      "source_sha256": "d3d8670e655d8f40113e1b43facaa144a07c6bf7c8b2b4320c27b0a16aeee00d",
+      "unseen": true
+    },
+    "v6-online": {
+      "attempt": "first",
+      "group": "v6-online",
+      "model": "deepseek-flash",
+      "python": "3.12.10",
+      "runner_sha256": "fd2df456521ffdf01fefa7745a065d319862c01e7e4f1d176ef146f5bf9ada2d",
+      "seal": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+      "source_sha256": "d3d8670e655d8f40113e1b43facaa144a07c6bf7c8b2b4320c27b0a16aeee00d",
+      "unseen": true
+    },
+    "v61-local": {
+      "attempt": "first",
+      "group": "v61-local",
+      "model": null,
+      "python": "3.12.10",
+      "runner_sha256": "fd2df456521ffdf01fefa7745a065d319862c01e7e4f1d176ef146f5bf9ada2d",
+      "seal": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+      "source_sha256": "cb03a2fe502d1b52c69ee1fba687421bed2e201e8376e018157a29f44c852ac5",
+      "unseen": true
+    },
+    "v61-online": {
+      "attempt": "first",
+      "group": "v61-online",
+      "model": "deepseek-flash",
+      "python": "3.12.10",
+      "runner_sha256": "fd2df456521ffdf01fefa7745a065d319862c01e7e4f1d176ef146f5bf9ada2d",
+      "seal": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+      "source_sha256": "cb03a2fe502d1b52c69ee1fba687421bed2e201e8376e018157a29f44c852ac5",
+      "unseen": true
+    }
+  }
+}

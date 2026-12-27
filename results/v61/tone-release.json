@@ -1,0 +1,363 @@
+[
+  {
+    "user": "刚才和队友起了争执，先听我说，别急着给建议。",
+    "reply": "嗯，你说吧，我听着。",
+    "kind": "listen",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 1,
+      "durations_ms": [
+        827.87
+      ],
+      "proposed": [],
+      "issues": [],
+      "route": "listen",
+      "normalized": [],
+      "accepted": [],
+      "confirmed": [],
+      "rejected": [],
+      "executed": [],
+      "added": [],
+      "removed": []
+    },
+    "tools": []
+  },
+  {
+    "user": "我花了很多精力，他只回了句还不够好，挺委屈的。",
+    "reply": "嗯，就一句“还不够好”，前面那些力气全被一句话盖过去了。你接着说。",
+    "kind": "listen",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 1,
+      "durations_ms": [
+        1279.68
+      ],
+      "proposed": [],
+      "issues": [],
+      "chat_pairs": 1,
+      "route": "listen",
+      "normalized": [],
+      "accepted": [],
+      "confirmed": [],
+      "rejected": [],
+      "executed": [],
+      "added": [],
+      "removed": []
+    },
+    "tools": []
+  },
+  {
+    "user": "现在平静了一点，15点到16点有空。想一个人待会儿，不用约别人。",
+    "reply": "能平静下来一点挺好的，一个人待会儿也正好。可以先安静休息 15 分钟，15:15 结束，一个人就行，不用约人，还剩 45 分钟。要是想换个节奏，听一会儿音乐 10 分钟，15:10 结束也行。",
+    "kind": "plan",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 2,
+      "durations_ms": [
+        1097.47,
+        527.56
+      ],
+      "proposed": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "issues": [
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_when"
+        },
+        {
+          "stage": "validation",
+          "reason": "conflict_activity"
+        },
+        {
+          "stage": "tools",
+          "reason": "dependency_adjustment"
+        }
+      ],
+      "attribution": {
+        "other": 0,
+        "retracted": 0
+      },
+      "route": "plan_activity",
+      "normalized": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "accepted": [],
+      "confirmed": [
+        "start",
+        "end",
+        "company"
+      ],
+      "rejected": [
+        "when",
+        "activity"
+      ],
+      "compose": {
+        "attempts": 1,
+        "first_valid": true,
+        "valid": true,
+        "fallback": false,
+        "errors": []
+      },
+      "executed": [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "added": [
+        "get_weather"
+      ],
+      "removed": []
+    },
+    "tools": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ]
+  },
+  {
+    "user": "为啥只给我排了那么一会儿？",
+    "reply": "15:00–16:00 是你能用的整段时间。一个人就行，不用约人。安静休息本身用 15 分钟，15:15 结束。剩下的 45 分钟留给你自己，不必排满。",
+    "kind": "review",
+    "engine": "local",
+    "remote": {},
+    "tools": []
+  },
+  {
+    "user": "我15:40就得走了。",
+    "reply": "截止时间从 16:00 提前到 15:40，可用时间少了 20 分钟。15:00 开始，安静休息 15 分钟仍然放得下，15:15 结束。还剩 25 分钟可以自由支配。",
+    "kind": "plan",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 1,
+      "durations_ms": [
+        930.51
+      ],
+      "proposed": [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "issues": [
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_when"
+        },
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_company"
+        }
+      ],
+      "attribution": {
+        "other": 0,
+        "retracted": 0
+      },
+      "route": "plan_activity",
+      "normalized": [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "accepted": [],
+      "confirmed": [
+        "end"
+      ],
+      "rejected": [
+        "when",
+        "company"
+      ],
+      "wording_skip": "same_offer",
+      "executed": [
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "tools": [
+      "forecast_energy",
+      "get_weather",
+      "plan_activity"
+    ]
+  },
+  {
+    "user": "改成读书吧，备选听歌。",
+    "reply": "这点空档正好，短时阅读 10 分钟，15:10 结束。日记预测这天精力可能偏低，先试试短版，还剩 30 分钟。要是想换个方式，听一会儿音乐 10 分钟，15:10 结束也行。",
+    "kind": "plan",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 2,
+      "durations_ms": [
+        1089.81,
+        980.11
+      ],
+      "proposed": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "issues": [
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_when"
+        },
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_company"
+        }
+      ],
+      "attribution": {
+        "other": 0,
+        "retracted": 0
+      },
+      "route": "plan_activity",
+      "normalized": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "accepted": [],
+      "confirmed": [
+        "activity",
+        "alternative"
+      ],
+      "rejected": [
+        "when",
+        "company"
+      ],
+      "compose": {
+        "attempts": 1,
+        "first_valid": true,
+        "valid": true,
+        "fallback": false,
+        "errors": []
+      },
+      "executed": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "tools": [
+      "forecast_energy",
+      "plan_activity"
+    ]
+  },
+  {
+    "user": "有点累，还是短一点好。",
+    "reply": "这段空档可以先短时阅读 10 分钟，15:10 结束，两种时长都能安排，按你刚才的偏好来，还剩 30 分钟。要是想换个节奏，也可以试试听一会儿音乐 10 分钟，15:10 结束。",
+    "kind": "plan",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 2,
+      "durations_ms": [
+        1504.06,
+        599.54
+      ],
+      "proposed": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "issues": [
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_when"
+        },
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_activity"
+        },
+        {
+          "stage": "validation",
+          "reason": "unconfirmed_company"
+        }
+      ],
+      "attribution": {
+        "other": 0,
+        "retracted": 0
+      },
+      "route": "plan_activity",
+      "normalized": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "accepted": [],
+      "confirmed": [
+        "preference",
+        "feeling"
+      ],
+      "rejected": [
+        "when",
+        "activity",
+        "company"
+      ],
+      "compose": {
+        "attempts": 1,
+        "first_valid": true,
+        "valid": true,
+        "fallback": false,
+        "errors": []
+      },
+      "executed": [
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "tools": [
+      "forecast_energy",
+      "plan_activity"
+    ]
+  },
+  {
+    "user": "我要怎么和队友开口才不尴尬？",
+    "reply": "你可以先不急着解释自己有多努力，直接说事本身:“刚才那句我有点难受，我想跟你把这块对一下。” 把重点放在“这块怎么弄好”，不是“谁对谁错”，对方一般不会觉得是在翻旧账。",
+    "kind": "listen",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 1,
+      "durations_ms": [
+        1529.14
+      ],
+      "proposed": [],
+      "issues": [],
+      "chat_pairs": 2,
+      "route": "listen",
+      "normalized": [],
+      "accepted": [],
+      "confirmed": [],
+      "rejected": [],
+      "executed": [],
+      "added": [],
+      "removed": []
+    },
+    "tools": []
+  },
+  {
+    "user": "谢谢你。",
+    "reply": "不用谢。你还想接着说说那事吗，我还在听。",
+    "kind": "listen",
+    "engine": "deepseek",
+    "remote": {
+      "calls": 1,
+      "durations_ms": [
+        581.92
+      ],
+      "proposed": [],
+      "issues": [],
+      "chat_pairs": 2,
+      "route": "listen",
+      "normalized": [],
+      "accepted": [],
+      "confirmed": [],
+      "rejected": [],
+      "executed": [],
+      "added": [],
+      "removed": []
+    },
+    "tools": []
+  }
+]

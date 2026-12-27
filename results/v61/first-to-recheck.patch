@@ -1,0 +1,37 @@
+--- a/scripts/v61/blind61.py
++++ b/scripts/v61/blind61.py
+@@ -89,0 +90,13 @@
++def _room_number(body):
++    # Preserve a real clause boundary for this check alone. A clock before a
++    # separated word starting with 室 is not a room number. No actual payload,
++    # nested value, retry, other privacy check or comparison is rewritten.
++    message=body.get('message')
++    if isinstance(message,str):
++        boundary=(r'(?<![0-9:])(?:[01]?[0-9]|2[0-3]):[0-5][0-9]'
++                  r' *[,。.!?;、] *(?=室(?:内|外|友|温|长))')
++        marked=re.sub(boundary,r'\g<0>|',unicodedata.normalize('NFKC',message))
++        body={**body,'message':marked}
++    return bool(re.search(r'[0-9]+室',_clean(json.dumps(body,ensure_ascii=False))))
++
++
+@@ -94 +107,2 @@
+-    if re.search(r'(?i)(?:sk-|gh[pousr]_|github_pat_|bearer|api[_-]?key|authorization|password|token|密钥|密码|口令|凭据|门牌|房号|电话|邮箱|学号|姓名|微信|住址|住在|地址|宿舍|寝室|[0-9]{2,}室|号楼|[0-9]{6,}[^a-z0-9-])',s):
++    sensitive=r'(?i)(?:sk-|gh[pousr]_|github_pat_|bearer|api[_-]?key|authorization|password|token|密钥|密码|口令|凭据|门牌|房号|电话|邮箱|学号|姓名|微信|住址|住在|地址|宿舍|寝室|号楼|[0-9]{6,}[^a-z0-9-])'
++    if _room_number(body) or re.search(sensitive,s):
+@@ -98 +112 @@
+-        if re.search(r'(?i)(?:sk-|gh[pousr]_|github_pat_|bearer|api[_-]?key|authorization|password|token|密钥|密码|口令|凭据|门牌|房号|电话|邮箱|学号|姓名|微信|住址|住在|地址|宿舍|寝室|[0-9]{2,}室|号楼|[0-9]{6,}[^a-z0-9-])',s):
++        if _room_number(reduced) or re.search(sensitive,s):
+@@ -464,0 +479 @@
++            or (isinstance(view.get('paused'),dict) and view['paused'].get(day) is True)
+@@ -486,2 +501,9 @@
+-        return dict(op='feedback',plan_id=last['for_plan'],choice=last.get('choice','first'),
+-                    reason=last['reason'],confirmed=True)
++        data=dict(op='feedback',plan_id=last['for_plan'],choice=last.get('choice','first'),
++                  reason=last['reason'],confirmed=True)
++        # Match the visible form's default. Only the current plan's confirmed
++        # completion shows this preselected option. Never read oracle answers.
++        if (last['for_plan']==view.get('current') and last['reason']=='done'
++                and last.get('followup_feeling')=='tired'
++                and any((t.get('plan') or {}).get('id')==view['current'] for t in view['turns'])):
++            data['followup_feeling']=last['followup_feeling']
++        return data

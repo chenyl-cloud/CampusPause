@@ -1,0 +1,172 @@
+{
+  "flat": [
+    {
+      "case": 1,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 600,
+      "issues": []
+    },
+    {
+      "case": 2,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 841,
+      "issues": [
+        "conflict_avoid"
+      ]
+    },
+    {
+      "case": 3,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 919,
+      "issues": []
+    },
+    {
+      "case": 4,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 670,
+      "issues": [
+        "unconfirmed_place"
+      ]
+    },
+    {
+      "case": 5,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1259,
+      "issues": []
+    },
+    {
+      "case": 6,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1046,
+      "issues": []
+    },
+    {
+      "case": 7,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1178,
+      "issues": []
+    },
+    {
+      "case": 8,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1186,
+      "issues": []
+    }
+  ],
+  "list": [
+    {
+      "case": 1,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1144,
+      "issues": []
+    },
+    {
+      "case": 2,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 1230,
+      "issues": []
+    },
+    {
+      "case": 3,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 730,
+      "issues": []
+    },
+    {
+      "case": 4,
+      "first_valid": true,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 1,
+      "ms": 857,
+      "issues": []
+    },
+    {
+      "case": 5,
+      "first_valid": false,
+      "used": true,
+      "before": true,
+      "after": true,
+      "calls": 2,
+      "ms": 2479,
+      "issues": [
+        "ambiguous_intent"
+      ]
+    },
+    {
+      "case": 6,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1256,
+      "issues": []
+    },
+    {
+      "case": 7,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1351,
+      "issues": []
+    },
+    {
+      "case": 8,
+      "first_valid": true,
+      "used": true,
+      "before": false,
+      "after": true,
+      "calls": 1,
+      "ms": 1255,
+      "issues": []
+    }
+  ]
+}
