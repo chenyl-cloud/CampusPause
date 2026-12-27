@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+echo CampusPause 6.4 - Start conversation in the browser or use forms.
 where py >nul 2>&1
 if errorlevel 1 goto usepython
 py -3 -X utf8 run.py %*

@@ -73,6 +73,51 @@ def subset(data, *keys):
     return {k: data[k] for k in keys if k in data}
 
 
+def result_summary(result):
+    """Project technical outcomes only. Never log quotes, suggestions or diary values."""
+    summary = subset(
+        result,
+        "id",
+        "status",
+        "state",
+        "source",
+        "day",
+        "cause",
+        "model",
+        "changed_by_forecast",
+        "forecast_used",
+        "version",
+        "error",
+        "required",
+        "probability",
+        "threshold",
+        "max_rain_pct",
+        "temp_min",
+        "temp_max",
+        "short_first",
+        "can_apply",
+        "label",
+        "available_delta",
+        "choice",
+        "reason",
+        "saved",
+        "confirmed",
+    )
+    for name in ("first", "backup"):
+        option = result.get(name)
+        if option:
+            summary[name] = subset(option, "duration", "return_at", "total", "kind")
+            if option.get("kind") != "custom":
+                summary[name]["title"] = option.get("title")
+    if "answers" in result:
+        summary.update(
+            answers_count=len(result["answers"]),
+            suggestions_count=len(result["suggestions"]),
+            ignored_count=len(result.get("ignored", [])),
+        )
+    return summary
+
+
 def energy_view(item):
     if not item:
         return None
@@ -218,7 +263,19 @@ def snapshot(ctx):
             active.pop(key, None)
     if active and limits.get("skip_weather"):
         active.pop("weather", None)
-    review = [draft_view(d) for d in ctx["drafts"].values() if d["state"] != "paused"]
+    saved = {entry["day"] for entry in ctx["diary"]}
+    review = [
+        dict(draft_view(d), editing_saved=d["day"] in saved)
+        for d in ctx["drafts"].values()
+        if d["state"] != "paused"
+    ]
+    versions = (
+        {day: d["version"] for day, d in ctx["drafts"].items()}
+        if not limits.get("skip_forecast")
+        else {}
+    )
+    for label, day in (("today", ctx["day"]), ("yesterday", str(base - timedelta(days=1)))):
+        versions[label] = versions.get(day, "d0")
     return dict(
         today=ctx["day"],
         now=ctx["now"],
@@ -226,7 +283,9 @@ def snapshot(ctx):
         active=active,
         previous_id=(ctx.get("previous") or {}).get("id"),
         outdated=ctx.get("outdated"),
-        preview=None if limits else ctx.get("preview"),
+        preview=None
+        if ("skip_forecast" in limits or "skip_weather" in limits)
+        else ctx.get("preview"),
         feedback_pending=ctx.get("feedback_card"),
         feedback_context=ctx.get("feedback_facts"),
         forecast_eligibility={
@@ -241,7 +300,7 @@ def snapshot(ctx):
         weather=None if limits.get("skip_weather") else weather_view(ctx.get("weather")),
         review=[] if limits.get("skip_forecast") else review,
         focus_day=ctx.get("focus_day"),
-        versions={day: d["version"] for day, d in ctx["drafts"].items()},
+        versions=versions,
         saved_days=[]
         if limits.get("skip_forecast")
         else [r["day"] for r in ctx["diary"] if abs((day_value(r["day"]) - base).days) <= 1],
@@ -262,7 +321,8 @@ def retain(ctx, text, reply, trace):
 
 def messages(ctx, text, system):
     prefix = [dict(role="system", content=system)]
-    if not ctx.get("limits"):
+    # A write veto does not withdraw permission to read the conversation.
+    if not ({"skip_forecast", "skip_weather"} & set(ctx.get("limits", {}))):
         for prompt, reply in ctx["history"][-HISTORY_LIMIT:]:
             prefix.extend(
                 [dict(role="user", content=prompt), dict(role="assistant", content=reply)]

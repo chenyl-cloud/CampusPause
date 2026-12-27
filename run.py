@@ -58,7 +58,7 @@ def main():
         cli.error("端口可能被占用。可加 --port 8766 后重试。")
     url = f"http://127.0.0.1:{server.server_port}/"
     print("课间 CampusPause   " + url, flush=True)
-    print("默认本地运行。按 Ctrl+C 停止服务。", flush=True)
+    print("智能对话需单独授权，未开启时可使用表单。按 Ctrl+C 停止服务。", flush=True)
     if not args.no_open:
         threading.Timer(0.35, webbrowser.open, args=[url]).start()
     with server:

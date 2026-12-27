@@ -1,62 +1,30 @@
-# CampusPause · 课间
+# CampusPause · 课间 6.4
 
-[简体中文](README.md) · [Download ZIP](https://github.com/chenyl-cloud/CampusPause/archive/refs/heads/main.zip) · [V6.1 changes and evaluation](docs/V6.1更新.md) · [What changed in V6](docs/V6更新.md) · [Architecture](docs/ARCHITECTURE.md) · [Validation](docs/V6验证.md)
+A Chinese-language assistant for a student's spare time. It combines a conversation, a daily self-report and a reversible plan with independent time costs for the primary and alternative activities.
 
-CampusPause helps a student fit a break around a class, a meeting or a required task. It checks continuous time, travel, preparation, venue hours and weather. When two lengths of the same activity fit, a locally trained network can move the shorter version up. An explicit choice or current feeling takes priority.
+## Start on your computer
 
-![The report and meeting leave a 30-minute window. A short walk returns at 18:20.](docs/images/v6-agenda-1440.png)
-
-V6.1 can listen, return to planning, and explain the last recommendation without changing it. Diary drafts carry over between messages and the form. You confirm ratings before saving. When prediction is enabled, all six eligible answers select the full model. A partial entry with physical energy selects the one-item model. Without physical energy the forecast is skipped.
-
-[V6.3 evaluation](docs/V6.3验收.md) · The development branch `feature/v6.3` separates conversation from plan changes, checks which diary entries the user means to keep and selects relevant chat history. The first independent run found an unwanted diary entry and left seven live scenarios per version unverified. Offline regression passed after repairs. The ZIP above still points to V6.1 on `main`.
-
-## Run the Chinese-language app
-
-Extract the archive and run one of these commands in the directory containing `run.py`. Python 3.9 or later is sufficient. The local application uses the standard library and the included model weights.
+Use Python 3.9 or later from the directory containing `run.py`. No dependency installation is required for the standard runtime.
 
 ```sh
-# macOS / Linux
-python3 run.py --offline
-
+# macOS or Linux
+python3 -X utf8 run.py
 # Windows
-py -3 run.py --offline
+py -3 -X utf8 run.py
 ```
 
-Open [the local app](http://127.0.0.1:8765/) if a browser does not launch. Use `--port 8766` to change the port. Ctrl+C stops the service.
+Or open `start.command` on macOS or `start.bat` on Windows. Use `--no-open` to suppress automatic browser launch or `--port 8766` if the default port is busy. The server listens only on the loopback interface. Keep the same browser profile and port to access saved data.
 
-1. Select **切换示例 → 报告、组会与散步**. The initial plan is a long walk, returning at 18:30.
-2. Select **试用六题预测**. The forecast moves the short loop to the top, returning at 18:20.
-3. Try **先试算** to preview a hypothetical change. Cancel it and say **我现在精神很好** to prefer the longer walk.
-4. Try **切换雨天，恢复自动排序** and **组会延长 15 分钟**. The indoor option now ends at 18:25. Inspect the reasoning under **看依据**.
+For conversation, copy `config.example` to `.env`, fill in `DEEPSEEK_API_KEY` locally or set the environment variable, then restart. Select **开始对话** after reading the disclosure. The official DeepSeek API may charge for requests. Messages, up to 16 eligible recent pairs, the active plan and draft, and relevant tool results such as probabilities and forecast data can be sent to the provider. Do not paste credentials into chat. Sharing can be revoked under **设置**. Revocation prevents future requests and clears the conversation. It cannot retract requests already sent.
 
-## Evidence and limits
+Without a key you can try the eight synthetic examples under **体验示例**, use structured scheduling and review forms, and see an aggregate comparison. Conversation is unavailable until configured and authorized. Opening a page or loading an example does not invoke a language model. The old `--offline` flag is retired.
 
-[Human Rhythms](https://github.com/HAI-lab-UVA/Human-Rhythms-Dataset/tree/3fe83300ca9726a1ff6755d235347bc63a976022) provided 13,857 adjacent-day pairs from 132 development participants. After freezing the prediction models, the 40% threshold and scoring code, one same-source evaluation used 3,163 complete pairs from 33 held-out participants. Predictions estimate a low end-of-day physical energy rating. They cannot establish exercise safety or the benefit of an activity.
+## What to check
 
-| Method | Person-averaged probability error, Brier ↓ | Mean per-person accuracy | Within-person ranking, AUC ↑ |
-| --- | ---: | ---: | ---: |
-| Fixed training rate | 0.22927 | 65.12% | 0.5000 |
-| Smoothed 28-day rule | 0.19901 | 64.89% | 0.5349 |
-| One item | 0.19572 | 68.06% | 0.5585 |
-| Six items | 0.19384 | 68.97% | 0.5751 |
+Choose the reading example. Switch to the regular duration and check the changes. Undo restores the previous version. In a conversation, ask why the duration changed. A good answer explains the choice without rescheduling. A hypothetical scenario has its own preview and requires an explicit click to apply an eligible change.
 
-The six-item model flagged 150 of 516 new low days compared with 202 for the rule. Paired intervals for differences in Brier score between each network and the rule include zero. We retained the original networks. The [Fitbit sleep experiments](docs/V6模型选择.md) did not meet the replacement criteria. See the [frozen protocol](results/v6/final_protocol.json) and [aggregate evaluation](results/v6/holdout.json).
+Daily entries require confirmation. Direct answers, suggested focus or emotional energy scores, and partial activity durations are distinct. Accept each suggestion individually. A self-reported physical energy score alone can be saved. Forecasts require all six responses recorded before the target day and no existing review on that day.
 
-The local agent passed 28 scripted tasks including 13 multi-turn cases. An earlier V6 DeepSeek run passed the same 28 tasks with local checks. Unmodified tool proposals matched 36 of 38 remote turns. Subsequent runs of that set were offline. Further [challenge cases](checks/challenges/) retain their [initial judgments and retests](results/v6/challenge_review.json). These are synthetic regression checks. User benefit remains unmeasured.
+The frozen F6 network estimates the chance of a low evening physical energy rating. Its 0.40 threshold influences only the ordering of feasible options. It cannot diagnose a condition or tell whether an activity improves health. The 33-person comparison is static. The historical one-item network cannot be selected or loaded by this app.
 
-On 12 previously unseen fictional tasks, V6 passed 3 locally and 2 online. V6.1 passed 8 locally and 7 online. After fixes to both the app and the evaluator, V6.1 passed all 12 in both modes on the same tasks. These are [initial results](results/v61/first.json) and a [regression run](results/v61/recheck.json). They measure task completion. The networks and previous holdout evaluation are unchanged.
-
-```sh
-python3 -m unittest discover -s checks
-python3 -m scripts.assess --extended
-python3 -m scripts.challenges
-python3 -m scripts.review_examples
-python3 -m scripts.replay61
-python3 -m scripts.dialogue_demo
-```
-
-[Training code](energy/) · [Reproduction guide](docs/METHODS.md) · [Usage](docs/USAGE.md) · [Sources](NOTICE.md)
-
-## Optional services
-
-Start without `--offline` to make external options available. Live forecasts use city-level Open-Meteo requests. For DeepSeek, configure `DEEPSEEK_API_KEY` locally, restart and enable it in settings. Calls may incur charges and share screened text and limited planning context. The separate chat continuity switch is off by default. Turning it on can send up to two eligible question and answer pairs collected after opt-in to DeepSeek during later casual conversation. Turning it off clears the selection. Use offline mode for sensitive information. Personal storage is optional and unencrypted on this device. Raw study data, credentials and personal records are excluded from the repository.
+Live weather is optional and sends a selected city center and date to Open-Meteo. Local storage for confirmed records is optional. Individually confirmed ranking preferences expire within 30 days. Keep personal data off shared computers. See `NOTICE.md` for sources.

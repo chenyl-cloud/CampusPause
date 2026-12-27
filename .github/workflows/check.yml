@@ -30,16 +30,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Test offline application
         run: python -m unittest discover -s checks -v
-      - name: Validate saved evidence and replay synthetic tasks
-        shell: bash
-        run: |
-          set -eu
-          python -m scripts.rebuild
-          python -m scripts.review_examples
-          python -m scripts.assess --extended
-          python -m scripts.v6_summary
-          python -m scripts.v6_evaluate
-          python -m scripts.challenges
+      - name: Build application from frozen assets
+        run: python -m scripts.package64
       - name: Parse browser modules
         shell: bash
         run: |

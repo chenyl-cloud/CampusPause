@@ -78,9 +78,7 @@ def structured(bot, ctx, op, args, authorized):
                 tool=name,
                 at=stamp(),
                 status=result["status"],
-                summary=context.subset(
-                    result, "id", "day", "status", "source", "cause", "model", "changed_by_forecast"
-                ),
+                summary=context.result_summary(result),
                 params={k: v for k, v in data.items() if k != "custom_title"},
                 ok=result["status"] == "ok",
                 delivered=False,

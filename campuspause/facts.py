@@ -5,6 +5,23 @@ import re
 from . import context, guard
 
 
+def bound_return_error(plan, text):
+    """Check numeric claims explicitly attached to the primary or alternative.
+
+    Do not infer an activity or an intent, or constrain unrelated prose.
+    """
+    for m in re.finditer(r"(首选|主选|主方案|备选|备份方案)([^。！？\n；;]{0,72})", text):
+        part = re.split(r"首选|主选|主方案|备选|备份方案", m[2])[0]
+        expected = plan.get("backup" if m[1].startswith("备") else "first")
+        clock = re.search(r"(?<!\d)([0-2]?\d)[:：](\d\d)\s*(?:前后|左右)?(?:回到|返回|回来)", part)
+        if clock and (not expected or f"{int(clock[1]):02d}:{clock[2]}" != expected["return_at"]):
+            return "请按当前主备各自的返回时刻解释"
+        duration = re.search(r"(?:净时长|活动时长|净活动)\s*(?:是|为|约)?\s*(\d+)\s*分钟", part)
+        if duration and (not expected or int(duration[1]) != expected["duration"]):
+            return "请使用该选项的活动净时长"
+    return None
+
+
 def check(ctx, reply, turn):
     if guard.PRIVATE_CONFIG.search(reply):
         return "不能在回复中包含凭据"
@@ -43,6 +60,13 @@ def check(ctx, reply, turn):
         for pct in re.findall(r"(\d+(?:\.\d+)?)\s*[%％]", reply):
             if not any(abs(float(pct) - v) <= 0.501 for v in pcts):
                 return "概率和实际结果不一致"
+    if (
+        current
+        and not ctx.get("preview")
+        and any(r["tool"] == "plan_activity" and r["ok"] for r in traces)
+    ):
+        if issue := bound_return_error(current["plan"], reply):
+            return issue
     if current and (
         any(e["tool"] in ("plan_activity", "preview_change") for e in traces)
         or re.search(r"预计.{0,9}(?:返回|回来)|主选|备选|出发时间", reply)

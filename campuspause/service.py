@@ -136,6 +136,9 @@ class Service:
             can_retry=bool(ctx["retry"]),
             remote_available=bool(self.bot.provider),
             history_count=len(ctx["history"]),
+            cities=list(CITIES),
+            events=list(protocol.EVENTS),
+            tasks=list(protocol.TASKS),
             preference_max_age=max(
                 [0]
                 + [
