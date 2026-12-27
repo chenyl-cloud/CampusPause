@@ -361,7 +361,7 @@ class Actions:
         from . import drafts
 
         draft, issues = drafts.update(self.ctx, **args)
-        return dict(context.draft_view(draft), status="ok", ignored=issues, saved=False)
+        return dict(context.draft_view(self.ctx, draft), status="ok", ignored=issues, saved=False)
 
     def preview_change(self, base_id, change, **params):
         ctx = self.ctx
@@ -433,6 +433,10 @@ def feedback(ctx, ident):
         carry["feeling"] = f["feeling"] or "tired"
     if reason != "conflict":
         carry.update(context.subset(current["facts"], "start", "end", "when"))
+    # Feedback on the backup cannot close the user's primary plan or change its time.
+    if f["choice"] == "backup":
+        ctx.update(feedback_facts=carry, feedback_card=None)
+        return
     ctx.update(
         feedback_facts=carry,
         current=None,

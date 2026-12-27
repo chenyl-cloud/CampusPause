@@ -83,7 +83,7 @@ export function diaryCard(s,day) {
   const attr=formAttrs(day);
   return `<section class="panel diary" data-draft="${e(day)}">
     <div class="row spread"><h3>${e(when(s,day))}的回顾</h3><span class="tag">${d?(d.state==='paused'?'已暂停':'草稿'):(saved?'已保存':'未填写')} · ${n}/6</span></div>
-    <p class="hint">${e(day)} · ${d&&saved?'正在修订，保存前仍按旧记录判断资格。':''}${n===6?(d?'保存后再判断预测资格':'已填齐六项'):'只填体力也可保存，六项齐全才可用于次日预测。'}</p>
+    <p class="hint">${e(day)} · ${d&&saved?'正在修订，保存前仍按旧记录判断资格。':''}${day<s.day&&(d||s.entered?.[day]>=s.day)?'补记可留作回顾，已错过今天的正式预测时间。':n===6?(d?'保存后再判断预测资格':'已填齐六项'):'只填体力也可保存，六项齐全才可用于次日预测。'}</p>
     ${d?.state==='paused'?btn('resume','继续回顾','primary','',attr):`
     <ul class="answers">${Object.entries(fields).map(([k,label])=>{
       const suggestion=d?.suggestions[k], fragment=d?.fragments[k], conflict=d?.conflicts[k],source=d?.sources[k]||s.origins?.[day]?.[k];

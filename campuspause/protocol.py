@@ -58,10 +58,17 @@ COSTS = dict(
 )
 GOALS = sorted(set(ACTIVITIES + tuple(CATALOG)))
 SITES = ("校园", "操场", "图书馆")
+# Supply the shared action vocabulary to the model. No matching against the message.
+ACTIVITY_GUIDE = (
+    "按活动含义选择最贴切的一项。"
+    + "、".join(f"{k}={CATALOG[k].title}" for k in ACTIVITIES if k in CATALOG)
+    + "、walk=散步、auto=委托系统挑选。"
+)
+
 DETAILS = dict(
     **WINDOW,
     **COSTS,
-    activity=choice(*ACTIVITIES),
+    activity=describe(choice(*ACTIVITIES), ACTIVITY_GUIDE),
     alternative=choice(*(a for a in ACTIVITIES if a not in ("auto", "custom"))),
     alternative_costs=obj(COSTS),
     buffer=describe(integer(), "结束前必须预留的分钟数"),
@@ -80,7 +87,8 @@ DETAILS = dict(
     latest=choice("depart", "leave"),
     agenda=describe(
         AGENDA,
-        "完整替换当日固定时段和至多一个必做任务，before/after 相对固定事项，task.before 相对活动",
+        "仅另有不可挪动的占用或额外必做任务时填写。blocks 为占用，空档起止不填入 blocks。"
+        "所选活动就在 activity，不重复当作 task。before/after 相对固定事项，task.before 相对活动。",
     ),
     skip_forecast=BOOL,
     skip_weather=BOOL,
@@ -163,7 +171,7 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。未保存。",
+        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。只要求保存或查看时直接指向原卡，不调用此工具。",
         DIARY,
     ),
     "propose_feedback": (
@@ -199,7 +207,12 @@ def validate(value, schema, path="args"):
     if kind == "object":
         props = schema["properties"]
         if not value.keys() <= props.keys():
-            raise ValueError(f"{path} 含未定义字段")
+            # Only mention schema-owned paths. Never echo unknown keys or values.
+            if path == "args" and "task" in value and "agenda" in props:
+                raise ValueError(
+                    "额外必做事项才放入 agenda.task。所选活动只放在 activity，不要填 task。"
+                )
+            raise ValueError(f"{path} 含未定义字段，请仅提交工具定义的参数")
         missing = set(schema["required"]) - value.keys()
         if missing:
             raise ValueError(f"{path} 缺少 " + ",".join(sorted(missing)))

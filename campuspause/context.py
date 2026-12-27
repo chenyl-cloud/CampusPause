@@ -3,7 +3,7 @@
 import json
 from datetime import timedelta
 
-from .clock import local_now
+from .clock import clock, local_now, minutes
 from .guard import NO_LOG, private_config
 from .runtime import day_value, eligibility
 from .state import token
@@ -185,6 +185,10 @@ def plan_view(record, *, details=False):
             "agenda",
         ),
     )
+    # Latest possible return differs from the chosen activity’s actual return.
+    limit = minutes(p["end"]) - p["buffer"]
+    if limit >= minutes(p["start"]):
+        view["finish_by"] = clock(limit)
     for slot in ("first", "backup"):
         opt = p.get(slot)
         view[slot] = (
@@ -225,8 +229,8 @@ def plan_view(record, *, details=False):
     return view
 
 
-def draft_view(draft):
-    return subset(
+def draft_view(ctx, draft):
+    view = subset(
         draft,
         "day",
         "version",
@@ -242,6 +246,17 @@ def draft_view(draft):
         "missing",
         "can_save",
     )
+    # Expose the consequence of saving, not a probability. No model or database access.
+    day = draft["day"]
+    if draft["can_save"] and not ctx["limits"].get("skip_forecast"):
+        target = str(day_value(day) + timedelta(days=1))
+        rows = [r for r in ctx["diary"] if r["day"] == target]
+        rows.append(dict(day=day, **draft["answers"]))
+        view["if_saved_now"] = dict(
+            target_day=target,
+            eligibility=eligibility(rows, target, entered={day: ctx["day"]}),
+        )
+    return view
 
 
 def snapshot(ctx):
@@ -265,7 +280,7 @@ def snapshot(ctx):
         active.pop("weather", None)
     saved = {entry["day"] for entry in ctx["diary"]}
     review = [
-        dict(draft_view(d), editing_saved=d["day"] in saved)
+        dict(draft_view(ctx, d), editing_saved=d["day"] in saved)
         for d in ctx["drafts"].values()
         if d["state"] != "paused"
     ]
@@ -328,10 +343,16 @@ def messages(ctx, text, system):
                 [dict(role="user", content=prompt), dict(role="assistant", content=reply)]
             )
     # Snapshot data is untrusted, at user priority. No synthesized assistant memory.
-    current = dict(role="user", content=dump(dict(state=snapshot(ctx), message=text)))
+    state = snapshot(ctx)
+    # A limited window cannot support claims about earlier messages.
+    state["history_limited"] = (len(prefix) - 1) // 2 >= HISTORY_LIMIT
+    current = dict(role="user", content=dump(dict(state=state, message=text)))
     while (
         len(prefix) > 1
         and sum(len(m["content"]) for m in prefix[1:]) + len(current["content"]) > CHAR_BUDGET
     ):
         del prefix[1:3]
+        if not state["history_limited"]:
+            state["history_limited"] = True
+            current["content"] = dump(dict(state=state, message=text))
     return prefix + [current]

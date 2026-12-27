@@ -150,8 +150,10 @@ def update(ctx, day, base_version, operations, *, text, focus=None, state="activ
             accepted += 1
         except ValueError as e:
             issues.append(dict(index=i, reason=str(e)))
-    if not accepted and not focus and state == "active" and base_version == "d0":
-        raise ValueError(issues[0]["reason"] if issues else "草稿没有可用的改动")
+    if not accepted and (issues or (state == d["state"] and focus in (None, "none", d["focus"]))):
+        raise ValueError(
+            issues[0]["reason"] if issues else "草稿无变化。请让本人在原卡确认，无需更新草稿。"
+        )
     if seen:
         d["last_user_fields"] = seen
     d["focus"] = focus if focus != "none" else None

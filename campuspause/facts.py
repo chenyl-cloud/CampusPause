@@ -23,6 +23,8 @@ def bound_return_error(plan, text):
 
 
 def check(ctx, reply, turn):
+    if re.search(r"<[/]?(?:[｜|]+DSML[｜|]+|tool_calls?\b|function_calls?\b)", reply, re.I):
+        return "仅用自然语言说明实际结果，不要把调用协议当成回答或声称它已执行"
     if guard.PRIVATE_CONFIG.search(reply):
         return "不能在回复中包含凭据"
     # The model cannot execute a save, irrespective of persuasive text from a tool.
