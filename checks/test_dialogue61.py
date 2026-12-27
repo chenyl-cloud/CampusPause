@@ -64,12 +64,64 @@ class Language(unittest.TestCase):
         self.assertNotRegex(str(sent), "体力|睡眠|3分|4分")
         self.assertFalse(c["diary"])
 
+    def test_v6_mixed_rating_keeps_both_intents_and_never_forwards_the_score(self):
+        sent, c = [], workspace()
+        c["settings"]["online"] = True
+        t = mock_bot(sent).send(c, "我给昨天体力打了3分，16:00到17:00我想散步")
+        self.assertEqual(t["kind"], "plan")
+        self.assertEqual(t["draft"]["q4"], 3)
+        self.assertNotIn("3分", t["question"])
+        self.assertNotRegex(str(sent), "体力|3分|昨天")
+        self.assertEqual(sent[0]["message"], "16:00到17:00我想散步")
+
     def test_live_score_is_not_a_diary(self):
         c = workspace()
         t = Assistant().send(c, "我现在心情2分，帮我安排今天16点到17点")
         self.assertFalse(t.get("draft"))
         self.assertEqual(t["kind"], "plan")
         self.assertEqual(c["facts"]["mood"], "down")
+
+
+    def test_mixed_privacy_boundaries(self):
+        for text in ("宿舍3栋521室，昨天体力3分。明天16:00到17:00想散步",
+                     "16:00到17:00我现在心情2分想散步",
+                     "昨晚睡眠质量4分。16点组会结束到17点想散步",
+                     "不要联网，今天体力3分。明天16:00到17:00想散步"):
+            with self.subTest(text=text):
+                sent, c = [], workspace("empty")
+                c["settings"].update(online=True,source="live")
+                bot=mock_bot(sent)
+                bot.weather_request=lambda _: self.fail("an isolated message invoked a live service")
+                t=bot.send(c,text)
+                self.assertFalse(sent)
+                self.assertNotRegex(t["question"], "521|3分|2分|4分")
+
+    def test_reasoned_correction_not_permission(self):
+        for quote, expected in [("翻几页漫画", "read"),("编出的漫画","meal")]:
+            c = workspace()
+            c["settings"]["online"] = True
+            reply = intent("plan_activity", activity="read", use=[], evidence={"activity":quote})
+            t=Assistant(provider=DeepSeek(transport=lambda _:reply)).send(c,"我路过食堂，想找个地方翻几页漫画")
+            self.assertEqual(c["facts"]["activity"],expected)
+            self.assertNotIn(quote,str(t["remote"]))
+        c=workspace()
+        c["settings"]["online"] = True
+        c["facts"]["avoid"]=["read"]
+        reply=intent("plan_activity",activity="read",retract=["read"],use=[],evidence={"activity":"翻几页漫画"})
+        Assistant(provider=DeepSeek(transport=lambda _:reply)).send(c,"能不能翻几页漫画")
+        self.assertEqual(c["facts"]["avoid"],["read"])
+        self.assertNotEqual(c["facts"].get("activity"),"read")
+
+    def test_list_format_has_independent_evidence(self):
+        proposal = intent("plan_activity",use=[],intents=[
+          dict(actor="other",target="run",role="primary",condition="none",quote="室友想跑步"),
+          dict(actor="self",target="read",role="primary",condition="none",quote="翻几页小说")])
+        c=workspace()
+        c["settings"]["online"]=True
+        t=Assistant(provider=DeepSeek(schema="list",transport=lambda _:proposal)).send(c,"室友想跑步，我想翻几页小说")
+        self.assertEqual(c["facts"]["activity"],"read")
+        self.assertNotIn("company",c["facts"])
+        self.assertEqual(t["remote"]["calls"],1)
 
 
 class State(unittest.TestCase):

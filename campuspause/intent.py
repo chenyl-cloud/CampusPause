@@ -284,7 +284,24 @@ def self_statement(text):
     return _THIRD_PARTY.sub("", text)
 
 
-def _goals(s):
+# A venue or manner can separate the governing verb from its object.
+# Strip only modifiers, never a conjunction, verb or other predicate.
+_MODIFIER = re.compile(
+    r"(?:(?:在|去|到|沿着?|绕着?|顺着?|沿着)(?:我们)?(?:学校|校园|校内|操场|楼下|湖边|河边|图书馆|公园|宿舍|室内|户外|室外|附近|教室|小区|外面|寝室|林荫道|校道)(?:里|内|旁边|附近|外)?"
+    r"|戴着?耳机|带着?耳机|安静地?|慢慢地?|独自|一个人|和朋友一起|一起|先去|出去|出门|去趟|去)(?:去)?$"
+)
+
+
+def governor(s):
+    for _ in range(4):
+        shorter = _MODIFIER.sub("", s)
+        if shorter == s:
+            break
+        s = shorter
+    return s
+
+
+def _goals(s, evidence=None):
     """Resolve polarity for coordinated objects, in utterance order."""
     mentions = sorted(
         (m.start(), m.end(), key)
@@ -311,7 +328,7 @@ def _goals(s):
             if not re.fullmatch(r"(?:、|,|和|跟|与|或(?:者)?|以及|还有|及)(?:去|打)?", gap):
                 break
             if gap.startswith(",") and comma is None:
-                if re.search(r"(?:想|喜欢|决定|我要|打算)(?:先|去|打)*$", s[:left]):
+                if re.search(r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)(?:先|去|打)*$", governor(s[:left])):
                     break
                 comma = j
             right = mentions[j][1]
@@ -325,7 +342,7 @@ def _goals(s):
             j = comma
             right = mentions[j - 1][1]
             postfix = None
-        prefix = s[max(0, left - 20) : left]
+        prefix = governor(s[max(0, left - 32) : left])
         negative = bool(postfix or _DECLINE_ACTIVITY.search(prefix))
         if negative:
             # In "不要跑步或者游泳", 或者 belongs to the denial, not to a fallback.
@@ -334,6 +351,13 @@ def _goals(s):
             kind = key
             if key == "walk" and s[pos:end].endswith(("大圈", "小圈")):
                 kind = "long_walk" if "大圈" in s[pos:end] else "short_walk"
+            if evidence is not None:
+                # Keep offsets only until reconciliation. Passing a venue is weak
+                # evidence of a goal, unlike a named, directly requested activity.
+                weak = bool(re.search("路过|经过|就在|靠近|从|去过|离开|刚到", prefix)) and not negative
+                evidence.append(dict(actor="self", target=kind, span=(pos, end),
+                                     polarity="deny" if negative else "want",
+                                     strength="weak" if weak else "explicit"))
             if negative:
                 bans.append(kind)
             else:
@@ -657,7 +681,8 @@ def understand(text, facts, now, *, split=True, pending=None):
         u["no_backup"] = True
     elif _ADD_BACKUP.search(s) and facts.get("activity"):
         u.update(no_backup=False, exclusive=False)
-    matches, rejected, scope = _goals(s)
+    evidence = []
+    matches, rejected, scope = _goals(s, evidence)
     if (
         matches
         and not u
@@ -768,8 +793,8 @@ def understand(text, facts, now, *, split=True, pending=None):
         at = next(pos for pos, key in matches if key == goal)
         if re.search(r"不是[^,;。!?]*[,;。]?(?:而是|是|要|我想)(?:去|改为)?$", s[:at]) or re.search(
             r"(还是|改成|改为|改去|换成|改主意|只(?:允许|要|想|能|考虑|接受|去|选|走|安排)?|想|我要|我决定|就去|可以安排)(?:了|去|我|要|想|打|,|和朋友|和同学|一起|跟朋友|室内|室外|在|户外)*$",
-            s[:at],
-        ):
+            governor(s[:at]),
+        ) and not re.search("如果|假如|假设|要是|万一|是否|能不能|想不想", re.split("[,。;!?]", s[:at])[-1]):
             u["restore"] = [goal]
             if goal == "walk" and re.match("走?[大小]圈", s[at:]):
                 u["restore"].append("long_walk" if "大圈" in s[at : at + 3] else "short_walk")
@@ -988,7 +1013,14 @@ def understand(text, facts, now, *, split=True, pending=None):
         and not any(k in u for k in ("start", "end", "place", "company"))
     ):
         return dict(action="listen", updates=u)
-    route = dict(action="plan_activity", updates=u)
+    for item in evidence:
+        at = item["span"][0]
+        item.update(day=u.get("when", facts.get("when", "today")),
+                    role="backup" if fallback and at >= fallback.start() else "primary",
+                    conditional=bool(IF_RAIN.search(s[:at])))
+        if item["target"] in u.get("restore", ()):
+            item["polarity"] = "restore"
+    route = dict(action="plan_activity", updates=u, mentions=evidence)
     u.update(venue)
     if (
         "pending_event" in u

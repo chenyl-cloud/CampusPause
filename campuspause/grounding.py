@@ -106,6 +106,15 @@ def supported(key, value, quote, question):
         return value.removesuffix("市") in span
     # Opening status and authorizations can only come from the host.
     if key in ("activity", "alternative"):
+        tail = text[text.index(span)+len(span):]
+        full = clause + re.split(r"[,。;!?]", tail)[0]
+        if re.search(r"都不要|不要了|不选|别排|不考虑|不想|不去了|算了|不喜欢|别安排", full):
+            return False
+        # Do not split an object off a coordinated, trailing refusal.
+        if re.match(r"(?:[、,和与或及][^。;!?]{1,10}){0,2}(?:都|全部|统统)(?:不要|不选|不去)", tail) and not re.search(
+            "想|打算|准备|希望|安排", clause
+        ):
+            return False
         is_backup = bool(FALLBACK.search(left + span))
         return is_backup == (key == "alternative") and bool(
             re.search(GOALS.get(value, r"(?!)"), span)
@@ -116,9 +125,10 @@ def supported(key, value, quote, question):
     return bool(cue and re.search(cue, span))
 
 
-def reconcile(question, local, args, meta):
+def reconcile(question, local, args, meta, *, mentions=(), prior_avoid=()):
     """Local facts and refusals take priority. Log field names, never raw quotes."""
     updates = local.copy()
+    protected = (set(prior_avoid) - set(local.get("restore", ()))) | set(local.get("avoid", ()))
     evidence = args.get("evidence", {})
     meta.update(accepted=[], confirmed=[], rejected=[])
     for key, value in args.items():
@@ -137,6 +147,17 @@ def reconcile(question, local, args, meta):
             if updates[key] == value:
                 meta["confirmed"].append(key)
                 continue
+            if key == "activity" and value not in protected:
+                anchors = [m for m in mentions if m["target"] == updates[key] and m["role"] == "primary"]
+                quote = evidence.get(key, "")
+                if (anchors and all(m["strength"] == "weak" for m in anchors)
+                    and quote and compact(quote) in compact(question)
+                    and re.search("想|打算|准备|改成|希望", re.split(r"[,。;!?]", compact(question).partition(compact(quote))[0])[-1] + quote)
+                    and supported(key, value, quote, question)):
+                    updates[key] = value
+                    meta["accepted"].append(key)
+                    meta.setdefault("corrected", []).append(key)
+                    continue
             reason = "conflict_"
         else:
             allowed = supported(key, value, evidence.get(key, ""), question)
@@ -150,7 +171,7 @@ def reconcile(question, local, args, meta):
                 allowed = allowed and bool(
                     re.search(r"只|仅|必须|一律|都要|全程|不出门", evidence.get(key, ""))
                 )
-            if key in ("activity", "alternative") and value in updates.get("avoid", ()):
+            if key in ("activity", "alternative") and value in protected:
                 allowed = False
             if allowed:
                 updates[key] = value

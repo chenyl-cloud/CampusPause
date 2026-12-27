@@ -10,7 +10,7 @@ import urllib.request
 
 from .clock import minutes
 from .grounding import reconcile
-from .guard import interrupt, redact, private_config
+from .guard import interrupt, redact, private_config, mentions_rating, mentions_measurement, private_context, local_only
 from .planning import ACTIVITIES
 from .weather import CITIES
 from .transport import https
@@ -73,7 +73,7 @@ PLAN = dict(
 
 def function(name, description, props, required=()):
     if name in ("plan_activity", "forecast_energy", "get_weather"):
-        quotes = {k: dict(type="string") for k in props if k != "use"}
+        quotes = {k: dict(type="string") for k in props if k not in ("use","intents")}
         props = dict(
             props, evidence=dict(type="object", properties=quotes, additionalProperties=False)
         )
@@ -85,8 +85,20 @@ def function(name, description, props, required=()):
     )
 
 
+EXTRA = dict(
+    retract=dict(type="array", items=enum(*AVOID), maxItems=6, description="本人明确撤回拒绝的活动"),
+    third_party_mentions=dict(type="array", items=enum(*AVOID), maxItems=6, description="其他人想做的事"),
+    conditional_backup=enum(*AVOID),
+)
+EVENT = dict(type="object", additionalProperties=False,
+             properties=dict(actor=enum("self","other"), target=enum(*AVOID),
+                             role=enum("primary","backup","deny","retract"),
+                             condition=enum("rain","otherwise","none"), quote=dict(type="string")),
+             required=["actor","target","role","condition","quote"])
+MULTI = {k:v for k,v in PLAN.items() if k not in ("activity","alternative","avoid")}
+MULTI["intents"] = dict(type="array", items=EVENT, maxItems=6)
 TOOLS = [
-    function("plan_activity", "安排或更新活动，含前置工具选择。", PLAN, ["use"]),
+    function("plan_activity", "安排或更新活动，含前置工具选择。", dict(PLAN, **EXTRA), ["use"]),
     function("forecast_energy", "只问指定日期的精力预测。", {"when": WINDOW["when"]}),
     function("get_weather", "只问天气。", WINDOW),
     function(
@@ -106,11 +118,40 @@ TOOLS = [
         ["reason"],
     ),
 ]
+LIST_TOOLS = [function("plan_activity", "按主体和条件分列活动，quote 给出连续原话。", MULTI, ["use","intents"]), *TOOLS[1:]]
 SCHEMA = {t["function"]["name"]: t["function"]["parameters"] for t in TOOLS}
 
 
 class RemoteError(ValueError):
     pass
+
+
+def flatten(args):
+    """Normalize bounded proposals. Never turn a third party or retraction into permission."""
+    if not isinstance(args, dict) or set(args) - {*MULTI, "evidence"}:
+        raise RemoteError("invalid_fields")
+    items = args.pop("intents", None)
+    if not isinstance(items, list) or len(items) > 6:
+        raise RemoteError("invalid_intents")
+    quotes = args.setdefault("evidence", {})
+    if not isinstance(quotes, dict) or set(quotes) - (set(MULTI) - {"use","intents"}):
+        raise RemoteError("invalid_evidence")
+    for event in items:
+        if not isinstance(event, dict) or set(event) != set(EVENT["required"]):
+            raise RemoteError("invalid_intent")
+        for k, desc in EVENT["properties"].items():
+            if not isinstance(event[k],str) or not 0<len(event[k])<=64 or ("enum" in desc and event[k] not in desc["enum"]):
+                raise RemoteError("invalid_intent")
+        k = {"primary":"activity","backup":"alternative","deny":"avoid","retract":"retract"}[event["role"]]
+        if event["actor"] == "other":
+            k = "third_party_mentions"
+        if k in ("activity","alternative"):
+            if k in args or (k=="activity" and event["condition"]!="none"):
+                raise RemoteError("ambiguous_intent")
+            args[k] = event["target"]
+        else:
+            args.setdefault(k,[]).append(event["target"])
+        quotes[k] = event["quote"]
 
 
 def validate(name, values):
@@ -139,9 +180,9 @@ def validate(name, values):
             or not all(isinstance(q, str) and 0 < len(q) <= 64 for q in v.values())
         ):
             raise RemoteError("invalid_evidence")
-        if k == "avoid" and (
+        if k in ("avoid","retract","third_party_mentions") and (
             not isinstance(v, list)
-            or len(v) > len(AVOID)
+            or len(v) > desc["maxItems"]
             or not all(isinstance(item, str) and item in AVOID for item in v)
             or len(set(v)) != len(v)
         ):
@@ -158,7 +199,10 @@ def validate(name, values):
 class DeepSeek:
     """Fixed HTTPS destination. Never accepts credentials or URLs from the browser."""
 
-    def __init__(self, *, key=None, transport=None, reserve=None):
+    def __init__(self, *, key=None, transport=None, reserve=None, schema="flat"):
+        if schema not in ("flat","list"):
+            raise ValueError("未知提议格式")
+        self.schema = schema
         self._key = key or os.environ.get("DEEPSEEK_API_KEY")
         if transport is None and not self._key:
             raise ValueError("尚未配置 DeepSeek")
@@ -186,7 +230,11 @@ class DeepSeek:
             ],
         )
         if stage == "route":
-            params.update(tools=TOOLS, tool_choice="required")
+            msg = body["message"]
+            if (private_config(msg) or mentions_rating(msg) or mentions_measurement(msg)
+                or private_context(msg,msg) or local_only(msg) or interrupt(msg)):
+                raise RemoteError("private_input")
+            params.update(tools=TOOLS if self.schema=="flat" else LIST_TOOLS, tool_choice="required")
         else:
             params.update(response_format={"type": "json_object"})
         if self.reserve:
@@ -231,14 +279,32 @@ class DeepSeek:
         return None
 
     def route(self, question, context, local, meta):
-        message = self.request(INTERPRET, dict(message=question, **context), "route", meta)
+        guide = ("用 intents 列出所有活动，含他人意愿、拒绝、解除拒绝与条件备选。"
+                 if self.schema=="list" else "另用 retract 表示明确改口，third_party_mentions 记录他人活动，conditional_backup 记录有条件的备选。")
+        message = self.request(INTERPRET+guide, dict(message=question, **context), "route", meta)
         calls = message.get("tool_calls", [])
         if len(calls) != 1 or calls[0]["type"] != "function":
             raise RemoteError("single_tool_required")
         tool = calls[0]["function"]
         name = tool["name"]
         args = json.loads(tool["arguments"])
+        if self.schema=="list" and name=="plan_activity":
+            flatten(args)
         validate(name, args)
+        # Permissions and releases always require the host's own evidence.
+        if name == "plan_activity":
+            other = args.pop("third_party_mentions", [])
+            retract = args.pop("retract", [])
+            meta["attribution"] = dict(other=len(other), retracted=len(retract))
+            if set(retract) - set(local["updates"].get("restore", [])):
+                meta["issues"].append(dict(stage="validation", reason="unverified_retract"))
+            backup = args.pop("conditional_backup", None)
+            if backup and "alternative" not in args:
+                args["alternative"] = backup
+                quotes = args.setdefault("evidence", {})
+                quotes["alternative"] = quotes.get("conditional_backup","")
+            if args.get("activity") in other and not local["updates"].get("activity"):
+                args.pop("activity")
         raw = args.pop("use", [])
         before = [tool for tool in DEPENDENCIES if tool in raw]
         meta["route"] = name
@@ -252,7 +318,8 @@ class DeepSeek:
         if (must_listen or expected != "listen") and name != expected:
             meta["issues"].append(dict(stage="tools", reason="explicit_intent"))
             return None
-        u = reconcile(question, local["updates"], args, meta)
+        u = reconcile(question, local["updates"], args, meta,
+                      mentions=local.get("mentions", ()), prior_avoid=local.get("prior_avoid", ()))
         if name == "ask_feedback":
             return local if expected == "ask_feedback" else None
         if name == "listen":
