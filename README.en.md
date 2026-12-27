@@ -2,6 +2,8 @@
 
 A Chinese-language assistant for a student's spare time. It combines a conversation, a daily self-report and a reversible plan with independent time costs for the primary and alternative activities.
 
+**Development build.** The two independent agent reviewers agreed on full success in 17 of 24 held-out conversations. The release requirement was 22. Check times and draft values on the cards. The assistant may misremember earlier choices in a long exchange.
+
 ## Start on your computer
 
 Use Python 3.9 or later from the directory containing `run.py`. No dependency installation is required for the standard runtime.
