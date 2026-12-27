@@ -6,7 +6,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from campuspause.agent import Assistant, workspace
-from campuspause.clock import local_now
+from campuspause.clock import local_now, minutes
+from scripts.chat_evidence import bound_returns
 
 QUESTIONS = ("明天16:00到17:00想看书，备选散步，预留十分钟", "我想选常规版，时段不变")
 
@@ -95,6 +96,41 @@ def verify(data):
             return False
         if (p["first"]["kind"], p["first"]["duration"]) != (kind, duration):
             return False
+        for option in (p["first"], p.get("backup")):
+            if not option:
+                continue
+            cursor = minutes(p["start"])
+            for block in option["timeline"]:
+                if (
+                    minutes(block["start"]) != cursor
+                    or minutes(block["end"]) != cursor + block["minutes"]
+                ):
+                    return False
+                cursor += block["minutes"]
+            if (
+                cursor != minutes(option["return_at"])
+                or option["spare"] != minutes(p["end"]) - p["buffer"] - cursor
+            ):
+                return False
+        if not bound_returns(r, r["reply"]):
+            return False
+        m = r.get("remote") or {}
+        if m:
+            proposal = m.get("proposed") or []
+            executed = [s["tool"] for s in steps]
+            if (
+                not proposal
+                or proposal[-1] != "plan_activity"
+                or not set(proposal) <= set(executed)
+            ):
+                return False
+            if (
+                m["executed"] != executed
+                or m["normalized"] != [k for k in executed if k in proposal]
+                or m["added"] != [k for k in executed if k not in proposal]
+                or m["removed"]
+            ):
+                return False
         if data["request"] == "live" and (
             w["source"] != "open-meteo"
             or r["engine"] != "deepseek"

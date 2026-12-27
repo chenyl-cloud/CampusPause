@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 from scripts.dialogue_demo import run, verify
@@ -27,6 +28,16 @@ class Demo(unittest.TestCase):
         )
         self.assertTrue(verify(data))
         self.assertEqual(data["request"], "live")
+        for key in ("first", "backup", "reply", "proposal"):
+            changed = deepcopy(data)
+            t = changed["turns"][0]
+            if key == "reply":
+                t["reply"] = t["reply"].replace("16:10", "16:50")
+            elif key == "proposal":
+                t["remote"]["proposed"] = ["plan_activity"]
+            else:
+                t["plan"][key]["return_at"] = "16:49"
+            self.assertFalse(verify(changed), key)
         for r in data["turns"]:
             self.assertEqual(len(r["remote"]["durations_ms"]), r["remote"]["calls"])
             self.assertEqual(r["remote"]["executed"], [t["tool"] for t in r["trace"]])
