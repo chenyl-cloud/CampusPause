@@ -94,6 +94,10 @@ class Language(unittest.TestCase):
 
     def test_only_verified_planning_clauses_may_leave_the_session(self):
         for prefix in (
+            "现在身体状态2分",
+            "昨晚我散步30分钟",
+            "昨日跑步一个小时",
+            "这会儿体感3分",
             "我现在心情，2分",
             "现在注意力3分",
             "记一下今天体力3分，运动四十分钟",
@@ -193,6 +197,8 @@ class Language(unittest.TestCase):
             ("我不想在学校操场跑步，我想看书", "read", []),
             ("我不打算跑步，想散步", "walk", ["run"]),
             ("散步、跑步、游泳全都不要", "auto", ["run", "swim", "walk"]),
+            ("我想环湖散步，跑步和游泳都不要", "walk", ["run", "swim"]),
+            ("我想在校园散步，跑步游泳都不要", "walk", ["run", "swim"]),
             ("我打算去学校操场散步，跑步和游泳都不要", "walk", ["run", "swim"]),
             ("我不想在校园散步，想看书", "read", []),
         ):
@@ -215,6 +221,11 @@ class Language(unittest.TestCase):
     def test_actor_and_consent(self):
         for msg in (
             "室友说“我想散步”",
+            "我不是说我想散步",
+            "我只是提到想散步",
+            "他问我想散步吗",
+            "我想散步吗",
+            "假设我想散步",
             "我没说我想散步",
             "我没有想散步",
             "同学说我想散步",

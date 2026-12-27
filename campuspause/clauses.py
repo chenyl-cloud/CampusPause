@@ -3,7 +3,13 @@
 import re
 from dataclasses import dataclass
 
-from .guard import mentions_measurement, mentions_rating, normalize, private_context
+from .guard import (
+    historical_activity,
+    mentions_measurement,
+    mentions_rating,
+    normalize,
+    private_context,
+)
 from .notes import DURATIONS, LENGTH, extract_draft, normalize_durations
 
 _RECALL = re.compile(
@@ -11,7 +17,7 @@ _RECALL = re.compile(
 )
 _DURATION = re.compile("(?:" + "|".join(DURATIONS.values()) + ")" + LENGTH)
 _LIVE = re.compile(
-    r"(?:现在|此刻|这会儿?|当前|眼下|刚才|目前).{0,10}?(心情|情绪|体力|身体精力|精力)(?:是|只有|才|大概|约|给|打|有|为|:)*([一二两三四五1-5])分(?!钟)"
+    r"(?:现在|此刻|这会儿?|当前|眼下|刚才|目前).{0,10}?(心情|情绪|体力|身体状态|身体状况|体感|身体精力|精力)(?:是|只有|才|大概|约|给|打|有|为|:)*([一二两三四五1-5])分(?!钟)"
 )
 _SCORE = re.compile(
     r"(?:身体精力|精力|专注力?|注意力|睡眠(?:质量)?|体力|心情|情绪(?:精力)?|注意力|评分)[^,。;!?]{0,10}?[一二两三四五1-5]分(?!钟)"
@@ -58,7 +64,7 @@ def split_message(text, *, continuing=False):
     activity_report = _DURATION.search(normalize_durations(s)) and (
         continuing or re.search("运动了|社交了|锻炼了|昨天|已经运动|今天共|时长", s)
     )
-    if not (mentions_rating(s) or _RECALL.search(s) or activity_report):
+    if not (mentions_rating(s) or _RECALL.search(s) or activity_report or historical_activity(s)):
         return Parts(text)
     diary, request = [], []
     live = ""

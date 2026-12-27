@@ -3,7 +3,7 @@ import unittest
 
 class Guards(unittest.TestCase):
     def test_private_values_are_removed_before_remote_requests_or_local_logs(self):
-        from campuspause.guard import redact, interrupt
+        from campuspause.guard import interrupt, redact
 
         number = "139" + "0" * 8
         sample = "sk-" + "abcdef" * 3
@@ -27,6 +27,7 @@ class Guards(unittest.TestCase):
 
     def test_outbound_transport_uses_a_verified_trust_store(self):
         import ssl
+
         from campuspause.transport import tls_context
 
         ctx = tls_context()
@@ -36,6 +37,7 @@ class Guards(unittest.TestCase):
 
     def test_explicit_private_mode_has_no_outbound_effects_in_this_or_next_turn(self):
         from unittest.mock import Mock
+
         from campuspause.agent import Assistant, workspace
 
         for text in (
@@ -95,6 +97,7 @@ class Guards(unittest.TestCase):
 
     def test_declining_to_store_a_rating_keeps_it_out_of_provider_and_echo(self):
         from unittest.mock import Mock
+
         from campuspause.agent import Assistant, workspace
 
         for words in (
@@ -129,6 +132,7 @@ class Guards(unittest.TestCase):
 
     def test_weather_only_opt_out_does_not_turn_off_online_chat(self):
         from unittest.mock import Mock
+
         from campuspause.agent import Assistant, workspace
 
         for text in (
@@ -171,8 +175,9 @@ class Guards(unittest.TestCase):
                 self.assertFalse(weather.mock_calls)
 
     def test_rating_is_never_echoed_or_forwarded_on_any_route(self):
-        from campuspause.agent import Assistant, workspace
         from unittest.mock import Mock
+
+        from campuspause.agent import Assistant, workspace
 
         for text, expected in (
             ("昨天精力只有3分，不许写日记", "listen"),
@@ -197,8 +202,9 @@ class Guards(unittest.TestCase):
                     self.assertFalse(t.get("draft"))
 
     def test_explicit_opt_out_with_a_separate_hypothetical_stays_off(self):
-        from campuspause.agent import Assistant, workspace
         from unittest.mock import Mock
+
+        from campuspause.agent import Assistant, workspace
 
         for text in (
             "请勿联网。假如提前10分钟返回会如何",
@@ -218,9 +224,10 @@ class Guards(unittest.TestCase):
                 self.assertFalse(p.mock_calls or w.mock_calls)
 
     def test_no_diary_rating_cannot_shrink_an_existing_plan(self):
-        from campuspause.agent import Assistant, workspace
         from copy import deepcopy
         from unittest.mock import Mock
+
+        from campuspause.agent import Assistant, workspace
 
         c = workspace()
         a = Assistant()

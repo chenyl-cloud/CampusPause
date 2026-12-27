@@ -146,7 +146,18 @@ def mentions_rating(text):
     """Minimize personal data even if the extractor cannot form a diary entry."""
     return bool(
         re.search(
-            r"(?:精力|体力|睡眠|情绪|专注|注意力|心情|日记|评分|问卷|睡得)[^,。!?;]{0,14}?(?:[,。;、])?(?:[0-9一二两三四五](?:[.]\d)?(?:分(?!钟)|/5|级|档)|[1-5]$)",
+            r"(?<![\d:时点十百一二三四五六七八九])(?:[一二两三四五1-5](?:分(?!钟)|/5|档|级))|"
+            r"(?:身体状态|身体状况|体感|精力|体力|睡眠|情绪|专注|注意力|心情|日记|评分|问卷|睡得)[^,。!?;]{0,14}?(?:[,。;、])?(?:[0-9一二两三四五](?:[.]\d)?(?:分(?!钟)|/5|级|档)|[1-5]$)",
+            re.sub(r"\s+", "", normalize(text)),
+        )
+    )
+
+
+def historical_activity(text):
+    return bool(
+        re.search(
+            r"(?:昨晚|昨[天日夜]|刚才|前天|上周|已经|刚刚|之前|早些时候|今早)[^,。!?;]{0,30}"
+            r"(?:散步|走了|跑步?|游泳?|运动|骑行|健身|锻炼|社交|步行|打球)[^,。!?;]{0,10}(?:分钟|小时|公里|千米)",
             re.sub(r"\s+", "", normalize(text)),
         )
     )
@@ -154,7 +165,7 @@ def mentions_rating(text):
 
 def mentions_measurement(text):
     """Wearable readings and sleep times never go to a conversation provider."""
-    return bool(
+    return historical_activity(text) or bool(
         re.search(
             r"手环|手表|可穿戴|fitbit|apple\s*watch|心率|心跳|血氧|血压|HRV|RHR|BPM|SpO2|"
             r"睡眠|深睡|浅睡|觉醒|入睡|步数|昨[晚夜][^,。!?]{0,18}(?:睡|起床|醒)|"

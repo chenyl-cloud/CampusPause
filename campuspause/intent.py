@@ -282,13 +282,13 @@ _THIRD_PARTY = re.compile(
 def self_statement(text):
     """Remove reported wishes, not company phrases such as 和室友一起."""
     text = re.sub(
-        r"(?:室友|舍友|同学|朋友|老师|家人|别人|他|她)(?:们)?(?:刚刚?|曾)?(?:说|告诉我|提到|发来)[:：]?"
+        r"(?:室友|舍友|同学|朋友|老师|家人|别人|他|她)(?:们)?(?:刚刚?|曾)?(?:说|问|告诉我|提到|发来|表示|认为|以为|觉得)[:：]?"
         r"(?:[“「『‘\"'][^”」』’\"']+[”」』’\"']|[^,。;!?]+)",
         "",
         text,
     )
     text = re.sub(
-        r"(?:我)?(?:并|从来)?(?:没(?:有)?说|没(?:有)?想|没表示|没同意|没答应|未同意)[^,。;!?]*",
+        r"(?:我)?(?:并|从来)?(?:不是说|并非说|只是提到|只是说|只是举例|没(?:有)?说|没(?:有)?想|没表示|没同意|没答应|未同意)[^,。;!?]*",
         "",
         text,
     )
@@ -312,7 +312,7 @@ def _explicit_permission(text, pattern):
 # Strip only modifiers, never a conjunction, verb or other predicate.
 _MODIFIER = re.compile(
     r"(?:(?:在|去|到|沿着?|绕着?|顺着?|沿着)(?:我们)?(?:学校的?|校园的?)?(?:学校|校园|校内|操场|楼下|湖边|河边|图书馆|公园|宿舍|室内|户外|室外|附近|教室|小区|外面|寝室|林荫道|校道)(?:里|内|旁边|附近|外)?"
-    r"|戴着?耳机|带着?耳机|安静地?|慢慢地?|独自|一个人|和朋友一起|一起|先去|出去|出门|去趟|去)(?:去)?$"
+    r"|环湖|沿湖|戴着?耳机|带着?耳机|安静地?|慢慢地?|独自|一个人|和朋友一起|一起|先去|出去|出门|去趟|去)(?:去)?$"
 )
 
 
@@ -349,11 +349,11 @@ def _goals(s, evidence=None):
         comma = None
         while j < len(mentions):
             gap = s[right : mentions[j][0]]
-            if not re.fullmatch(r"(?:、|,|和|跟|与|或(?:者)?|以及|还有|及)(?:去|打)?", gap):
+            if gap and not re.fullmatch(r"(?:、|,|和|跟|与|或(?:者)?|以及|还有|及)(?:去|打)?", gap):
                 break
             if gap.startswith(",") and comma is None:
                 if re.search(
-                    r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)(?:先|去|打)*$",
+                    r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)[^,。;!?]{0,16}$",
                     governor(s[:left]),
                 ):
                     break
@@ -866,7 +866,11 @@ def understand(text, facts, now, *, split=True, pending=None):
     if facts.get("avoid") and u.get("activity"):
         goal = u["activity"]
         at = next(pos for pos, key in matches if key == goal)
-        if (
+        clause = re.split("[,。;!?]", s[:at])[-1] + re.split("[,。;!]", s[at:])[0]
+        if not re.search(
+            "如果|假如|假设|要是|万一|是否|能不能|想不想|吗|[?]|提到|举例|转述|说过|没说|没想|没打算|不是说|他说|意思是|[“「『]",
+            clause,
+        ) and (
             re.search(r"不是[^,;。!?]*[,;。]?(?:而是|是|要|我想)(?:去|改为)?$", s[:at])
             or re.search(
                 r"(还是|改成|改为|改去|换成|改主意|只(?:允许|要|想|能|考虑|接受|去|选|走|安排)?|想|我要|我决定|就去|可以安排)(?:了|去|我|要|想|打|,|和朋友|和同学|一起|跟朋友|室内|室外|在|户外)*$",
