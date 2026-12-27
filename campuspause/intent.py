@@ -488,17 +488,31 @@ def opt_outs(text):
 
 def _new_request(route, text):
     """A feeling alone can refresh a plan, but is not a request after completion."""
-    if _NO_REPLAN.search(text) or re.search(
-        r"(?:别|不要|不用|不需要|请勿|不必|无需|先不)(?:再|给我|帮我|重新|接着|继续|往下)*(?:推荐|安排|规划|建议|排了)",
-        text,
-    ):
+    if route["action"] == "select_backup":
+        return True
+    if route["action"] != "plan_activity":
         return False
-    return route["action"] == "select_backup" or (
-        route["action"] == "plan_activity"
-        and (
-            set(route["updates"]) - {"mood", "feeling", "skip_weather", "skip_forecast"}
-            or re.search("安排|规划|推荐|改约|重排|做什么|干什么", text)
+    clauses = re.split("[,。;!?]", text)
+
+    def declined(part):
+        return _NO_REPLAN.search(part) or re.search(
+            r"(?:别|不要|不想|不用|不需要|请勿|不必|无需|不)(?:再|给我|帮我|重新|接着|继续|往下)*(?:推荐|安排|规划|建议|排)",
+            part,
         )
+
+    # Scope a refusal to its own clause. A later explicit replacement remains
+    # actionable; a mood, time reference or exclusion alone is insufficient.
+    last_stop = max((i for i, part in enumerate(clauses) if declined(part)), default=-1)
+    if last_stop >= 0:
+        after = ",".join(clauses[last_stop + 1 :])
+        return bool(
+            route["updates"].get("activity")
+            and re.search(r"改为|换成|改成|想去|我想|就去|给我|安排|推荐|想看|想读", after)
+        )
+    return bool(
+        route["updates"].get("activity")
+        or {"start", "end", "span"} & route["updates"].keys()
+        or re.search("安排|规划|推荐|改约|重排|做什么|干什么", text)
     )
 
 

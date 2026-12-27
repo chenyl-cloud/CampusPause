@@ -131,6 +131,8 @@ class Conversation(unittest.TestCase):
             "请勿再规划",
             "先不安排了，明天再说",
             "先别推荐了",
+            "不再推荐了",
+            "不想再安排活动了",
         ):
             self.c = workspace("empty")
             pid = self.send("16点到17点走小圈")["plan"]["id"]
@@ -140,6 +142,13 @@ class Conversation(unittest.TestCase):
             self.assertFalse(t.get("followup"), refusal)
             self.bot.confirm(self.c, pid, "done", confirmed=True, followup_feeling="tired")
             self.assertFalse(self.c["current"])
+
+    def test_an_explicit_replacement_after_refusal_stays_in_scope(self):
+        self.send("16点到17点走小圈")
+        t = self.send("小圈走完了，还是有点累，别再推荐散步，改为读书")
+        self.assertEqual(t["followup"]["updates"]["activity"], "read")
+        self.assertIn("walk", t["followup"]["updates"]["avoid"])
+        self.assertEqual(t["followup_feeling"], "tired")
 
     def test_no_new_request_when_describing_completion(self):
         pid = self.send("16点到17点走小圈")["plan"]["id"]
