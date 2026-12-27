@@ -514,7 +514,7 @@ class DeepSeek:
                 answer = conversation.local_listener(question, {})
             if cues and answer.strip("！!。 ") in ("我在听", "我听着", "嗯", "理解"):
                 answer = {
-                    "unfocused": "读了好几遍还是很难集中，确实挺磨人的。",
+                    "unfocused": "想集中注意力却总是分心，确实挺磨人的。",
                     "upset": "这事听着就让人心里不好受。",
                     "physically_tired": "听着身体已经很累了，先不用勉强自己。",
                     "alone": "想留一点自己的空间也挺好。",

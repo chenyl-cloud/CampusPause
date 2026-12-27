@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from .clock import clock, minutes
-from .intent import IF_RAIN, _IF_CLOSED, _TIME, _number
+from .intent import IF_RAIN, _IF_CLOSED, _TIME, _number, social_hypothesis
 from .planning import needs_weather, observation_applies, plan
 from .schedule import layout, window
 
@@ -28,7 +28,7 @@ _CHANGE = re.compile(
 def read(text):
     """A fresh plan with a conditional fallback still uses the regular planner."""
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text)).strip("。?!")
-    if not _HINT.search(s):
+    if not _HINT.search(s) or social_hypothesis(s):
         return None
     explicit = bool(re.search(_READ_ONLY, s))
     s = re.sub(rf"[,]?(?:{_READ_ONLY})$", "", s)

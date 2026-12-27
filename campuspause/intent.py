@@ -633,6 +633,22 @@ def _degree_words(text):
 
 # "自己决定" does not mean "go alone". Share the same scope for both polarities.
 _ALONE = r"(?:独自|一个人|独处|自己(?=去|走|静|歇|待|呆|看书|读书|自习|散步|休息|听歌|听音乐|运动|跑步|学习|阅读|凉快|放松))"
+# A change in how the user feels is not by itself a change to the booking.
+_COMPANY_WISH = r"(?:一个人(?:待着?|呆着?)?|独处|自己[待呆]着?|有人陪|找人作伴|结伴)"
+_PAST_WISH = re.compile(
+    rf"^(?:我)?(?:之前|本来|先前|原来|起初|刚才)(?:我|说|还|是|只|想|希望)*{_COMPANY_WISH}[了的]?"
+    r"[,。;]?(?:可|但|不过|可是|但是)?(?=(?:我)?(?:现在|这会儿|如今))"
+)
+_SOCIAL_IF = re.compile(
+    rf"(?:要是|假如|如果|万一)(?:我)?(?:答应|同意|拒绝)(?:了)?(?:他|她|室友|同学|朋友)(?:们)?"
+    rf"(?:的话)?[,]?(?:那)?(?:我)?(?:就|可能|会|不|能|没法|再|想|只能|只好)*{_COMPANY_WISH}[了吧吗呢。!?]*"
+)
+
+
+def social_hypothesis(text):
+    return bool(_SOCIAL_IF.fullmatch(text))
+
+
 _LISTEN = re.compile(
     r"想(?:跟你|和你)(?:聊聊|说说|吐槽)|想(?:找人|找个人)?说说|(?:别|不用|不需要)(?:再)?(?:给我|给|提)建议|"
     r"(?:只|就)想(?:倾诉|聊聊|说说|吐槽|抱怨|说几句)|先听我|听我说|听我讲|陪我聊|让我说完|别分析|别给建议|不用建议|先别安排|听我吐槽|能听听我"
@@ -692,6 +708,15 @@ def understand(text, facts, now, *, split=True, pending=None):
         s,
     ) and not re.search("安排|改成|换成|规划|重排|反馈", s):
         return dict(action="listen", updates={}, listen_only=True)
+    if social_hypothesis(s):
+        return dict(action="listen", updates={}, listen_only=True)
+    if past := _PAST_WISH.match(s):
+        s = s[past.end() :]
+        if re.fullmatch(
+            rf"(?:我)?(?:现在|这会儿|如今)(?:我|反而|倒|更|只|又|却|想|希望|需要|不)*{_COMPANY_WISH}[了吧呢。!?]*",
+            s,
+        ):
+            return dict(action="listen", updates={}, listen_only=True)
     if _PAST_CHAT.search(s):
         background = re.split(r"[,。;!?]", s, maxsplit=1)
         if (

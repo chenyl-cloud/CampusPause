@@ -723,6 +723,22 @@ class Questionnaire(Flow):
                     if (m := re.search(pattern, text))
                 ]
                 self.assertEqual(set(verified_cues(text, proposed)), set(expected))
+                for online in (False, True):
+                    self.c = workspace("personal", day=DAY)
+                    plan = self.seed()
+                    if online:
+                        self.online()
+                        self.answer = intent("listen", reply="你接着说吧。", cues=proposed)
+                    t = self.send(text)
+                    self.assertEqual(t["kind"], "listen")
+                    self.assertEqual(self.c["current"], plan["id"])
+                    self.assertFalse(self.c["facts"].get("company"))
+                    self.assertFalse(t["trace"] or self.row())
+                    if online:
+                        self.assertEqual(t["remote"]["calls"], 1)
+                        self.assertEqual(t["remote"]["cue_count"], len(expected))
+                    elif not expected:
+                        self.assertNotIn("分心", t["reply"])
         wrong = [dict(tag="physically_tired", quote="走神"), dict(tag="unfocused", quote="没力气")]
         self.assertEqual(verified_cues("我走神，没力气", wrong), {})
         self.online()
@@ -731,6 +747,24 @@ class Questionnaire(Flow):
         self.assertEqual(t["remote"]["calls"], 1)
         self.assertEqual(t["remote"]["cue_count"], 0)
         self.assertIn("自在", t["reply"])
+
+    def test_social_change_or_request(self):
+        self.seed()
+        for text, company in (
+            ("我之前说想一个人，现在改成和同学一起看书。", "together"),
+            ("原来想找人作伴，现在改成自己看书。", "solo"),
+        ):
+            before = self.c["current"]
+            self.assertEqual(self.send(text)["kind"], "plan")
+            self.assertEqual(self.c["facts"]["company"], company)
+            self.assertNotEqual(self.c["current"], before)
+        before = self.c["current"]
+        self.online()
+        self.answer = intent("plan_activity", company="together", use=[])
+        for text in ("我本来想独处，如今更想找人作伴。", "如果我答应他，就不能一个人待着了。"):
+            self.assertEqual(self.send(text)["kind"], "listen")
+            self.assertEqual(self.c["current"], before)
+            self.assertEqual(self.c["facts"]["company"], "solo")
 
     def test_explicit_fields(self):
         from datetime import timedelta

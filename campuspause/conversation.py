@@ -131,8 +131,12 @@ def local_listener(question, updates, continuing=False):
             r"(?:帮我|替我).{0,10}(?:改|润色|组织|斟酌).{0,10}(?:话|消息|措辞|语言)", question
         ):
             return "把想说的原话发来吧，哪一句最担心对方听了会误会？"
-    if re.search("看了.{0,4}遍|读不进|看不进|走神", question):
-        return "同一段来回读还是进不了脑子，确实磨人。你接着说。"
+    # Apply the same subject and negation checks as an online listen proposal.
+    from .grounding import SIGNALS, verified_cues
+
+    focus = re.search(SIGNALS["unfocused"], question)
+    if focus and verified_cues(question, [dict(tag="unfocused", quote=focus[0])]):
+        return "想集中注意力却总是分心，确实磨人。你接着说。"
     if re.search("争执|分歧|争论|吵|闹了?矛盾", question):
         if re.search("作业|分工", question):
             return "还得一起做作业，偏偏这时候又吵了一架。你接着说，我听着。"
