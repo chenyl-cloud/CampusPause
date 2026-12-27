@@ -182,7 +182,7 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。只要求保存或查看时直接指向原卡，不调用此工具。返回 retry_missing_parameters_only 时，引用新版本只补这些项缺少的参数，不重提已接受项。",
+        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。与原回答有冲突且需要追问时，set 新值并用 focus 指向同项，保留两值待核。明确改口直接 set。只要求保存或查看时直接指向原卡，不调用此工具。返回 retry_missing_parameters_only 时，引用新版本只补这些项缺少的参数，不重提已接受项。",
         DIARY,
     ),
     "propose_feedback": (

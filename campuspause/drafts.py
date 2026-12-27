@@ -68,7 +68,7 @@ def forget(d, k):
         d["focus"] = None
 
 
-def apply_one(d, op, text, seen):
+def apply_one(d, op, text, seen, focus):
     k, action = op["field"], op["op"]
     v = op.get("value")
     quote = guard.exact(op["evidence"], text)
@@ -133,8 +133,13 @@ def apply_one(d, op, text, seen):
     elif op.get("unit", "score") != "score":
         raise ValueError("四项量表只接受分数")
     valid(k, v)
-    if k in seen and d["answers"].get(k) != v:
-        d["conflicts"][k] = [d["answers"][k], v]
+    # A set accompanied by an explicit request to clarify this same field
+    # leaves the previous answer in place. A correction without that request
+    # is a normal replacement. Relative edits already have an unambiguous base.
+    previous = d["answers"].get(k)
+    check_again = action == "set" and focus == k and previous is not None
+    if (k in seen or check_again) and previous != v:
+        d["conflicts"][k] = [previous, v]
     else:
         answer(d, k, v, "explicit")
         if k not in seen:
@@ -148,7 +153,7 @@ def update(ctx, day, base_version, operations, *, text, focus=None, state="activ
     accepted = 0
     for i, item in enumerate(operations):
         try:
-            apply_one(d, item, text, seen)
+            apply_one(d, item, text, seen, focus)
             accepted += 1
         except ValueError as e:
             issues.append(dict(index=i, field=item["field"], reason=str(e)))
