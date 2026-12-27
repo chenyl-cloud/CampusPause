@@ -138,6 +138,10 @@ _RETURN = re.compile(
 )
 
 
+def changes_topic(text):
+    return bool(_SWITCH.search(text))
+
+
 def social_followup(text):
     return bool(_COMMUNICATE.search(text) or (_DISPUTE.search(text) and _LINK.search(text)))
 
@@ -148,7 +152,7 @@ def retain(ctx, t):
         return
     ids = ctx.get("_chat_ids", [])
     # Mark a boundary even if the switch itself isn't eligible for recall.
-    if ids and _SWITCH.search(t["question"]):
+    if ids and changes_topic(t["question"]):
         ctx["_before_switch"] = ids.copy()
     if _pair(t):
         ctx["_chat_ids"] = [*ids, t["id"]][-2:]
@@ -158,7 +162,13 @@ def retain(ctx, t):
 
 def select(question, pairs):
     """A pair's eligibility does not imply relevance. Only user text is evidence."""
-    if not pairs or _SWITCH.search(question):
+    if not pairs or changes_topic(question):
+        return []
+    # Starting a new story ("还想说说…") doesn't refer to a prior story.
+    if re.search(
+        r"想(?:再)?(?:说说|聊聊|讲讲)(?!刚才|[他她这那]|之前|上次|前面|对方|原来)[\u4e00-\u9fff]",
+        question,
+    ):
         return []
     recall = asks_recall(question)
     follow = _LINK.search(question) or _RETURN.search(question)
@@ -173,6 +183,10 @@ def select(question, pairs):
         or re.search("那位|那个|这个|这位|上次", question)
     ):
         return []
+    # Explicitly going back may reach across a switch. Don't carry the
+    # intervening, unrelated topic along with the requested exchange.
+    if _RETURN.search(question) and social:
+        pairs = [p for p in pairs if not changes_topic(p["user"])]
     persons = [set(_PERSON.findall(p["user"])) for p in pairs]
     if named:
         matches = [p for p, names in zip(pairs, persons) if names & named]
@@ -181,6 +195,8 @@ def select(question, pairs):
         pairs = matches
     elif len(set().union(*persons)) > 1 and (social or re.search("他|她|对方|谁", question)):
         return []
+    if recall and "谁" in question:
+        pairs = [p for p in pairs if _PERSON.search(p["user"])]
     if _DISPUTE.search(question):
         pairs = [p for p in pairs if _DISPUTE.search(p["user"])]
     elif social or re.search("他|她|对方", question):

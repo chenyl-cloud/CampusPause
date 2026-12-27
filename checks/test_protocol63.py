@@ -300,3 +300,93 @@ class ExpressionChecks(unittest.TestCase):
             t.offer = "edit"
             result = t.say(text)
             self.assertFalse(result["changed"] or result["tools"], text)
+
+
+class FollowUpRegressions(unittest.TestCase):
+    """Known failure families, kept separate from the frozen first run."""
+
+    def test_withdrawn_number_and_separate_answer(self):
+        for text in ("我给五分，等一下，这项别替我写入。", "选3分，先不要再为我记录。"):
+            t = Trial()
+            t.say(GUIDE)
+            row = t.say(text)
+            self.assertFalse(
+                row["calls"]
+                or t.draft()["fields"]
+                or any(t.ctx.get("draft_changes", {}).values())
+            )
+            self.assertNotIn(text.split("，")[0], str(t.ctx))
+            self.assertTrue(t.draft()["memory"])
+            t.say("今天体力给四分，只留在草稿，暂时不要保存。")
+            r = t.say("今天睡眠2分这项不要记，专注请填三分。")
+            self.assertFalse(r["calls"])
+            self.assertEqual(t.draft()["fields"], {"q4": 4, "q3": 3})
+            self.assertNotIn("睡眠2分", str(t.ctx))
+
+    def test_local_review_stays_local_during_uncertainty(self):
+        t = Trial()
+        for text in (
+            "我要填今天的问卷，朋友说她专注只有两分。",
+            "假如我的情绪只有3分怎么办。",
+            "今天我体力不是两分。",
+            "今天我的心情是3.5分。",
+            "看书时思绪总是飘走。",
+        ):
+            r = t.say(text)
+            self.assertFalse(r["tools"] or r["calls"] or t.draft()["fields"], text)
+        self.assertIn("专注", r["reply"])
+        t.say("专注我选三分。")
+        self.assertEqual(t.draft()["fields"], {"q3": 3})
+        t = Trial()
+        self.assertFalse(t.say("别填今天的问卷。")["calls"])
+        self.assertFalse(t.ctx.get("focus") or t.ctx.get("drafts"))
+        t.say(GUIDE)
+        self.assertTrue(t.say("我想安排16:00到17:00看书。")["changed"])
+
+    def test_meal_subtotal_and_explicit_day(self):
+        for time in ("晚饭时", "午餐后"):
+            t = Trial()
+            t.say(f"做今天的回顾，{time}跟朋友聊天合计32分钟。")
+            self.assertEqual(t.draft()["pending"], {"q6_6": [32]})
+            t.say("刚才聊天那段说少了，更正为48分钟。")
+            self.assertFalse(t.draft()["fields"])
+            self.assertEqual(t.draft()["pending"], {"q6_6": [48]})
+            t.say("全天聊天一共90分钟。")
+            self.assertEqual(t.draft()["fields"], {"q6_6": 3})
+
+    def test_switch_has_no_business_context_and_can_return(self):
+        t = Trial()
+        t.say(STORY)
+        change = t.say("另一个问题，聊聊秋叶的颜色，不提刚才的事情。")
+        self.assertEqual(change["keys"], ["message"])
+        self.assertTrue(t.say("说回那件事，我怎么和他和解？")["story_sent"])
+        t = Trial()
+        t.say(STORY)
+        for subject in ("秋叶", "稻田", "木雕"):
+            self.assertFalse(t.say(f"还想聊聊{subject}，先听我说。")["pairs"])
+        self.assertFalse(t.say("你记得刚才我说的是谁吗？")["pairs"])
+        self.assertTrue(t.say("换个话题，帮我安排16:00到17:00看书。")["changed"])
+
+    def test_selection_and_question_about_selection(self):
+        t = Trial()
+        t.say("14:00到15:00安排自习")
+        changed = t.say("把之前的自习换掉，还是替我换成休息吧。")
+        self.assertEqual(changed["tools"], ["plan_activity"])
+        self.assertEqual(changed["activity"], "rest")
+        self.assertIn("45 分钟", t.say("按现在首选我还剩多少时间？")["reply"])
+        t = Trial()
+        t.say(BOOK)
+        t.say("我想选短版，时段不变。")
+        self.assertTrue(t.say("帮我换成常规版。")["changed"])
+        t.offer = "edit"
+        for question in ("为什么换成了常规版？", "为何改为了常规版？", "首选还有多少余量？"):
+            r = t.say(question)
+            self.assertFalse(r["changed"] or r["tools"] or r["calls"])
+            self.assertTrue(r["stable"])
+            self.assertIn("40 分钟" if "余量" in question else "20 分钟", r["reply"])
+
+    def test_good_news_is_not_a_request_for_advice(self):
+        happy = Trial(False).say("告诉你个好消息，我的画被选中了！")
+        self.assertIn("开心", happy["reply"])
+        sad = Trial(False).say("本想分享个好消息，可惜比赛没能入围。")
+        self.assertNotIn("开心", sad["reply"])

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from .runtime import day_value
 
-from .chat_context import asks_recall, social_followup
+from .chat_context import asks_recall, changes_topic, social_followup
 from .clock import minutes
 from .expression import reason
 from .planning import family
@@ -107,6 +107,10 @@ def local_listener(question, updates, continuing=False):
             return "花了那么多心思，却好像没人看见，确实挺委屈的。我听着。"
         return "好，我先听，你慢慢说。"
     if not just_listen:
+        if re.search("分享.{0,3}好消息|告诉你.{0,3}好消息", question) and not re.search(
+            "不是|没有|没能|可惜|但是|并不|坏消息", question
+        ):
+            return "真好！谢谢你来跟我分享，也替你开心。"
         if (
             re.search("笑话|段子|冷场", question)
             and re.search("哈哈|笑死|好笑|笑了|这个梗", question)
@@ -259,6 +263,8 @@ def explain(ctx, route):
             if b
             else f"这次只有一个可行选项。{chosen}。"
         )
+    if route.get("version_question") and not quoted:
+        return f"{why}。{chosen}。"
     if aspect == "spare":
         return f"按{a['title']}算，还剩 {a['spare']} 分钟。"
     return f"{intro}{why}。{chosen}。{spare}"
@@ -292,7 +298,7 @@ _EXPLAIN = re.compile(
     r"还剩(?:多长|多少|多久)|剩余时间|还(?:有|留)(?:多少|多久|几分钟).{0,5}(?:空闲|时间|余量|空档)|还有多少余量|"
     r"(?:比较|对比|区别|差别).{0,10}(?:备选|首选|主选)|(?:主选|首选|备选).{0,15}(?:对比|差别|区别)|先说为什么|"
     r"(?:为什么|为啥|凭什么|为何|解释一下|解释下|(?<!想)(?<!找人)说说|怎么(?:会|又|还|这样|这么|给我|没|把|是|只|让我|就|问))[^。!?;]{0,14}"
-    r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息)|"
+    r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息|常规版|短版|长版|(?:换|改)(?:成|为|到)了)|"
     r"(?:你|刚才|之前)(?:为什么)?(?:会)?(?:排|选|推荐).{1,12}(?:理由|原因|依据)|"
     r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
     r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
@@ -343,6 +349,7 @@ def explanation(s, pending):
         updates={},
         quoted=times if len(times) == 2 else [],
         about_question=bool(re.search("问|追问|多个时段", s)),
+        version_question=bool(re.search("常规版|长版|短版", s)),
     )
 
 
@@ -505,9 +512,12 @@ def decision(text, facts, now, last, active):
     )
     if (
         not explicit
-        and social_followup(s)
+        and (social_followup(s) or changes_topic(s))
         and not _NARRATION.search(s)
-        and not re.search(r"计划|安排|推荐|天气|为什么这样|预测|打卡|反馈|[0-9][:点时]|空档", s)
+        and not re.search(
+            r"计划|安排|推荐|天气|为什么这样|预测|打卡|反馈|[0-9][:点时]|空档|分钟|小时|时段",
+            s,
+        )
     ):
         return dict(action="listen", updates={}, listen_only=True)
     if (
@@ -553,7 +563,7 @@ def decision(text, facts, now, last, active):
         active
         and not explicit
         and re.fullmatch(
-            r"(?:那|按|照|照着|照原来|照现在|现在|这样|这次|我|总共|还能|大概)*(?:还剩|剩下|还有)(?:多少时间|多少分钟|多久|几分钟|多长时间|多少空闲)(?:啊|呢|呀)?[!?。]*",
+            r"(?:那|按|照|照着|照原来|照现在|当前|现在|主选|首选|这样|这次|我|总共|还能|大概)*(?:还剩|剩下|还有)(?:多少时间|多少分钟|多久|几分钟|多长时间|多少空闲|多少余量)(?:啊|呢|呀)?[!?。]*",
             s,
         )
     ):
@@ -591,7 +601,7 @@ def decision(text, facts, now, last, active):
             )
             and re.search("换成|改成|究竟|到底|要么|又想", own)
             and not re.search(
-                "备选|不行|不成|不然|都可以|都行|帮我选|还是(?:改|换|想改|想换)|改主意|算了",
+                "备选|不行|不成|不然|都可以|都行|帮我选|还是(?:请|[帮给替]我)?(?:改|换|想改|想换)|改主意|算了",
                 own,
             )
         ):

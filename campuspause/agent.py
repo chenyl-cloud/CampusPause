@@ -6,7 +6,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from time import perf_counter
 
-from . import chat_context, conversation, drafts, itinerary, preferences
+from . import chat_context, conversation, drafts, itinerary, preferences, review
 from . import preview as what_if
 from .clauses import safe_planning_text, trip_request
 from .clock import clock, local_now, minutes, stamp
@@ -542,7 +542,9 @@ class Assistant:
             )
             ctx["turns"].append(turn)
             return turn
-        trial = None if guard else what_if.read(question)
+        trial = (
+            None if guard or review.hypothetical_answer(ctx, question) else what_if.read(question)
+        )
         if not guard and ctx["turns"] and ctx["turns"][-1].get("preview"):
             reply = question.strip(" !。！").replace("，", ",")
             if reply in ("确认改约", "就按这个改", "确认这次改约"):

@@ -25,17 +25,17 @@ from .notes import (
 )
 
 _START = re.compile(
-    r"(?:一起|来|开始|想|我来)?做(?:一下)?(?:今天|昨天)?的?(?:日记回顾|问卷|回顾)|先问我(?:身体精力|体力|睡眠|专注|情绪)|边聊边记|边聊边填|聊着记|(?:带我|陪我|帮我|开始|想|来|继续|恢复|接着|做一下|做个|填一下|填写)(?:一起)?(?:今天|昨天)?的?(?:回顾|问卷|日记|草稿)|(?:今天|昨天)(?:的)?(?:回顾|问卷)(?:吧|开始|怎么填)?$"
+    r"(?:一起|来|开始|想|我来)?做(?:一下)?(?:今天|昨天)?的?(?:日记回顾|问卷|回顾)|先问我(?:身体精力|体力|睡眠|专注|情绪)|边聊边记|边聊边填|聊着记|(?:带我|陪我|帮我|开始|想|来|继续|恢复|接着|做一下|做个|填(?:写|一下)?)(?:一起)?(?:今天|昨天)?的?(?:回顾|问卷|日记|草稿)|(?:今天|昨天)(?:的)?(?:回顾|问卷)(?:吧|开始|怎么填)?$"
 )
 _STOP = re.compile(
     r"先到这|先不问|先别问|(?:不用|别|不要|不必)(?:再|继续)?问|不想继续|先停|先这样|就到这|结束回顾|停一下|不问了|不填了|不想答了|停止提问"
 )
 _REFUSE = re.compile(
-    r"(?:不希望|不想|别|不要|不必|无需|不用|不许|先不|不)(?:再|让你|让你帮我|帮我|给我|把这项)?(?:记(?!住我说)|留(?:下|在草稿)|填入|写入|记录|录入|打分)"
+    r"(?:不希望|不想|别|不要|不必|无需|不用|不许|先不|不)(?:再|继续)?(?:让你)?(?:[帮给替为]我|把这一?项)?(?:记(?!住我说)|留(?:下|在草稿)|填入|写入|记录|录入|打分)"
 )
 _SKIP = re.compile(r"略过|跳过|这[题项]不(?:打分|答|记|填)|不回答|说不准|不想答|下一题|先不填")
 _SWITCH = re.compile(
-    r"聊电影|聊点别的|换个话题|先听|讲.{0,2}笑话|开场白|帮我改|(?:安?排|规划|天气|预测|改约|时段|空档)|几点|怎么跟|听歌|看书|打羽毛球|\d[:点时]|想去"
+    r"聊电影|聊点别的|换个话题|先听|讲.{0,2}笑话|开场白|帮我改|(?:安?排|规划|天气|预测|改约|时段|空档)|几点|怎么跟|(?:想|要|准备|换成|改成)(?:听歌|看书|打羽毛球)|\d[:点时]|想去"
 )
 _SCORE = re.compile(
     r"(?:我(?:选|给|打)?|就是|大概|给|选|算|填|打|改成|改为|改到|是|第)*([1-5一二两三四五])(?:分(?!钟)|档)?(?:吧|好了)?$"
@@ -191,6 +191,16 @@ _RESTART = re.compile(
 )
 
 
+def hypothetical_answer(ctx, text):
+    """A speculative rating in a questionnaire isn't a request to simulate a plan."""
+    return (
+        ctx.get("focus", {}).get("task") == "review"
+        and (_hint(text) in RATINGS or mentions_rating(text))
+        and re.search("如果|要是|假如|假设", text)
+        and not re.search("计划|安排|改约|改成|预报|天气|试算|推迟|提前|重排|模拟", text)
+    )
+
+
 def separate(ctx, turn, text):
     """Collect refusals and independent requests *before* looking at values."""
     s = re.sub(r"\s+", "", normalize(text))
@@ -220,7 +230,8 @@ def separate(ctx, turn, text):
         field = events[-1].field if events else _hint(part)
         if field and not _START.search(part):
             last = field
-        fields.append(field)
+        # A standalone number belongs to the active question even after a pause.
+        fields.append(field or (last if _answer(last, part) else ""))
         if _REFUSE.search(part) and not re.search(
             "聊天记忆|闲聊|反馈|联网|日记原文|不记得|忘记|不记入.*日记", part
         ):
@@ -253,9 +264,10 @@ def separate(ctx, turn, text):
     for i, raw in enumerate(pieces):
         if i in tail:
             continue
-        field = fields[i] or (ctx.get("focus", {}).get("field") if i == 0 else "")
+        field = fields[i]
         if blocked and (
             _REFUSE.search(raw)
+            or re.fullmatch(r"(?:等一?等|等下|等一下|不对|算了)[,。;!?、]*", raw)
             or (field in blocked and not _START.search(raw) and not _STOP.search(raw))
         ):
             if date := drafts._DATE.search(raw):
@@ -272,6 +284,12 @@ def handle(ctx, turn, text):
     s = re.sub(r"\s+", "", normalize(text)).strip(",。;!?")
     if not s:
         return None
+    if re.fullmatch(
+        r"(?:我|先|暂时|今天)*(?:不要|不想|不|别)填(?:写)?(?:今天|昨天)?的?(?:日记|问卷|回顾)了?",
+        s,
+    ):
+        ctx.pop("focus", None)
+        return "", "好，先不填了。", None
     if (
         ctx.get("segments")
         and re.search("全天|总量|总数|总时长|合计", s)
@@ -293,7 +311,8 @@ def handle(ctx, turn, text):
     guided = f.get("task") == "review" or (f.get("task") == "check" and bool(_STOP.search(s)))
     field = f.get("field", "")
     start = bool(
-        _START.search(s) and not re.search("不想|不要|别记|不记|跳过|放弃|删除|暂停|不用", s)
+        _START.search(s)
+        and not re.search("不想|不要|别记|不记|[不别]填|跳过|放弃|删除|暂停|不用", s)
     )
     if _RESTART.search(s) and ctx.get("drafts") and not re.search("计划|安排|活动|话题|聊到", s):
         start = True
@@ -347,7 +366,9 @@ def handle(ctx, turn, text):
         return None
     if not (guided or start) and (date := drafts._DATE.search(s)):
         bound = drafts._day(ctx, date[0]) in ctx.get("drafts", {})
-        if (explicit and _STOP.search(s)) or (bound and _hint(s) and _SKIP.search(s)):
+        if (explicit and _STOP.search(s)) or (
+            bound and _hint(s) and (_SKIP.search(s) or turn.get("_refused"))
+        ):
             start = True
     if not (guided or start):
         if ctx.get("undated") and not re.fullmatch(
@@ -366,8 +387,13 @@ def handle(ctx, turn, text):
         ):
             return "", "这个数字指哪一项？我先不改记录。", None
         return None
+    # An activity can describe how the person felt during it. A bare
+    # activity without an answer can still end the guided exchange.
+    switching = _SWITCH.search(s) or (
+        re.search("听歌|看书|打羽毛球", s) and not _hint(s) and not duration_events(s)
+    )
     if (
-        _SWITCH.search(s)
+        switching
         and not start
         and not (
             (explicit or mentions_measurement(s) or _answer(field, s.split(",")[0]))
@@ -383,7 +409,7 @@ def handle(ctx, turn, text):
             return None
         if not _STOP.search(s):
             return None
-    if re.search(r"明天|后天|前天|上周|下周|昨晚", s) and not _SWITCH.search(s):
+    if re.search(r"明天|后天|前天|上周|下周|昨晚", s) and not switching:
         DialogueFocus("date").bind(ctx)
         return "", "先确认一下，这是今天还是昨天的回顾？", None
     date = drafts._DATE.search(s)
