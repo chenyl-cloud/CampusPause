@@ -119,3 +119,99 @@ class SemanticProposal(unittest.TestCase):
                 fn["arguments"] = '{"activity":"swim",' + fn["arguments"][1:]
             t.bot.provider.transport = lambda _: answer
             self.assertFalse(t.say("把这段留给耳机里的歌吧")["changed"])
+
+
+class ReviewScope(unittest.TestCase):
+    def test_episode_identity_and_daily_correction(self):
+        t = Trial()
+        t.say(GUIDE)
+        t.say("午休走了半小时，我跟同学聊了一个半小时。")
+        day = t.ctx["day"]
+        seg = t.ctx["segments"][day]
+        self.assertEqual(len({i for item in seg.values() for i in item["ids"]}), 2)
+        t.say("这两个时段不是全天总量。")
+        self.assertEqual(t.draft()["pending"], {"q6_7": [30], "q6_6": [90]})
+        t.say("上面两段是全天总数。")
+        self.assertEqual(t.draft()["fields"], dict(q6_7=2, q6_6=3))
+        r = t.say("等等，聊天那项是44分钟，走路没变。")
+        self.assertEqual(t.draft()["fields"], dict(q6_7=2, q6_6=2))
+        self.assertIn("44", r["reply"])
+        self.assertFalse(r["calls"])
+
+    def test_multiple_days_and_overlapping_episodes(self):
+        t = Trial()
+        t.say(GUIDE)
+        t.say("今天我和室友走了半小时，昨天跟同学聊了一小时。")
+        self.assertEqual(t.draft()["pending"], dict(q6_7=[30]))
+        self.assertIn("q6_6", t.ctx["segments"]["2026-12-23"])
+        t.say("今天两段就是全天总量")
+        self.assertFalse(t.draft()["fields"])
+        t = Trial()
+        t.say(GUIDE)
+        t.say("上午聊了十分钟，下午又聊天半小时")
+        t.say("两段都是全天总数")
+        self.assertFalse(t.draft()["fields"])
+        self.assertEqual(t.draft()["pending"], dict(q6_6=[10, 30]))
+        t.say("全天社交40分钟")
+        self.assertEqual(t.draft()["fields"], dict(q6_6=2))
+
+    def test_refuse_and_correct_only_the_named_value(self):
+        for phrase in (
+            "体力4分，专注两分，专注不要记了",
+            "4，专注3分，这一项不记",
+            "体力就四分吧，专注不止两分",
+            "体力4分，先别保存",
+        ):
+            t = Trial()
+            t.say(GUIDE)
+            r = t.say(phrase)
+            self.assertEqual(t.draft()["fields"], dict(q4=4), phrase)
+            self.assertFalse(r["calls"] or t.ctx.get("undated"))
+        for phrase in (
+            "他走了半小时",
+            "明天来回要半小时",
+            "前天走了40分钟",
+            "我跟他说“走了40分钟，体力四分，睡眠3分”",
+            "体力2.5分",
+            "4，这一条不记录",
+        ):
+            t = Trial()
+            t.say(GUIDE)
+            t.say(phrase)
+            self.assertFalse(t.draft()["pending"] or t.draft()["fields"], phrase)
+
+    def test_withdraw_only_last_duration(self):
+        for clause in ("午休走了30分钟", "跟同学聊了半小时"):
+            t = Trial()
+            t.say(GUIDE)
+            reply = t.say(f"专注两分，{clause}，这段别记")
+            self.assertFalse(t.draft()["pending"] or reply["calls"])
+            self.assertEqual(t.draft()["fields"], {"q3": 2})
+            self.assertNotIn(clause, str(t.ctx))
+
+    def test_missing_or_stale_version_cannot_save(self):
+        from campuspause.service import Service, Conflict
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            srv = Service(directory)
+            owner = "a" * 48
+            state = srv.read(owner, "personal")
+            state = srv.change(
+                owner,
+                dict(op="chat", space="personal", revision=state["revision"], text="今天体力4分"),
+            )
+            day = state["day"]
+            for kw in ({}, {"draft_version": "old"}):
+                with self.assertRaises(Conflict):
+                    srv.change(
+                        owner,
+                        dict(
+                            op="entry",
+                            space="personal",
+                            revision=state["revision"],
+                            row=state["drafts"][day],
+                            **kw,
+                        ),
+                    )
+            self.assertEqual(srv.read(owner, "personal")["diary"], [])

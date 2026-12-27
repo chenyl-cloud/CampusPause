@@ -266,7 +266,9 @@ class Service:
                 # Carry the feasible gap, never the whole day containing fixed obligations.
                 agenda = previous.get("agenda") or {}
                 start = agenda.get("slot_start") or previous["start"]
-                end = agenda.get("slot_end") or clock(minutes(previous["end"]) - previous["buffer"])
+                end = agenda.get("slot_end") or clock(
+                    minutes(previous["end"]) - previous["buffer"]
+                )
                 kind = family(previous["first"]["kind"])
                 if end > now.strftime("%H:%M") and kind != "custom":
                     ctx["resume"] = dict(day=today, start=start, end=end, activity=kind)
@@ -285,6 +287,8 @@ class Service:
     def _view(self, ctx, space):
         day = day_value(ctx["day"])
         out = deepcopy(ctx)
+        out.pop("_total_minutes", None)
+        out.pop("_reference_issue", None)
         if not out.get("focus") and out["turns"]:
             last = out["turns"][-1]
             task = {
@@ -360,7 +364,9 @@ class Service:
                 raise ValueError("这个时段已经结束，请给一个新的时间。")
             self.bot.arrange(
                 ctx,
-                dict(activity=old_slot["activity"], start=start, end=old_slot["end"], when="today"),
+                dict(
+                    activity=old_slot["activity"], start=start, end=old_slot["end"], when="today"
+                ),
                 still_authorized=still_authorized,
             )
         elif op == "draft" and body.get("day") in ctx.get("drafts", {}):
@@ -427,7 +433,7 @@ class Service:
             dates = {r["day"]: r for r in ctx["diary"]}
             if op == "entry":
                 version = ctx.get("draft_versions", {}).get(d)
-                if body.get("draft_version", version) != version:
+                if body.get("draft_version") != version:
                     raise Conflict("草稿已更新，请核对后再保存。")
                 merged = {**dates.get(d, {}), **row}
                 clear = body.get("clear", [])

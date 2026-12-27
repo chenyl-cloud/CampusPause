@@ -18,6 +18,10 @@ class LocalWorkspaces(unittest.TestCase):
         self.c = self.app.read(A, "personal")
 
     def submit(self, op, **kwargs):
+        if op == "entry":
+            kwargs.setdefault(
+                "draft_version", self.c.get("draft_versions", {}).get(kwargs["row"]["day"])
+            )
         self.c = self.app.change(
             A, dict(space=self.c["space"], revision=self.c["revision"], op=op, **kwargs)
         )
@@ -31,7 +35,9 @@ class LocalWorkspaces(unittest.TestCase):
 
         today = local_now()
         tomorrow = today + timedelta(days=1)
-        with patch("campuspause.service.local_now", side_effect=[today, tomorrow, tomorrow, tomorrow]):
+        with patch(
+            "campuspause.service.local_now", side_effect=[today, tomorrow, tomorrow, tomorrow]
+        ):
             with self.assertRaises(Conflict):
                 self.submit("entry", row=dict(day=self.c["yesterday"], q4=1))
 
@@ -47,7 +53,9 @@ class LocalWorkspaces(unittest.TestCase):
         self.assertEqual(list(self.where.iterdir()), [])
         self.submit("remember", enabled=True)
         self.submit("chat", text="明天 07:00 到 07:30 在宿舍休息一下")
-        self.submit("feedback", plan_id=self.c["current"], confirmed=True, reason="done", choice="first")
+        self.submit(
+            "feedback", plan_id=self.c["current"], confirmed=True, reason="done", choice="first"
+        )
         self.assertNotEqual(self.c["feedback"], [])
         self.assertEqual(self.app.read(B, "personal")["diary"], [])
         self.assertNotEqual(self.app.read(A, "demo")["diary"], self.c["diary"])

@@ -21,7 +21,20 @@ def replay():
         folder = Path(scratch)
         for filename in ("blind61.py", "blind61.sha256", "sealed.json"):
             shutil.copyfile(blind61.HERE / filename, folder / filename)
+        original_input = blind61._input
+
+        def versioned(view, step):
+            # V6.3 requires the version visible on the card, including for
+            # archived clients. Do not change the frozen questions or scoring.
+            request = original_input(view, step)
+            if request["op"] == "entry":
+                request["draft_version"] = view.get("draft_versions", {}).get(
+                    request["row"]["day"]
+                )
+            return request
+
         with (
+            patch.object(blind61, "_input", versioned),
             patch.object(blind61, "HERE", folder),
             patch.object(sys, "path", sys.path.copy()),
             patch.object(sys, "dont_write_bytecode", True),

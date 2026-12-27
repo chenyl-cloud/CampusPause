@@ -239,7 +239,9 @@ class Actions2(Flow):
                 self.setUp()
                 p = self.seed()
                 t = self.send(line)
-                self.assertEqual(t["kind"], dict(chat="listen", edit="plan", review="review")[kind])
+                self.assertEqual(
+                    t["kind"], dict(chat="listen", edit="plan", review="review")[kind]
+                )
                 self.assertEqual(self.c["current"] != p["id"], kind == "edit")
                 if kind == "edit":
                     self.assertEqual(
@@ -432,7 +434,9 @@ class Persistence(Flow):
         self.do("preference", action="confirm", confirmed=True)
         self.restart()
         self.assertEqual(self.state["preferences"]["company"]["value"], "solo")
-        self.assertNotIn("company", self.service.read("b" * 48, "personal").get("preferences", {}))
+        self.assertNotIn(
+            "company", self.service.read("b" * 48, "personal").get("preferences", {})
+        )
         self.chat("今天想找人作伴。")
         self.assertEqual(self.state["facts"].get("company"), "together")
         self.chat("以后也不用记独处了。")
@@ -551,6 +555,7 @@ class Persistence(Flow):
             row=row,
             revision=self.state["revision"],
             request_id="same-save",
+            draft_version=self.state["draft_versions"][DAY],
         )
 
         def submit(_):
@@ -582,7 +587,9 @@ class Persistence(Flow):
         self.do("entry", row=dict(day=DAY, q4=4))
         self.assertEqual(self.state["current"], old)
         self.chat("这次只在本机处理。")
-        self.assertFalse(self.state["settings"]["chat_memory"] or self.state["settings"]["online"])
+        self.assertFalse(
+            self.state["settings"]["chat_memory"] or self.state["settings"]["online"]
+        )
         self.assertEqual(self.state["current"], old)
 
     def test_C33_stage3(self):
@@ -649,7 +656,9 @@ class Persistence(Flow):
             for i in range(61):
                 self.chat("你好")
             self.assertLessEqual(len(self.state["turns"]), 60)
-            self.assertIn(str(plan["first"]["spare"]), self.chat("刚才那段阅读还剩多久？")["reply"])
+            self.assertIn(
+                str(plan["first"]["spare"]), self.chat("刚才那段阅读还剩多久？")["reply"]
+            )
             self.assertEqual(self.state["current"], plan["id"])
             self.chat("边聊边记今天")
             with patch(
@@ -739,7 +748,10 @@ class Questionnaire(Flow):
                         self.assertEqual(t["remote"]["cue_count"], len(expected))
                     elif not expected:
                         self.assertNotIn("分心", t["reply"])
-        wrong = [dict(tag="physically_tired", quote="走神"), dict(tag="unfocused", quote="没力气")]
+        wrong = [
+            dict(tag="physically_tired", quote="走神"),
+            dict(tag="unfocused", quote="没力气"),
+        ]
         self.assertEqual(verified_cues("我走神，没力气", wrong), {})
         self.online()
         self.answer = intent("listen", reply="哪种说法你觉得更自在？", cues=wrong)
@@ -819,7 +831,9 @@ class Questionnaire(Flow):
             self.assertNotIn("q4", self.row(), answer)
 
     def test_skip_and_resume(self):
-        self.send("边聊边记今天", "这是什么意思？", "较高", "跳过", "专注2分，先不问了，讲个笑话。")
+        self.send(
+            "边聊边记今天", "这是什么意思？", "较高", "跳过", "专注2分，先不问了，讲个笑话。"
+        )
         self.assertIn("尺子", self.c["turns"][-1]["reply"])
         self.assertFalse(self.c.get("focus", {}).get("field"))
         self.send("继续今天的回顾")

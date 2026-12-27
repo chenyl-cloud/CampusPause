@@ -607,7 +607,10 @@ class Assistant:
                 reply="先暂停这次活动安排。我无法判断身体状况或运动是否安全，请尽快联系身边能提供帮助的人或现场专业人员。如有紧急危险，请立即联系当地急救服务。",
             )
         elif status and not request:
-            turn.update(kind="diary", reply=status, draft=None)
+            if turn.pop("declined_answer", False):
+                turn.update(kind="listen", reply=status)
+            else:
+                turn.update(kind="diary", reply=status, draft=None)
         elif draft is not None and not mixed:
             turn.update(
                 kind="diary",
@@ -858,6 +861,8 @@ class Assistant:
             turn["reply"] = (turn["reply"] + " " if mixed else "") + drafts.paused_prompt(ctx)
         elif mixed and draft == {}:
             turn["reply"] += " 回顾还没有归属日期，请说明是今天还是昨天。"
+        if turn.pop("review_edit", False) and draft:
+            turn["reply"] += " 回顾的回答留在草稿里，还没保存。"
         drafts.associate(ctx, turn, mixed)
         if trial and refusals:
             skipped = "、".join(

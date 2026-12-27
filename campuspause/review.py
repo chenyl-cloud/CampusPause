@@ -14,6 +14,9 @@ from .notes import (
     LENGTH,
     RATINGS,
     _OTHER,
+    self_report,
+    unquoted,
+    duration_events,
     bucket,
     extract_draft,
     minutes_of,
@@ -104,6 +107,9 @@ def _prompt(ctx, day, hint="", prefix=""):
     saved = next((r for r in ctx["diary"] if r["day"] == day), {})
     skipped = ctx.get("skipped", {}).get(day, [])
     waiting = drafts.unresolved(ctx, day)
+    if ctx.get("_reference_issue", {}).get(day) and not waiting:
+        DialogueFocus("check", day).bind(ctx)
+        return drafts.conflict_prompt(ctx, day)
     if waiting:
         field = next(iter(waiting)) if len(waiting) == 1 else ""
         DialogueFocus("conflict", day, field).bind(ctx)
@@ -129,7 +135,8 @@ def _prompt(ctx, day, hint="", prefix=""):
     name = "今天" if day == ctx["day"] else "昨天"
     question = _ASK[field].format(day=name)
     if field in RATINGS:
-        question += " 1 很低、2 较低、3 一般、4 较高、5 很高，也可以跳过。"
+        if not row.keys() - {"day"} and not skipped:
+            question += " 1 很低、2 较低、3 一般、4 较高、5 很高，也可以跳过。"
     else:
         question += " 可以直接说全天的时长，或跳过。"
     return prefix + question
@@ -146,7 +153,7 @@ def _two_days(ctx, s):
         part = s[m.end() : matches[i + 1].start() if i + 1 < len(matches) else None].strip(
             ",。;!?的"
         )
-        if _OTHER.search(part) or re.search("别人|如果|不是|没说|假如|我同学|室友", part):
+        if not self_report(part) or re.search("别人|如果|不是|没说|假如|我同学", part):
             return None
         day = drafts._day(ctx, m[0])
         amounts[day] = drafts.duration_events(part)
@@ -166,11 +173,97 @@ def _two_days(ctx, s):
             return None
         fields[day] = row
     for row in fields.values():
-        drafts._amounts(ctx, row, s, amounts[row["day"]])
+        drafts._amounts(ctx, row, "", amounts[row["day"]])
         drafts.update(ctx, row, note=s)
     ctx.pop("focus", None)
     ctx.pop("undated", None)
     return "已分成昨天和今天两份草稿，可以分别核对。"
+
+
+_NEW_ACTION = re.compile(
+    r"(?:给我|帮我|现在|还是|就|重新|把.{0,8})?(?:改成|改为|换成|改到|重排|重新安排|帮我排|安排不要改|保留原计划|改听)|"
+    r"^(?:给我|帮我|现在|还是|就)?(?:安排|规划|推荐|换个活动|选备选|取消安排)|(?:最迟|最晚|必须|得)(?:走|回)"
+)
+_TOPIC = re.compile(r"笑话|讲个段子|开场白|怎么开口|道歉|先听|听我说|换个话题|聊电影|聊点别的")
+_RESTART = re.compile(
+    r"(?:接着|继续|回到)(?:刚才|之前|上次|上面)(?:的|那个|那份)?(?:回顾|日记|草稿)?(?:吧|啊)?(?:$|[,。;!?])"
+)
+
+
+def separate(ctx, turn, text):
+    """Collect refusals and independent requests *before* looking at values."""
+    s = re.sub(r"\s+", "", normalize(text))
+    reviewing = bool(
+        ctx.get("focus")
+        or _START.search(s)
+        or mentions_rating(s)
+        or ctx.get("drafts")
+        and (duration_events(s) or _REFUSE.search(s) or _RESTART.search(s))
+    )
+    if not reviewing:
+        return text, ""
+    if ctx.get("focus") or re.search("留.{0,4}草稿|放.{0,4}草稿", s):
+        s = re.sub(
+            r"(?:^|(?<=[,。;!?]))(?:先|暂时)?(?:别|不要|不|不用)(?:正式)?保存(?:了|吧)?(?=[,。;!?]|$)",
+            "",
+            s,
+        )
+    pieces = re.split(r"(?<=[,。;!?、])", s)
+    blocked = set()
+    last = ctx.get("focus", {}).get("field", "")
+    tail = []
+    fields = []
+    for i, raw in enumerate(pieces):
+        part = raw.rstrip(",。;!?、")
+        events = duration_events(part)
+        field = events[-1].field if events else _hint(part)
+        if field and not _START.search(part):
+            last = field
+        fields.append(field)
+        if _REFUSE.search(part) and not re.search(
+            "聊天记忆|闲聊|反馈|联网|日记原文|不记得|忘记|不记入.*日记", part
+        ):
+            if re.search("全部|都不|都别|这些|整份|整个", part):
+                blocked.update(_ASK)
+            elif field or last:
+                blocked.add(field or last)
+        if (
+            _NEW_ACTION.search(part)
+            and not (field and (mentions_rating(part) or duration_events(part)))
+            and not re.search(
+                r"(?:改成|改为|改到)(?:之前|原来|第|[1-6一二两三四五六]+(?:分(?!钟)|档|$))", part
+            )
+            and not _OTHER.search(part)
+            and not re.search(r"[“‘」]|如果|假如|上次", part)
+        ):
+            tail.append(i)
+    # A switch cannot turn scores or other private material into a model request.
+    if (
+        tail
+        and (ctx.get("focus") or _STOP.search(s))
+        and not re.search(r"明天|明日|[0-9][:点时]", s)
+    ):
+        turn["_review_action"] = "".join(pieces[i] for i in tail)
+    else:
+        tail = []
+    if not blocked and not tail:
+        return (s if "保存" in text and "保存" not in s else text), ""
+    kept = []
+    for i, raw in enumerate(pieces):
+        if i in tail:
+            continue
+        field = fields[i] or (ctx.get("focus", {}).get("field") if i == 0 else "")
+        if blocked and (
+            _REFUSE.search(raw)
+            or (field in blocked and not _START.search(raw) and not _STOP.search(raw))
+        ):
+            if date := drafts._DATE.search(raw):
+                kept.append(date[0] + ",")
+            continue
+        kept.append(raw)
+    if blocked:
+        turn["_refused"] = blocked
+    return "".join(kept).strip(",。;!?、"), turn.get("_review_action", "")
 
 
 def handle(ctx, turn, text):
@@ -178,6 +271,17 @@ def handle(ctx, turn, text):
     s = re.sub(r"\s+", "", normalize(text)).strip(",。;!?")
     if not s:
         return None
+    if (
+        ctx.get("segments")
+        and re.search("全天|总量|总数|总时长|合计", s)
+        and not (
+            duration_events(s)
+            or mentions_rating(s)
+            or drafts.references_total(s)
+            or _START.search(s)
+        )
+    ):
+        return "", "片段还留在草稿里。请分别告诉我全天各有多久。", None
     f = ctx.get("focus", {})
     day = f.get("day")
     if f.get("version") != ctx.get("draft_versions", {}).get(day, "") or day in ctx.get(
@@ -190,6 +294,8 @@ def handle(ctx, turn, text):
     start = bool(
         _START.search(s) and not re.search("不想|不要|别记|不记|跳过|放弃|删除|暂停|不用", s)
     )
+    if _RESTART.search(s) and ctx.get("drafts") and not re.search("计划|安排|活动|话题|聊到", s):
+        start = True
     explicit = mentions_rating(s)
     if (
         start
@@ -198,8 +304,12 @@ def handle(ctx, turn, text):
     ):
         ctx.pop("focus", None)
         return None
-    if explicit and "?" not in normalize(text) and (msg := _two_days(ctx, s)):
-        return "", msg, None
+    if (explicit or duration_events(s)) and "?" not in normalize(text):
+        if msg := _two_days(ctx, s):
+            return "", msg, None
+        if re.search("昨天|昨日", s) and re.search("今天|今日", s):
+            ctx.pop("focus", None)
+            return "", "这两天的回答没法一一对应。请分开说说各是哪一天的。", None
     if f.get("task") == "date":
         ctx.pop("focus", None)
         if re.fullmatch("今[天日]的?|昨[天日]的?", s):
@@ -251,7 +361,14 @@ def handle(ctx, turn, text):
         ):
             return "", "这个数字指哪一项？我先不改记录。", None
         return None
-    if _SWITCH.search(s) and not start:
+    if (
+        _SWITCH.search(s)
+        and not start
+        and not (
+            (explicit or mentions_measurement(s) or _answer(field, s.split(",")[0]))
+            and (_TOPIC.search(s) or _STOP.search(s))
+        )
+    ):
         ctx.pop("focus", None)
         if not (explicit or mentions_measurement(s)):
             if _STOP.search(s):
@@ -283,7 +400,8 @@ def handle(ctx, turn, text):
             return None
         drafts.resume(ctx, day)
     skipped = ctx.setdefault("skipped", {}).setdefault(day, [])
-    stopping = _STOP.search(s)
+    topic = _TOPIC.search(s)
+    stopping = _STOP.search(s) or turn.get("_review_action") or topic
     skip = _SKIP.search(s) or _REFUSE.search(s)
     hint = _hint(s)
     skipped_field = ""
@@ -300,8 +418,10 @@ def handle(ctx, turn, text):
         skipped_field = (
             _hint(segment) or _hint(s[: skip.start()].rstrip(",。;!?").split(",")[-1]) or field
         )
-    if skip and skipped_field:
-        key = skipped_field
+    excluded = set(turn.get("_refused", ()))
+    if skipped_field:
+        excluded.add(skipped_field)
+    for key in sorted(excluded):
         if key not in skipped:
             skipped.append(key)
     speaking = re.split("[,;。!?]", s)
@@ -309,8 +429,8 @@ def handle(ctx, turn, text):
         _answer(field, speaking[0])
         if field
         and not start
-        and field != skipped_field
-        and "?" not in normalize(text)
+        and field not in excluded
+        and "?" not in normalize(text).split(",")[0]
         and not re.search(r"不对|并不是|不算|不是我|他说|她说|是假设", s)
         else None
     )
@@ -334,60 +454,66 @@ def handle(ctx, turn, text):
         or direct
         or stopping
         or skip
-        or re.search(r"更正|说少了|说多了|两项都是|刚才那段|分钟|小时|刻钟", s)
+        or drafts.references_total(s)
+        or re.search(r"更正|说少了|说多了|刚才那段|分钟|小时|刻钟", s)
     ):
         ctx.pop("focus", None)
         return None
     row = {"day": day}
-    if direct and not re.search(r"不记|不存|不保存|不要记录|不用记录|别记|不记录|不想记", s):
+    if direct:
         row[field] = direct
-        ctx.get("segments", {}).get(day, {}).pop(field, None)
+    # Collect values and durations from the same source. A question only
+    # disqualifies its own clause; other explicit answers remain applicable.
     own = ",".join(
-        part
-        for part in speaking
-        if not _OTHER.search(part)
-        and not re.search(
-            r"室友说|他让我|她让我|我同学|如果|假如|要是|昨天说|现在|此刻|没说|不是|先别记|不想记|不打分|[“‘]",
-            part,
+        m[1]
+        for m in re.finditer(
+            r"([^,。;!?、]+)([。;!?,、]|$)", unquoted(re.sub(r"\s+", "", normalize(text)))
         )
+        if m[2] != "?"
+        and self_report(m[1])
+        and not re.search("此刻|现在感觉|现在体力|明天|昨天说|先别记|不想记|不打分", m[1])
     )
-    if not re.search(
-        r"不记|不存|不保存|不要记录|不用记录|别记|不记录|不想记", s
-    ) and "?" not in normalize(text):
-        dated = own if date else ("今天," if day == ctx["day"] else "昨天,") + own
-        values = extract_draft(dated, ctx["day"], allow_duration=True) or {}
-        if values.get("day") == day:
-            if (
-                direct
-                and field in values
-                and direct != values[field]
-                and not drafts.explicit_edit(own, field)
-            ):
-                ctx.setdefault("draft_changes", {}).setdefault(day, {})[field] = [
-                    direct,
-                    values.pop(field),
-                ]
-            row.update(values)
-        drafts._amounts(ctx, row, own)
-        for key, pattern in RATINGS.items():
-            pick = re.search(
-                r"(?:"
+    dated = own if date else ("今天," if day == ctx["day"] else "昨天,") + own
+    values = extract_draft(dated, ctx["day"]) or {}
+    if values.get("day") == day:
+        if (
+            direct
+            and field in values
+            and direct != values[field]
+            and not drafts.explicit_edit(own, field)
+        ):
+            ctx.setdefault("draft_changes", {}).setdefault(day, {})[field] = [
+                direct,
+                values.pop(field),
+            ]
+        row.update(values)
+    for key, pattern in RATINGS.items():
+        pick = re.search(
+            r"(?:"
+            + pattern
+            + r")(?:我选|我给|选|为|是|算|给|第)*(很低|较低|一般|较高|很高|[一二两三四五1-5]档)(?:$|,)",
+            own,
+        )
+        if pick and key not in row and not re.search("不是|不算|没说|没有|不打分|别填", own):
+            row[key] = _answer(key, pick[1])
+        if key not in row and (
+            pick := re.search(
+                r"(?:^|,)(?:今天|昨天)?(?:我)?(?:"
                 + pattern
-                + r")(?:我选|我给|选|为|是|算|给|第)*(很低|较低|一般|较高|很高|[一二两三四五1-5]档)(?:$|,)",
+                + r")(?:我给|给|选|是|打|就|:){0,4}([一二两三四五1-5])(?:吧)?(?=$|,)",
                 own,
             )
-            if pick and key not in row and not re.search("不是|不算|没说|没有|不打分|别填", own):
-                row[key] = _answer(key, pick[1])
-        if hint in DURATIONS:
-            choice = re.search(
-                r"(?:社交|交流|运动|活动|走路)(?:选|是|为)?(第?[1-6一二两三四五六]档)", own
-            )
-            if choice:
-                row[hint] = _answer(hint, choice[1])
-                ctx.get("segments", {}).get(day, {}).pop(hint, None)
-    if skipped_field:
-        row.pop(skipped_field, None)
-        # A refusal concerns the new value only, never an earlier record.
+        ):
+            row[key] = _answer(key, pick[1])
+    for key, pattern in DURATIONS.items():
+        choice = re.search(
+            r"(?:" + pattern + r")(?:时长)?(?:选|是|为)?(第?[1-6一二两三四五六]档)", own
+        )
+        if choice:
+            row[key] = _answer(key, choice[1])
+    for key in excluded:
+        row.pop(key, None)
+    drafts._amounts(ctx, row, own, excluded=excluded)
     if stopping and not (len(row) > 1 or day in ctx.get("drafts", {})):
         ctx.pop("focus", None)
         return "", "好，先停在这里。", None
@@ -398,10 +524,13 @@ def handle(ctx, turn, text):
     if stopping:
         ctx.pop("focus", None)
         msg = "好，先不问了。草稿留在本机，还没保存。"
-        if "笑话" in s:
+        if topic:
             from .conversation import local_listener
 
-            msg += "\n" + local_listener("讲个笑话", {})
+            msg += "\n" + local_listener(s[topic.start() :], {})
+    elif drafts._CORRECTION.search(s) and len(row) > 1 and not drafts.conflict_prompt(ctx, day):
+        ctx.pop("focus", None)
+        msg = "已更正" + "、".join(drafts._NAMES[k] for k in row if k != "day") + "，还在草稿里。"
     else:
         prefix = "已记到草稿。 " if len(row) > 1 else ""
         if len(row) > 1 and "q4" in result:

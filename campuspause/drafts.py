@@ -21,6 +21,8 @@ _STATE = (
     "focus",
     "skipped",
     "segments",
+    "_total_minutes",
+    "_reference_issue",
     "drafts",
     "draft_changes",
     "draft_versions",
@@ -65,7 +67,15 @@ def close(ctx, day, *, discard):
     if ctx.get("resume_note", {}).get("day") == day:
         ctx.pop("resume_note")
     if discard:
-        for name in ("drafts", "draft_changes", "draft_versions", "paused", "segments"):
+        for name in (
+            "drafts",
+            "draft_changes",
+            "draft_versions",
+            "paused",
+            "segments",
+            "_total_minutes",
+            "_reference_issue",
+        ):
             ctx.get(name, {}).pop(day, None)
     elif day in ctx.get("drafts", {}):
         ctx.setdefault("paused", {})[day] = True
@@ -157,84 +167,134 @@ def paused_prompt(ctx):
     return f"{day}的草稿已暂停。要补上这部分，请说“继续{day}的日记”。"
 
 
-def _amounts(ctx, row, note, events=None):
-    """One episode is a preview. Multiple or overlapping episodes require a total."""
-    day = row["day"]
-    events = duration_events(note) if events is None else events
-    old = ctx.get("segments", {}).get(day, {})
-    final = re.search("两项都是全天|都是全天总数|两项都是总数", note)
-    correction = re.search(
-        r"(?:更正|说少了|说多了|说错了)[,，]?(?:是|为|改为)?(" + LENGTH + r")$",
-        normalize_durations(note.strip("。!?")),
+_GROUP = re.compile(
+    r"(?:上面|前面|刚才|刚刚|之前)?(?:的)?(?:那|这|前)?(?:两|二|2|一|1)(?:个)?(?:段|项|条|个|次)"
+    r"[^。!?;]{0,9}(?:全天|整天|总量|总时长|总数)|(?:这|那)?(?:两|2)项都是总数"
+)
+_CORRECTION = re.compile(
+    r"更正|改为|改成|改到|说少了|说多了|说错了|记错了|不对|才是|其实是|那一?项是"
+)
+
+
+def references_total(s):
+    return bool(
+        _GROUP.search(s)
+        and not re.search(
+            r"不是|不算|并非|没有|还没|没到|别|不确定|如果|假如|[?？]|是否|[吗么]", s
+        )
     )
-    if not events and not (old and (final or correction)):
-        return
-    pending = ctx.setdefault("segments", {}).setdefault(day, {})
+
+
+def _amounts(ctx, row, note, events=None, *, excluded=()):
+    """Resolve scope and references against one day, before projecting any bins."""
+    day = row["day"]
+    old = ctx.get("segments", {}).get(day, {})
     draft = ctx.get("drafts", {}).get(day, {})
     saved = next((r for r in ctx["diary"] if r["day"] == day), {})
-    # In a daily form dictated as named fields, "社交 1 小时" is an
-    # answer, unlike "午休聊了 1 小时". Never infer this from a date alone.
-    dictation = (
-        (re.search("日记|回顾|问卷", note) or day in ctx.get("drafts", {}))
-        and set(row).intersection(RATINGS)
-        and not re.search("午休|刚才|早上|上午|下午|晚上|中午|又|另外|后来|这次|一段|刚刚", note)
+    events = [
+        e for e in (duration_events(note) if events is None else events) if e[0] not in excluded
+    ]
+    ctx.get("_reference_issue", {}).pop(day, None)
+    # A reference binds only to the currently live, unsuperseded evidence.
+    final = references_total(note)
+    correction = re.search(
+        r"(?:更正|说少了|说多了|说错了|不对)[,，]?(?:是|为|改为)?(" + LENGTH + r")$",
+        normalize_durations(note.strip("。!?")),
     )
+    if not events and not final and not correction and not set(row).intersection(DURATIONS):
+        return
+    pending = ctx.setdefault("segments", {}).setdefault(day, {})
+    totals = ctx.setdefault("_total_minutes", {}).setdefault(day, {})
+
+    def commit(key, n):
+        row[key] = bucket(n)
+        totals[key] = n
+        pending.pop(key, None)
+
+    for key in set(row).intersection(DURATIONS):
+        if not any(e[0] == key for e in events):
+            pending.pop(key, None)
+            totals.pop(key, None)
+    if final:
+        n = 2 if re.search(r"(?:两|二|2)(?:个)?(?:段|项|条|个|次)", note) else 1
+        valid = (
+            len(old) == n
+            and not events
+            and not excluded
+            and not unresolved(ctx, day)
+            and all(
+                not item["ambiguous"]
+                and len(item["minutes"]) == 1
+                and item.get("version") == ctx.get("draft_versions", {}).get(day)
+                for item in old.values()
+            )
+        )
+        if valid:
+            for key, item in list(old.items()):
+                commit(key, item["minutes"][0])
+        else:
+            ctx.setdefault("_reference_issue", {})[day] = (
+                "我只找到了一个时长片段，另一段是哪项活动、多久？"
+                if n == 2 and sum(len(item["minutes"]) for item in old.values()) == 1
+                else "这几段还不能分别对应到全天。请按项目说一下全天各有多久。"
+            )
+    dictation = (re.search("日记|回顾|问卷", note) or day in ctx.get("drafts", {})) and set(
+        row
+    ).intersection(RATINGS)
     for key, n, total, span in events:
         label = "社交" if key == "q6_6" else "(?:运动|身体活动)"
+        part = note[slice(*span)]
+        named = bool(
+            re.fullmatch(label + r"(?:时长)?" + LENGTH, normalize_durations(part))
+            and "了" not in part
+        )
         if (
             dictation
+            and named
             and key not in pending
             and key not in draft
             and key not in saved
             and sum(e[0] == key for e in events) == 1
-            and re.search(
-                r"(?:^|[,、;。])" + label + r"(?:时长)?(?=[0-9半])" + LENGTH + r"(?=$|[,、;。])",
-                normalize_durations(note),
-            )
         ):
             total = True
-        if total:
-            row[key] = bucket(n)
-            pending.pop(key, None)
+        correcting = bool(_CORRECTION.search(part))
+        if total or correcting and key in totals and key not in pending:
+            commit(key, n)
             continue
+        if correcting and key in pending and len(pending[key]["minutes"]) == 1:
+            pending.pop(key)
         item = pending.setdefault(
             key,
             dict(
-                minutes=[],
-                spans=[],
-                unit="min",
-                ambiguous=key in saved or key in draft,
+                minutes=[], spans=[], ids=[], unit="min", ambiguous=key in saved or key in draft
             ),
         )
         item["minutes"].append(n)
         item["spans"].append(list(span))
-        item["ambiguous"] |= len(item["minutes"]) > 1 or bool(re.search("散步聊天|边走边聊", note))
-        # Segments are evidence for the form, never an answer by themselves.
+        item["ids"].append(secrets.token_hex(8))
+        item["ambiguous"] |= len(item["minutes"]) > 1 or bool(
+            re.search("散步聊天|边走边聊", part)
+        )
         row.pop(key, None)
-        if item["ambiguous"]:
-            if key in draft:
-                draft.pop(key)
-                ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
+        if item["ambiguous"] and key in draft:
+            draft.pop(key)
+            totals.pop(key, None)
+            ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
     if correction:
-        match = re.fullmatch(LENGTH, correction[1])
-        n = minutes_of(match)
-        keys = {ev[0] for ev in events} or set(pending)
+        n = minutes_of(re.fullmatch(LENGTH, correction[1]))
+        keys = {e[0] for e in events} or set(pending) - set(excluded)
         if n is not None and len(keys) == 1:
-            k = next(iter(keys))
-            if any(ev[2] for ev in events):
-                row[k] = bucket(n)
-            elif k in pending:
-                pending[k]["minutes"][-1] = n
+            key = next(iter(keys))
+            if any(e[2] for e in events):
+                commit(key, n)
+            elif key in pending and len(pending[key]["minutes"]) == 1:
+                item = pending[key]
+                item["minutes"][0] = n
+                item["ids"][0] = secrets.token_hex(8)
         elif len(keys) > 1:
-            for k in keys:
-                if k in pending:
-                    pending[k]["ambiguous"] = True
-                draft.pop(k, None)
-    if final:
-        for k, item in list(pending.items()):
-            if not item["ambiguous"]:
-                row[k] = bucket(item["minutes"][0])
-                del pending[k]
+            for key in keys:
+                if key in pending:
+                    pending[key]["ambiguous"] = True
 
 
 def collect(ctx, note, clauses=()):
@@ -246,7 +306,10 @@ def collect(ctx, note, clauses=()):
     if row is None and "没有步行和其他活动" in note:
         row = {"day": _day(ctx, note), "q6_7": 1} if dated else {}
     if row is None:
-        if not (ctx.get("segments") and re.search("都是全天|都是总数|说少了|说多了|更正", note)):
+        if not (
+            ctx.get("segments")
+            and (references_total(note) or re.search("说少了|说多了|更正", note))
+        ):
             return None
         row = {}
     ctx.pop("resume_note", None)
@@ -269,13 +332,7 @@ def collect(ctx, note, clauses=()):
         ctx["resume_note"] = row
         return {}
     ctx.pop("undated", None)
-    events = [
-        (k, n, total, (c.start, c.end))
-        for c in clauses
-        for k, n, total, _ in c.events
-        if c.purpose == "record" or (c.purpose == "chat" and not c.evidence)
-    ]
-    _amounts(ctx, row, note, events if events and "全天" not in note else None)
+    _amounts(ctx, row, note)
     return update(ctx, row, note=note)
 
 
@@ -302,6 +359,8 @@ def conflict_prompt(ctx, day):
         return _BINS[value] if k in DURATIONS else f"{value} 分"
 
     changes = unresolved(ctx, day)
+    if not changes and (problem := ctx.get("_reference_issue", {}).get(day)):
+        return problem
     if not changes:
         keys = [
             _NAMES[k]
@@ -322,10 +381,11 @@ def explicit_edit(note, k):
     name = RATINGS.get(k) or DURATIONS[k]
     # A confirmed total is a new measurement for that day.
     # A loose follow-up or a contradictory self-rating needs confirmation.
-    if k in DURATIONS and re.search(
-        rf"全天|没有步行和其他活动|(?:今天|昨天|今日|昨日)(?:没有|没)?(?:{name})", note
-    ):
-        return True
+    if k in DURATIONS:
+        return references_total(note) or any(
+            field == k and (daily or _CORRECTION.search(note[slice(*span)]))
+            for field, _, daily, span in duration_events(note)
+        )
     edit = r"(?:改为|改成|改到|其实是|应该是|实际上是|才是|更正为|填错了?|写错了?|记错了?)"
     return bool(re.search(rf"(?:{name}){edit}|{edit}(?:今天|昨天)?(?:{name})", note))
 
@@ -349,6 +409,8 @@ def update(ctx, row, *, note="", confirmed=False):
     rows[day] = merged
     version = secrets.token_hex(8)
     ctx.setdefault("draft_versions", {})[day] = version
+    for item in ctx.get("segments", {}).get(day, {}).values():
+        item["version"] = version
     link = ctx.get("tentative")
     if link and link["day"] == day and link["plan"] == ctx.get("current"):
         link["version"] = version
@@ -420,10 +482,29 @@ def prepare(ctx, turn, text, question, guard, trial):
     from .notes import without_diary_request
 
     request, status, draft = question, "", None
+    refused = set()
     if not (guard or trial):
-        from .review import handle
+        from .review import handle, separate
 
-        request, status, draft = handle(ctx, turn, question) or command(ctx, question)
+        review_text, action = separate(ctx, turn, question)
+        refused = turn.get("_refused", set())
+        if review_text and review_text.strip(",，。！!?？;； "):
+            request, status, draft = handle(ctx, turn, review_text) or command(ctx, review_text)
+        else:
+            request = ""
+        turn.pop("_review_action", None)
+        turn.pop("_refused", None)
+        if refused:
+            turn["question"] = "跳过回顾项目（仅本机）"
+            if not draft and (not request or _DATE.fullmatch(request)):
+                request, status = "", "好，这次没记下这一项。"
+                turn["declined_answer"] = True
+                ctx.pop("focus", None)
+        if action:
+            request = action
+            turn["question"] = "回顾中调整安排（仅本机）"
+            turn["review_edit"] = True
+            ctx.pop("focus", None)
     else:
         ctx.pop("focus", None)
     refusals = opt_outs(trial_permissions(question) if trial else request) if request else {}
@@ -450,7 +531,7 @@ def prepare(ctx, turn, text, question, guard, trial):
         parts = split_message(request, continuing=bool(ctx.get("drafts")))
         if (
             ctx.get("segments")
-            and re.search("都是全天|都是总数|说少了|说多了|更正.*分钟", request)
+            and (references_total(request) or re.search("说少了|说多了|更正.*分钟", request))
             and not parts.diary
         ):
             parts.diary = request
@@ -459,6 +540,10 @@ def prepare(ctx, turn, text, question, guard, trial):
             request = parts.request or parts.live
         if parts.live or parts.diary:
             turn["question"] = "涉及个人记录（仅本机处理）"
+    if turn.get("review_edit") or (refused and request and not draft):
+        from .clauses import Parts
+
+        parts = Parts(request, mixed=True, local=True, no_external=True)
     if local_rating:
         # A rating such as “精力只有3分” is not a three-minute opening.
         request = re.sub(
@@ -483,6 +568,15 @@ def prepare(ctx, turn, text, question, guard, trial):
             ambiguous = [k for k, v in segments.items() if v["ambiguous"]]
             if ambiguous:
                 DialogueFocus("review", draft["day"], ambiguous[0]).bind(ctx)
+    if draft and _CORRECTION.search(question) and not (parts and parts.mixed):
+        totals = ctx.get("_total_minutes", {}).get(draft["day"], {})
+        details = [
+            f"{_NAMES[key]}改成了 {n} 分钟"
+            for key, n, _, _ in duration_events(question)
+            if totals.get(key) == n and key in draft and not unresolved(ctx, draft["day"])
+        ]
+        if details:
+            turn["review_prompt"] = "，".join(details) + "。还在草稿里，没保存。"
     if status:
         turn["question"] = "管理本机日记草稿"
     return request, status, draft, refusals, declined, local_rating, parts

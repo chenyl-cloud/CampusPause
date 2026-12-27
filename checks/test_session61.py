@@ -34,8 +34,11 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.c["segments"][today]["q6_7"]["minutes"], [40])
         self.assertEqual(
             self.send("两项都是全天总数")["draft"],
-            dict(day=today, q2=4, q4=3, q5=2, q6_6=3, q6_7=2),
+            dict(day=today, q2=4, q4=3, q5=2, q6_6=3),
         )
+        # Only one pending episode. A reference to two cannot consume it.
+        self.assertEqual(self.c["segments"][today]["q6_7"]["minutes"], [40])
+        self.assertEqual(self.send("全天运动四十分钟")["draft"]["q6_7"], 2)
         t = self.send("专注4分，体力改为2分")
         self.assertEqual(t["draft"]["q4"], 2)
         self.assertEqual(self.c["draft_changes"][today]["q4"], [3, 2])
@@ -115,7 +118,9 @@ class Conversation(unittest.TestCase):
             ):
                 self.assertFalse(self.send(vague)["plan"])
             plan = self.send(reply)["plan"]
-            self.assertEqual((plan["start"], self.c["facts"]["activity"]), (result, "read"), reply)
+            self.assertEqual(
+                (plan["start"], self.c["facts"]["activity"]), (result, "read"), reply
+            )
 
     def test_ambiguous_diary_change_requires_an_explicit_choice(self):
         for reply, value in [("用新值", 2), ("保留原值", 4), ("专注改为2分", 2)]:
@@ -285,6 +290,10 @@ class SaveAndRefresh(unittest.TestCase):
         self.do("settings", values=dict(mode="light"))
 
     def request(self, op, **kwargs):
+        if op == "entry":
+            kwargs.setdefault(
+                "draft_version", self.c.get("draft_versions", {}).get(kwargs["row"]["day"])
+            )
         return dict(op=op, space="personal", revision=self.c["revision"], **kwargs)
 
     def do(self, op, **kwargs):
@@ -438,7 +447,8 @@ class SaveAndRefresh(unittest.TestCase):
         self.now = TODAY + timedelta(hours=20, minutes=44)
         self.c = self.app.read(OWNER, "personal")
         self.assertEqual(
-            self.c["resume"], dict(day="2026-12-25", start="18:00", end="18:40", activity="stretch")
+            self.c["resume"],
+            dict(day="2026-12-25", start="18:00", end="18:40", activity="stretch"),
         )
         t = self.do("resume", confirmed=True)
         self.assertEqual(t["plan"]["start"], "18:00")
