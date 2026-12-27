@@ -1,4 +1,5 @@
 """Public design examples. Never used as unseen evaluation cases."""
+
 import json
 import unittest
 from datetime import timedelta
@@ -28,21 +29,31 @@ def mock_bot(sent):
 
 class Language(unittest.TestCase):
     def test_48_phrasings(self):
-        goals = [("walk", "在校园", "散步"), ("read", "在图书馆", "看书"), ("music", "戴耳机", "听歌")]
-        frames = ["{}，跑步和游泳都不要。", "{}。跑步和游泳都不要。",
-                  "跑步和游泳都不要，{}。", "{}，不要跑步和游泳。"]
+        goals = [
+            ("walk", "在校园", "散步"),
+            ("read", "在图书馆", "看书"),
+            ("music", "戴耳机", "听歌"),
+        ]
+        frames = [
+            "{}，跑步和游泳都不要。",
+            "{}。跑步和游泳都不要。",
+            "跑步和游泳都不要，{}。",
+            "{}，不要跑步和游泳。",
+        ]
         slot = "下午四点到五点，预留十分钟。"
         for (goal, extra, verb), long, frame, multi in product(goals, (0, 1), frames, (0, 1)):
             q = frame.format("我想" + extra * long + verb)
             with self.subTest(q=q, multi=multi):
                 ctx, bot = workspace("partial"), Assistant()
                 ctx["settings"]["mode"] = "full"
-                for msg in ([q, slot] if multi else [slot + q]):
+                for msg in [q, slot] if multi else [slot + q]:
                     t = bot.send(ctx, msg)
                 self.assertEqual(ctx["facts"].get("activity"), goal)
                 self.assertEqual(family(t["plan"]["first"]["kind"]), goal)
                 self.assertEqual(ctx["facts"]["avoid"], ["run", "swim"])
-                self.assertEqual(any(x["tool"] == "get_weather" for x in t["trace"]), goal == "walk")
+                self.assertEqual(
+                    any(x["tool"] == "get_weather" for x in t["trace"]), goal == "walk"
+                )
 
     def test_reverse_and_retraction(self):
         c, bot = workspace(), Assistant()
@@ -81,54 +92,197 @@ class Language(unittest.TestCase):
         self.assertEqual(t["kind"], "plan")
         self.assertEqual(c["facts"]["mood"], "down")
 
+    def test_only_verified_planning_clauses_may_leave_the_session(self):
+        for prefix in (
+            "我现在心情，2分",
+            "现在注意力3分",
+            "记一下今天体力3分，运动四十分钟",
+            "记一下今天体力3分，社交一个半小时",
+            "记录今天的日记，体力3分，导师批评我了",
+            "现在心情2分，往返需要12分钟",
+            "我今天运动了30分钟",
+        ):
+            with self.subTest(prefix=prefix):
+                c, sent = workspace("empty"), []
+                c["settings"]["online"] = True
+                t = mock_bot(sent).send(c, prefix + "。明天16:00到17:00想散步")
+                for call in sent:
+                    if "message" in call:
+                        self.assertEqual(call["message"], "明天16:00到17:00想散步")
+                self.assertNotIn("duration", c["facts"])
+                self.assertNotIn(prefix, t["question"])
+                if "四十" in prefix:
+                    self.assertEqual(t["draft"]["q6_7"], 2)
+                if "一个半" in prefix:
+                    self.assertEqual(t["draft"]["q6_6"], 3)
 
     def test_mixed_privacy_boundaries(self):
-        for text in ("宿舍3栋521室，昨天体力3分。明天16:00到17:00想散步",
-                     "16:00到17:00我现在心情2分想散步",
-                     "昨晚睡眠质量4分。16点组会结束到17点想散步",
-                     "不要联网，今天体力3分。明天16:00到17:00想散步"):
+        for text in (
+            "宿舍3栋521室，昨天体力3分。明天16:00到17:00想散步",
+            "16:00到17:00我现在心情2分想散步",
+            "昨晚睡眠质量4分。16点组会结束到17点想散步",
+            "不要联网，今天体力3分。明天16:00到17:00想散步",
+        ):
             with self.subTest(text=text):
                 sent, c = [], workspace("empty")
-                c["settings"].update(online=True,source="live")
-                bot=mock_bot(sent)
-                bot.weather_request=lambda _: self.fail("an isolated message invoked a live service")
-                t=bot.send(c,text)
+                c["settings"].update(online=True, source="live")
+                bot = mock_bot(sent)
+                bot.weather_request = lambda _: self.fail(
+                    "an isolated message invoked a live service"
+                )
+                t = bot.send(c, text)
                 self.assertFalse(sent)
                 self.assertNotRegex(t["question"], "521|3分|2分|4分")
 
     def test_reasoned_correction_not_permission(self):
-        for quote, expected in [("翻几页漫画", "read"),("编出的漫画","meal")]:
+        for quote, expected in [("翻几页漫画", "read"), ("编出的漫画", "meal")]:
             c = workspace()
             c["settings"]["online"] = True
-            reply = intent("plan_activity", activity="read", use=[], evidence={"activity":quote})
-            t=Assistant(provider=DeepSeek(transport=lambda _:reply)).send(c,"我路过食堂，想找个地方翻几页漫画")
-            self.assertEqual(c["facts"]["activity"],expected)
-            self.assertNotIn(quote,str(t["remote"]))
-        c=workspace()
+            reply = intent("plan_activity", activity="read", use=[], evidence={"activity": quote})
+            t = Assistant(provider=DeepSeek(transport=lambda _: reply)).send(
+                c, "我路过食堂，想找个地方翻几页漫画"
+            )
+            self.assertEqual(c["facts"]["activity"], expected)
+            self.assertNotIn(quote, str(t["remote"]))
+        c = workspace()
         c["settings"]["online"] = True
-        c["facts"]["avoid"]=["read"]
-        reply=intent("plan_activity",activity="read",retract=["read"],use=[],evidence={"activity":"翻几页漫画"})
-        Assistant(provider=DeepSeek(transport=lambda _:reply)).send(c,"能不能翻几页漫画")
-        self.assertEqual(c["facts"]["avoid"],["read"])
-        self.assertNotEqual(c["facts"].get("activity"),"read")
+        c["facts"]["avoid"] = ["read"]
+        reply = intent(
+            "plan_activity",
+            activity="read",
+            retract=["read"],
+            use=[],
+            evidence={"activity": "翻几页漫画"},
+        )
+        Assistant(provider=DeepSeek(transport=lambda _: reply)).send(c, "能不能翻几页漫画")
+        self.assertEqual(c["facts"]["avoid"], ["read"])
+        self.assertNotEqual(c["facts"].get("activity"), "read")
 
     def test_list_format_has_independent_evidence(self):
-        proposal = intent("plan_activity",use=[],intents=[
-          dict(actor="other",target="run",role="primary",condition="none",quote="室友想跑步"),
-          dict(actor="self",target="read",role="primary",condition="none",quote="翻几页小说")])
-        c=workspace()
-        c["settings"]["online"]=True
-        t=Assistant(provider=DeepSeek(schema="list",transport=lambda _:proposal)).send(c,"室友想跑步，我想翻几页小说")
-        self.assertEqual(c["facts"]["activity"],"read")
-        self.assertNotIn("company",c["facts"])
-        self.assertEqual(t["remote"]["calls"],1)
+        proposal = intent(
+            "plan_activity",
+            use=[],
+            intents=[
+                dict(
+                    actor="other",
+                    target="run",
+                    role="primary",
+                    condition="none",
+                    quote="室友想跑步",
+                ),
+                dict(
+                    actor="self",
+                    target="read",
+                    role="primary",
+                    condition="none",
+                    quote="翻几页小说",
+                ),
+            ],
+        )
+        c = workspace()
+        c["settings"]["online"] = True
+        t = Assistant(provider=DeepSeek(schema="list", transport=lambda _: proposal)).send(
+            c, "室友想跑步，我想翻几页小说"
+        )
+        self.assertEqual(c["facts"]["activity"], "read")
+        self.assertNotIn("company", c["facts"])
+        self.assertEqual(t["remote"]["calls"], 1)
+
+    def test_scope_and_compound_locations(self):
+        for request, goal, bans in (
+            ("我不想在学校操场跑步，我想看书", "read", []),
+            ("我不打算跑步，想散步", "walk", ["run"]),
+            ("散步、跑步、游泳全都不要", "auto", ["run", "swim", "walk"]),
+            ("我打算去学校操场散步，跑步和游泳都不要", "walk", ["run", "swim"]),
+            ("我不想在校园散步，想看书", "read", []),
+        ):
+            with self.subTest(request=request):
+                c = workspace("empty")
+                t = Assistant().send(c, "16:00到17:00，" + request)
+                self.assertEqual(c["facts"]["activity"], goal)
+                self.assertEqual(c["facts"].get("avoid", []), bans)
+                self.assertNotIn(family(t["plan"]["first"]["kind"]), bans)
+        c, bot = workspace("empty"), Assistant()
+        bot.send(c, "16:00到17:00，我不想在校园散步，想看书")
+        self.assertEqual(c["facts"]["avoid_at"], {"walk": ["校园"]})
+        t = bot.send(c, "想在公园散步")
+        self.assertIn("公园", t["plan"]["first"]["title"])
+        self.assertEqual(c["facts"]["avoid_at"], {"walk": ["校园"]})
+        t = bot.send(c, "我还是想在校园散步")
+        self.assertNotIn("avoid_at", c["facts"])
+        self.assertIn("校园", t["plan"]["first"]["title"])
+
+    def test_actor_and_consent(self):
+        for msg in (
+            "室友说“我想散步”",
+            "我没说我想散步",
+            "我没有想散步",
+            "同学说我想散步",
+            "如果想散步呢",
+        ):
+            c, bot = workspace("empty"), Assistant()
+            bot.send(c, "16:00到17:00，散步和跑步都不要，想看书")
+            bot.send(c, msg)
+            self.assertIn("walk", c["facts"]["avoid"], msg)
+        c = workspace("empty")
+        Assistant().send(c, "16:00到17:00，同学明天想跑步，我想散步")
+        self.assertEqual(c["facts"]["activity"], "walk")
+        self.assertEqual(c["facts"].get("when", "today"), "today")
+        for msg in (
+            "我没说可以查天气",
+            "如果我可以查天气",
+            "我没说重新预测",
+            "室友说可以查天气",
+            "我可以查天气吗",
+        ):
+            c, bot = workspace("empty"), Assistant()
+            c["settings"]["source"] = "live"
+            bot.weather_request = lambda _: self.fail("consent was not given")
+            bot.send(c, "16点到17点想散步，别查天气，别用我的日记")
+            bot.send(c, msg + "，16点到17点想散步")
+            self.assertTrue(c["facts"]["skip_weather"], msg)
+            self.assertTrue(c["facts"]["skip_forecast"], msg)
+
+    def test_no_implicit_consent_for_location_or_private_journeys(self):
+        for detail in (
+            "我家地址是虚构路6号",
+            "我的住址是虚构路6号",
+            "寝 室 3 栋 5 2 1 室",
+            "往返12分钟",
+            "单程6分钟",
+            "来回8分钟",
+            "路上需要8分钟",
+        ):
+            sent, c = [], workspace("empty")
+            c["settings"].update(online=True, source="live" if "分钟" not in detail else "off")
+            bot = mock_bot(sent)
+            bot.weather_request = lambda _: self.fail("private address triggered weather")
+            bot.send(c, detail + "，16点到17点想散步")
+            if "分钟" in detail:
+                self.assertNotIn(detail, str(sent))
+            else:
+                self.assertFalse(sent, detail)
+
+    def test_model_cannot_strip_negative_before_or_after_quote(self):
+        from campuspause.grounding import supported
+
+        for q, quote in [
+            ("我不看漫画", "看漫画"),
+            ("我路过食堂，没想翻几页漫画", "翻几页漫画"),
+            ("翻漫画也不行", "翻漫画"),
+            ("朋友明天想翻漫画", "翻漫画"),
+        ]:
+            self.assertFalse(supported("activity", "read", quote, q), q)
 
 
 class State(unittest.TestCase):
     def test_continue_and_clarify(self):
         c, bot = workspace("empty"), Assistant()
         bot.send(c, "帮我记一下今天，身体精力3分，运动半小时")
-        t = bot.send(c, "睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要")
+        t = bot.send(
+            c,
+            "睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要",
+        )
         self.assertEqual(t["kind"], "clarify")
         self.assertEqual(len(t["draft"]), 7)
         t = bot.send(c, "下午，预留十分钟")
@@ -146,11 +300,20 @@ class State(unittest.TestCase):
 
     def test_midnight_permissions(self):
         with TemporaryDirectory() as folder:
-            app, owner = Service(Path(folder)), "a"*48
+            app, owner = Service(Path(folder)), "a" * 48
             c = app.read(owner, "personal")
-            app.change(owner, dict(space="personal", revision=c["revision"], op="chat",
-                                   text="不要查天气，不要用我的日记"))
-            with patch("campuspause.service.local_now", return_value=local_now()+timedelta(days=1)):
+            app.change(
+                owner,
+                dict(
+                    space="personal",
+                    revision=c["revision"],
+                    op="chat",
+                    text="不要查天气，不要用我的日记",
+                ),
+            )
+            with patch(
+                "campuspause.service.local_now", return_value=local_now() + timedelta(days=1)
+            ):
                 state = app.read(owner, "personal")
             self.assertTrue(state["facts"].get("skip_weather"))
             self.assertTrue(state["facts"].get("skip_forecast"))

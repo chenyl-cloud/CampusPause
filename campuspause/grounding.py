@@ -5,7 +5,6 @@ import unicodedata
 
 from .intent import FALLBACK, self_statement
 
-
 # A quote alone is insufficient: “想去游泳” is not evidence for an indoor-only
 # constraint. These broad cues guard the subject of a quote. The provider still
 # has to resolve intent, alternatives and the meaning of an unfamiliar phrase.
@@ -106,14 +105,14 @@ def supported(key, value, quote, question):
         return value.removesuffix("市") in span
     # Opening status and authorizations can only come from the host.
     if key in ("activity", "alternative"):
-        tail = text[text.index(span)+len(span):]
+        tail = text[text.index(span) + len(span) :]
         full = clause + re.split(r"[,。;!?]", tail)[0]
-        if re.search(r"都不要|不要了|不选|别排|不考虑|不想|不去了|算了|不喜欢|别安排", full):
+        if re.search(r"别|拒绝|不(?!行就|然)|没|算了|假如|假设|是否|会不会", full):
             return False
         # Do not split an object off a coordinated, trailing refusal.
-        if re.match(r"(?:[、,和与或及][^。;!?]{1,10}){0,2}(?:都|全部|统统)(?:不要|不选|不去)", tail) and not re.search(
-            "想|打算|准备|希望|安排", clause
-        ):
+        if re.match(
+            r"(?:[、,和与或及][^。;!?]{1,10}){0,2}(?:都|全部|统统)(?:不要|不选|不去)", tail
+        ) and not re.search("想|打算|准备|希望|安排", clause):
             return False
         is_backup = bool(FALLBACK.search(left + span))
         return is_backup == (key == "alternative") and bool(
@@ -148,12 +147,22 @@ def reconcile(question, local, args, meta, *, mentions=(), prior_avoid=()):
                 meta["confirmed"].append(key)
                 continue
             if key == "activity" and value not in protected:
-                anchors = [m for m in mentions if m["target"] == updates[key] and m["role"] == "primary"]
+                anchors = [
+                    m for m in mentions if m["target"] == updates[key] and m["role"] == "primary"
+                ]
                 quote = evidence.get(key, "")
-                if (anchors and all(m["strength"] == "weak" for m in anchors)
-                    and quote and compact(quote) in compact(question)
-                    and re.search("想|打算|准备|改成|希望", re.split(r"[,。;!?]", compact(question).partition(compact(quote))[0])[-1] + quote)
-                    and supported(key, value, quote, question)):
+                if (
+                    anchors
+                    and all(m["strength"] == "weak" for m in anchors)
+                    and quote
+                    and compact(quote) in compact(question)
+                    and re.search(
+                        "想|打算|准备|改成|希望",
+                        re.split(r"[,。;!?]", compact(question).partition(compact(quote))[0])[-1]
+                        + quote,
+                    )
+                    and supported(key, value, quote, question)
+                ):
                     updates[key] = value
                     meta["accepted"].append(key)
                     meta.setdefault("corrected", []).append(key)

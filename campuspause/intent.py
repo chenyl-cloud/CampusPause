@@ -3,9 +3,9 @@
 import re
 import unicodedata
 
-from .clock import minutes, clock
+from . import journey_text, schedule_text
+from .clock import clock, minutes
 from .weather import CITIES
-from . import schedule_text, journey_text
 
 _DIGITS = "零一二三四五六七八九"
 _NUM = r"[零〇一二两三四五六七八九十百]+"
@@ -16,7 +16,7 @@ _SPAN = r"(半|\d{1,3})(个?小时|分钟|分|刻钟)(半)?"
 _NO = r"(?:不太想|不想|不愿意?|不要|不考虑|拒绝|别|不)"
 _OUTDOORS = r"(?:露天|室外|户外|外面|操场|出门|出去)"
 _DECLINE_ACTIVITY = re.compile(
-    r"(?:不喜欢|排除|取消|不是|"
+    r"(?:不打算|不准备|没打算|没有想|没想|不喜欢|排除|取消|不是|"
     + _NO
     + r")(?:再)?(?:给我)?(?:把|将)?(?:推荐|安排|排|改成|换成|换为|改为|改去|换去)?"
     r"(?:再)?(?:去做|去打|打|去外面|到外面|去操场|去校园|去|绕|走|选|跑)?$"
@@ -274,20 +274,44 @@ def _times(s, facts, now):
 _THIRD_PARTY = re.compile(
     r"(?<!和)(?<!跟)(?<!陪)(?<!找)(?<!约)(?<!与)(?<!其)"
     r"(?:我(?:的)?)?(?:室友|舍友|同学|朋友|同伴|队友|老师|同桌|(?:小(?!时|组|圈|憩)|老)[\u4e00-\u9fff]|他|她)(?:们)?"
-    r"(?=(?:自己|也|说|叫我|喊我|约我|邀请我|觉得|建议|想|打算|准备|喜欢|不|要|希望|刚|决定|计划|已经|很|感觉|最近|现在|有点|今天|挺))"
+    r"(?=(?:自己|也|说|叫我|喊我|约我|邀请我|觉得|建议|想|打算|准备|喜欢|不|要|希望|刚|决定|计划|已经|很|感觉|最近|现在|有点|今天|昨天|明天|明早|晚上|上午|下午|后天|挺))"
     r"[^,。;!?]*?(?=[,。;!?]|(?:但|可是|而)?我(?:更|还是|想|要|只|不|自己|打算)|$)"
 )
 
 
 def self_statement(text):
     """Remove reported wishes, not company phrases such as 和室友一起."""
+    text = re.sub(
+        r"(?:室友|舍友|同学|朋友|老师|家人|别人|他|她)(?:们)?(?:刚刚?|曾)?(?:说|告诉我|提到|发来)[:：]?"
+        r"(?:[“「『‘\"'][^”」』’\"']+[”」』’\"']|[^,。;!?]+)",
+        "",
+        text,
+    )
+    text = re.sub(
+        r"(?:我)?(?:并|从来)?(?:没(?:有)?说|没(?:有)?想|没表示|没同意|没答应|未同意)[^,。;!?]*",
+        "",
+        text,
+    )
     return _THIRD_PARTY.sub("", text)
+
+
+def _explicit_permission(text, pattern):
+    # A question, condition or quotation cannot reinstate a revoked capability.
+    return any(
+        re.fullmatch(
+            r"(?:我|我现在|请|现在|还是|你|再|那|这次|这次我|同意|重新|已经|帮我|给我)*"
+            r"(?:" + pattern + r")(?:再安排|再规划|再重排)?(?:了|吧|一下|啦)?",
+            part,
+        )
+        for part in re.split(r"[,。;!]", self_statement(text))
+        if part
+    )
 
 
 # A venue or manner can separate the governing verb from its object.
 # Strip only modifiers, never a conjunction, verb or other predicate.
 _MODIFIER = re.compile(
-    r"(?:(?:在|去|到|沿着?|绕着?|顺着?|沿着)(?:我们)?(?:学校|校园|校内|操场|楼下|湖边|河边|图书馆|公园|宿舍|室内|户外|室外|附近|教室|小区|外面|寝室|林荫道|校道)(?:里|内|旁边|附近|外)?"
+    r"(?:(?:在|去|到|沿着?|绕着?|顺着?|沿着)(?:我们)?(?:学校的?|校园的?)?(?:学校|校园|校内|操场|楼下|湖边|河边|图书馆|公园|宿舍|室内|户外|室外|附近|教室|小区|外面|寝室|林荫道|校道)(?:里|内|旁边|附近|外)?"
     r"|戴着?耳机|带着?耳机|安静地?|慢慢地?|独自|一个人|和朋友一起|一起|先去|出去|出门|去趟|去)(?:去)?$"
 )
 
@@ -328,14 +352,17 @@ def _goals(s, evidence=None):
             if not re.fullmatch(r"(?:、|,|和|跟|与|或(?:者)?|以及|还有|及)(?:去|打)?", gap):
                 break
             if gap.startswith(",") and comma is None:
-                if re.search(r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)(?:先|去|打)*$", governor(s[:left])):
+                if re.search(
+                    r"(?:想|喜欢|决定|我要|打算|安排|希望|准备|想要|计划|还是)(?:先|去|打)*$",
+                    governor(s[:left]),
+                ):
                     break
                 comma = j
             right = mentions[j][1]
             j += 1
         # A comma alone ends a refusal unless a plural predicate follows the list.
         postfix = re.match(
-            r"(?:这[两三几]项)?(?:我|都|全部|一概|统统|也|先|就|还是|这次){0,4}(?:不想|不要|不走|不绕|不选|不行(?!就|的话|则|改|换|,)|不去|不考虑|不喜欢|别安排|别排|算了)",
+            r"(?:这[两三几]项)?(?:我|都|全部|全都|一概|统统|也|先|就|还是|这次){0,4}(?:不想|不要|不走|不绕|不选|不行(?!就|的话|则|改|换|,)|不去|不考虑|不喜欢|别安排|别排|算了)",
             s[right:],
         )
         if comma is not None and not (postfix and re.search("都|这|全部|统统|一概", postfix[0])):
@@ -351,15 +378,31 @@ def _goals(s, evidence=None):
             kind = key
             if key == "walk" and s[pos:end].endswith(("大圈", "小圈")):
                 kind = "long_walk" if "大圈" in s[pos:end] else "short_walk"
+            place = re.search(
+                r"(?:在|去|到)(?:我们)?(?:学校的?|校园的?)?(学校|校园|校内|操场|公园|小区|图书馆|教室|宿舍|湖边|河边|楼下)(?:里|内|旁边|附近)?(?:去)?$",
+                s[:left],
+            )
+            site = ("校园" if place[1] in ("学校", "校内") else place[1]) if place else None
             if evidence is not None:
                 # Keep offsets only until reconciliation. Passing a venue is weak
                 # evidence of a goal, unlike a named, directly requested activity.
-                weak = bool(re.search("路过|经过|就在|靠近|从|去过|离开|刚到", prefix)) and not negative
-                evidence.append(dict(actor="self", target=kind, span=(pos, end),
-                                     polarity="deny" if negative else "want",
-                                     strength="weak" if weak else "explicit"))
+                weak = (
+                    bool(re.search("路过|经过|就在|靠近|从|去过|离开|刚到", prefix))
+                    and not negative
+                )
+                evidence.append(
+                    dict(
+                        actor="self",
+                        target=kind,
+                        span=(pos, end),
+                        site=site,
+                        polarity="deny" if negative else "want",
+                        strength="weak" if weak else "explicit",
+                    )
+                )
             if negative:
-                bans.append(kind)
+                if not site:
+                    bans.append(kind)
             else:
                 if re.search(r"(?:还是|改成|改为|换成|现在想|重新想|改去)(?:去|想|要)*$", prefix):
                     bans = [k for k in bans if k not in (key, kind)]
@@ -543,9 +586,9 @@ def understand(text, facts, now, *, split=True, pending=None):
     if _BACKGROUND.search(s) and not re.search(r"反馈|这次计划|刚才的安排|记成|登记", s):
         # A task still to do ("得先完成报告") is different from reported past work.
         s = _BACKGROUND.sub(
-            lambda m: m[0]
-            if re.search(r"先|还要|需要|得|必须|要|再|然后", s[: m.start()][-2:])
-            else "",
+            lambda m: (
+                m[0] if re.search(r"先|还要|需要|得|必须|要|再|然后", s[: m.start()][-2:]) else ""
+            ),
             s,
         )
         if not re.search(r"[\u4e00-\u9fff\d]", s.strip("我已刚经了,。;!?")):
@@ -691,6 +734,13 @@ def understand(text, facts, now, *, split=True, pending=None):
         and not re.search(r"安排|规划|改为|改成|换成", s)
     ):
         return dict(action="duration", updates={}, goal=matches[0][1], local_only=True)
+    scoped = {}
+    for mention in evidence:
+        site, key = mention["site"], mention["target"]
+        if mention["polarity"] == "deny" and site:
+            scoped.setdefault(key, []).append(site)
+    if scoped:
+        u["avoid_at"] = scoped
     location_scope = s
     fallback = FALLBACK.search(scope)
     if matches or _BACKUP_EDIT.search(scope):
@@ -788,13 +838,44 @@ def understand(text, facts, now, *, split=True, pending=None):
         u["exclusive"] = False
     # A fresh, affirmative request can reverse a prior rejection. An object
     # mentioned in a question or repeated by a provider is not permission.
+    if u.get("activity") and matches:
+        goal = u["activity"]
+        for mention in evidence:
+            if (
+                mention["target"]
+                in (
+                    goal,
+                    "long_walk" if goal == "walk" else goal,
+                    "short_walk" if goal == "walk" else goal,
+                )
+                and mention["polarity"] == "want"
+                and mention["site"]
+            ):
+                site = mention["site"]
+                if goal in ("walk", "run") and site not in ("校园", "操场"):
+                    u["activity_site"] = site
+                elif goal in ("walk", "run") and facts.get("activity_site"):
+                    u["activity_site"] = "校园"
+                if (
+                    site in facts.get("avoid_at", {}).get(goal, [])
+                    and re.search("还是|改成|改为|改主意|重新|现在想", s[: mention["span"][0]])
+                    and not re.search("如果|假如|假设|要是|万一|是否", s)
+                ):
+                    u["restore_at"] = {goal: [site]}
+                break
     if facts.get("avoid") and u.get("activity"):
         goal = u["activity"]
         at = next(pos for pos, key in matches if key == goal)
-        if re.search(r"不是[^,;。!?]*[,;。]?(?:而是|是|要|我想)(?:去|改为)?$", s[:at]) or re.search(
-            r"(还是|改成|改为|改去|换成|改主意|只(?:允许|要|想|能|考虑|接受|去|选|走|安排)?|想|我要|我决定|就去|可以安排)(?:了|去|我|要|想|打|,|和朋友|和同学|一起|跟朋友|室内|室外|在|户外)*$",
-            governor(s[:at]),
-        ) and not re.search("如果|假如|假设|要是|万一|是否|能不能|想不想", re.split("[,。;!?]", s[:at])[-1]):
+        if (
+            re.search(r"不是[^,;。!?]*[,;。]?(?:而是|是|要|我想)(?:去|改为)?$", s[:at])
+            or re.search(
+                r"(还是|改成|改为|改去|换成|改主意|只(?:允许|要|想|能|考虑|接受|去|选|走|安排)?|想|我要|我决定|就去|可以安排)(?:了|去|我|要|想|打|,|和朋友|和同学|一起|跟朋友|室内|室外|在|户外)*$",
+                governor(s[:at]),
+            )
+            and not re.search(
+                "如果|假如|假设|要是|万一|是否|能不能|想不想", re.split("[,。;!?]", s[:at])[-1]
+            )
+        ):
             u["restore"] = [goal]
             if goal == "walk" and re.match("走?[大小]圈", s[at:]):
                 u["restore"].append("long_walk" if "大圈" in s[at : at + 3] else "short_walk")
@@ -819,6 +900,16 @@ def understand(text, facts, now, *, split=True, pending=None):
         u["company"] = "solo"
     if re.search(r"(?:不想|不愿|不要)(?:再)?(?:一个人|独处|独自|落单)", s):
         u["company"] = "together"
+    if scoped:
+        local_clauses = re.split(r"[,。;!?]", location_scope)
+        location_scope = ",".join(
+            part
+            for part in local_clauses
+            if not (
+                re.search("不|没|别|拒绝", part)
+                and any(place in part for sites in scoped.values() for place in sites)
+            )
+        )
     location = re.sub(r"(?:返回|赶回|回到|回|到)宿舍", "", location_scope)
     revised = re.split(r"改主意了?|(?<!不想)(?<!不要)(?<!别)(?<!给我)(?:改成|改为|换成)", location)
     if len(revised) > 1 and re.search(_OUTDOORS + "|室内|宿舍|图书馆", revised[-1]):
@@ -944,11 +1035,13 @@ def understand(text, facts, now, *, split=True, pending=None):
         s,
     ):
         u["skip_forecast"] = True
-    elif re.search("重新预测|参考预测|使用模型|用(我的)?历史|开启预测", s):
+    elif _explicit_permission(
+        s, "重新预测|参考预测|使用模型|用(我的)?历史|开启预测|允许预测|可以预测"
+    ):
         u["skip_forecast"] = False
     if re.search(_NO + r"(?:再|去|查|看|联网查|查询|参考)*(?:天气|预报)", s):
         u["skip_weather"] = True
-    elif re.search("重新查天气|允许查天气|可以查天气", s):
+    elif _explicit_permission(s, "重新查天气|允许查天气|可以查天气|恢复天气查询"):
         u["skip_weather"] = False
     if _USE_BACKUP.search(s) and not event:
         return dict(action="select_backup", updates=u, local_only=True)
@@ -1015,9 +1108,11 @@ def understand(text, facts, now, *, split=True, pending=None):
         return dict(action="listen", updates=u)
     for item in evidence:
         at = item["span"][0]
-        item.update(day=u.get("when", facts.get("when", "today")),
-                    role="backup" if fallback and at >= fallback.start() else "primary",
-                    conditional=bool(IF_RAIN.search(s[:at])))
+        item.update(
+            day=u.get("when", facts.get("when", "today")),
+            role="backup" if fallback and at >= fallback.start() else "primary",
+            conditional=bool(IF_RAIN.search(s[:at])),
+        )
         if item["target"] in u.get("restore", ()):
             item["polarity"] = "restore"
     route = dict(action="plan_activity", updates=u, mentions=evidence)

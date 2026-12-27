@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-from .clock import minutes
 from . import itinerary
+from .clock import minutes
 from .schedule import attach, layout, window
 
 
@@ -65,6 +65,16 @@ def _costs_for(activity, facts):
     return {}
 
 
+def _site(kind, facts):
+    if family(kind) == facts.get("activity") and facts.get("activity_site"):
+        return facts["activity_site"]
+    if family(kind) == "walk" or kind == "cycle":
+        return "校园"
+    if kind == "run":
+        return "操场"
+    return "图书馆" if _costs_for(family(kind), facts).get("library") else None
+
+
 def _schedule(kind, facts, begin, available, *, shorter=False):
     item = CATALOG[kind]
     costs = _costs_for(family(kind), facts)
@@ -78,6 +88,8 @@ def _schedule(kind, facts, begin, available, *, shorter=False):
     if shorter:
         duration = costs["shorter"]
     title = facts.get("custom_title", "自定活动") if kind == "custom" else item.title
+    if family(kind) in ("walk", "run"):
+        title = title.replace("校园", _site(kind, facts)).replace("操场", _site(kind, facts))
     conditions = []
     estimated = [k for k in ("travel", "prep", "duration") if costs.get(k) is None]
     if kind in costs.get("walk_minutes", {}) and "duration" in estimated:
@@ -177,6 +189,10 @@ def _exclude(kind, facts):
     avoid = facts.get("avoid", [])
     if kind in avoid or family(kind) in avoid:
         return "本次已排除"
+    restricted = facts.get("avoid_at", {})
+    for site in restricted.get(kind, []) + restricted.get(family(kind), []):
+        if not _site(kind, facts) or site == _site(kind, facts):
+            return f"你已排除在{site}进行这项活动"
     if kind == "swim" and facts.get("pool") == "closed":
         return "泳池暂不可用"
     item = CATALOG[kind]

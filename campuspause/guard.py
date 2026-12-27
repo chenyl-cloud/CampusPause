@@ -7,7 +7,7 @@ REPLACE = [
     r"(?:https?://|www\.)[^\s，。；]+",
     r"[\w.+-]+@[\w.-]+\.[a-zA-Z]+",
     r"(?i)(?:sk-|gh[pousr]_|github_pat_|bearer\s+)[\w./=+-]{5,}",
-    r"(?i)(?:电话|学号|工号|微信号?|邮箱|姓名|密码|身份证号?|住址|真实姓名|密钥|api[_ -]?key|口令|token)\s*[:=：是为]?\s*[^\s,，。；;]+",
+    r"(?i)(?:电话|学号|工号|微信号?|邮箱|姓名|密码|身份证号?|住址|地址|门牌|真实姓名|密钥|api[_ -]?key|口令|token)\s*[:=：是为]?\s*[^\s,，。；;]+",
     r"(?<!\d)(?:\+?86[- ]?)?1[3-9]\d(?:[- ]?\d){8}(?!\d)",
     r"\d{6,}[Xx]?",
     r"(?:我叫|我名叫)[\u4e00-\u9fff]{2,4}",
@@ -120,7 +120,7 @@ def separate_refusal(text):
 
 
 _PRIVATE_CONTEXT = re.compile(
-    r"宿舍|寝室|房间号?|楼栋|住址|门牌|去程|返程|回程|去时|下水前|上岸后|"
+    r"宿舍|寝室|房间号?|楼栋|住址|地址|门牌|往返|来回|单程|路上|双程|去程|返程|回程|去时|下水前|上岸后|"
     r"组会|班会|例会|开会|会议|答辩|实验课|讲座|约见|"
     r"报告|作业|论文|汇报|写代码|整理笔记|做实验|实验记录|必做任务|填写表格|提交作业|背单词|做实验|"
     r"(?:从|走到|走回|回到?|赶到)(?:操场|体育场|泳池|教室|教学楼|图书馆|阅览室|校门|食堂)"
@@ -135,7 +135,10 @@ def private_context(message, original):
     return bool(
         has_legs(message)
         or _PRIVATE_CONTEXT.search(re.sub(r"\s+", "", unicodedata.normalize("NFKC", message)))
-        or re.search(r"宿舍|寝室|住在|楼栋|房号|房间|\d(?:室|栋|号楼|号房)", normalize(original))
+        or re.search(
+            r"宿舍|寝室|住在|住址|地址|门牌|楼栋|房号|房间|\d(?:室|栋|号楼|号房)",
+            re.sub(r"\s+", "", normalize(original)),
+        )
     )
 
 
@@ -143,7 +146,7 @@ def mentions_rating(text):
     """Minimize personal data even if the extractor cannot form a diary entry."""
     return bool(
         re.search(
-            r"(?:精力|体力|睡眠|情绪|专注|心情|日记|评分|问卷)[^,。!?;]{0,14}?(?:[0-9一二两三四五](?:[.]\d)?(?:分(?!钟)|/5|级|档)|[1-5]$)",
+            r"(?:精力|体力|睡眠|情绪|专注|注意力|心情|日记|评分|问卷|睡得)[^,。!?;]{0,14}?(?:[,。;、])?(?:[0-9一二两三四五](?:[.]\d)?(?:分(?!钟)|/5|级|档)|[1-5]$)",
             re.sub(r"\s+", "", normalize(text)),
         )
     )

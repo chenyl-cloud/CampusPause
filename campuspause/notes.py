@@ -1,11 +1,11 @@
 """Explicitly dated local diary drafts. No provider calls or implicit persistence."""
 
-from datetime import timedelta
 import re
 import unicodedata
+from datetime import timedelta
 
-from .runtime import day_value
 from .guard import mentions_rating
+from .runtime import day_value
 
 RATINGS = {
     "q4": r"身体精力|体力|(?<!情绪)(?<!认知)(?<!心理)精力",
@@ -21,6 +21,13 @@ LENGTH = (
     r"([0-9]{1,3})分钟|(半)个?小时|(无|没有))"
 )
 DIGITS = str.maketrans("一二两三四五", "122345")
+
+
+def normalize_durations(text):
+    from .intent import _number
+
+    text = re.sub(r"[一二两三四五六七八九十百零〇]{1,5}(?=个?半?小时|分钟)", _number, text)
+    return re.sub(r"(\d{1,2})个半小时", r"\1小时半", text)
 
 
 def duration_bin(match):
@@ -93,7 +100,7 @@ def extract_draft(text, day):
         return {}
     row = {"day": str(day_value(day) - timedelta(days=int(yesterday)))}
     for k, pattern in DURATIONS.items():
-        matches = re.finditer("(?:" + pattern + ")" + LENGTH, s.translate(DIGITS))
+        matches = re.finditer("(?:" + pattern + ")" + LENGTH, normalize_durations(s))
         scores[k] = {duration_bin(m) for m in matches}
     for k, options in scores.items():
         if len(options) == 1 and None not in options:

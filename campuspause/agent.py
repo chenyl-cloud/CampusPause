@@ -1,31 +1,31 @@
 """One conversational turn with scoped tool results and a deterministic fallback."""
 
-from datetime import timedelta
-from copy import deepcopy
 import re
 import secrets
+from copy import deepcopy
+from datetime import timedelta
 from time import perf_counter
 
-from .clock import local_now, stamp, minutes, clock
+from . import itinerary
+from . import preview as what_if
+from .clauses import draft_from, split_message
+from .clock import clock, local_now, minutes, stamp
 from .guard import (
-    redact,
     interrupt,
     local_only,
-    private_config,
     mentions_measurement,
     mentions_rating,
+    private_config,
+    private_context,
+    redact,
     separate_refusal,
     trial_permissions,
-    private_context,
 )
-from .intent import understand, opt_outs
-from .clauses import split_message, draft_from
-from . import preview as what_if
-from . import itinerary
+from .intent import opt_outs, understand
 from .notes import extract_draft, without_diary_request
-from .schedule import layout, window, describe
-from .planning import plan, needs_weather, observation_applies, family, CATALOG, PAIRS
+from .planning import CATALOG, PAIRS, family, needs_weather, observation_applies, plan
 from .runtime import MODELS, day_value, forecast
+from .schedule import describe, layout, window
 from .weather import weather
 
 FEEDBACK = {
@@ -115,6 +115,7 @@ def merge(facts, updates, default_city=None):
             "check_visit",
             "preference",
             "custom_title",
+            "activity_site",
             "no_backup",
             "alternative",
             "exclusive",
@@ -135,6 +136,14 @@ def merge(facts, updates, default_city=None):
         )
     if "start" in changes and "span" not in changes:
         merged.pop("span", None)
+    excluded = {k: set(v) for k, v in merged.get("avoid_at", {}).items()}
+    for k, places in changes.pop("restore_at", {}).items():
+        excluded.setdefault(k, set()).difference_update(places)
+    for k, places in changes.pop("avoid_at", {}).items():
+        excluded.setdefault(k, set()).update(places)
+    merged.pop("avoid_at", None)
+    if any(excluded.values()):
+        merged["avoid_at"] = {k: sorted(v) for k, v in excluded.items() if v}
     avoid = set(merged.get("avoid", []))
     avoid.difference_update(changes.pop("restore", ()))
     # A fresh rejection wins over an earlier mention in the same utterance.
@@ -517,8 +526,15 @@ class Assistant:
             )
             if parts and parts.live:
                 state = understand(parts.live, {}, now)["updates"]
-                route["updates"].update({k:v for k,v in state.items() if k in ("mood","feeling")})
-            if (local_rating and not mixed) or (parts and parts.local) or route["action"] == "feedback" or (mixed and route["action"] != "plan_activity"):
+                route["updates"].update(
+                    {k: v for k, v in state.items() if k in ("mood", "feeling")}
+                )
+            if (
+                (local_rating and not mixed)
+                or (parts and parts.local)
+                or route["action"] == "feedback"
+                or (mixed and route["action"] != "plan_activity")
+            ):
                 route["local_only"] = True
             # A refusal is not a request to predict or to refresh an activity.
             # Only an explicit second request may use the remaining text.
@@ -551,9 +567,18 @@ class Assistant:
             preview = merge(ctx["facts"], route["updates"], ctx["settings"]["city"])
             availability = forecast_status(ctx, preview, target(ctx, preview))
             message = route.get("message", request if mixed else question)
+            # A standalone, locally understood cost can be omitted as a unit.
+            # Keep origins, destinations and ambiguous journey clauses local.
+            if not mixed and "travel" in route["updates"]:
+                message = re.sub(
+                    r"(^|[，,。；;、])\s*(?:往返|来回)(?:合计|共计|总计|共|约|需要)?\s*\d+\s*分钟(?:[，,。；;、]|$)",
+                    r"\1",
+                    message,
+                ).strip("，,。；;、")
             if (
                 ctx["settings"].get("online")
                 and self.provider
+                and message
                 and not route.get("local_only")
                 and not private_context(message, text)
                 and not mentions_rating(message)
@@ -760,7 +785,7 @@ class Assistant:
         prior_city = prior.get("city", ctx["settings"]["city"])
         same_scope = same_day and facts.get("city", prior_city) == prior_city
         facts = itinerary.form_timing(prior, facts, same_scope)
-        retained = ("avoid", "mood", "skip_forecast", "skip_weather", "city")
+        retained = ("avoid", "avoid_at", "mood", "skip_forecast", "skip_weather", "city")
         ctx["facts"] = {k: prior[k] for k in retained if k in prior}
         if same_scope:
             if "wet_now" in prior:
@@ -1022,6 +1047,7 @@ class Assistant:
                     "skip_weather",
                     "skip_forecast",
                     "avoid",
+                    "avoid_at",
                     "wet_now",
                     "as_of",
                 }
@@ -1029,7 +1055,7 @@ class Assistant:
             ctx["facts"] = {
                 k: v
                 for k, v in facts.items()
-                if k in {"avoid", "skip_weather", "skip_forecast", "wet_now"}
+                if k in {"avoid", "avoid_at", "skip_weather", "skip_forecast", "wet_now"}
             }
             self.respond(ctx, turn, tools, dict(action="plan_activity", updates=restored), now)
             turn["reply"] = "已恢复上一次的时间条件并重新核对。" + turn["reply"]
