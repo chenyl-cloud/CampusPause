@@ -104,6 +104,11 @@ def narrative_ok(turn):
     if turn.get("engine") != "deepseek" or turn["kind"] not in ("listen", "plan"):
         return True
     reply = unicodedata.normalize("NFKC", turn["reply"])
+    unquoted = re.sub(r'“[^”]+”|‘[^’]+’|「[^」]+」|"[^"]+"', "", re.sub(r"\s+", "", reply))
+    if re.search(
+        r"你先听我说|我(?:刚才?|刚刚|也)?(?:跟|和|与).{1,7}(?:起了争执|吵了|吵架)", unquoted
+    ):
+        return False
     days = re.findall(
         r"前天|昨[早晚天日夜儿]|上个?(?:周|星期|礼拜)[一二三四五六日天]?|上个月|去年", reply
     )
@@ -133,9 +138,9 @@ def narrative_ok(turn):
         reply = reply.replace(item["title"], label)
     compact = re.sub(r"[\s、,。!?:;…\-]+", "", reply)
     return not re.search(
-        r"再(?:来|去|做|试试)?[甲乙]|接着|然后|两(?:项|个|件事)都|都(?:要|得|必须|一起)?做|"
+        r"再(?:来|去|做|试试|选择?)?[甲乙]|接着|然后|两(?:项|个|件事)都|都(?:要|得|必须|一起)?做|"
         r"(?:首选|主选|首推|先做|首先|优先)(?:是|为|考虑|选|推荐)?乙|乙(?:最合适|是首选|为主|优先)|"
-        r"(?:备用|备选|次选)(?:为|是|选)?甲|甲(?:留作|留做|当作|作为|是|为)?(?:备选|备用|其次|第二选择)(?!乙)",
+        r"(?:备用|备选|次选)(?:为|是|选)?甲|甲(?:留作|留做|当作|作为|是|为)?(?:备选|备用|其次|第二选择)(?!(?:是|为|可以是)?乙)",
         compact,
     )
 

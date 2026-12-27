@@ -61,7 +61,13 @@ class NaturalDialogue(unittest.TestCase):
         from scripts.assess import judge
         from scripts.review_examples import inspect_turn
 
-        for phrase in ("{安排}。", "{安排}。给自己留一点余地吧。或者选{另一种}。"):
+        for phrase in (
+            "{安排}。",
+            "{安排}。给自己留一点余地吧。或者选{另一种}。",
+            "主选是{安排}。备选是{另一种}。",
+            "首选{安排}。备选为{另一种}。",
+            "{安排}。备选可以是{另一种}。",
+        ):
             self.c = workspace("steady")
             self.c["settings"]["online"] = True
             t = self.say(
@@ -136,6 +142,7 @@ class NaturalDialogue(unittest.TestCase):
             "{另一种}是首选。{安排}是备选。",
             "{安排}。两项都做，{另一种}。",
             "先{安排}，再{另一种}。",
+            "先{安排}，再选{另一种}。",
             "{另一种}最合适，{安排}留作备选。",
             "{另一种}为主，{安排}备用。",
             "首先考虑{另一种}，{安排}其次。",
@@ -173,6 +180,14 @@ class NaturalDialogue(unittest.TestCase):
         self.assertNotIn(bad, t["reply"])
         quote = "可以试着说，“你先听我说，我最在意的是咱们怎么分工。”"
         self.assertEqual(self.say("怎么和他开口？", intent("listen", reply=quote))["reply"], quote)
+
+    def test_replay_distinguishes_role_inversion_from_a_quoted_draft(self):
+        from scripts.chat_evidence import narrative_ok
+
+        for kind in ("listen", "plan"):
+            t = dict(engine="deepseek", kind=kind, reply="我刚和队友吵架了，你先听我说。")
+            self.assertFalse(narrative_ok(t))
+            self.assertTrue(narrative_ok(dict(t, reply="可以写成“" + t["reply"] + "”")))
 
     def test_plan_lead_must_not_invent_dates(self):
         t = self.say(
