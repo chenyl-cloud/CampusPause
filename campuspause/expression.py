@@ -197,6 +197,8 @@ def _natural(text, plan, context):
             values["{余量}"] = "按首选算，" + values["{余量}"]
     if tokens.keys() - values.keys():
         return None
+    # The slot includes its own verb, also when no free time remains.
+    text = re.sub(r"(?:还剩下?|还有)\s*(?=\{余量\})", "", text)
     result = MARKER.sub(lambda m: values[m[0]], text.strip())
     if not result.endswith(("。", "！", "？", "!", "?")):
         result += "。"

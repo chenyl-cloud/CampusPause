@@ -134,6 +134,17 @@ class NaturalDialogue(unittest.TestCase):
         self.assertNotIn("这段空档这段空档", t["reply"])
         self.assertIn(str(t["plan"]["first"]["spare"]), t["reply"])
 
+    def test_do_not_duplicate_the_verb_in_the_spare_time_marker(self):
+        for lead in ("现在还剩", "还剩下 ", "还有", "现在"):
+            t = self.say(
+                "16:10到17:10我想读书",
+                intent("plan_activity", use=["forecast_energy"]),
+                "{安排}。" + lead + "{余量}。",
+            )
+            self.assertTrue(t["remote"]["compose"]["valid"])
+            self.assertIn("还剩", t["reply"])
+            self.assertNotRegex(t["reply"], "还[剩有]下? *还剩")
+
     def test_plan_is_free_to_vary_with_minimal_fields(self):
         for msg in [
             "{安排}。想给自己留点余地也行。",
