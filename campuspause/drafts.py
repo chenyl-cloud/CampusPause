@@ -14,6 +14,7 @@ _STATE = (
     "draft_versions",
     "paused",
     "undated",
+    "resume_note",
     "tentative",
     "draft_target",
 )
@@ -45,6 +46,8 @@ def _close_card(ctx, day):
 
 def close(ctx, day, *, discard):
     _close_card(ctx, day)
+    if ctx.get("resume_note", {}).get("day") == day:
+        ctx.pop("resume_note")
     if discard:
         for name in ("drafts", "draft_changes", "draft_versions", "paused"):
             ctx.get(name, {}).pop(day, None)
@@ -66,7 +69,11 @@ def command(ctx, text):
         r"(?:是|算|记到|记在|补记|就是)?(?:今天|昨天|昨日|今日|昨晚|今晚)(?:的|吧|的日记|的回顾)?",
         s,
     ):
-        return "", "", update(ctx, dict(ctx.pop("undated"), day=_day(ctx, s)))
+        row = dict(ctx.pop("undated"), day=_day(ctx, s))
+        if row["day"] in ctx.get("paused", {}):
+            ctx["resume_note"] = row
+            return "", paused_prompt(ctx), None
+        return "", "", update(ctx, row)
     command = re.fullmatch(
         r"(?:请|帮我|我想)?(放弃|删除|丢弃|继续|恢复|继续填写)(今天|昨天)?的?(?:日记草稿|日记|草稿)",
         s,
@@ -90,6 +97,8 @@ def command(ctx, text):
         if day not in rows:
             return "", "没有对应的未保存草稿。已保存的日记没有变化。", None
         if command[1] in ("继续", "恢复", "继续填写"):
+            if ctx.get("resume_note", {}).get("day") == day:
+                return "", "", update(ctx, ctx.pop("resume_note"))
             ctx.get("paused", {}).pop(day, None)
             _close_card(ctx, day)
             return "", "", rows[day].copy()
@@ -101,6 +110,11 @@ def command(ctx, text):
     return s[pause.end() :].strip(",。!?;"), "已跳过日记，未保存的内容不会参与预测。", None
 
 
+def paused_prompt(ctx):
+    day = "今天" if ctx["resume_note"]["day"] == ctx["day"] else "昨天"
+    return f"{day}的草稿已暂停。要补上这部分，请说“继续{day}的日记”。"
+
+
 def collect(ctx, note):
     if not note:
         return None
@@ -109,6 +123,7 @@ def collect(ctx, note):
     row = extract_draft(note, ctx["day"], allow_duration=True)
     if row is None:
         return None
+    ctx.pop("resume_note", None)
     if not dated:
         active = [d for d in ctx.get("drafts", {}) if d not in ctx.get("paused", {})]
         values = extract_draft("今天," + note, ctx["day"], allow_duration=True) or {}
@@ -123,6 +138,7 @@ def collect(ctx, note):
         return {}
     day = row["day"]
     if day in ctx.get("paused", {}) and not re.search(r"继续|恢复|重新记", note):
+        ctx["resume_note"] = row
         return {}
     ctx.pop("undated", None)
     return update(ctx, row)
@@ -174,7 +190,7 @@ def associate(ctx, turn, mixed):
             ctx["tentative"] = dict(day=day, plan=plan["id"], version=ctx["draft_versions"][day])
             turn["provisional"] = True
             turn["reply"] += " 这是暂定安排，未用草稿评分。确认保存今天的日记后会重新核算。"
-    elif turn["kind"] != "diary":
+    elif turn["kind"] != "diary" and not ctx.get("period_window"):
         ctx.pop("draft_target", None)
 
 

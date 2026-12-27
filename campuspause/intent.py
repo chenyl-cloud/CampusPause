@@ -486,6 +486,17 @@ def opt_outs(text):
     return out
 
 
+def _new_request(route, text):
+    """A feeling alone can refresh a plan, but is not a request after completion."""
+    return route["action"] == "select_backup" or (
+        route["action"] == "plan_activity"
+        and (
+            set(route["updates"]) - {"mood", "feeling", "skip_weather", "skip_forecast"}
+            or re.search("安排|规划|推荐|改约|重排|做什么|干什么", text)
+        )
+    )
+
+
 def _weather_order(s):
     """Turn a paired dry/wet conditional into primary and conditional fallback."""
     wet = r"(?:(?:如果|假如|要是|若)?(?:有雨|下雨|雨天|天气不好)(?:的话)?(?:则|就)?)"
@@ -616,7 +627,7 @@ def understand(text, facts, now, *, split=True, pending=None):
             )
             if rest:
                 follow = understand(rest, facts, now, split=False)
-                if follow["action"] in ("plan_activity", "select_backup"):
+                if _new_request(follow, rest):
                     return dict(follow, local_only=True, no_record=True)
         return dict(
             action="listen", updates={}, local_only=True, response="未记录反馈，当前安排保持不变。"
@@ -626,17 +637,13 @@ def understand(text, facts, now, *, split=True, pending=None):
         separator = re.search("[,。;!?]", s[event.end() :])
         if separator:
             end = event.end() + separator.start()
-            follow = understand(s[end + 1 :], facts, now, split=False)
-            if (
-                follow["action"] == "plan_activity"
-                and completed
-                and follow["updates"].get("feeling") == "tired"
-                and set(follow["updates"]) == {"feeling"}
-            ):
-                follow["action"] = "listen"
-            if follow["action"] == "plan_activity":
+            rest = s[end + 1 :]
+            follow = understand(rest, facts, now, split=False)
+            if follow["action"] == "plan_activity" and _new_request(follow, rest):
                 report = understand(s[:end], facts, now, split=False)
                 if report["action"] == "feedback":
+                    if report["reason"] == "done" and follow["updates"].get("feeling") == "tired":
+                        report["followup_feeling"] = follow["updates"].pop("feeling")
                     report.update(followup=follow, local_only=True)
                     return report
     if schedule_text.undo(s):

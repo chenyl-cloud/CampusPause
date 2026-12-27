@@ -7,9 +7,9 @@ from time import monotonic
 
 from . import drafts, itinerary
 from .agent import FEEDBACK, Assistant, code, workspace
-from .clock import local_now, minutes
+from .clock import clock, local_now, minutes
 from .guard import interrupt, redact
-from .planning import ACTIVITIES
+from .planning import ACTIVITIES, family
 from .runtime import day_value, validate_diary
 from .schedule import validate as validate_agenda
 from .storage import Records
@@ -186,15 +186,14 @@ class Service:
             ):
                 ctx.pop(key, None)
             if previous and previous.get("first") and previous["day"] == today:
-                if previous["end"] > now.strftime("%H:%M"):
-                    name = ctx["facts"].get("activity", "auto")
-                    ctx["resume"] = dict(
-                        day=today,
-                        start=previous["start"],
-                        end=previous["end"],
-                        activity=name if name != "custom" else "auto",
-                    )
-                else:
+                # Carry the feasible gap, never the whole day containing fixed obligations.
+                agenda = previous.get("agenda") or {}
+                start = agenda.get("slot_start") or previous["start"]
+                end = agenda.get("slot_end") or clock(minutes(previous["end"]) - previous["buffer"])
+                kind = family(previous["first"]["kind"])
+                if end > now.strftime("%H:%M") and kind != "custom":
+                    ctx["resume"] = dict(day=today, start=start, end=end, activity=kind)
+                elif end <= now.strftime("%H:%M"):
                     ctx["resume_expired"] = True
             limits = {k: True for k in ("skip_forecast", "skip_weather") if ctx["facts"].get(k)}
             drafts.reset(ctx)

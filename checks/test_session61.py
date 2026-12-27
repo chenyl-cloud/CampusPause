@@ -90,6 +90,63 @@ class Conversation(unittest.TestCase):
             self.c = workspace("empty")
             self.assertEqual(self.send(value)["kind"], "plan", value)
 
+    def test_oral_correction_preserves_same_plan(self):
+        self.send("今天体力3分。明天13点到15点想散步")
+        plan = self.c["current"]
+        t = self.send("刚才填错了，今天体力其实是4分")
+        self.assertEqual(t["draft"]["q4"], 4)
+        self.assertEqual(self.c["draft_changes"][self.c["day"]]["q4"], [3, 4])
+        self.assertEqual(self.c["current"], plan)
+
+    def test_preserve_pause_until_explicit_continuation(self):
+        day = self.c["day"]
+        self.send("今天体力4分")
+        self.send("跳过日记")
+        self.send("专注2分")
+        for answer in ("今天", "今天专注2分"):
+            t = self.send(answer)
+            self.assertFalse(t.get("draft"))
+            self.assertIn("继续", t["reply"])
+            self.assertIn(day, self.c["paused"])
+            self.assertNotIn("q3", self.c["drafts"][day])
+        self.assertEqual(self.send("继续今天的日记")["draft"], dict(day=day, q4=4, q3=2))
+
+    def test_period_needs_unambiguous_choice(self):
+        self.send("今天体力3分。明天四点到五点散步")
+        for s in ("下午还是上午？", "下午也许吧，没想好", "我没想好", "是下午吗", "不是上午"):
+            t = self.send(s)
+            self.assertFalse(t["plan"], s)
+            self.assertFalse(t["trace"], s)
+            self.assertTrue(self.c.get("period_window"))
+        t = self.send("下午不行，改上午吧")
+        self.assertEqual(t["plan"]["start"], "04:00")
+        self.assertTrue(t.get("provisional"))
+        self.assertFalse(self.c.get("period_window"))
+
+    def test_no_new_request_when_describing_completion(self):
+        pid = self.send("16点到17点走小圈")["plan"]["id"]
+        t = self.send("小圈走完了，还是有点累，别记录")
+        self.assertEqual(self.c["current"], pid)
+        self.assertNotIn("feeling", self.c["facts"])
+        self.assertFalse(t.get("for_plan"))
+        self.assertFalse(t["trace"])
+        t = self.send("小圈走完了，没那么累了")
+        self.assertEqual(t["reason"], "done")
+        self.assertFalse(t.get("followup"))
+        self.bot.confirm(self.c, pid, "done", confirmed=True)
+        self.assertIsNone(self.c["current"])
+
+    def test_feeling_attaches_to_confirmation_not_next_request(self):
+        pid = self.send("16点到17点走小圈")["plan"]["id"]
+        t = self.send("小圈走完了，还是有点累，接下来安排读书")
+        self.assertEqual(t["followup_feeling"], "tired")
+        self.assertNotIn("feeling", t["followup"]["updates"])
+        self.assertNotIn("feeling", self.c["facts"])
+        self.bot.confirm(self.c, pid, "done", confirmed=True, followup_feeling="tired")
+        self.assertEqual(self.c["facts"]["feeling"], "tired")
+        self.assertEqual(len(self.c["feedback"]), 1)
+        self.assertEqual(self.c["turns"][-1]["plan"]["first"]["kind"], "short_read")
+
     def test_feedback_binds_actual_variant(self):
         first = self.send("16点到17点想走大圈")
         self.assertEqual(first["plan"]["backup"]["kind"], "short_walk")
@@ -232,6 +289,21 @@ class SaveAndRefresh(unittest.TestCase):
         self.assertEqual(before, self.c["facts"])
         self.assertEqual(after["weather"]["attempts"], 0)
         self.assertNotEqual(after["weather"]["id"], t["weather"]["id"])
+
+    def test_resume_cannot_occupy_a_fixed_meeting_or_buffer(self):
+        t = self.do(
+            "chat",
+            text="明天17点下课，先写30分钟报告，17:40到18:00组会，散会后想走一圈，18:50前回来，留10分钟，别查天气",
+        )
+        self.assertEqual(t["plan"]["first"]["kind"], "stretch")
+        self.now = TODAY + timedelta(hours=20, minutes=44)
+        self.c = self.app.read(OWNER, "personal")
+        self.assertEqual(
+            self.c["resume"], dict(day="2026-12-25", start="18:00", end="18:40", activity="stretch")
+        )
+        t = self.do("resume", confirmed=True)
+        self.assertEqual(t["plan"]["start"], "18:00")
+        self.assertLessEqual(t["plan"]["first"]["return_at"], "18:40")
 
     def test_midnight_expires_confirmation_and_restores_only_the_window(self):
         self.do("chat", text="明天16点到17点想散步，有点累，别查天气，别用日记")

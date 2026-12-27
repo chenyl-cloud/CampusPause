@@ -186,6 +186,22 @@ def bind_backup_edit(ctx, route):
         route["local_only"] = True
 
 
+def period_choice(text):
+    """Accept an explicit answer or correction, never a suggestion or a question."""
+    name = r"(?:上午|早上|凌晨|中午|下午|傍晚|晚上)"
+    s = re.sub(r"\s+", "", text).replace("，", ",").strip(",。!！")
+    s = re.sub(rf"^(?:不是{name}|{name}(?:不行|不对|不方便|不合适)),?", "", s)
+    match = re.fullmatch(
+        rf"(?:是|指|选|我说的是|明天|我指的是|改成|换成|改|那就|就|定在)*({name})(?:的|吧|那个|可以|就好|没错)?(?:,(.+))?",
+        s,
+    )
+    if match and not re.search(
+        name + r"|没想好|还没|不确定|也许|可能|不行|看看|再说|点|:|吗|[?？]", match[2] or ""
+    ):
+        return match
+    return None
+
+
 def pending_request(ctx):
     """Only an unexpired confirmation may resume its associated request."""
     last = ctx["turns"][-1] if ctx["turns"] else {}
@@ -552,25 +568,31 @@ class Assistant:
             self._preview(ctx, turn, tools, trial, now)
         else:
             window_reply = ctx.get("period_window")
-            period = (
-                re.fullmatch(
-                    r"(?:是|指|选|我说的是|明天|我指的是)*(上午|早上|凌晨|中午|下午|傍晚|晚上)(?:的|吧|那个)?[，,。!！]?([^。]*)[。!]?",
-                    request.strip(),
-                )
-                if window_reply
-                else None
-            )
-            if period and not re.search(r"点|:", period[2]):
+            period = period_choice(request) if window_reply else None
+            if period:
                 period_h = 12 if period[1] in ("中午", "下午", "傍晚", "晚上") else 0
 
                 def resolve(value):
                     return clock(minutes(value) % 720 + period_h * 60)
 
-                request = "到".join(resolve(v) for v in window_reply) + "，" + period[2]
+                request = "到".join(resolve(v) for v in window_reply) + "，" + (period[2] or "")
                 ctx.pop("period_window", None)
             route = understand(
                 request, ctx["facts"], now, pending=ctx["turns"][-1] if ctx["turns"] else None
             )
+            if (
+                window_reply
+                and not period
+                and route["action"] in ("plan_activity", "listen")
+                and not ("start" in route["updates"] or "end" in route["updates"])
+                and re.search("没想好|不确定|上午|凌晨|下午|早上|晚上|傍晚|中午", request)
+            ):
+                route = dict(
+                    action="clarify",
+                    updates={},
+                    local_only=True,
+                    reason="时段先留空。想好后说“上午”或“下午”，也可以给出新的起止时间。",
+                )
             if parts and parts.live:
                 state = understand(parts.live, {}, now)["updates"]
                 route["updates"].update(
@@ -705,7 +727,9 @@ class Assistant:
                     meta["removed"] = [k for k in suggested if k not in meta["executed"]]
         if turn.get("plan") or turn["kind"] in ("cancel", "safety"):
             ctx.pop("period_window", None)
-        if mixed and draft == {}:
+        if draft == {} and ctx.get("resume_note"):
+            turn["reply"] = (turn["reply"] + " " if mixed else "") + drafts.paused_prompt(ctx)
+        elif mixed and draft == {}:
             turn["reply"] += " 回顾还没有归属日期，请说明是今天还是昨天。"
         drafts.associate(ctx, turn, mixed)
         if trial and refusals:
