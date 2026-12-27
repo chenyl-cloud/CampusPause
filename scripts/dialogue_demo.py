@@ -60,7 +60,14 @@ def run(provider=None, *, weather_request=None):
 
 
 def verify(data):
-    """Check actual links, not just labels or strings in assistant messages."""
+    """Check the links, intervals and displayed choices of this two-turn demo."""
+    try:
+        return _verify(data)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError, StopIteration):
+        return False
+
+
+def _verify(data):
     rows = data["turns"]
     if len(rows) != 2:
         return False
@@ -96,6 +103,13 @@ def verify(data):
             return False
         if (p["first"]["kind"], p["first"]["duration"]) != (kind, duration):
             return False
+        params = steps[-1]["params"]
+        if (params["energy_id"], params["weather_id"]) != (e["id"], w["id"]) or params["day"] != w[
+            "day"
+        ]:
+            return False
+        if [(h["time"], h["until"]) for h in w["hours"]] != [(p["start"], p["end"])]:
+            return False
         for option in (p["first"], p.get("backup")):
             if not option:
                 continue
@@ -107,8 +121,15 @@ def verify(data):
                 ):
                     return False
                 cursor += block["minutes"]
+            if [s["minutes"] for s in option["timeline"] if s["label"] == option["title"]] != [
+                option["duration"]
+            ]:
+                return False
+            if (option["title"] + " " + str(option["duration"]) + " 分钟") not in r["reply"]:
+                return False
             if (
-                cursor != minutes(option["return_at"])
+                cursor - minutes(p["start"]) != option["total"]
+                or cursor != minutes(option["return_at"])
                 or option["spare"] != minutes(p["end"]) - p["buffer"] - cursor
             ):
                 return False
@@ -117,6 +138,8 @@ def verify(data):
         m = r.get("remote") or {}
         if m:
             proposal = m.get("proposed") or []
+            if len(proposal) != len(set(proposal)):
+                return False
             executed = [s["tool"] for s in steps]
             if (
                 not proposal

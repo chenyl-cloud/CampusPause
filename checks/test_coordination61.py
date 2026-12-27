@@ -28,6 +28,17 @@ class Demo(unittest.TestCase):
         )
         self.assertTrue(verify(data))
         self.assertEqual(data["request"], "live")
+        for mutate in (
+            lambda r: r["trace"][-1]["params"].update(energy_id="broken"),
+            lambda r: r.update(reply=r["reply"].replace("10 分钟", "30 分钟")),
+            lambda r: r["plan"]["backup"].update(total=71),
+            lambda r: r["weather"]["hours"][0].update(time="15:00"),
+            lambda r: r["remote"]["proposed"].insert(0, "forecast_energy"),
+            lambda r: r["plan"]["first"]["timeline"][0].pop("label"),
+        ):
+            changed = deepcopy(data)
+            mutate(changed["turns"][0])
+            self.assertFalse(verify(changed))
         for key in ("first", "backup", "reply", "proposal"):
             changed = deepcopy(data)
             t = changed["turns"][0]
