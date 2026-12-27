@@ -912,6 +912,25 @@ class AfterFirstRun(Flow):
         self.send("宿舍3楼405室，" + base + legs, base + "，去程自宿舍7分钟，返程5分钟。")
         self.assertFalse(self.requests)
 
+    def test_happy_news_and_recall(self):
+        story = "我投的短篇被校刊选中了，真高兴，想分享一下。"
+        q = "刚才我跟你分享的是什么呀？"
+        first = self.send(story)
+        second = self.send("我开心了好久。")
+        self.assertIn("高兴", first["reply"])
+        self.assertNotEqual(first["reply"], second["reply"])
+        self.assertNotRegex(second["reply"], "[?？]")
+        self.assertNotIn("替你高兴", self.send("其实我没那么开心。")["reply"])
+        self.online()
+        self.send(story)
+        self.answer = intent("listen", reply="你的短篇被校刊选中了！")
+        self.assertIn("校刊", self.send(q)["reply"])
+        self.send("忘掉这段对话。")
+        after = self.send(q)
+        self.assertNotIn("校刊", after["reply"])
+        self.assertNotIn("recent_chat", self.requests[-1])
+        self.assertIn("没有", after["reply"])
+
     def test_sharing_news_memory_then_forget(self):
         self.online()
         text = "我们班选了我画的图案，真高兴，想跟你分享。"

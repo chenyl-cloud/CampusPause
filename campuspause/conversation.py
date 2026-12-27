@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from .runtime import day_value
 
+from .chat_context import asks_recall
 from .clock import minutes
 from .expression import reason
 from .planning import family
@@ -121,6 +122,10 @@ def local_listener(question, updates, continuing=False):
             return "可以这样说：“刚才我有点急，怕没把自己的意思说清楚。咱们找个时间聊聊？”"
         if re.search("两个办法|两个主意|两种办法", question):
             return "一是先发一句“刚才有点急，咱们能再聊聊吗？”二是把最想解决的事写下来，见面时先听听对方怎么想。"
+        if asks_recall(question):
+            if "谁" in question:
+                return "我不确定你指的是谁。能给我一点提示吗？"
+            return "我这边没有那段对话的线索。给我个关键词就好。"
         if re.search("上次.*谁|上面说谁|记得我.*谁", question):
             return "我现在没法确定你说的是谁。给我一点提示就好。"
         if re.search(r"(?:怎么|怎样|如何).{0,8}道歉", question):
@@ -149,6 +154,8 @@ def local_listener(question, updates, continuing=False):
             if re.search("做的事|出力|功劳|全算", question)
             else "嗯，这份委屈可以慢慢说。"
         )
+    if updates.get("mood") == "up":
+        return "听你这么说，我也跟着开心了。" if continuing else "真替你高兴！谢谢你来跟我分享。"
     if updates.get("mood") == "down" or re.search("难受|伤心|很烦|压力", question):
         return (
             "听起来这件事还压在你心里。我在听。"
@@ -387,7 +394,9 @@ def decision(text, facts, now, last, active):
             updates={k: v for k, v in observed["updates"].items() if k in ("feeling", "mood")},
             listen_only=True,
         )
-    if re.search("上次.*谁|上面说谁|你记得|问你个事|有没有印象|记得我.*谁", s):
+    if re.search("上次.*谁|上面说谁|你记得|问你个事|有没有印象|记得我.*谁", s) or (
+        asks_recall(s) and not explicit and not _PLAN_REFERENCE.search(s)
+    ):
         return dict(action="listen", updates={}, listen_only=True)
     if active and re.search("宽裕|有富余|挤得下|松快|空出来|来得及吗", s) and not explicit:
         return dict(action="review", explain=True, updates={}, weak=True)

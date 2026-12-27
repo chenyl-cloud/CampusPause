@@ -131,9 +131,23 @@ def track(ctx, turn):
         consume_state(ctx)
 
 
+def asks_recall(question):
+    """Explicit recall of a chat, distinct from asking for the current plan."""
+    return bool(
+        re.search(
+            r"(?:之前|刚才|前面|上次|上回|刚刚?)(?:我)?(?:跟你|和你)?(?:说|提|聊|分享|讲).{0,12}(?:什么|哪件|哪一件|谁)|"
+            r"(?:还记得|记不记得|记得我).{0,12}(?:说|提|聊|分享|讲|谁)|上面说谁",
+            question,
+        )
+    )
+
+
 def unsupported_reference(question, answer, recent):
     """A pronoun alone cannot disambiguate two different people or recover erased context."""
-    if not re.search(r"开口|跟[他她]|和[他她]|上次.*谁|说谁|记得.*谁|还记得|上回.*谁", question):
+    recall = asks_recall(question)
+    if not recall and not re.search(
+        r"开口|跟[他她]|和[他她]|上次.*谁|说谁|记得.*谁|还记得|上回.*谁", question
+    ):
         return False
     people = r"室友|同学|队友|朋友|老师|舍友|同桌|学长|学姐|同事"
     known = set(re.findall(people, question))
@@ -141,9 +155,14 @@ def unsupported_reference(question, answer, recent):
     reported = set(re.findall(people, answer))
     if not known and len(prior) > 1 and reported:
         return True
-    if not prior and not known and re.search("上次|说谁|还记得|上回|记得我", question):
+    if (recall and not recent) or (
+        not prior
+        and not known
+        and (not recall or "谁" in question)
+        and re.search("上次|说谁|还记得|上回|记得我", question)
+    ):
         return not re.search(
-            r"不确定|不清楚|记不|不知道|不记得|没有.{0,8}(?:信息|上下文|提到|印象)|没法确定|不能确定|没看到",
+            r"不确定|不清楚|记不|不知道|不记得|没有.{0,8}(?:信息|上下文|提到|印象|线索)|没法确定|不能确定|没看到",
             answer,
         ) or bool(reported)
     return bool(reported - known - prior) and not known
