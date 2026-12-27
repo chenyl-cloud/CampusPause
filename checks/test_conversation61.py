@@ -16,6 +16,56 @@ class Conversation(unittest.TestCase):
     def say(self, text):
         return self.bot.send(self.c, text)
 
+    def test_conversation_about_people_is_not_a_request_to_explain_or_replan(self):
+        plan = self.say("17点到18点想在校园散步")["plan"]
+        captured = []
+
+        def transport(payload):
+            captured.append(json.loads(payload["messages"][-1]["content"]))
+            return {"choices": [{"message": {"content": "嗯，慢慢说。我听着呢。"}}]}
+
+        self.bot = Assistant(provider=DeepSeek(transport=transport))
+        self.c["settings"]["online"] = True
+        for text in (
+            "我刚跟同学吵了一架，我想说说，不用给建议。",
+            "想和你聊聊，可以吗？",
+            "我们闹了矛盾，我该怎么办？",
+            "同学嫌我烦，怎么办？",
+            "我和同学闹矛盾了，你有什么建议？",
+            "我不想跟他吵，他说我偷懒",
+            "我想说说我对这个建议的看法",
+            "怎么道歉才显得真诚？",
+            "你能帮我组织一下语言吗？",
+        ):
+            with self.subTest(text=text):
+                turn = self.say(text)
+                self.assertEqual((turn["kind"], turn["engine"]), ("listen", "deepseek"))
+                self.assertFalse(turn["trace"])
+                self.assertEqual(self.c["current"], plan["id"])
+                self.assertEqual(captured[-1], {"message": text})
+        self.assertEqual(self.say("说说为什么这样安排？")["kind"], "review")
+        self.assertEqual(self.c["current"], plan["id"])
+
+    def test_local_can_answer_a_request_for_words_and_wait_when_asked_to_listen(self):
+        for text, snippet in (
+            ("我想说说，不用给建议。", "听"),
+            ("怎么和他开口才好？", "“"),
+            ("我该怎么跟他道歉？", "对不起"),
+            ("能帮我改改这段话吗？", "原话"),
+        ):
+            t = self.say(text)
+            self.assertEqual(t["kind"], "listen")
+            self.assertIn(snippet, t["reply"])
+            self.assertFalse(t["trace"])
+        self.assertEqual(self.say("现在可以排了，16点到17点想和同学聊聊")["kind"], "plan")
+
+    def test_ask_only_for_the_missing_end_of_an_interval(self):
+        for text, what in (("16点出发，我想读书", "回来"), ("我想在17点前回来", "出发")):
+            t = self.bot.send(workspace("empty"), text)
+            self.assertEqual(t["kind"], "clarify")
+            self.assertIn(what, t["reply"])
+            self.assertNotIn("40 分钟", t["reply"])
+
     def test_walking_as_request_or_measurement(self):
         from campuspause.guard import mentions_measurement
 

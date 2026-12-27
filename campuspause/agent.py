@@ -1424,7 +1424,9 @@ class Assistant:
             )
             if missing != "both":
                 turn["awaiting"] = missing
-            turn.update(kind="clarify", reply=ask + "也可以直接说“现在有 40 分钟”。")
+            else:
+                ask += "也可以直接说“现在有 40 分钟”。"
+            turn.update(kind="clarify", reply=ask)
             return
         if minutes(facts["end"]) <= minutes(facts["start"]):
             ctx["current"] = None

@@ -57,9 +57,23 @@ def carry_listening(last, route, text):
 
 def local_listener(question, updates, continuing=False):
     """Offline acknowledgements only where a topic is clear in the current message."""
-    if re.search("争执|分歧|争论|吵", question):
+    # An explicit invitation to talk takes precedence over advice, even
+    # when the person is quoting something they said in an argument.
+    just_listen = re.search("先听|听我说|不想听|不用给|别给|别分析|让我说完", question)
+    if not just_listen:
+        if re.search(r"(?:怎么|怎样|如何).{0,8}道歉", question):
+            return "可以先说：“对不起，我想把刚才的事说清楚，也想听听你当时的感受。”接着说你想道歉的具体那件事就好。"
+        if re.search(r"(?:怎么|怎样|如何).{0,8}(?:开口|跟[他她]说|和[他她]说|沟通|和解)", question):
+            return "不妨先发一句：“我有件事想跟你聊聊，你现在方便吗？”不用在第一条消息里把所有话都说完。"
+        if re.search(
+            r"(?:帮我|替我).{0,10}(?:改|润色|组织|斟酌).{0,10}(?:话|消息|措辞|语言)", question
+        ):
+            return "把想说的原话发来吧，哪一句最担心对方听了会误会？"
+    if re.search("争执|分歧|争论|吵|闹了?矛盾", question):
         if re.search("作业|分工", question):
             return "还得一起做作业，偏偏这时候又吵了一架。你接着说，我听着。"
+        if just_listen:
+            return "刚跟人起了争执，心里可能还有不少话。你慢慢说，我听着。"
         return "刚才那场争执里，有哪句话让你特别在意吗？"
     if "委屈" in question:
         return (
@@ -79,10 +93,10 @@ def local_listener(question, updates, continuing=False):
         return "听起来你有点累了。想说说刚才发生了什么吗？"
     if "谢谢" in question or "多谢" in question:
         return "不客气，想接着聊随时都行。"
+    if just_listen or re.search("只想|吐槽|让我说|听我|陪我聊|想说说", question):
+        return "好，你说。我先听，不急着给建议。"
     if continuing:
         return "嗯，我听着。后来呢？"
-    if re.search("先听|只想|吐槽|让我说|别分析|听我|陪我聊", question):
-        return "好，你说。我先听，不急着给建议。"
     if re.search("你好|嗨|哈喽|在吗", question):
         return "在呀。今天想随便聊聊，还是一起看看课间能做点什么？"
     return "我在听。想从哪儿说起？"
