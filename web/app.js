@@ -182,6 +182,7 @@ async function say(text) {
   if (!text.trim()) return;
   await update('chat', { text }, '', async () => {
     const last = ctx.turns.at(-1);
+    if (last.draft?.day) diaryDay = last.draft.day;
     $('#updates').textContent = last.reply;
     if (last.kind === 'preview' && page === 'today') {
       const result = $('.dialogue:last-child .comparison-result');

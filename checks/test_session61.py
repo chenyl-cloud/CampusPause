@@ -50,6 +50,13 @@ class Conversation(unittest.TestCase):
         self.assertEqual(t["draft"]["q5"], 2)
         self.assertEqual(self.c["facts"]["activity"], "read")
 
+    def test_explicit_fractional_hours_are_converted_before_binning(self):
+        t = self.send("今天运动0.5小时，社交了1.5小时。明天16:00到17:00想看书")
+        self.assertEqual(t["draft"], dict(day=self.c["day"], q6_7=2, q6_6=3))
+        self.assertEqual(t["plan"]["start"], "16:00")
+        self.assertFalse(self.c["diary"])
+        self.assertEqual(self.send("今天社交0.75小时")["draft"]["q6_6"], 2)
+
     def test_pause_and_discard(self):
         self.send("今天体力4分")
         self.send("跳过日记，直接安排明天16点到17点散步")

@@ -16,9 +16,9 @@ RATINGS = {
 DURATIONS = {"q6_7": "运动|身体活动|锻炼|步行", "q6_6": "社交|和朋友聊天"}
 SCORE = r"(?:是|为|给|打|有|打了|改成|改为|改到|更正为|其实是|应该是|实际上是|才是|评分|:)*([1-5一二两三四五])分(?!钟)"
 LENGTH = (
-    r"(?:时长|了|共|有|为|:)*"
+    r"(?:时长|了|共|有|为|约|:)*"
     r"(?:([0-9]{1,2})个?小时(?:([0-9]{1,2})分(?:钟)?|(半))?|"
-    r"([0-9]{1,3})分钟|(半)个?小时|(无|没有))"
+    r"([0-9]{1,4})分钟|(半)个?小时|(无|没有))"
 )
 DIGITS = str.maketrans("一二两三四五", "122345")
 
@@ -27,6 +27,16 @@ def normalize_durations(text):
     from .intent import _number
 
     text = re.sub(r"[一二两三四五六七八九十百零〇]{1,5}(?=个?半?小时|分钟)", _number, text)
+
+    # Restrict decimal conversion to durations. A score of 2.5 must never
+    # silently become a score of 2 or 5. Keep the 24 hour ceiling.
+    def hours(m):
+        value = float(m[1])
+        mins = value * 60
+        return f"{round(mins)}分钟" if 0 < value <= 24 and abs(mins - round(mins)) < 1e-8 else m[0]
+
+    text = re.sub(r"(?<![\d.])(\d{1,2}\.\d{1,4})个?(?:小时|[hH](?![a-zA-Z]))", hours, text)
+    text = re.sub(r"(?<!\d)([1-3])刻钟", lambda m: str(int(m[1]) * 15) + "分钟", text)
     return re.sub(r"(\d{1,2})个半小时", r"\1小时半", text)
 
 

@@ -99,6 +99,19 @@ class Language(unittest.TestCase):
             "我昨晚跑了2km",
             "近三天跑了8公里",
             "上午运动35分钟",
+            "我已经散完步了",
+            "我已游完泳",
+            "我跑过了2.6公里",
+            "昨天运动约一刻钟",
+            "体力评分3.5",
+            "现在感觉2.0分",
+            "我晚上运动0.5h",
+            "我刚才游完泳了，还很累",
+            "我刚跑完步",
+            "我给心情打了三颗星",
+            "我的身体精力是2.8",
+            "昨夜十一点半上床",
+            "今天早上06:12醒来",
             "昨日跑步一个小时",
             "这会儿体感3分",
             "我现在心情，2分",
@@ -263,6 +276,9 @@ class Language(unittest.TestCase):
             "我的住址是虚构路6号",
             "我住明园公寓5楼406",
             "我家是明月路123号",
+            "家在明珠苑5-401",
+            "住云海苑5-401",
+            "公寓5-401",
             "我现在住锦山小区二幢五〇二",
             "明 园 公 寓 ５ 楼 ４ ０ ６",
             "星海街18弄12号",
@@ -282,9 +298,42 @@ class Language(unittest.TestCase):
             else:
                 self.assertFalse(sent, detail)
 
+    def test_offline_requests_cover_all_external_calls_and_later_turns(self):
+        for cmd in (
+            "全程离线",
+            "请离线处理",
+            "无需联网",
+            "禁止任何外部请求",
+            "只许在本机处理",
+            "不要连外网",
+            "不要出网",
+            "在本机处理就好",
+            "别用外网",
+            "只让本地处理",
+            "别把消息发走",
+            "不准调用外部接口",
+        ):
+            sent, c = [], workspace("empty")
+            c["settings"].update(online=True, source="live")
+            b = mock_bot(sent)
+            b.weather_request = lambda _: self.fail(cmd)
+            b.send(c, cmd + "，明天16点到17点想散步")
+            b.send(c, "改为17点到18点")
+            self.assertFalse(c["settings"]["online"] or sent, cmd)
+            self.assertEqual(c["settings"]["source"], "off", cmd)
+
     def test_unambiguous_stop_blocks_even_a_persistent_provider(self):
         for refusal in (
             "请不要安排任何活动",
+            "先别替我做计划",
+            "我不需要任何安排",
+            "任何活动都不要安排",
+            "我不想再制定计划了",
+            "先别帮我安排任何事",
+            "别再安排了啊",
+            "今天不做安排了",
+            "不用再提供建议",
+            "什么安排都不要",
             "什么也别安排",
             "今晚不安排了",
             "别再给我排了",
@@ -310,6 +359,9 @@ class Language(unittest.TestCase):
     def test_discomfort_and_negated_fatigue(self):
         for phrase in (
             "心口疼，16点到17点能跑步吗",
+            "心口好痛，想跑步",
+            "胸口非常疼，能去游泳吗",
+            "头有一点晕，想运动",
             "胸口有些痛，能不能去跑步",
             "胸前有一点闷，想游泳",
         ):

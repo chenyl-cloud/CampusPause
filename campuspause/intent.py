@@ -435,16 +435,19 @@ _NO_REPLAN = re.compile(
 # Require a whole refusal. “别排跑步” excludes a candidate, and
 # “来不及就不安排” is a conditional constraint, not a blanket refusal.
 _DECLINE_PLANNING = re.compile(
-    r"(?:但|不过|还是|那|我|请|先|现在|今晚|今天|明天|暂时|这次|什么都|什么也|就|目前|麻烦){0,8}"
-    r"(?:别|不|不用|不想|不必|不需要|不要|无需|请勿|停止)"
-    r"(?:再|继续|帮我|给我|为我|你|替我|重新){0,6}(?:推荐|安排|排|规划|给建议)"
-    r"(?:任何|什么|其他|新的|别的|下一项|接下来的|一个)?(?:活动|计划|行程|事情|任务|建议|方案|东西)?(?:了|吧|啦|哈){0,2}"
+    r"(?:但|不过|还是|那|我|请|先|现在|今晚|今天|明天|暂时|这次|什么都|什么也|就|目前|麻烦|任何活动都|任何安排都|什么安排都|什么活动都){0,8}"
+    r"(?:别|不|不用|不想要?|不必|不需要|不要|无需|请勿|停止)"
+    r"(?:再|继续|帮我|给我|为我|你|替我|重新|做|提供|任何|制定|活动){0,6}(?:推荐|安排|排|规划|计划|给建议|建议)"
+    r"(?:任何|什么|其他|新的|别的|下一项|接下来的|一个)?(?:活动|计划|行程|事情?|任务|建议|方案|东西)?(?:了|吧|啦|哈|啊|哦|呀){0,3}"
 )
 
 
 def _declines_planning(text):
     for part in reversed(re.split("[,。;!?]", text)):
-        if _DECLINE_PLANNING.fullmatch(part):
+        if _DECLINE_PLANNING.fullmatch(part) or re.fullmatch(
+            r"(?:我|今天|先|暂时)*(?:任何|什么|所有)(?:安排|活动|计划|建议)(?:也|都|一律)?(?:不要|不用|不要了|不需要|别排了)",
+            part,
+        ):
             return True
         if re.search("改为|改成|换成|我想去|还是想|还是帮我|请安排|重新安排", part):
             return False
@@ -1060,7 +1063,7 @@ def understand(text, facts, now, *, split=True, pending=None):
     elif re.search("开心|心情好|高兴", mood_words):
         u["mood"] = "up"
     if re.search(
-        "不是(?:很|太|特别|那么)?累|没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了",
+        "(?:不是|没(?:有)?觉得|不觉得)(?:自己)?(?:很|太|特别|那么|非常)?累|没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了",
         present,
     ):
         u["feeling"] = "unknown"

@@ -71,7 +71,7 @@ ALTERNATE = re.compile(r"另[一外]|备选|换成|也可|还可|也能|或[者�
 # A free-standing sentence can otherwise assert a booking / feeling by
 # assembling innocent words. Neutral interjections are the only exceptions.
 _BRIDGE = re.compile(
-    r"好(?:的|呀)?|另外|或者|(?:如果|要是)?(?:你)?想(?:换个节奏|换换心情|换一种节奏|换个选择)(?:的话)?|"
+    r"好(?:的|呀)?|另外|或者|(?:如果|要是)?(?:你)?(?:想)?(?:换个节奏|换换心情|换一种节奏|换个选择)(?:的话)?|"
     r"作为备选|备选(?:方案)?|主选|首选|另一种选择"
 )
 
@@ -118,6 +118,8 @@ def _bindings(text, backup):
     ):
         return False
     main = text
+    if re.search(r"(?<!如果)(?<!要是)你(?:想(?:要)?换成|有|还有|要换成|计划|安排)", text):
+        return False
     if backup:
         # Split at the first alternate cue after the three main facts. A model
         # swapping only the two return tokens must not pass a simple token count.
@@ -126,7 +128,9 @@ def _bindings(text, backup):
         if not divider or min(text.index(k) for k in EXTRA) < divider.start():
             return False
         main, other = text[: divider.start()], text[divider.start() :]
-        if re.search("首选|主选|优先|推荐先", other):
+        if re.search("首选|主选|先|再", other) or not re.search(
+            r"备选|也可|还可|也能|或者|(?:可以|试试)换成|或\{备选\}", other
+        ):
             return False
     if re.search("备选|换成|另一个|另一种", main):
         return False
@@ -144,7 +148,8 @@ def _bindings(text, backup):
         ):
             return False
     if re.search(
-        r"(?:回来|返回|回去)(?:时间)?(?:是|在|为|约|：|:)*\s*\{时长\}|\{时长\}\s*(?:回来|返回|回去)",
+        r"(?:回来|返回|回去)(?:时间)?(?:预计|预估|大概|是|在|为|约|：|:)*\{时长\}|"
+        r"\{时长\}(?:左右|就|应该|能|可|可以|后|内|即可|再|再去)*(?:回来|返回|回去)",
         main,
     ):
         return False

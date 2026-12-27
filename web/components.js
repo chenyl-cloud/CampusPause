@@ -1365,7 +1365,7 @@ export function studyPage(c, study, choice, v6, holdout) {
     ${v6Study(v6, choice)}
     <section class="card padded lab"><div class="row"><h2>原版开发集表现</h2>${select('scheme', { group: '按人分组五折', time: '按日期前推' }, choice.scheme, 'aria-label="验证方式"')}</div>
     <p class="hint">${ds.people} 人 · ${ds.pairs.toLocaleString('en-US')} 对相邻日 · ${ds.low.toLocaleString('en-US')} 次低精力 · 逐人等权 · 仅开发组</p>
-    <p class="note">一题版 Brier 为 ${one.brier.toFixed(5)}，六题版为 ${six.brier.toFixed(5)}。两者接近。网络比常数基率更能区分总体风险，对同一个人哪天更累的辨别能力有限。默认一题，减少记录负担。</p>
+    <p class="note">一题版 Brier 为 ${one.brier.toFixed(5)}，六题版为 ${six.brier.toFixed(5)}。两者接近。网络比常数基率更能区分总体风险，对同一个人哪天更累的辨别能力有限。个人空间初始关闭预测。开启后默认按前一天的记录自动选择，只填身体精力也能用。</p>
     <div class="row tablebar"><label>排序 ${select('metric', { brier: 'Brier 从低到高', within_auc: '个人内 AUC 从高到低', ece: '校准误差从低到高', log_loss: '对数损失从低到高' }, choice.metric)}</label>
     ${act('allModels', choice.all ? '只看代表模型' : '查看全部 106 种方法', 'link')}</div>
     <div class="overflow"><table><thead><tr><th>方法</th><th>Brier ↓</th><th>个人内 AUC ↑</th><th>ECE ↓</th><th>对数损失 ↓</th></tr></thead><tbody>${numbers}</tbody></table></div>
