@@ -69,7 +69,7 @@ _DEST = r"(?:泳池|泳馆|游泳馆|操场|体育场|球场|阅览室|图书馆
 def _spoken_legs(s):
     """Give travel time its own role before looking for activity durations."""
     s = re.sub(
-        rf"(单程|往返|来回|路上|路程|通勤)(?:还|要|需|需要|得|总共|一共|大约|约|共)*{_TRAVEL_MODE}(?={_SPAN})",
+        rf"(单程|往返|来回|路上|路程|通勤|去程|回程|返程|过去|回来|回去)(?:还|要|需|需要|得|总共|一共|大约|约|共)*{_TRAVEL_MODE}(?={_LINK}{_SPAN})",
         r"\1",
         s,
     )
@@ -86,6 +86,10 @@ def _spoken_legs(s):
         r"去程\1",
         s,
     )
+    # “骑车去泳池游泳” names the means of getting there, not a cycling
+    # workout. Keep the destination and any separately stated travel costs.
+    if re.search(r"游泳(?!馆)|游\d+分|阅读|看书|读书|自习(?!室)|打球|跑步|健身(?!房)|吃饭", s):
+        s = re.sub(rf"(?<!不)(?<!别)(?<!不要)(?<!不想){_TRAVEL_MODE}(?=(?:去|到){_DEST})", "", s)
     return s
 
 

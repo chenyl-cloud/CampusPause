@@ -50,10 +50,42 @@ class Conversation(TestCase):
             "我骑了三百米",
             "今天骑车半小时",
             "我已骑完自行车",
+            "我骑了半个钟头",
+            "我刚骑完自行车回来了",
+            "我刚骑完一趟车",
+            "我骑了有两公里",
+            "我骑完单车回来啦",
+            "昨晚从家出发骑车半小时",
+            "昨天去程我骑车三公里",
+            "昨天出发后步行两公里",
         ):
             self.assertTrue(mentions_measurement(phrase), phrase)
         chosen = self.say("16点到17点有空，我想骑自行车半小时")["plan"]["first"]
         self.assertEqual((chosen["kind"], chosen["duration"]), ("cycle", 30))
+
+    def test_commuting_is_not_the_goal(self):
+        for phrase in (
+            "骑车去泳池游泳20分钟，去程7分钟，回程7分钟",
+            "骑自行车去泳池，单程7分钟，游泳20分钟",
+            "骑单车到泳池游泳20分钟，来回各7分钟",
+            "去泳池游泳20分钟，来回步行各7分钟",
+            "游泳20分钟，去程骑车7分钟，回来骑车7分钟",
+        ):
+            with self.subTest(phrase=phrase):
+                self.setUp()
+                chosen = self.say("16点到18点，泳池已开放，我想" + phrase)["plan"]["first"]
+                self.assertEqual(
+                    (chosen["kind"], chosen["duration"], chosen["travel"], chosen["return_at"]),
+                    ("swim", 20, 14, "17:04"),
+                )
+
+    def test_degree_then_deadline(self):
+        self.say("16点到17点想看书")
+        for phrase in ("我想省心一点", "我想舒坦一点"):
+            self.say(phrase)
+            self.assertEqual(self.ctx["facts"]["start"], "16:00")
+        self.say("16:35我就必须出发去上课")
+        self.assertEqual((self.ctx["facts"]["start"], self.ctx["facts"]["end"]), ("16:00", "16:35"))
 
     def test_only_requested_indoor(self):
         for verb in (

@@ -194,7 +194,7 @@ def _times(s, facts, now):
             )
     elif when:
         val, m = when[0]
-        suffix = s[m.end() : m.end() + 8]
+        suffix = s[m.end() : m.end() + 16]
         prefix = s[max(m.start() - 8, 0) : m.start()]
         is_begin = bool(
             re.search("现在是|出发|下课|开始|起始", prefix)
@@ -607,7 +607,7 @@ def _degree_words(text):
                 text[max(0, match.start() - 3) : match.start()],
             ):
                 if re.match(r"的|地|些|点", text[match.end() :]) or re.search(
-                    r"安稳|自在|舒适|耐心|省力|安静|安全|轻巧|安逸|柔和|自然|温暖|好玩|悠闲|轻快|暖心|随和|简单|凉爽|轻柔|平和|方便|偏僻|安宁",
+                    r"安稳|自在|舒适|舒坦|耐心|省心|省力|安静|安全|轻巧|安逸|柔和|自然|温暖|好玩|悠闲|轻快|暖心|随和|简单|凉爽|轻柔|平和|方便|偏僻|安宁",
                     text[max(0, match.start() - 2) : match.start()],
                 ):
                     return "些"

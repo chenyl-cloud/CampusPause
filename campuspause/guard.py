@@ -178,15 +178,15 @@ def mentions_rating(text):
 def historical_activity(text):
     s = re.sub(r"\s+", "", normalize(text))
     verb = r"(?:散步|走(?:路)?|跑步?|游泳?|运动|骑(?:行|(?:自行|单)?车)?|健身|锻炼|社交|步行|打球)"
-    amount = r"[^,。!?;]{0,10}?(?:分钟|小时|刻钟|公里|千米|米|km|英里|步数|[0-9](?:h|min)|[0-9一二两三四五六七八九十几]+圈)"
+    amount = r"[^,。!?;]{0,10}?(?:分钟|小时|钟头|刻钟|公里|千米|米|km|英里|步数|[0-9](?:h|min)|[0-9一二两三四五六七八九十几]+圈)"
     past = r"(?:昨晚|昨[天日夜]|今天|刚[刚才]?(?!好|巧|下课)|前天|上周|已经|之前|早些时候|今早|最近|近期|过去|近[0-9一二两三四五六七八九十几]+[天周日])"
     for clause in re.split(r"[,。;!?]", s):
         # Check completed activities before intentions. “刚好想跑” is prospective,
         # while “刚跑完，还想再跑” contains a measurement as well as a request.
-        if re.search(r"骑完(?:自行|单)?车(?:了|啦|,|。|$)", clause):
+        if re.search(r"骑完(?:(?:一|1|两|2)趟)?(?:自行|单)?车(?:了|啦|回来|回去|到|$)", clause):
             return True
         completed = re.search(
-            verb + r"(?:完|过|了)(?:了|大概|大约|约|足足|将近|整整|快|差不多){0,3}"
+            verb + r"(?:完|过|了)(?:了|有|大概|大约|约|足足|将近|整整|快|差不多){0,3}"
             r"(?=[数半一两二三四五六七八九十百千万几\d])" + amount,
             clause,
             re.I,
@@ -204,6 +204,12 @@ def historical_activity(text):
         # Scope past-tense cues to the same activity, without crossing a new intention.
         for action in re.finditer(verb + amount, clause, re.I):
             prefix = clause[: action.start()]
+            # “昨天出发后骑车半小时” is a past measurement. A trip verb
+            # or a destination alone cannot turn it into a future request.
+            if re.search(
+                r"昨[晚天日夜]|前天|上周|刚(?:刚|才)|已经|今早|早些时候|过去", prefix
+            ) and not re.search(r"(?:刚刚|刚才|已经).{0,5}(?:决定|打算|准备|想要|计划)", prefix):
+                return True
             if re.search(
                 r"想|希望|决定|打算|计划|准备|去程|路上|往返|出发|[点时0-9]之前$|刚好|刚巧|刚下课|明天|后天|有空|能不能",
                 prefix,
