@@ -60,7 +60,7 @@ class Records:
                 db.execute("DELETE FROM records WHERE owner=?", (self.key(owner),))
 
     def preferences(self, owner, now):
-        from .preferences import valid
+        from .ranking import valid
 
         if not self.path.exists():
             return {}
@@ -78,7 +78,7 @@ class Records:
         return result
 
     def save_preferences(self, owner, entries, now, *, erase=False):
-        from .preferences import valid
+        from .ranking import valid
 
         if not entries and not self.path.exists():
             return

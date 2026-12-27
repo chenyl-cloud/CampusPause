@@ -1,0 +1,125 @@
+"""Local object versions and time boundaries shared by forms and conversation."""
+
+from datetime import timedelta
+from secrets import token_hex
+
+from . import itinerary
+from .runtime import day_value
+
+
+def token(prefix):
+    return prefix + token_hex(6)
+
+
+def resolve_day(ctx, day):
+    today = day_value(ctx["day"])
+    for offset, label in enumerate(("yesterday", "today", "tomorrow"), -1):
+        actual = str(today + timedelta(days=offset))
+        if day in (label, actual):
+            return actual
+    raise ValueError("请核对目标日期")
+
+
+def invalidate(ctx, changed_day):
+    """Only D and the exact Q4 reference interval may invalidate a result."""
+    for key in ("current", "previous", "forecast", "pending"):
+        obj = ctx.get(key)
+        if not obj:
+            continue
+        target = day_value(obj["day"])
+        first = target - timedelta(
+            days=29 if obj.get("energy") or key == "forecast" else 1
+        )
+        if first <= day_value(changed_day) <= target and not obj.get("facts", {}).get(
+            "skip_forecast"
+        ):
+            if key == "current":
+                ctx["outdated"] = obj["id"]
+                ctx["previous"] = ctx["preview"] = ctx["feedback_card"] = None
+            ctx[key] = None
+
+
+def merge(facts, updates, default_city=None):
+    changes = dict(updates)
+    merged = facts.copy()
+    if merged.get("venue_only") and any(
+        k in changes for k in ("place", "activity", "alternative")
+    ):
+        merged.pop("venue_only", None)
+        merged.pop("place", None)
+    if merged.get("place") == "inside" and not merged.get("venue_only"):
+        changes.pop("venue_only", None)
+    keep_slot = changes.pop("keep_slot", False)
+    if changes.get("when") and changes["when"] != facts.get("when", "today"):
+        # “明天同一时段” carries the window, not today's meetings or required task.
+        merged.pop("agenda", None)
+        merged.pop("pending_event", None)
+        if not keep_slot:
+            for key in ("start", "end", "span"):
+                merged.pop(key, None)
+    if (changes.get("when") and changes["when"] != facts.get("when", "today")) or (
+        changes.get("city") and changes["city"] != facts.get("city", default_city)
+    ):
+        for key in (
+            "wet_now",
+            "pool",
+            "feeling",
+            "pool_hours",
+            "track_here",
+            "walk_history",
+            "latest",
+        ):
+            merged.pop(key, None)
+    if "activity" in changes and changes["activity"] != merged.get("activity"):
+        for key in (
+            *itinerary.COST_FIELDS,
+            "latest",
+            "check_visit",
+            "preference",
+            "custom_title",
+            "activity_site",
+            "no_backup",
+            "alternative",
+            "exclusive",
+        ):
+            merged.pop(key, None)
+    if changes.get("exclusive") and "alternative" not in changes:
+        merged.pop("alternative", None)
+    if "activity" in changes or "exclusive" in changes or "preference" in changes:
+        merged.pop("only_walk", None)
+    if not merged.get("alternative") or changes.get(
+        "alternative", merged.get("alternative")
+    ) != merged.get("alternative"):
+        merged.pop("alternative_costs", None)
+        merged.pop("indoor_backup", None)
+    if changes.get("alternative_costs"):
+        changes["alternative_costs"] = itinerary.merge_costs(
+            merged.get("alternative_costs", {}), changes["alternative_costs"]
+        )
+    if "start" in changes and "span" not in changes:
+        merged.pop("span", None)
+    excluded = {k: set(v) for k, v in merged.get("avoid_at", {}).items()}
+    for k, places in changes.pop("restore_at", {}).items():
+        excluded.setdefault(k, set()).difference_update(places)
+    for k, places in changes.pop("avoid_at", {}).items():
+        excluded.setdefault(k, set()).update(places)
+    merged.pop("avoid_at", None)
+    if any(excluded.values()):
+        merged["avoid_at"] = {k: sorted(v) for k, v in excluded.items() if v}
+    avoid = set(merged.get("avoid", []))
+    avoid.difference_update(changes.pop("restore", ()))
+    # A fresh rejection wins over an earlier mention in the same utterance.
+    avoid.update(changes.pop("avoid", []))
+    if avoid:
+        merged["avoid"] = sorted(avoid)
+    else:
+        merged.pop("avoid", None)
+    merged = itinerary.merge_costs(merged, changes)
+    if not merged.get("pending_event"):
+        merged.pop("pending_event", None)
+        merged.pop("pending_position", None)
+        merged.pop("pending_begin", None)
+    if not merged.get("agenda"):
+        merged.pop("agenda", None)
+    merged.setdefault("activity", "auto")
+    return merged

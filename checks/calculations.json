@@ -1,0 +1,4545 @@
+{
+ "blind/B01": {
+  "input_sha256": "9587a1e51deeccd1bcb9b49ca0a998c1b7e2ca79867b24219c081ebe806f3e17",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "avoid": [
+       "long_walk"
+      ],
+      "start": "15:20",
+      "end": "16:05",
+      "activity": "walk",
+      "exclusive": true,
+      "place": "outside_only",
+      "preference": "short",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "19c3af3a355292eff99fd28bd59966bd3751ce51daa3f4b0ad2ee7d2ee05eb0b"
+   }
+  ]
+ },
+ "blind/B02": {
+  "input_sha256": "6cf282ed82e3cfe5ec23ccc72066daadd0e49f4a809f70546d8c5658d8a41ae2",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "13:05",
+      "end": "14:05",
+      "activity": "read",
+      "place": "inside"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "33b7ba1318800f6192f8f36649a7a95bbfd6d4164f72e7f62beb76e3294c6451"
+   }
+  ]
+ },
+ "blind/B03": {
+  "input_sha256": "5f28e7a1af93f8ac837fa9bf7d70d474374df0a377309d978e5fc73571250be6",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "skip_forecast": true,
+      "start": "16:10",
+      "end": "17:20",
+      "buffer": 10,
+      "activity": "study",
+      "place": "inside",
+      "venue_only": true,
+      "library": true,
+      "when": "today"
+     },
+     null,
+     null
+    ],
+    "expected": "f63fb753d213182d0464e0f4cc290dd12e6984ce38d304463db4388e62dcce35"
+   },
+   {
+    "args": [
+     {
+      "skip_forecast": true,
+      "start": "16:10",
+      "end": "17:05",
+      "buffer": 10,
+      "activity": "study",
+      "place": "inside",
+      "venue_only": true,
+      "library": true,
+      "when": "today"
+     },
+     null,
+     null
+    ],
+    "expected": "542df36e5d0a7acad4dd00bc71d21b0e01b4e4af9fc74915ab0187cd92b3a938"
+   }
+  ]
+ },
+ "blind/B04": {
+  "input_sha256": "0d2ceee8903c29c4dcb1d8db2d826f2c460bda00d81da6adc013a83e09b16498",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "skip_weather": true,
+      "start": "14:10",
+      "end": "15:10",
+      "activity": "walk",
+      "alternative": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "c50a8f39f3468971604af8652ec53c8d3807b930395a73aaf5b5abab50dc0c3a"
+   }
+  ]
+ },
+ "blind/B05": {
+  "input_sha256": "6e5b03e4bbc62eaaafaf9ee0d38964d873d2374e6103b9c8261daf75a6e9ceeb",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:35",
+      "end": "17:35",
+      "activity": "walk",
+      "exclusive": true,
+      "place": "outside_only",
+      "avoid_rain": true,
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": true
+     }
+    ],
+    "expected": "f6424d584b59523ae9760f54ba88fd476a1e9d4321b39cebcce26e9b101c15a4"
+   }
+  ]
+ },
+ "blind/B06": {
+  "input_sha256": "a4afc8fb10938d6058941ab644efea4526b29c9bddb34cd6ba49de11339f4d68",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "avoid": [
+       "long_walk"
+      ],
+      "start": "15:00",
+      "end": "16:10",
+      "activity": "walk",
+      "exclusive": true,
+      "place": "outside_only",
+      "preference": "auto",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "58a08388634a9cf3806d3c80576f33fa3fae1956843244be6e6aa18373484a0a"
+   },
+   {
+    "args": [
+     {
+      "avoid": [
+       "short_walk"
+      ],
+      "start": "15:00",
+      "end": "16:10",
+      "activity": "walk",
+      "exclusive": true,
+      "place": "outside_only",
+      "preference": "long",
+      "when": "today",
+      "only_walk": "long_walk"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "7eee210c6f119e9d791870d37d3ee7afbfa046e82450b8071965af985a0c8281"
+   }
+  ]
+ },
+ "blind/B07": {
+  "input_sha256": "804e443a0aa73aced1a72799b58644468df9db2c7ceca0cafb755f463fe5f064",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:40",
+      "end": "16:30",
+      "travel": 10,
+      "prep": 5,
+      "duration": 35,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "1d17e26ad298628111f8394dce0a6145fbd35d3af2d9058d2bb5475356d2d31f"
+   }
+  ]
+ },
+ "blind/B08": {
+  "input_sha256": "9ed778b14a0e067832b8e5a79b87557ecb58241a248235a392bfb1ebfa19920c",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "13:45",
+      "end": "14:20",
+      "buffer": 5,
+      "duration": 45,
+      "activity": "study",
+      "alternative": "walk",
+      "alternative_costs": {
+       "travel": 6,
+       "prep": 2,
+       "duration": 12
+      }
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3cd7dc58a1a37bcab37c61abbc3563587e7e942d21ce3f23ba6b7a8b2e3374e4"
+   }
+  ]
+ },
+ "blind/B09": {
+  "input_sha256": "a1db6ea786d7593d272d94a535363932f194d225ba8b91f36818e737674997e4",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "14:30",
+      "end": "16:00",
+      "duration": 30,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "unknown",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "921c93c3160c1e837c32dd96d704834004ce28101a59677a0f88c6ead1082c6d"
+   }
+  ]
+ },
+ "blind/B10": {
+  "input_sha256": "a844b0e7508bcc5bec4ad9e4fc6c7b1386f6a85ae535a13f173b8444e722958b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "14:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "when": "today",
+      "end": "14:50"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "0666af0a11f78bb053beb0ec1e752c64ee4d1725a6b6b18e2c1bc8e39c9e1885"
+   }
+  ]
+ },
+ "blind/B11": {
+  "input_sha256": "30fe072b3a478c3b955153d0d45ce377eb6363844cec6f0f1c9e1f93cf2620e5",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:40",
+      "end": "16:40",
+      "travel": 10,
+      "prep": 5,
+      "buffer": 15,
+      "duration": 30,
+      "activity": "study",
+      "exclusive": true,
+      "place": "inside",
+      "when": "tomorrow"
+     },
+     null,
+     null
+    ],
+    "expected": "a0737f9ef5e1cb9f74113912ea0591a7f9398654d36c36e0d85c8d1459eca001"
+   }
+  ]
+ },
+ "blind/B12": {
+  "input_sha256": "7134116f1b079370c7f49ab5a8beef9e4627b83692b98005411102a947f540c7",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:50",
+      "travel": 10,
+      "prep": 10,
+      "buffer": 10,
+      "duration": 30,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "3509f569a47e83bdd494e8a81c45b9c2974670b6a9e24a50d6d4c18b21fabacc"
+   }
+  ]
+ },
+ "blind/B13": {
+  "input_sha256": "cfd3e4863a5b92bf8e58184083fe413429a16a3388ab903b0536e2b765af3111",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:10",
+      "end": "16:30",
+      "duration": 25,
+      "activity": "swim",
+      "alternative": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "ae840dea0d4398538176a1d30a0a34dfa02f4cd2ee010785a6dbeecf263545aa"
+   },
+   {
+    "args": [
+     {
+      "start": "15:10",
+      "end": "16:30",
+      "activity": "read",
+      "when": "today",
+      "pool": "closed",
+      "preference": "short"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "ec09726898f239ebc8f08676dd96a28c5010c385b2a23a92e5f60e77fb21911c"
+   }
+  ]
+ },
+ "blind/B14": {
+  "input_sha256": "661f1f159cc2add2821fcdd5f9c87051e71106eb01d8d56c477eeddb16bce336",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:20",
+      "end": "17:40",
+      "activity": "walk",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "893051ebe18fc450338242126c50144e78c90f11b2766680cfb73d17b35212ba"
+   },
+   {
+    "args": [
+     {
+      "start": "16:20",
+      "end": "17:40",
+      "activity": "walk",
+      "when": "today",
+      "feeling": "good",
+      "preference": "long"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "1b95e49d22b2da2d6076717b6341f074bce713647eafcd67ae2adee597da7b3d"
+   }
+  ]
+ },
+ "blind/B15": {
+  "input_sha256": "5fa22ff2d1b7f75de28cd25b5dfff4fcb3326ce463f5815ba3770665f4bd6be5",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "13:30",
+      "end": "14:40",
+      "activity": "walk",
+      "alternative": "study",
+      "place": "outside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "5378ca0e0314ea5470cb1de56ce7ae58c5b029785892b24d2d02c2dc0163c2e7"
+   },
+   {
+    "args": [
+     {
+      "start": "13:30",
+      "end": "14:40",
+      "activity": "study",
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "498295c5f6a983c25cb1d0c2c7b1f3c8cc996b8b69adfa37776976446ec9d75d"
+   }
+  ]
+ },
+ "blind/B16": {
+  "input_sha256": "f79df82b5da210f175eb4dada76016400e12a8eed96ce4b25896396a673a067d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "14:05",
+      "end": "15:05",
+      "buffer": 5,
+      "activity": "read",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "dc162f86248e381dfaf9d35f28cdc0215f9c3988545db39bfb95d3bc48986a5e"
+   },
+   {
+    "args": [
+     {
+      "start": "14:05",
+      "end": "15:05",
+      "buffer": 5,
+      "activity": "read",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today",
+      "preference": "short"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "7bb2bc0a81d39b01b05438ddcf47c9d9c67b655b8d603a23f2f7ba1e5333439f"
+   }
+  ]
+ },
+ "blind/B17": {
+  "input_sha256": "733cd8153ceec9185b14596258992ac71d0a966f75c2494528a7e010a13bed7d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:25",
+      "end": "16:25",
+      "duration": 30,
+      "activity": "study",
+      "alternative": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f6d8a5fc29ce5a02db48a9c9bcb6dcae58b30ed93d42579bb9005627519961ec"
+   }
+  ]
+ },
+ "blind/B18": {
+  "input_sha256": "cab7eac15542a3d1484e6d87ea002a2551db58a04c805c7f3ad11c60a57a63f0",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:15",
+      "end": "17:15",
+      "buffer": 10,
+      "activity": "walk",
+      "preference": "long",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "db1d12569b46a81071e7228bb9c0562e1fd8612f0a0d10d8adcda24d6585e4d8"
+   },
+   {
+    "args": [
+     {
+      "start": "16:15",
+      "end": "17:15",
+      "buffer": 10,
+      "activity": "walk",
+      "preference": "short",
+      "when": "today",
+      "avoid": [
+       "long_walk"
+      ],
+      "feeling": "tired"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "2b59a7baa4284ca5a50c787bbd5dd0b4a7f0f3da43fad21771f3a82a0dae3bf2"
+   }
+  ]
+ },
+ "blind/B19": {
+  "input_sha256": "6c6e0b801cebad377074f4c43bfabcb4430e168055ffc7cce46c171eed97c28d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "18:20",
+      "end": "19:20",
+      "travel": 10,
+      "prep": 10,
+      "duration": 30,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "3b35995e8e0924b3b34266ae87773db5c3853d66dcaa89f8e40c546896851e34"
+   },
+   {
+    "args": [
+     {
+      "start": "18:20",
+      "end": "19:00",
+      "travel": 10,
+      "prep": 10,
+      "duration": 30,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "ac7742a13ee42ed52385cd6832005854cf6f93f9ac4d29378eb90afcf950156b"
+   }
+  ]
+ },
+ "blind/B20": {
+  "input_sha256": "76aca4347eb4abd99391b2aab9cb852a2bba846cad4be17ce8e7a050d65a757f",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "14:25",
+      "end": "15:10",
+      "travel": 10,
+      "prep": 10,
+      "duration": 30,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "aada6ef6efa29755545ac20372b285ed187abc7a29394b731d980bb886eb9bba"
+   },
+   {
+    "args": [
+     {
+      "start": "14:25",
+      "end": "15:20",
+      "travel": 10,
+      "prep": 10,
+      "duration": 30,
+      "activity": "swim",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "6a06e0294d82a5dd51f30a0b936471d8188c30795dde390a3480893f162655c1"
+   }
+  ]
+ },
+ "blind/B21": {
+  "input_sha256": "d0104887ae8afde83269813bfb8b9cf2e8848523f6c72907540a9e3562cd46ca",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "13:10",
+      "end": "14:30",
+      "travel": 8,
+      "prep": 2,
+      "buffer": 10,
+      "duration": 25,
+      "activity": "read",
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "2e1ae6c4068636a6cfc282f17419ae4a033ee86df913cf9f138ed10aff48f3b9"
+   },
+   {
+    "args": [
+     {
+      "start": "13:40",
+      "end": "14:30",
+      "travel": 8,
+      "prep": 2,
+      "buffer": 10,
+      "duration": 25,
+      "activity": "read",
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "58197f822e62b78b898b4c9eb4d6290219918d20e937f2952af7712e01ced00e"
+   }
+  ]
+ },
+ "blind/B22": {
+  "input_sha256": "2626bd771c5704f5baa359d8825bd51694b862b13e86662fa50886b50077d92f",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:30",
+      "end": "16:30",
+      "buffer": 15,
+      "activity": "walk",
+      "place": "outside",
+      "preference": "short",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "1ec8cb264eac151c1f9e11709c8d8aab3bebabda30041ed34520b53b39f110dc"
+   },
+   {
+    "args": [
+     {
+      "buffer": 15,
+      "activity": "walk",
+      "place": "outside",
+      "preference": "short",
+      "when": "tomorrow",
+      "start": "15:30",
+      "end": "16:30"
+     },
+     null,
+     {
+      "wet": false
+     }
+    ],
+    "expected": "1ec8cb264eac151c1f9e11709c8d8aab3bebabda30041ed34520b53b39f110dc"
+   }
+  ]
+ },
+ "blind/B23": {
+  "input_sha256": "497318bea1bfc8bbb2c62618cb1d98b7089b68a77cab51a5d29cc678ec161d5d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "travel": 10,
+      "prep": 10,
+      "buffer": 5,
+      "duration": 30,
+      "activity": "swim",
+      "alternative": "walk",
+      "alternative_costs": {
+       "duration": 12
+      },
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "4e5efe48ea8daf7fbd5914b97d0f47cd36c62c046fef8ed64dad9d86c0440f90"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "travel": 10,
+      "prep": 10,
+      "buffer": 15,
+      "duration": 30,
+      "activity": "swim",
+      "alternative": "walk",
+      "alternative_costs": {
+       "duration": 12
+      },
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "30c7f0db0d2d9f3d87ffce0d418282a432b8cfba1c18f175d8612128e50c0ec4"
+   }
+  ]
+ },
+ "blind/B24": {
+  "input_sha256": "233051acf99131a7d6f8783a52abc2360032cceeaacace7ab1de6b5796d3f992",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "14:00",
+      "end": "15:20",
+      "travel": 8,
+      "prep": 2,
+      "buffer": 10,
+      "duration": 40,
+      "activity": "study",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "723f66a467713cefd5ff9b19c96a88c40dd1c354e501cb45ff6dbf00d06a9e07"
+   },
+   {
+    "args": [
+     {
+      "start": "14:00",
+      "end": "14:55",
+      "travel": 8,
+      "prep": 2,
+      "buffer": 10,
+      "duration": 40,
+      "activity": "study",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "ef5ee58471ff23cda18e569d376c81786663860afadbad1749f9a827cd7f0a9a"
+   },
+   {
+    "args": [
+     {
+      "start": "14:00",
+      "end": "15:05",
+      "travel": 8,
+      "prep": 2,
+      "buffer": 10,
+      "duration": 40,
+      "activity": "study",
+      "exclusive": true,
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "1b77d9e7371e6bcf4c8087b52009ca80ef5473c2a32b5a3343bd7809240f3c87"
+   }
+  ]
+ },
+ "fresh/F01": {
+  "input_sha256": "1d9ef82d92c870abafe9935c414c4dee6b58ab6a3e73977061a5f50f0d0a0394",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:20",
+      "end": "17:00",
+      "activity": "walk",
+      "legs": {
+       "outbound": 6,
+       "inbound": 9
+      },
+      "latest": "leave",
+      "walk_choices": [
+       "long_walk",
+       "short_walk"
+      ],
+      "walk_minutes": {
+       "long_walk": 30,
+       "short_walk": 15
+      },
+      "walk_history": {
+       "long_walk": 30,
+       "short_walk": 15
+      },
+      "duration": 30,
+      "preference": "auto",
+      "when": "today",
+      "travel": 15
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "466c77a38ef197d288a3f694e9423ca0d976e796c70b9f3f1685822449f45a70"
+   }
+  ]
+ },
+ "fresh/F02": {
+  "input_sha256": "eacad643ead20445c98297bd7f1b6a475b3f27dbace81b2637466d3cf64dab70",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "18:10",
+      "end": "18:50",
+      "duration": 20,
+      "activity": "read",
+      "no_backup": true,
+      "exclusive": true,
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "1cb80576fbe56cea731c3083e21a674ceaf5cf50cc651efd12ac96943e1adb6f"
+   }
+  ]
+ },
+ "fresh/F03": {
+  "input_sha256": "5e60ce53817efe70d30e98b6dfe53a91ae17e8a4fc0169b99a07f6df7e1de27b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:10",
+      "end": "17:10",
+      "duration": 25,
+      "activity": "swim",
+      "check_visit": true,
+      "place": "inside",
+      "when": "today",
+      "legs": {
+       "outbound": 8,
+       "inbound": 8,
+       "before": 5,
+       "after": 6
+      },
+      "pool": "open",
+      "pool_hours": {
+       "start": "16:00",
+       "end": "18:00"
+      },
+      "travel": 16,
+      "prep": 11
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "658f8b899f37c5a73e8b30a021822152273a2092001b797db2f445acfae9404a"
+   },
+   {
+    "args": [
+     {
+      "start": "16:10",
+      "end": "16:55",
+      "duration": 25,
+      "activity": "swim",
+      "check_visit": true,
+      "place": "inside",
+      "when": "today",
+      "legs": {
+       "outbound": 8,
+       "inbound": 8,
+       "before": 5,
+       "after": 6
+      },
+      "pool": "open",
+      "pool_hours": {
+       "start": "16:00",
+       "end": "18:00"
+      },
+      "travel": 16,
+      "prep": 11,
+      "alternative": "read",
+      "alternative_costs": {
+       "duration": 20
+      }
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "588100883988f6359ef92007114819acbb4aae4e611bd8ab12076177b27418fa"
+   }
+  ]
+ },
+ "fresh/F04": {
+  "input_sha256": "0e24e5af81bd997e886e4c52c8979f81b0e43f281025169dc5e2eafe9df017c4",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:30",
+      "end": "18:15",
+      "duration": 20,
+      "no_backup": true,
+      "activity": "run",
+      "alternative": "read",
+      "alternative_costs": {
+       "duration": 25
+      },
+      "travel": 0,
+      "track_here": true,
+      "exclusive": true,
+      "place": "outside"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": true
+     }
+    ],
+    "expected": "1e702ab5740adefe7f6376f2772f2b032941f287c12b6ee1b4e39cb02e02efb1"
+   },
+   {
+    "args": [
+     {
+      "start": "17:30",
+      "end": "18:15",
+      "activity": "rest",
+      "track_here": true,
+      "place": "outside",
+      "avoid": [
+       "read"
+      ],
+      "duration": 15,
+      "no_backup": true,
+      "exclusive": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "39b4a3137002e577b5f9b0ad3288bdbcaab41a1e48621c39361d410e86d45417"
+   }
+  ]
+ },
+ "fresh/F05": {
+  "input_sha256": "262b0df7d3bf710700f6ff689879187f0e663f57bb18dfdca8e7e6cb974e901d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:30",
+      "end": "16:15",
+      "duration": 20,
+      "activity": "run",
+      "alternative": "rest",
+      "alternative_costs": {
+       "duration": 15
+      },
+      "travel": 0,
+      "prep": 0,
+      "indoor_backup": true,
+      "track_here": true,
+      "place": "outside",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "9da571258628415c4f1a46d7048e1e2c3a5463fcaf138e8f52961e037c695aa5"
+   },
+   {
+    "args": [
+     {
+      "start": "15:30",
+      "end": "16:15",
+      "duration": 20,
+      "activity": "run",
+      "alternative": "rest",
+      "alternative_costs": {
+       "duration": 15
+      },
+      "travel": 0,
+      "prep": 0,
+      "indoor_backup": true,
+      "track_here": true,
+      "place": "outside",
+      "when": "today",
+      "no_backup": true,
+      "exclusive": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "4bc53815471b8404c65d0595cc6e960ee925eb7d60e4f2be27cf6dd3b1ccb6f5"
+   }
+  ]
+ },
+ "fresh/F06": {
+  "input_sha256": "5408c73cb02a450f529bcabd862568fc40f15bc0121f2f432e979e0321a0f95d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "18:00",
+      "end": "19:10",
+      "duration": 30,
+      "exclusive": true,
+      "activity": "study",
+      "agenda": {
+       "blocks": [
+        {
+         "name": "例会",
+         "start": "18:25",
+         "end": "18:45"
+        }
+       ],
+       "after": false,
+       "before": false,
+       "task": null
+      },
+      "prep": 0
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "6ffa063ac50edd696bd3d654dcab3ed7f43cd7445345416662d55a727562740c"
+   },
+   {
+    "args": [
+     {
+      "start": "18:00",
+      "end": "19:10",
+      "duration": 30,
+      "exclusive": true,
+      "activity": "study",
+      "agenda": {
+       "blocks": [
+        {
+         "name": "例会",
+         "start": "18:35",
+         "end": "18:55"
+        }
+       ],
+       "after": false,
+       "before": false,
+       "task": null
+      },
+      "prep": 0
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "9057058f17a1da00474ba872aa9506a926d43327cacd7a9014533cc78b60ae27"
+   }
+  ]
+ },
+ "fresh/F07": {
+  "input_sha256": "cb809bd82de47d8a9f6bb3624bf60c0565402d1ff20cd56c25283fe072ca7eef",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:05",
+      "end": "17:55",
+      "duration": 30,
+      "agenda": {
+       "blocks": [],
+       "after": false,
+       "before": false,
+       "task": {
+        "name": "补实验记录",
+        "duration": 25,
+        "before": true
+       }
+      },
+      "activity": "rest",
+      "shorter": 15,
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "2d8a9737d0275dd9062b71e978e703c2cff9eb63b99d4a59263d1a525d147695"
+   }
+  ]
+ },
+ "fresh/F08": {
+  "input_sha256": "158dbc6e88e0e8c7283d5c55df40f304110b796496cbead084c30df53640011b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:30",
+      "duration": 25,
+      "agenda": {
+       "blocks": [
+        {
+         "name": "会议",
+         "start": "16:35",
+         "end": "16:55"
+        }
+       ],
+       "after": false,
+       "before": false,
+       "task": {
+        "name": "填写表格",
+        "duration": 20,
+        "before": true
+       }
+      },
+      "exclusive": true,
+      "activity": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "9ac15d7f21649d3f30caf5c9d747023161d8ae7cc5d2077a71d83b4a90df2548"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:30",
+      "duration": 25,
+      "agenda": {
+       "blocks": [
+        {
+         "name": "会议",
+         "start": "16:35",
+         "end": "16:55"
+        }
+       ],
+       "after": false,
+       "before": true,
+       "task": null
+      },
+      "exclusive": true,
+      "activity": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "8bf1d6e2f5862d4dcdeefc82b7a30bc6d8c6ad4b23d8774dd34b1fc5d64ca9ad"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:30",
+      "duration": 25,
+      "agenda": {
+       "blocks": [
+        {
+         "name": "会议",
+         "start": "16:15",
+         "end": "16:35"
+        }
+       ],
+       "after": false,
+       "before": false,
+       "task": null,
+       "prefer_before": true
+      },
+      "exclusive": true,
+      "activity": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "d53fce5058340e1e6fd55be33dd5cc4e474e7cd6f6e3d76bb5202fa1ba6e41b6"
+   }
+  ]
+ },
+ "fresh/F09": {
+  "input_sha256": "8aace8d42791068178cceeb80dfdaefb31911f260700ff9f05e5be6d6f89db67",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "latest": "depart",
+      "walk_choices": [
+       "short_walk"
+      ],
+      "walk_minutes": {
+       "short_walk": 20
+      },
+      "walk_history": {
+       "short_walk": 20
+      },
+      "duration": 20,
+      "place": "outside",
+      "preference": "short",
+      "when": "today",
+      "legs": {
+       "outbound": 7,
+       "inbound": 13
+      },
+      "prep": 0,
+      "travel": 20
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "4f193d78ff0a2c621350b1f658ea5b195586bc4b8891fe73e3a3d3cdbf43857a"
+   }
+  ]
+ },
+ "fresh/F10": {
+  "input_sha256": "785d04b77b16740cae3fb3de31d2c6d35f9d860ba7958b791ddcee75724dcfdf",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "19:00",
+      "end": "19:40",
+      "duration": 25,
+      "activity": "read",
+      "exclusive": true,
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "49f7a3f880a1c2c06d9e76edb853ea9f6a4bf9d412d326a5d502c03ae6f64977"
+   }
+  ]
+ },
+ "fresh/F11": {
+  "input_sha256": "e7bbc385dac9269a387f9bb3b22c3d0ebb5074e2436e48d6b106a3a13535be57",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:40",
+      "end": "17:25",
+      "duration": 25,
+      "activity": "read",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "cbc6070fad360dd55e78f01a62cdafed4bc0ea61288f0009c4dbf8c0a298905b"
+   },
+   {
+    "args": [
+     {
+      "start": "16:40",
+      "end": "17:25",
+      "activity": "rest",
+      "when": "today",
+      "duration": 15
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "95766d54b6d823e387cd9b7ded12a285e9e8d36c0b26956082e7112a062b4d6b"
+   }
+  ]
+ },
+ "fresh/F12": {
+  "input_sha256": "56c740733de23701104b55d322fe70f27f6de5ffa0bf062a7fdc930cb11ef08c",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:20",
+      "end": "18:20",
+      "duration": 20,
+      "activity": "swim",
+      "legs": {
+       "outbound": 10,
+       "inbound": 10,
+       "before": 5,
+       "after": 5
+      },
+      "check_visit": true,
+      "place": "inside",
+      "pool": "unknown",
+      "when": "today",
+      "travel": 20,
+      "prep": 10
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "1fac2b4ea8f51c677535b3b3bc29cdd00448f675f32b49b4e64f2670e24533cd"
+   },
+   {
+    "args": [
+     {
+      "start": "17:20",
+      "end": "18:20",
+      "activity": "study",
+      "place": "inside",
+      "pool": "closed",
+      "when": "today",
+      "duration": 30
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "52de6c2a6b641882cba1c56a8ec3cee9e258348f945c1fc7f9a06846d0c6ee52"
+   }
+  ]
+ },
+ "fresh/F13": {
+  "input_sha256": "bfc14651ee6c9e185cd64a0722b75a5b68dea33bb851927939b2b733a1c8f1ee",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "duration": 25,
+      "activity": "run",
+      "alternative": "walk",
+      "alternative_costs": {
+       "duration": 20,
+       "travel": 0,
+       "walk_choices": [
+        "short_walk"
+       ],
+       "walk_minutes": {
+        "short_walk": 20
+       }
+      },
+      "travel": 0,
+      "prep": 0,
+      "track_here": true,
+      "walk_history": {
+       "short_walk": 20
+      },
+      "preference": "short",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "6045ff850e90b89b35924258f6c2f553598bd6e053b1a7bdab064f978f477318"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "activity": "walk",
+      "track_here": true,
+      "walk_history": {
+       "short_walk": 20,
+       "long_walk": 35
+      },
+      "when": "today",
+      "avoid": [
+       "run"
+      ],
+      "duration": 35,
+      "travel": 0,
+      "walk_choices": [
+       "long_walk"
+      ],
+      "walk_minutes": {
+       "short_walk": 20,
+       "long_walk": 35
+      },
+      "no_backup": true,
+      "exclusive": true,
+      "preference": "long"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "5102e30edf0b4ac9ea3aacbf0a282ee0080cef41af8c3504e3b77a6b798bd53a"
+   },
+   {
+    "args": [
+     {
+      "start": "16:10",
+      "end": "16:40",
+      "activity": "walk",
+      "track_here": true,
+      "walk_history": {
+       "short_walk": 20,
+       "long_walk": 35
+      },
+      "when": "today",
+      "avoid": [
+       "run"
+      ],
+      "duration": 35,
+      "travel": 0,
+      "walk_choices": [
+       "long_walk",
+       "short_walk"
+      ],
+      "walk_minutes": {
+       "short_walk": 20,
+       "long_walk": 35
+      },
+      "no_backup": false,
+      "exclusive": true,
+      "preference": "short"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "275d153709d111ab6e581aa46c704199781646a411c40efd7baeecbd5df8e7e5"
+   }
+  ]
+ },
+ "fresh/F14": {
+  "input_sha256": "7ee26a528bce92aca5d05f6106eaa0b6ba23f39521a30b4ec6f83bb00fb97276",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "18:00",
+      "end": "18:30",
+      "duration": 40,
+      "exclusive": true,
+      "activity": "study",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "63303050b4e43145277baf81f6829669a4ecf338776276bcb7f1171ca59256f5"
+   },
+   {
+    "args": [
+     {
+      "start": "18:00",
+      "end": "18:45",
+      "duration": 40,
+      "exclusive": true,
+      "activity": "study",
+      "when": "today"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "684c7884d20e72b1d16a2aa5bdda8f3f965998beab0113a39769206a746ffc26"
+   }
+  ]
+ },
+ "fresh/F15": {
+  "input_sha256": "d18c07b2ec1a633f1b86775c409ff0317f424fe7920b9466857e3e76cffd23d9",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:10",
+      "end": "17:55",
+      "duration": 35,
+      "activity": "run",
+      "legs": {
+       "before": 8,
+       "after": 7
+      },
+      "travel": 0,
+      "track_here": true,
+      "shorter": 25,
+      "place": "outside",
+      "when": "today",
+      "prep": 15
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "098ca2256d467b52621237cc377c92b19ff815dccc620f5938e2830de3a0c629"
+   }
+  ]
+ },
+ "fresh/F16": {
+  "input_sha256": "b7169564f71bdc4b8e16defd94f890f92fb7d8e047adb14cb0f2c6bdf98a74c5",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "15:40",
+      "end": "16:35",
+      "duration": 20,
+      "agenda": {
+       "blocks": [],
+       "after": false,
+       "before": false,
+       "task": {
+        "name": "写作业",
+        "duration": 30,
+        "before": true
+       }
+      },
+      "activity": "read",
+      "place": "inside",
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "4c4027972dde7fc2e57321d6995e88e61379539e62533a7eaca204d7013308e5"
+   },
+   {
+    "args": [
+     {
+      "start": "15:40",
+      "end": "16:35",
+      "duration": 20,
+      "agenda": {
+       "blocks": [],
+       "after": false,
+       "before": false,
+       "task": {
+        "name": "写作业",
+        "duration": 40,
+        "before": true
+       }
+      },
+      "activity": "read",
+      "place": "inside",
+      "library": true,
+      "alternative": "rest",
+      "alternative_costs": {
+       "duration": 10
+      }
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f4452b0a6324d025a7591f8a026b1cafa83644cd02a5e742acf3049a8804a832"
+   }
+  ]
+ },
+ "fresh/F17": {
+  "input_sha256": "aae43d96f2d03ec99873de52676d5dc126eb3808a1275d1392fc893e94d46be9",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "18:10",
+      "end": "19:10",
+      "duration": 25,
+      "activity": "read",
+      "legs": {
+       "outbound": 8,
+       "inbound": 12
+      },
+      "latest": "leave",
+      "travel": 20
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "a962c0f9e90f47ed90ee40fc5fd0bc45aa856eb93d5208afaebd33583983c3f6"
+   }
+  ]
+ },
+ "fresh/F18": {
+  "input_sha256": "0c74d78e27bd3f11c5bca2c9565a06eb69a92e95e49d2e020aba39a93cb5bd0a",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:40",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "activity": "swim",
+      "alternative": "walk",
+      "pool": "open"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "3ee016cb31cdb9c0ad984d8f1e71abbe4db98f80f6f4fa938f3ee483ecf4fbcb"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "16:30",
+      "end": "17:20",
+      "duration": 20,
+      "activity": "walk",
+      "alternative": "read",
+      "alternative_costs": {
+       "duration": 20
+      },
+      "legs": {
+       "outbound": 5,
+       "inbound": 5
+      },
+      "place": "outside",
+      "when": "today",
+      "travel": 10
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": true
+     }
+    ],
+    "expected": "4e4b91c29833a8559ba3045b041b8939a0bb4cee612389bfce755642f48015cb"
+   },
+   {
+    "args": [
+     {
+      "start": "16:30",
+      "end": "17:00",
+      "activity": "read",
+      "place": "outside",
+      "when": "today",
+      "buffer": 5,
+      "duration": 20
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "9fd039990adde185645d30574c7465307fec406984f0f4896e0d287e3ed2a48d"
+   },
+   {
+    "args": [
+     {
+      "start": "16:30",
+      "end": "16:50",
+      "activity": "read",
+      "place": "outside",
+      "when": "today",
+      "buffer": 5,
+      "duration": 20,
+      "alternative": "rest",
+      "alternative_costs": {
+       "duration": 10
+      }
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "6cbc1ecb6b49cd2c5d35b5b3ae5c15632d13def5a88ccd779bb80134cb73ff97"
+   }
+  ]
+ },
+ "extended/01": {
+  "input_sha256": "c47da823b16c253b1f98e629d85adaf32910d2d12d6ba487a9ca23af89722919",
+  "examples": [
+   {
+    "args": [
+     {
+      "activity": "swim",
+      "start": "17:00",
+      "end": "18:20",
+      "travel": 20,
+      "prep": 30,
+      "duration": 40,
+      "alternative": "walk"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "0b03b3e047e56dfe0d33260f943be3d5e86a7cd29633076b3373aa7ec0525ca8"
+   }
+  ]
+ },
+ "extended/02": {
+  "input_sha256": "4300498ce29c2a259dadb12fb4c4538d4fe120eda5a3e10ac7cb214c246962b4",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:40",
+      "activity": "walk"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "aabe180d9704ab1c7f92a2e090fc5c2038cb305637e83f4814ed54ad84096782"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:20",
+      "activity": "walk"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "ee519336068fe8338e1c7c27fb2537190109f8499c2cf374986f41f30887bfe9"
+   }
+  ]
+ },
+ "extended/03": {
+  "input_sha256": "1b9ea7a07631293c0a9a9a116de3560a3a21dc2a8dcdc64c36425bdf3dfa58a3",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "activity": "study"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "50498b39939f5da6d5c8ba69e91115c7dfb8344a721bd4b1b90fc9a9521c8874"
+   },
+   {
+    "args": [
+     {
+      "activity": "study",
+      "start": "19:00",
+      "end": "20:00"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "a6233b1848c142ba06a168beea7386667acf310dc3ff65c7061bfeca6150739c"
+   }
+  ]
+ },
+ "extended/04": {
+  "input_sha256": "9212ce2d671f23a8363c9518da5fdb4e0cfc3809ee6e2fe7efdc178c6ae9ab82",
+  "examples": [
+   {
+    "args": [
+     {
+      "mood": "down",
+      "start": "15:00",
+      "end": "16:00",
+      "company": "solo",
+      "place": "inside",
+      "activity": "auto"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "a4918962c6c5fa247c8097d9514c3f0a6d8c2068149be23c3a64f3ddd573ecc1"
+   }
+  ]
+ },
+ "extended/05": {
+  "input_sha256": "468a0d6fcf0f216bbcd43d9b3fc7174cf43aeaf1c82fa58999f4fea25cd27f71",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "activity": "walk",
+      "place": "outside"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "49fff7ce0838d106949374e66152349bd678593da66e3662fdf985858d5e6d6f"
+   },
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "17:00",
+      "activity": "walk",
+      "place": "outside",
+      "skip_weather": false,
+      "avoid_rain": true
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": true
+     }
+    ],
+    "expected": "2c02c836213e8add3fde035492118225aba41df18e3f067845dfb564d95cf8ef"
+   }
+  ]
+ },
+ "extended/06": {
+  "input_sha256": "2331eef308dde6ab2ca83afcfffceb8e2fe9d7365da3f96374478a0914e9a5b8",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "7b7c02403906fab70c25310a264d286d5e92f0e26205b81741e0f9ca7f109ac8"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "feeling": "good",
+      "preference": "long"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "bc5bf5e35952d41e705b536531a2588544a2b3a738d8004b74bf2c0174e136c9"
+   }
+  ]
+ },
+ "extended/07": {
+  "input_sha256": "8ea2470d7d5f04690d9bf67be1b5ee9738de2623a5a6449a64a726b51e20df6c",
+  "examples": []
+ },
+ "extended/08": {
+  "input_sha256": "1eee879c76543df4e4649f7d5b329b9a10f7536441af5d4cdda91f6a1f9aa85b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "14:00",
+      "end": "15:00",
+      "activity": "rest",
+      "company": "solo",
+      "place": "inside",
+      "venue_only": true
+     },
+     null,
+     null
+    ],
+    "expected": "8640246615b6d4c906fd991558ef7fcbfd443f2402d8f438e9b036223b49b8ec"
+   }
+  ]
+ },
+ "extended/09": {
+  "input_sha256": "073a88fb29373f2bc3222379cb1be992a8de537d0703e1966c9f5958e40d7430",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "7b7c02403906fab70c25310a264d286d5e92f0e26205b81741e0f9ca7f109ac8"
+   }
+  ]
+ },
+ "extended/10": {
+  "input_sha256": "cb756be42574de9f1ca34ce2d3234cae07ae145dc6a2b3d61f019096af061c52",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "place": "outside"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "7b7c02403906fab70c25310a264d286d5e92f0e26205b81741e0f9ca7f109ac8"
+   }
+  ]
+ },
+ "extended/11": {
+  "input_sha256": "70c2cdf70c798a5a0212307a8a009b26d59f4e32cb40fe21c4019ec70b98dab7",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": null
+     }
+    ],
+    "expected": "0707fe2eb294cf6c4804f36854c06ee1c0e0069a7955444e847cb9778b0c182e"
+   }
+  ]
+ },
+ "extended/12": {
+  "input_sha256": "3809ff843f3cb8b442cc9a91c043045bee3674d19b07ae5755d87050d04afe2b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "16:00",
+      "end": "16:40",
+      "activity": "auto"
+     },
+     null,
+     {
+      "wet": false
+     }
+    ],
+    "expected": "8d703d80bfd95b5866bdf43e7b4fec62b44228074d5ee04fd6235941ebcbd045"
+   }
+  ]
+ },
+ "extended/13": {
+  "input_sha256": "a43a338871975503919a6fac35cc893d2f4e5799ca6f70a1160ef1e0b73b0c1f",
+  "examples": []
+ },
+ "extended/14": {
+  "input_sha256": "ddaa5ef71c4ca5887c1b5e8f07209117e17b97de184fd95feee3817a4be3eb5e",
+  "examples": []
+ },
+ "extended/15": {
+  "input_sha256": "a34d20eed79c18666ecdb1892ddeb374d06df7063b45e6fd554fab245150416e",
+  "examples": []
+ },
+ "extended/16": {
+  "input_sha256": "101cdd88098e15586290550dfd8774c0d11e41ebf5e5ab7b7699f9429aa4449f",
+  "examples": []
+ },
+ "extended/17": {
+  "input_sha256": "8451cd69461506ac767e84d14af008f4971d06d803310a32d05d07a8ab8ad902",
+  "examples": [
+   {
+    "args": [
+     {
+      "company": "together",
+      "feeling": "tired",
+      "mood": "down",
+      "activity": "chat",
+      "start": "17:00",
+      "end": "18:00"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "9961694e25fc32e9e2830a7e11241a15072e1396e25792d898e58ed99d73ffc7"
+   }
+  ]
+ },
+ "extended/18": {
+  "input_sha256": "22214c6d3796a768617db962a4c25d5f684ef9e62c40c608625d9738d6316220",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "place": "inside"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "fd07d012e67ab41bd41883b89f3fe0603cbfe04cc29db079077cd0c0de2aae28"
+   }
+  ]
+ },
+ "extended/19": {
+  "input_sha256": "eb674b21ec1062458370e503190297d5a29b3ffae0f7b66ed087d0bd67cb96d0",
+  "examples": [
+   {
+    "args": [
+     {
+      "avoid": [
+       "long_walk"
+      ],
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "preference": "auto"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "12ffc944bc59c15076a6f354fce20d9f06aa05601a8dc6338d26bb423a326173"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk",
+      "preference": "long"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "bc5bf5e35952d41e705b536531a2588544a2b3a738d8004b74bf2c0174e136c9"
+   }
+  ]
+ },
+ "extended/20": {
+  "input_sha256": "58f71bcc03791944b03b2d8e39e0335fe008df1e9ea8875cdcd85d1f06867081",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:35",
+      "duration": 45,
+      "activity": "study",
+      "alternative": "walk",
+      "library": true
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "e0a8b68d226ea8bc9d626214e150abbaa560fbd3d700b5c4dc496bfc1842c72f"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:35",
+      "duration": 45,
+      "activity": "study",
+      "alternative": "walk",
+      "library": true,
+      "skip_weather": false
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": true
+     }
+    ],
+    "expected": "ffefbf514bb4a258337ce0b5c96e97270864239026e931295214782cc6ee8c1d"
+   }
+  ]
+ },
+ "extended/21": {
+  "input_sha256": "2eb990735366ea9602bff2c72c1212e338bb51653f37ba66b30b8e6caa5abee5",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "17:35",
+      "duration": 45,
+      "activity": "study",
+      "alternative": "walk",
+      "alternative_costs": {
+       "travel": 6,
+       "duration": 12
+      }
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "ba65e37997ab424d6c4dbd1e1e5108d6c5b0bcdd31769156a071f93bf0febe74"
+   }
+  ]
+ },
+ "extended/22": {
+  "input_sha256": "c35361358b93b55c9814a3027c0fe97576a2e0c15a6d71b2fb549ba6ba43aee4",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk"
+     },
+     null,
+     {
+      "wet": false
+     }
+    ],
+    "expected": "c3e1c289d17ba06af9f4f3f2b833da303f0a0426950bb20f74691a00a1532ec1"
+   }
+  ]
+ },
+ "extended/23": {
+  "input_sha256": "01c7865b41f835ffea37e35fa48fd2a3afa606863df0ca8da7d61df3f007df8f",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "walk"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     {
+      "wet": false
+     }
+    ],
+    "expected": "7b7c02403906fab70c25310a264d286d5e92f0e26205b81741e0f9ca7f109ac8"
+   }
+  ]
+ },
+ "extended/24": {
+  "input_sha256": "df41e4f2613a93f5ea9df75897b9a42ba540c3b09d25fd5460eaa90b994d8fa3",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "study"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "7f0e0bf97eb42867e7967565913e8c9c45675d2662bb9884e6639006fede3710"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "study",
+      "feeling": "good",
+      "preference": "long"
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "afeb70aff50afe10f92743bb2b9c8a1438f3c7f7cf7fe08d63c6128f77ffad70"
+   }
+  ]
+ },
+ "extended/25": {
+  "input_sha256": "57ec8303f0f16b00b664b55fdbaa4e7238b84c183dc14a7068eeafdbdc3a4e6d",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "f448407e8dc7a783ff965cdd31647be63ef54f2c4cedf1f284e48718daac0df9"
+   },
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "buffer": 10,
+      "activity": "read",
+      "library": true,
+      "duration": 30
+     },
+     {
+      "short_first": true,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "548d2547930c14dd60551881e707fcced23a7b9ff00ae0dcac156734072bab52"
+   }
+  ]
+ },
+ "extended/26": {
+  "input_sha256": "20993086aab1308b3b8796dc240cd01bc51dfb65d027c69c09213533ca56f3af",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "study"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "46be9dec3365fe955e9420a49521f46fcd315bbca18d8a01f9c1bc3c0d17a684"
+   }
+  ]
+ },
+ "extended/27": {
+  "input_sha256": "9190a8033e1160b3135210da14748992cc9d3e1b30dca09ddd8b7383cac54f87",
+  "examples": []
+ },
+ "extended/28": {
+  "input_sha256": "34e115cea5e81b23bf44239bd0aeb91ffba6bcbabc49e812763857550e46df58",
+  "examples": [
+   {
+    "args": [
+     {
+      "skip_forecast": true,
+      "start": "17:00",
+      "end": "18:00",
+      "activity": "read",
+      "company": "together",
+      "place": "inside",
+      "venue_only": true,
+      "library": true,
+      "mood": "down"
+     },
+     null,
+     null
+    ],
+    "expected": "1dc8275e45ae6acdefd883ae9e435f27b51c64fa549a9cb96426c98e26133acc"
+   }
+  ]
+ },
+ "v61/B01": {
+  "input_sha256": "c340b9a8acdeadedef07ecf238b33609cd42354dc2b20dcd80af3e94f73ed8ea",
+  "examples": [
+   {
+    "args": [
+     {
+      "avoid": [
+       "cycle",
+       "study"
+      ],
+      "start": "12:20",
+      "end": "13:35",
+      "activity": "read",
+      "place": "inside",
+      "venue_only": true,
+      "library": true
+     },
+     null,
+     null
+    ],
+    "expected": "c570bb917d77d029a1afc09c7ed4cd26a41a43c1f8e3e5500170164a1138cd88"
+   },
+   {
+    "args": [
+     {
+      "avoid": [
+       "study"
+      ],
+      "start": "12:20",
+      "end": "13:35",
+      "activity": "cycle"
+     },
+     null,
+     {
+      "wet": false
+     }
+    ],
+    "expected": "cd51226dc76d5c7de5f34ea1e01cc9b2a94be95a313abe495af6b09d1c633281"
+   }
+  ]
+ },
+ "v61/B02": {
+  "input_sha256": "507a564d99ae1327f8c1396c3fb271b4a5799c2e09f713e493938978e4dd9ac4",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "14:05",
+      "end": "15:15",
+      "activity": "run",
+      "alternative": "music",
+      "company": "solo",
+      "when": "today"
+     },
+     null,
+     {
+      "wet": true
+     }
+    ],
+    "expected": "c846f86660d929f8db9b7078093c3d48fbfa213b49a675e65849f345b04fa23d"
+   }
+  ]
+ },
+ "v61/B03": {
+  "input_sha256": "2cd4c621c12b57812d93c1a71a3840a5b12100eae665f53704852ce86fdda47c",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "18:10",
+      "end": "19:05",
+      "buffer": 8,
+      "activity": "study",
+      "when": "tomorrow"
+     },
+     null,
+     null
+    ],
+    "expected": "7bf095cfc0afaa1caefe8227e9a8ea50873c34c1e8e62a5dcd7596bae2652c53"
+   },
+   {
+    "args": [
+     {
+      "start": "18:10",
+      "end": "19:05",
+      "buffer": 8,
+      "activity": "study",
+      "when": "tomorrow"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "7bf095cfc0afaa1caefe8227e9a8ea50873c34c1e8e62a5dcd7596bae2652c53"
+   }
+  ]
+ },
+ "v61/B04": {
+  "input_sha256": "7dbd155833eb23e801c1b9041ce6f696905969731471a065eef59f7974e1457b",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "11:25",
+      "end": "12:15",
+      "activity": "music",
+      "place": "inside",
+      "when": "tomorrow"
+     },
+     null,
+     null
+    ],
+    "expected": "80d3c69840790577794a5bcdfd8d7bea44ab3933a038284e88fb15f847a02eff"
+   }
+  ]
+ },
+ "v61/B05": {
+  "input_sha256": "475a9f3f588aae718f728ce31ec2d67c124f2edf619907bebf32b41309374d24",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "14:45",
+      "end": "15:35",
+      "activity": "read",
+      "company": "solo",
+      "place": "inside",
+      "mood": "down"
+     },
+     null,
+     null
+    ],
+    "expected": "b01a126f92c4c05fb2a4b4730c4a5f8cc393f08ede9f750447c830afdbf30636"
+   }
+  ]
+ },
+ "v61/B06": {
+  "input_sha256": "a441ad6d02b3ab1b74d2a9bf8805308d8be56131a6ee965affc9027fb9fdd397",
+  "examples": [
+   {
+    "args": [
+     {
+      "mood": "down",
+      "feeling": "unknown",
+      "start": "16:15",
+      "end": "17:00",
+      "activity": "study",
+      "place": "inside"
+     },
+     null,
+     null
+    ],
+    "expected": "cd3450209dce4703bb44a2de31ab5ebaa9675925ceac71f8d45579ab3c332036"
+   }
+  ]
+ },
+ "v61/B07": {
+  "input_sha256": "4f34ddef339a5833cb8857db035fbf13310411e8906f571c2255a0879c6bd645",
+  "examples": [
+   {
+    "args": [
+     {
+      "activity": "walk",
+      "end": "11:00",
+      "preference": "short",
+      "start": "10:10"
+     },
+     null,
+     {
+      "wet": false
+     }
+    ],
+    "expected": "33d8429d10e210a6e046ce22eacadd0395a455b604f2467763a67fd2252fc20a"
+   }
+  ]
+ },
+ "v61/B08": {
+  "input_sha256": "95286a29b492aff3931304fc65e9113e4e32d5048b3426d144b4cf9505935f28",
+  "examples": [
+   {
+    "args": [
+     {
+      "skip_weather": true,
+      "skip_forecast": true,
+      "start": "14:30",
+      "end": "15:00",
+      "activity": "read",
+      "place": "inside",
+      "when": "today"
+     },
+     null,
+     null
+    ],
+    "expected": "250fa4a1f534d7efc9c1756398a9d84c3f70c2036dd1bbc1dd674c6db8e13749"
+   },
+   {
+    "args": [
+     {
+      "skip_forecast": true,
+      "skip_weather": true,
+      "start": "13:00",
+      "end": "14:20",
+      "activity": "cycle",
+      "place": "outside_only",
+      "when": "today"
+     },
+     null,
+     null
+    ],
+    "expected": "543e752cdbf29c6376fb66fa6777bb726e14a9a625063916eaa65930adc68aaa"
+   }
+  ]
+ },
+ "v61/B09": {
+  "input_sha256": "56f92091721d4a3a317b74c1794bac2b258b6cec35d92f2bd865bf73ab0f6a67",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "19:05",
+      "end": "19:50",
+      "buffer": 7,
+      "activity": "study",
+      "place": "inside",
+      "when": "today"
+     },
+     {
+      "short_first": false,
+      "retrospective": false
+     },
+     null
+    ],
+    "expected": "5c7b63be5fe99a759d74173c973aae17cb6de703aac1721f46c3b812d9b62635"
+   }
+  ]
+ },
+ "v61/B10": {
+  "input_sha256": "cad1f4baa1b42397a465aef42f9fe8337fa622abab305321d418bc010c2298e3",
+  "examples": [
+   {
+    "args": [
+     {
+      "activity": "read",
+      "place": "inside",
+      "when": "tomorrow",
+      "start": "15:00",
+      "end": "16:00"
+     },
+     null,
+     null
+    ],
+    "expected": "738f891cff86b74d6d804a8cdeb07b39de6efe18c09cb59140de782a121bd2a9"
+   }
+  ]
+ },
+ "v61/B11": {
+  "input_sha256": "1e5683542f1d6888cd139ed1605c935be1e9f53bad729dd5cb5a171fcdace20c",
+  "examples": []
+ },
+ "v61/B12": {
+  "input_sha256": "321069c2f9a922e8b8c6d4874ab88bd301e64ef12d778ec2ac35a1056f3fd822",
+  "examples": [
+   {
+    "args": [
+     {
+      "start": "13:10",
+      "end": "13:36",
+      "buffer": 6,
+      "duration": 25,
+      "activity": "read",
+      "exclusive": true
+     },
+     null,
+     null
+    ],
+    "expected": "46da4182d7e2a4ecd1f32de337042749af1960acbd905d25482d4a29f0b5aaca"
+   }
+  ]
+ }
+}

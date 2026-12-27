@@ -35,21 +35,23 @@ def main():
         "--data-dir", type=Path, default=Path.home() / ".campuspause", help="可选日记存储目录"
     )
     cli.add_argument("--torch", action="store_true", help="使用可选的 PyTorch 推断，需安装训练依赖")
-    cli.add_argument("--offline", action="store_true", help="禁用外部服务，即使已配置密钥")
+    cli.add_argument("--offline", action="store_true", help=argparse.SUPPRESS)
     args = cli.parse_args()
+    if args.offline:
+        cli.error("--offline 已退役。未启用智能对话时可直接使用表单，不会代聊。")
     if not 0 <= args.port <= 65535:
         cli.error("端口需在 0 到 65535 之间")
     if args.torch:
         try:
             from importlib import import_module
 
-            import_module("energy.refine.forecast")
+            import_module("torch")
         except ImportError:
             cli.error("--torch 需要先安装 requirements.txt 依赖，可去掉 --torch 直接运行。")
     bot = Assistant(
-        provider=None if args.offline else provider(), backend="torch" if args.torch else "python"
+        provider=provider(), backend="torch" if args.torch else "python"
     )
-    app = Service(args.data_dir.expanduser(), assistant=bot, offline=args.offline)
+    app = Service(args.data_dir.expanduser(), assistant=bot)
     try:
         server = Server(app, args.port)
     except OSError:

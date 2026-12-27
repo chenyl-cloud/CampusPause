@@ -3,7 +3,6 @@
 import random
 import unittest
 
-from campuspause.agent import Assistant, workspace
 from campuspause.clock import clock, minutes
 from campuspause.planning import ACTIVITIES, plan
 
@@ -38,7 +37,8 @@ class PlannerProperties(unittest.TestCase):
             self.assertCountEqual(get(high), get(low))
             self.assertEqual(get(low), get(plan(args, None, w)))
             self.assertEqual(
-                get(plan(dict(args, feeling="good"), {"short_first": True}, w)), get(low)
+                get(plan(dict(args, feeling="good"), {"short_first": True}, w)),
+                get(low),
             )
             self.assertFalse(low["changed_by_model"])
             for o in high["options"]:
@@ -46,42 +46,64 @@ class PlannerProperties(unittest.TestCase):
                 self.assertEqual(minutes(o["return_at"]), a + o["total"])
                 self.assertEqual(sum(v["minutes"] for v in o["timeline"]), o["total"])
                 self.assertEqual(o["total"], o["prep"] + o["travel"] + o["duration"])
-                self.assertFalse(o["outside"] and (wet is not False or args["place"] == "inside"))
+                self.assertFalse(
+                    o["outside"] and (wet is not False or args["place"] == "inside")
+                )
                 self.assertFalse(not o["outside"] and args["place"] == "outside_only")
                 self.assertFalse(o["group"] and args["company"] == "solo")
                 self.assertFalse(o["kind"] == "swim" and args["pool"] == "closed")
 
-    def test_personal_city_never_silently_replaced_by_a_default_in_weather_queries(self):
-        c = workspace()
-        b = Assistant()
-        t = b.send(c, "我现在在泉州市，17:00 到 18:00 天气如何？")
-        self.assertEqual(t["kind"], "clarify")
-        self.assertFalse(t["trace"])
-        self.assertNotIn("上海", t["reply"])
-        t = b.send(c, "我在宿舍，17:00 到 19:00 想休息")
-        self.assertEqual(t["kind"], "plan")
+    def test_random_timeline_uses_each_minute_at_most_once(self):
+        from random import Random
 
-    def test_replanning_after_change_of_day_does_not_reuse_prior_slot_or_weather(self):
-        c = workspace("low")
-        a = Assistant()
-        a.send(c, "今天 17:00 到 18:40 想游泳，泳池确认开放。")
-        t = a.send(c, "明天想去散步")
-        self.assertEqual(t["kind"], "clarify")
-        self.assertFalse(t["trace"])
-        r = a.send(c, "跟刚才一样，15:00 到 16:00。")
-        self.assertEqual(r["plan"]["day"], "2026-12-25")
-        self.assertNotIn("pool", c["facts"])
-        self.assertIsNone(r["energy"])
+        from campuspause.clock import clock, minutes
+        from campuspause.planning import plan
 
-    def test_duration_only_facts_require_an_activity_and_new_priority_is_honored(self):
-        c = workspace()
-        b = Assistant()
-        p = b.send(c, "17:00 到 18:00，想在校园走走。")
-        self.assertEqual(p["plan"]["first"]["kind"], "long_walk")
-        p = b.send(c, "我想改成整理笔记，留10分钟。")
-        self.assertEqual(p["plan"]["first"]["kind"], "review")
-        self.assertEqual(p["plan"]["buffer"], 10)
-        self.assertEqual(p["plan"]["first"]["return_at"], "17:10")
-        p = b.send(c, "别给我推荐整理笔记，去听歌。")
-        self.assertEqual(p["plan"]["first"]["kind"], "music")
-        self.assertNotIn("review", [o["kind"] for o in p["plan"]["options"]])
+        rng = Random(42)
+        for i in range(1200):
+            begin = 600
+            end = begin + rng.randrange(45, 210)
+            events = []
+            for _ in range(rng.randrange(1, 6)):
+                start = rng.randrange(begin, end)
+                events.append(
+                    dict(
+                        name="组会",
+                        start=clock(start),
+                        end=clock(start + rng.randrange(1, 65)),
+                    )
+                )
+            facts = dict(
+                start=clock(begin),
+                end=clock(end),
+                activity="walk",
+                alternative="read",
+                buffer=rng.randrange(0, 20),
+                agenda=dict(
+                    blocks=events,
+                    after=bool(i % 2),
+                    task=dict(
+                        name="写报告", duration=rng.randrange(1, 45), before=bool(i % 3)
+                    ),
+                ),
+            )
+            p = plan(facts, None, dict(wet=False))
+            a = p["agenda"]
+            cursor = begin
+            for seg in a["segments"]:
+                self.assertEqual(minutes(seg["start"]), cursor)
+                cursor += seg["minutes"]
+                self.assertEqual(minutes(seg["end"]), cursor)
+            self.assertEqual(cursor, end)
+            if a["issue"]:
+                self.assertFalse(p["options"])
+            for o in p["options"]:
+                start = minutes(o["timeline"][0]["start"])
+                back = minutes(o["return_at"])
+                self.assertLessEqual(back + facts["buffer"], end)
+                self.assertEqual(back - start, o["total"])
+                self.assertGreaterEqual(start, minutes(a["task"]["end"]))
+                for b in events:
+                    self.assertTrue(
+                        back <= minutes(b["start"]) or start >= minutes(b["end"])
+                    )

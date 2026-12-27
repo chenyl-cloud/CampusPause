@@ -1,0 +1,50 @@
+{
+  "assumed_cost": {
+    "fn": 1.5,
+    "fp": 1
+  },
+  "calibration": "logistic fit on raw group-OOF predictions, one per row, equal person weight",
+  "default": "light",
+  "epochs": "median outer group best epoch by seed",
+  "models": {
+    "full": {
+      "columns": 23,
+      "epochs": [
+        16,
+        19,
+        12
+      ],
+      "name": "residual_F6_28_day",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "sha256": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f"
+    },
+    "light": {
+      "columns": 8,
+      "epochs": [
+        18,
+        17,
+        22
+      ],
+      "name": "residual_Q1_28_day",
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "sha256": "10dcc540eb2875df51c59141f4590d32a83d7c8d5c9c7514ce76a018da3a9a4d"
+    }
+  },
+  "optional": "full",
+  "pairs": 13857,
+  "people": 132,
+  "population": "development only",
+  "target": "evening Q4 <= 2",
+  "threshold": 0.4,
+  "threshold_purpose": "simulated ordering only",
+  "training_sha256": "f751c849b19c774b372b03d73db8b2d46f27bd53cf780e87491ac8049ffa1741",
+  "version": 1
+}

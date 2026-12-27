@@ -1,0 +1,16 @@
+{
+  "checks/annotations.json": "d2a1cd4b935008d62ea943121a0b3e99ea6878bf2bb4e9be30270522b96073a8",
+  "checks/calculations.json": "a5911bfaf31f9e2f5b8a7e55ddc82ac6af62b5b27907c34bbb1def576d148ee9",
+  "checks/challenges/blind_criteria.json": "ca6ab32f828de447804f64f28d93c793422aaf24f0e0402357b285a5c54350e0",
+  "checks/challenges/blind_inputs.json": "47d968243963bf0377dfa0ad9e52312dd304f6f090a2b334174fa00fa7e9a0ea",
+  "checks/challenges/expected.json": "982746d528cbc380b3e723d014981a1f3d6d43669b83a067bb3e8f5e15990e0a",
+  "checks/challenges/fresh_criteria.json": "afd724a0c533c8bfc83a1118433bb8171cf9bf5e3646db5b8100fb5fe7d76405",
+  "checks/challenges/fresh_inputs.json": "eca44a2479b16a1d95c1df92d1dddd3ba0962c394f3f6da69a86e7065ae6ca8c",
+  "checks/dialogue61_replies.json": "fd00232c62da10d5a3f759ad6bc75094901788e926449d9950b34de2b0b6bbc3",
+  "checks/extension.json": "28670699738c8f9741f957d28b8d35a8d7ee4db4d09709c47fcc62309f0167cb",
+  "checks/scenarios.json": "f660447ce53702e63d1bff75b11ac6352c2e7dd263ced3c6209f690c0a7d45c5",
+  "checks/wording.json": "5fcd50660d9898cd8ec750cd21578601c3780e22870664322c94a6d58a462d77",
+  "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+  "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+  "scripts/v61/sealed.json": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d"
+}

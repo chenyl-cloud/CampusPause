@@ -8,7 +8,6 @@ import secrets
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
-from .comparison import compare
 from .runtime import ROOT
 from .service import Conflict
 
@@ -18,18 +17,8 @@ STATIC = {
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
     "/components.js": ("components.js", "text/javascript"),
-    "/scenes.js": ("scenes.js", "text/javascript"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
-    "/study.json": ("study.json", "application/json"),
-    "/v6.json": ("v6.json", "application/json"),
     "/holdout.json": (ROOT / "results" / "v6" / "holdout.json", "application/json"),
-    "/examples/online_v6.json": (ROOT / "examples" / "online_v6.json", "application/json"),
-    "/examples/online_v2.json": (ROOT / "examples" / "online_v2.json", "application/json"),
-    "/examples/offline_v6.json": (ROOT / "examples" / "offline_v6.json", "application/json"),
-    "/examples/offline_v2.json": (ROOT / "examples" / "offline_v2.json", "application/json"),
-    "/examples/online.json": (ROOT / "examples" / "online.json", "application/json"),
-    "/examples/offline.json": (ROOT / "examples" / "offline.json", "application/json"),
-    "/examples/retest.json": (ROOT / "examples" / "retest.json", "application/json"),
 }
 CSP = (
     "default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -101,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.name + "=" + owner + "; Path=/; HttpOnly; SameSite=Strict" if fresh else None
             )
             return self.respond(200, view, cookie=cookie)
-        if path not in ("/api/change", "/api/compare"):
+        if path != "/api/change":
             return self.respond(404, dict(error="接口不存在"))
         if not owner or self.headers.get("Origin") != "http://" + self.headers["Host"]:
             return self.respond(403, dict(error="浏览器会话已失效，请刷新页面"))
@@ -120,8 +109,6 @@ class Handler(BaseHTTPRequestHandler):
             json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf8")
         except (UnicodeError, ValueError, RecursionError):
             return self.respond(400, dict(error="请求格式不正确"))
-        if path == "/api/compare":
-            return self.respond(200, compare(data))
         view = self.server.app.change(owner, data)
         cookie = None
         if view.get("space") == "personal" and data["op"] in (

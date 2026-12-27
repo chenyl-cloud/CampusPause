@@ -1,7 +1,7 @@
-"""Forward pass of the frozen PyTorch MLPs with only the Python standard library.
+"""Forward pass of the frozen F6 ensemble with only the Python standard library.
 
 The app never fits parameters, opens participant files or downloads weights.
-The full numerical comparison lives in scripts/check_runtime.py.
+The optional Torch pass uses the same checked parameters and input vector.
 """
 
 import hashlib
@@ -34,29 +34,51 @@ def validate_diary(rows):
         if d in saved:
             raise ValueError("同一天只保留一条记录")
         for k, v in row.items():
-            if k != "day" and (type(v) is not int or not 1 <= v <= (6 if k in BINS else 5)):
+            if k != "day" and (
+                type(v) is not int or not 1 <= v <= (6 if k in BINS else 5)
+            ):
                 raise ValueError("请检查日记档位")
         saved[d] = row.copy()
     return saved
 
 
-def load_network(mode, folder=MODELS):
-    if mode not in ("light", "full"):
-        raise ValueError("未知模型")
+PIN = "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f"
+
+
+def load_network(mode="full", folder=MODELS):
+    if mode != "full":
+        raise ValueError("正式推断仅支持六项网络")
     manifest = json.loads((folder / "manifest.json").read_bytes())
-    meta = manifest["models"][mode]
-    raw = (folder / (mode + ".json")).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != meta["sha256"]:
+    meta = manifest["models"]["full"]
+    raw = (folder / "full.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != PIN or meta["sha256"] != PIN:
         raise ValueError("权重校验失败")
     model = json.loads(raw)
-    group = "Q1" if mode == "light" else "F6"
     if (
-        model["spec"] != dict(family="residual", group=group, window=28, weighting="day")
+        model["spec"] != dict(family="residual", group="F6", window=28, weighting="day")
+        or meta["name"] != "residual_F6_28_day"
         or len(model["states"]) != 3
         or manifest["threshold"] != 0.4
+        or meta["columns"] != 23
     ):
         raise ValueError("权重与预测协议不一致")
     return model, meta["name"], manifest["threshold"]
+
+
+def eligibility(diary, day, *, entered=None, enabled=True):
+    """Check dates and completeness without touching a model or leaking a score."""
+    target = day_value(day)
+    rows = validate_diary(diary)
+    if not enabled:
+        return "off"
+    if target in rows:
+        return "already_reviewed"
+    previous = target - timedelta(days=1)
+    if not set(FIELDS) <= rows.get(previous, {}).keys():
+        return "incomplete"
+    if day_value((entered or {}).get(str(previous), str(previous))) >= target:
+        return "replay_only"
+    return "ok"
 
 
 def _sigmoid(z):
@@ -72,30 +94,35 @@ def _forward(x, weights, offset):
     return _sigmoid(x[0] + offset)
 
 
-def forecast(diary, day, mode="light", *, folder=MODELS, backend="python", explain=False):
-    """Single-user diary, with yesterday separate from both reference windows."""
-    d = day_value(day)
-    rows = validate_diary(diary)
-    last = rows.get(d - timedelta(days=1))
-    if mode == "off" or last is None:
+def forecast(
+    diary,
+    day,
+    mode="full",
+    *,
+    entered=None,
+    folder=MODELS,
+    backend="python",
+    explain=False,
+):
+    """Forecast with records available before D. Never infer missing answers."""
+    if mode not in ("full", "off"):
+        raise ValueError("不再支持旧预测模式，请使用六项记录")
+    if eligibility(diary, day, entered=entered, enabled=mode == "full") != "ok":
         return None
-    fallback = mode == "full" and not all(k in last for k in FIELDS)
-    if fallback:
-        mode = "light"
+    d = day_value(day)
+    rows = validate_diary(
+        [r for r in diary if day_value((entered or {}).get(r["day"], r["day"])) < d]
+    )
+    last = rows[d - timedelta(days=1)]
     model, name, threshold = load_network(mode, folder)
     prep = model["preprocess"]
     valid = [(d - k).days for k in rows if 2 <= (d - k).days <= 29]
     past = [rows[d - timedelta(days=lag)]["q4"] for lag in valid]
     week = [rows[d - timedelta(days=lag)]["q4"] for lag in valid if lag <= 8]
     prior = (sum(v <= 2 for v in past) + 3 * prep["rate"]) / (len(past) + 3)
-    if backend == "torch":
-        from energy.refine.forecast import predict
-
-        p = predict(diary, day, mode, folder=folder)["probability"]
-    elif backend == "python":
-        p = _portable(last, model, week, prior, len(past))
-    else:
+    if backend not in ("python", "torch"):
         raise ValueError("未知推断后端")
+    p = _portable(last, model, week, prior, len(past), backend)
     result = dict(
         day=day,
         mode=mode,
@@ -105,23 +132,41 @@ def forecast(diary, day, mode="light", *, folder=MODELS, backend="python", expla
         observations=len(past),
         short_first=p >= threshold,
         prior=prior,
-        fallback=fallback,
         backend=backend,
     )
     if explain:
         # Reuse the verified portable weights and baseline. Change only yesterday.
         result["sensitivity"] = {
             k: {
-                label: _portable({**last, k: last[k] + step}, model, week, prior, len(past))
+                label: _portable(
+                    {**last, k: last[k] + step}, model, week, prior, len(past)
+                )
                 for label, step in (("lower", -1), ("higher", 1))
                 if 1 <= last[k] + step <= (6 if k in BINS else 5)
             }
-            for k in (FIELDS if mode == "full" else ("q4",))
+            for k in FIELDS
         }
     return result
 
 
-def _portable(last, model, week, prior, observations):
+def _torch_forward(x, weights, offset):
+    import torch
+
+    with torch.inference_mode():
+        vec = torch.tensor(x, dtype=torch.float32)
+        for i in (0, 2, 4):
+            layer = "layers." + str(i)
+            vec = torch.nn.functional.linear(
+                vec,
+                torch.tensor(weights[layer + ".weight"], dtype=vec.dtype),
+                torch.tensor(weights[layer + ".bias"], dtype=vec.dtype),
+            )
+            if i != 4:
+                vec = vec.relu()
+        return (vec[0] + offset).sigmoid().item()
+
+
+def _portable(last, model, week, prior, observations, backend="python"):
     prep = model["preprocess"]
     offset = math.log(prior / (1 - prior))
     avg = sum(week) / len(week) if week else None
@@ -135,15 +180,15 @@ def _portable(last, model, week, prior, observations):
         prior_logit=offset,
         prior_coverage=observations / 28,
     )
-    if model["spec"]["group"] == "F6":
-        for col in BINS:
-            feats.update({f"{col}_bin{v}": int(last[col] == v) for v in range(1, 7)})
+    for col in BINS:
+        feats.update({f"{col}_bin{v}": int(last[col] == v) for v in range(1, 7)})
     s = prep["scaler"]
     x = [
         0.0 if feats[k] is None else (feats[k] - a) / b
         for k, a, b in zip(s["columns"], s["center"], s["scale"])
     ]
-    raw = sum(_forward(x, state, offset) for state in model["states"]) / 3
+    forward = _torch_forward if backend == "torch" else _forward
+    raw = sum(forward(x, state, offset) for state in model["states"]) / 3
     cal = model["calibration"]
     raw = max(1e-6, min(raw, 1 - 1e-6))
     return _sigmoid(cal["a"] * math.log(raw / (1 - raw)) + cal["b"])

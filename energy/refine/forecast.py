@@ -58,6 +58,9 @@ def load_model(mode,folder=MODELS):
     if mode not in ('light','full'):
         raise ValueError('Choose light or full')
     folder=Path(folder)
+    # Research only. The application uses its own pinned F6-only loader.
+    if folder == MODELS and mode == 'light':
+        folder=ROOT/'research/v63/models'
     manifest=json.loads((folder/'manifest.json').read_bytes())
     meta=manifest['models'][mode]
     raw=(folder/(mode+'.json')).read_bytes()

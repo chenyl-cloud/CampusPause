@@ -4,7 +4,7 @@
     "fp": 1
   },
   "calibration": "logistic fit on raw group-OOF predictions, one per row, equal person weight",
-  "default": "light",
+  "default": "full",
   "epochs": "median outer group best epoch by seed",
   "models": {
     "full": {
@@ -21,24 +21,8 @@
         44
       ],
       "sha256": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f"
-    },
-    "light": {
-      "columns": 8,
-      "epochs": [
-        18,
-        17,
-        22
-      ],
-      "name": "residual_Q1_28_day",
-      "seeds": [
-        42,
-        43,
-        44
-      ],
-      "sha256": "10dcc540eb2875df51c59141f4590d32a83d7c8d5c9c7514ce76a018da3a9a4d"
     }
   },
-  "optional": "full",
   "pairs": 13857,
   "people": 132,
   "population": "development only",
