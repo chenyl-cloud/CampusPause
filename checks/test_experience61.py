@@ -132,11 +132,15 @@ class Wording(unittest.TestCase):
             self.assertEqual(set(body), {"id", "facts"})
             self.assertRegex(body["id"], r"^[0-9a-f]{12}$")
             self.assertNotEqual(body["id"], p["id"])
-            expected = {
-                k: True for k in ("{主选}", "{时长}", "{返回}", "{依据}", "{备选}", "{备返}")
-            }
             self.assertEqual(
-                body["facts"], dict(expected, has_backup=True, tradeoff="backup_available")
+                body["facts"],
+                {
+                    "{安排}": True,
+                    "{余量}": True,
+                    "{依据}": True,
+                    "{另一种}": True,
+                    "has_backup": True,
+                },
             )
             self.assertTrue(t["remote"]["compose"]["first_valid"])
 
@@ -212,7 +216,10 @@ class Wording(unittest.TestCase):
         self.assertIsNone(t["plan"]["backup"])
         self.assertEqual(t["engine"], "deepseek")
         self.assertFalse(self.out[0]["facts"]["has_backup"])
-        self.assertNotIn("{备选}", self.out[0]["facts"])
+        self.assertEqual(
+            self.out[0]["facts"],
+            {"{安排}": True, "{余量}": True, "{依据}": True, "has_backup": False},
+        )
         for msg in (
             "帮我安排散步",
             "今天体力3分",

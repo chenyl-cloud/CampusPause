@@ -76,6 +76,22 @@ class NaturalDialogue(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     inspect_turn(t)
 
+    def test_no_added_dates_in_a_reply_and_no_repeated_slot_label(self):
+        for day in ("昨晚", "上周五", "前天", "昨天"):
+            answer = {"choices": [{"message": {"content": f"你可以说，{day}那件事让我挺介意的。"}}]}
+            t = self.say("我刚和队友吵架了，怎么和他开口？", answer)
+            self.assertNotIn(day, t["reply"])
+        allowed = "昨天那件事，你最在意哪一部分？"
+        t = self.say("昨天我和同学吵了一架，先听我说。", intent("listen", reply=allowed))
+        self.assertEqual(t["reply"], allowed)
+        t = self.say(
+            "16点到17点想看书",
+            intent("plan_activity", use=["forecast_energy"]),
+            "这段空档{余量}。{安排}。",
+        )
+        self.assertNotIn("这段空档这段空档", t["reply"])
+        self.assertIn(str(t["plan"]["first"]["spare"]), t["reply"])
+
     def test_plan_is_free_to_vary_with_minimal_fields(self):
         for msg in [
             "{安排}。想给自己留点余地也行。",

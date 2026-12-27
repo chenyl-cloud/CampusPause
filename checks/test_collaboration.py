@@ -27,7 +27,7 @@ class Collaboration(unittest.TestCase):
             if "tools" in payload:
                 return proposal
             text = "可以{主选}，用{时长}，{返回}回来。{依据}。"
-            if "{备选}" in body["facts"]:
+            if body["facts"]["has_backup"]:
                 text += "也可以{备选}，{备返}回来。"
             return response({"id": body["id"], "text": text})
 

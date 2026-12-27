@@ -7,15 +7,16 @@ from collections import Counter
 
 from .planning import PAIRS
 
-# Only these flags and an independent nonce cross the composition boundary.
+# Legacy replies can still be checked on replay. Only the new compact markers are offered.
 BASE = ("{主选}", "{时长}", "{返回}", "{依据}")
 EXTRA = ("{备选}", "{备返}")
 MARKER = re.compile(r"\{[^{}]+\}")
 
 
 def envelope(backup):
-    flags = dict.fromkeys(BASE + (EXTRA if backup else ()), True)
-    flags.update(has_backup=backup, tradeoff="backup_available" if backup else "time_fit")
+    flags = {"{安排}": True, "{依据}": True, "{余量}": True, "has_backup": backup}
+    if backup:
+        flags["{另一种}"] = True
     return dict(id=secrets.token_hex(6), facts=flags)
 
 
@@ -24,14 +25,8 @@ def reason(p, context=None):
     context = context or {}
     if p["changed_by_model"]:
         if "first" in p["model_changes"]:
-            return "两种时长都排得下，全天低精力预测让短版排在前面"
-        return "首选没变，全天低精力预测让备选优先用短版"
-    if (
-        context.get("company") == "solo"
-        and p["first"]
-        and p["first"]["kind"] in ("rest", "pause", "music", "read", "short_read", "stretch")
-    ):
-        return "你想自己待一会儿，这个安排不用约人"
+            return "日记预测这天精力可能偏低，先试试短版"
+        return "考虑到这天的精力可能偏低，备选用了短版"
     if p["reason"] == "diary" and p["comparable"]:
         return "今天已经写过回顾，这次按你的记录来"
     if p["reason"] == "preference" and p["comparable"]:
@@ -42,6 +37,12 @@ def reason(p, context=None):
         }:
             return "你说还有点累，两种时长都能安排，先试短的"
         return "你刚说了现在的感受，优先按这个来"
+    if (
+        context.get("company") == "solo"
+        and p["first"]
+        and p["first"]["kind"] in ("rest", "pause", "music", "read", "short_read", "stretch")
+    ):
+        return "一个人就行，不用约人"
     if p.get("agenda"):
         return "这段空档能放下，不会挤占已排好的事"
     if p["buffer"]:
@@ -49,6 +50,16 @@ def reason(p, context=None):
     if p["first"]["travel"]:
         return "往返也算在这段空档里了"
     return "这段时间里能安排得下"
+
+
+_PAST_DATE = re.compile(
+    r"前天|昨天|昨日|昨晚|昨夜|上个?星期[一二三四五六日天]?|上周[一二三四五六日天]?|上个月|去年"
+)
+
+
+def added_past_date(question, reply):
+    """A conversational reference cannot establish when an event happened."""
+    return any(day not in _compact(question) for day in _PAST_DATE.findall(_compact(reply)))
 
 
 ALTERNATE = re.compile(r"另[一外]|备选|换成|也可|还可|也能|或[者许]?|换个|换一种")
@@ -158,7 +169,7 @@ def _natural(text, plan, context):
     values = {
         "{安排}": _option(a),
         "{依据}": reason(plan, context),
-        "{余量}": f"这段空档还剩 {a['spare']} 分钟" if a["spare"] else "这样刚好用完这段空档",
+        "{余量}": f"还剩 {a['spare']} 分钟" if a["spare"] else "刚好把时间用完",
     }
     if b:
         values["{另一种}"] = _option(b)
