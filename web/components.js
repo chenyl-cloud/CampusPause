@@ -116,7 +116,7 @@ function activity(x,secondary=false) {
     ${x.estimated?.length?'<small>未指定的用时为估算。请按实际情况调整。</small>':''}</details></div>`;
 }
 const version=v=>`${e(v.window.join('–'))} · ${e(v.duration??'—')} 分钟 · ${e(v.return_at??'—')} 返回`;
-const previewLine=v=>v.title?`${e(v.title)} · ${v.duration} 分钟 · ${e(v.return_at)} 返回`:'这次条件下无法排入活动';
+const previewLine=v=>v.title?`${e(v.title)} · ${v.duration} 分钟 · ${e(v.return_at)} 返回${v.backup?`，备选 ${e(v.backup.title)} · ${e(v.backup.return_at)} 返回`:''}<br>截止 ${e(v.end)}${v.buffer?`，预留 ${e(v.buffer)} 分钟，${e(v.finish_by)} 前结束活动`:''}`:'这次条件下无法排入活动';
 export function planCard(s) {
   const r=s.current,p=r?.plan,v=s.preview,f=s.feedback_card,b=s.pending?.plan;
   return `${b?`<section class="panel"><h3>这个时段排不下</h3><p class="hint">${e(b.start)} – ${e(b.end)} · ${e(b.agenda?.issue||b.excluded?.[0]?.reason||'请检查时段和所需时间')}。${r?'原计划仍保留。':''}</p>${btn('arrange','更改条件','quiet','edit')}</section>`:''}

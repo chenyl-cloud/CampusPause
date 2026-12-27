@@ -3,7 +3,7 @@
 import json
 from datetime import timedelta
 
-from .clock import clock, local_now, minutes
+from .clock import finish_by, local_now
 from .guard import NO_LOG, private_config
 from .runtime import day_value, eligibility
 from .state import token
@@ -192,9 +192,7 @@ def plan_view(record, *, details=False):
         ),
     )
     # Latest possible return differs from the chosen activity’s actual return.
-    limit = minutes(p["end"]) - p["buffer"]
-    if limit >= minutes(p["start"]):
-        view["finish_by"] = clock(limit)
+    view["finish_by"] = finish_by(p)
     for slot in ("first", "backup"):
         opt = p.get(slot)
         view[slot] = (

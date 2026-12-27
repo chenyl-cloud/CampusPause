@@ -293,3 +293,45 @@ class FieldRegression(Dialogue):
         context.clear(self.ctx)
         self.send("另一件事。", "说吧。")
         self.assertEqual(self.http.payloads[-1]["thinking"]["type"], "disabled")
+
+    def test_trial_carries_both_options_and_reserved_time_without_a_write(self):
+        text = "今天下午两点十分到三点四十自习，备选阅读，留一刻钟收尾。"
+        self.send(
+            text,
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                start="14:10",
+                end="15:40",
+                activity="study",
+                alternative="read",
+                buffer=15,
+                evidence=text,
+            ),
+            "安排好了。",
+        )
+        original = self.ctx["current"]
+        answer = "假如最晚 15:20 回来，得在 15:05 前结束；主选 14:35 返回，备选 14:30 返回。"
+        t = self.send(
+            "如果早二十分钟回呢？",
+            call("preview_change", base_id=original["id"], change="deadline", minutes=20),
+            answer,
+            "需要核对。",
+        )
+        self.assertEqual(t["reply"], answer)
+        self.assertEqual(len(t["requests"]), 2)
+        state = self.ctx["preview"]
+        self.assertEqual(state["before"]["finish_by"], "15:25")
+        after = state["after"]
+        self.assertEqual(
+            (after["end"], after["finish_by"], after["buffer"]), ("15:20", "15:05", 15)
+        )
+        self.assertEqual((after["return_at"], after["backup"]["return_at"]), ("14:35", "14:30"))
+        self.assertEqual(after["backup"]["spare"], 35)
+        self.assertEqual(self.ctx["current"], original)
+        self.assertFalse(state["applied"])
+        self.assertTrue(state["can_apply"])
+        self.assertEqual(
+            json.loads(self.http.payloads[-1]["messages"][-1]["content"])["after"], after
+        )

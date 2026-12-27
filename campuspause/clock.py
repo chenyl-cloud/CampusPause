@@ -24,3 +24,9 @@ def clock(n):
     if type(n) is not int or not 0 <= n < 24 * 60:
         raise ValueError("请在同一天内选择时间")
     return f"{n // 60:02d}:{n % 60:02d}"
+
+
+def finish_by(plan):
+    """Latest end before a final reserve, independent of any fixed blocks."""
+    limit = minutes(plan["end"]) - plan["buffer"]
+    return clock(limit) if limit >= minutes(plan["start"]) else None

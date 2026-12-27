@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from .clock import clock, minutes
+from .clock import clock, finish_by, minutes
 from .planning import needs_weather, observation_applies, plan
 from .schedule import layout, window
 
@@ -20,14 +20,10 @@ def edit(original, trial):
     facts = deepcopy(original)
     if trial["change"] == "meeting":
         blocks = [
-            b
-            for b in (facts.get("agenda") or {}).get("blocks", [])
-            if b["name"] == trial["name"]
+            b for b in (facts.get("agenda") or {}).get("blocks", []) if b["name"] == trial["name"]
         ]
         if len(blocks) != 1:
-            raise ValueError(
-                "需要一段明确的" + trial["name"] + "起止时间，请先在活动条件里核对。"
-            )
+            raise ValueError("需要一段明确的" + trial["name"] + "起止时间，请先在活动条件里核对。")
         blocks[0]["end"] = clock(minutes(blocks[0]["end"]) + trial["minutes"])
     elif trial["change"] == "deadline":
         limit = minutes(facts["end"]) - trial["minutes"]
@@ -42,9 +38,31 @@ def edit(original, trial):
 def summary(p):
     first = p["first"] or {}
     agenda = p.get("agenda") or {}
+    backup = p.get("backup") or {}
     return dict(
-        start=agenda.get("slot_start", p["start"]),
-        end=agenda.get("slot_end", p["end"]),
+        start=p["start"],
+        end=p["end"],
+        buffer=p["buffer"],
+        finish_by=finish_by(p),
+        slot_start=agenda.get("slot_start", p["start"]),
+        slot_end=agenda.get("slot_end", finish_by(p)),
+        backup={
+            k: backup[k]
+            for k in (
+                "title",
+                "kind",
+                "duration",
+                "total",
+                "return_at",
+                "spare",
+                "travel",
+                "prep",
+                "activity_start",
+                "activity_end",
+            )
+            if k in backup
+        }
+        or None,
         available=max(0, p["available"]),
         title=first.get("title"),
         kind=first.get("kind"),
@@ -113,9 +131,7 @@ def simulate(turn, trial, *, now, same_day, personal):
             # An hourly warning outside the reduced interval does not veto it.
             a, b = minutes(after_slot["start"]), minutes(after_slot["end"])
             hours = [
-                h
-                for h in sky["hours"]
-                if minutes(h["time"]) < b and minutes(h["time"]) + 60 > a
+                h for h in sky["hours"] if minutes(h["time"]) < b and minutes(h["time"]) + 60 > a
             ]
             sky = (
                 dict(sky, wet=any(h["rain"] >= 50 or h["code"] >= 51 for h in hours))
@@ -123,9 +139,7 @@ def simulate(turn, trial, *, now, same_day, personal):
                 else None
             )
     if not sky and not note and "wet_now" not in facts and needs_weather(facts):
-        note = (
-            "原安排没有可用预报，按天气未知试算。确认时若首选或时间改变，将保留原计划。"
-        )
+        note = "原安排没有可用预报，按天气未知试算。确认时若首选或时间改变，将保留原计划。"
     result = plan(facts, energy, sky)
     after = summary(result)
     return dict(
@@ -141,14 +155,24 @@ def simulate(turn, trial, *, now, same_day, personal):
         forecast_id=(energy or {}).get("id"),
         weather_id=(sky or {}).get("id"),
         changed=any(
-            before[k] != after[k] for k in ("kind", "start", "return_at", "duration")
+            before[k] != after[k]
+            for k in (
+                "kind",
+                "start",
+                "end",
+                "slot_start",
+                "slot_end",
+                "return_at",
+                "duration",
+                "backup",
+            )
         ),
         available_delta=after["available"] - before["available"],
     )
 
 
 def same_offer(preview, actual):
-    """Confirmation covers only the primary activity and times the user saw."""
+    """Confirmation covers the options and times shown in this comparison."""
     recorded = preview["after"]
     current = summary(actual)
     return all(
@@ -164,5 +188,9 @@ def same_offer(preview, actual):
             "activity_end",
             "start",
             "end",
+            "buffer",
+            "slot_start",
+            "slot_end",
+            "backup",
         )
     )
