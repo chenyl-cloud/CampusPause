@@ -65,7 +65,9 @@ def supported(key, value, quote, question):
     text, span = compact(question), compact(quote)
     if len(span) < 2 or span not in text or "〔已隐藏〕" in span:
         return False
-    text = self_statement(text)
+    from .conversation import _QUOTE, _REPORTED
+
+    text = self_statement(_REPORTED.sub("", _QUOTE.sub("", text)))
     if span not in text:
         return False
     left = text[: text.index(span)]
@@ -204,10 +206,10 @@ SIGNALS = {
 
 def verified_cues(question, items):
     """Check quote/label pairs in their full clause, including surrounding negation."""
-    if not isinstance(items, list) or len(items) > 5:
+    if not isinstance(items, list):
         return {}
     found = {}
-    for item in items:
+    for item in items[:5]:
         if not isinstance(item, dict) or set(item) != {"tag", "quote"}:
             continue
         tag, q = item["tag"], item["quote"]
@@ -217,14 +219,28 @@ def verified_cues(question, items):
             and isinstance(q, str)
             and q.strip()
             and question.count(q) == 1
-            and re.search(SIGNALS[tag], q)
+            and len(q) <= 160
+        ):
+            continue
+        # A new metaphor need not match the local vocabulary. Reject collisions
+        # with an explicit, *different* signal and fragments with no predicate.
+        known = {key for key, regex in SIGNALS.items() if re.search(regex, q)}
+        if (known and tag not in known) or (
+            not known
+            and (
+                len(q.strip()) < 5
+                or re.search(r"^(?:我|现在|今天|刚才|此刻|这会儿|其实|真的|自己)+$", q)
+            )
         ):
             continue
         prefix, _, suffix = question.partition(q)
         before = re.split("[，,。；;！？!?]", prefix)[-1]
         whole = before + q + re.split("[，,。；;！？!?]", suffix)[0]
         sentence = re.split("[。；;！？!?]", prefix)[-1] + q
-        if re.search(r"要是|假如|如果|万一|假设|可能会|明天|[“‘「『]", sentence):
+        if re.search(
+            r"要是|假如|如果|万一|假设|可能会|明天|[“‘「『]|(?:老师|舍友|室友|朋友|同学|他|她)(?:说|提到|表示)[:,]",
+            sentence,
+        ):
             continue
         if re.search(
             r"室友|同学|队友|同伴|朋友|他|她|老师|别人|曾经|昨[晚天]|以前|之前|原来|过去|没说|并不|不是|不再|不想|没那么|不累|不走神|不觉得|没有|没觉得|不怎么|不太|不需要|难道|吗|[”’」』]",

@@ -157,14 +157,17 @@ class Language(unittest.TestCase):
                 self.assertNotRegex(t["question"], "521|3分|2分|4分")
 
     def test_reasoned_correction_not_permission(self):
-        for quote, expected in [("翻几页漫画", "read"), ("编出的漫画", "meal")]:
+        for quote, expected in [("翻几页漫画", "read"), ("编出的漫画", None)]:
             c = workspace()
             c["settings"]["online"] = True
             reply = intent("plan_activity", activity="read", use=[], evidence={"activity": quote})
             t = Assistant(provider=DeepSeek(transport=lambda _: reply)).send(
                 c, "我路过食堂，想找个地方翻几页漫画"
             )
-            self.assertEqual(c["facts"]["activity"], expected)
+            # A passing venue cannot become a meal on a fabricated quote.
+            self.assertEqual(c["facts"].get("activity"), expected)
+            if expected is None:
+                self.assertFalse(t["trace"])
             self.assertNotIn(quote, str(t["remote"]))
         c = workspace()
         c["settings"]["online"] = True

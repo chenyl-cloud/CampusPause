@@ -45,3 +45,77 @@ class Authority(unittest.TestCase):
             self.assertNotIn(text, str(t.ctx))
             t.say("别再用之前的闲聊")
             self.assertFalse(t.ctx.get("_chat_ids") or t.draft()["memory"])
+
+
+class SemanticProposal(unittest.TestCase):
+    def test_free_answer_does_not_commit_a_weak_candidate(self):
+        from checks.test_remote import intent
+
+        for phrase in (
+            "我在想听歌对学习有帮助吗？",
+            "路过食堂，想找地方翻几页漫画。",
+            "操场上的同学在跑步",
+        ):
+            t = Trial()
+            t.say(BOOK)
+            requests = []
+
+            def answer(payload):
+                requests.append(payload)
+                return {"choices": [{"message": {"content": "这事得看你自己怎么想。"}}]}
+
+            t.bot.provider.transport = answer
+            row = t.say(phrase)
+            self.assertEqual(len(requests), 1)
+            self.assertEqual(requests[0]["tool_choice"], "auto")
+            self.assertEqual(row["reply"], "这事得看你自己怎么想。")
+            self.assertTrue(row["stable"] and not row["tools"])
+            t.bot.provider.transport = lambda _: intent(
+                "plan_activity", activity="swim", use=[], evidence={"activity": "游泳"}
+            )
+            self.assertFalse(t.say(phrase)["tools"])
+
+    def test_promotion_needs_verifiable_goal(self):
+        from checks.test_remote import intent, response
+        import json
+
+        for activity in ("music", "swim"):
+            t = Trial()
+            t.say(BOOK)
+
+            def answer(payload):
+                body = json.loads(payload["messages"][1]["content"])
+                if "id" in body:
+                    return response(dict(id=body["id"], text="{安排}。"))
+                return intent(
+                    "plan_activity",
+                    activity=activity,
+                    use=[],
+                    evidence={"activity": "耳机里的歌"},
+                )
+
+            t.bot.provider.transport = answer
+            result = t.say("把这段留给耳机里的歌吧")
+            if activity == "music":
+                self.assertEqual(result["activity"], "music")
+                self.assertEqual(result["tools"], ["plan_activity"])
+            else:
+                self.assertTrue(result["stable"] and not result["tools"])
+                self.assertEqual(result["kind"], "clarify")
+
+    def test_duplicate_key_and_truncation(self):
+        from checks.test_remote import intent
+
+        for mode in ("duplicate", "length"):
+            t = Trial()
+            t.say(BOOK)
+            answer = intent(
+                "plan_activity", activity="music", use=[], evidence={"activity": "耳机里的歌"}
+            )
+            if mode == "length":
+                answer["choices"][0]["finish_reason"] = "length"
+            else:
+                fn = answer["choices"][0]["message"]["tool_calls"][0]["function"]
+                fn["arguments"] = '{"activity":"swim",' + fn["arguments"][1:]
+            t.bot.provider.transport = lambda _: answer
+            self.assertFalse(t.say("把这段留给耳机里的歌吧")["changed"])

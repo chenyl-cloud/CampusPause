@@ -749,6 +749,7 @@ class Assistant:
                 and not private_context(request, text)
             ):
                 message = request
+            proposal = None
             if (
                 ctx["settings"].get("online")
                 and self.provider
@@ -808,6 +809,10 @@ class Assistant:
                     allow_forecast=availability == "ready",
                     allow_weather=allow_sky,
                 )
+                if route["action"] in ("listen", "review") or route.get("weak"):
+                    context = {}
+                elif "start" in route["updates"] and "end" in route["updates"]:
+                    context.pop("previous")
                 if isolated:
                     context = {}
                     meta["isolated"] = True
@@ -824,13 +829,8 @@ class Assistant:
                     return self.provider.route(message, context, route, meta)
 
                 proposal = self.provider.attempt("route", meta, propose)
-                if proposal:
-                    route = proposal
-                    turn["engine"] = "deepseek"
-                else:
-                    turn["engine"] = "fallback"
-            if route.get("weak") and route["action"] == "plan_activity":
-                route = dict(action="listen", updates={}, listen_only=True)
+                turn["engine"] = "deepseek" if proposal else "fallback"
+            route = conversation.resolve(route, proposal)
             if "wet_now" in route["updates"]:
                 ctx["observed_at"] = now
             if re.search(

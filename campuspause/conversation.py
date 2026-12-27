@@ -429,6 +429,35 @@ def mandate(text):
     return Mandate(own[since:].lstrip(",。;!?"), explicit, veto, writing, tentative)
 
 
+def proposal_action(question, route, name):
+    """Pure authority check. Classification by itself never grants a write."""
+    expected = {"feedback": "ask_feedback"}.get(route["action"], route["action"])
+    if route.get("listen_only"):
+        return name == "listen"
+    permitted = route.get("permits_plan")
+    if permitted is None:
+        permitted = mandate(question).permits_plan()
+    uncertain = route.get("weak") or expected == "listen"
+    if name == "listen":
+        return uncertain
+    if name == "explain_plan":
+        return uncertain or expected == "review"
+    if name == "plan_activity":
+        return (expected == name and not uncertain) or (uncertain and permitted)
+    return expected == name and not uncertain
+
+
+def resolve(route, proposed):
+    """Only an affirmative decision may project tentative values into facts."""
+    if proposed and not (route.get("missing_goal") and proposed["action"] == "listen"):
+        return proposed
+    if route.get("weak") and route["action"] == "plan_activity":
+        return dict(action="listen", updates={}, listen_only=True)
+    if route.get("missing_goal"):
+        return dict(action="clarify", updates={}, reason="想把这段时间留给什么活动？")
+    return route
+
+
 def decision(text, facts, now, last, active):
     """Keep a read-only question separate from a change to the current plan."""
     from .intent import understand
@@ -499,6 +528,10 @@ def decision(text, facts, now, last, active):
     if active and re.search("宽裕|有富余|挤得下|松快|空出来|来得及吗", s) and not explicit:
         return dict(action="review", explain=True, updates={}, weak=True)
     route = understand(text, facts, now, pending=last)
+    route["permits_plan"] = evidence.permits_plan()
+    if route["action"] == "listen" and evidence.explicit and not route.get("local_only"):
+        route.pop("listen_only", None)
+        route["missing_goal"] = True
     if route["action"] == "plan_activity":
         if (
             re.search("怎么|为什么|为啥|理由|原因", s)
@@ -511,10 +544,20 @@ def decision(text, facts, now, last, active):
             and not route.get("local_only")
             and not (set(route["updates"]) - {"activity", "mood", "feeling", "when"})
         ):
-            if route.get("mentions") and all(
-                m.get("strength") == "weak" for m in route["mentions"]
+            mentions = route.get("mentions", ())
+            if (
+                mentions
+                and all(m.get("strength") == "weak" for m in mentions)
+                or re.search(
+                    r"是否|要不要|适不适合|有帮助吗|怎么评价|觉得|哪个更|你认为|(?:他|她|旁人|别人|同学|同事|舍友|室友|老师|朋友)们?(?:在|正|刚|打算)|我会.{0,9}吗|看到有人|听说|据说|考虑一下",
+                    s,
+                )
+                or (len(mentions) > 1 and "还是" in s and not re.search("我还是|还是想|改成", s))
+                or (mentions and not own.strip(",。;!?"))
             ):
                 route["weak"] = True
+                if not evidence.permits_plan():
+                    route["listen_only"] = True
     return route
 
 
