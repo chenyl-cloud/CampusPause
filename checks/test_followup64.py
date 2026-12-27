@@ -249,3 +249,47 @@ class FieldRegression(Dialogue):
         self.assertNotIn("早期", str(stack))
         self.assertIn("新话", str(stack))
         self.assertIn("缺失", stack[0]["content"])
+
+    def test_contextual_reasoning_is_one_request_and_never_becomes_memory_or_a_tool(self):
+        self.send("我下午想读几页。", "可以。")
+        self.assertEqual(self.http.payloads[0]["thinking"]["type"], "disabled")
+        text = "就按刚才的活动，下午两点到三点帮我排一下。"
+        request = call(
+            "plan_activity",
+            day="today",
+            start="14:00",
+            end="15:00",
+            activity="read",
+            action="create",
+            evidence=text,
+        )
+        # The adapter forwards only the official assistant answer/tool fields.
+        opaque = "PRIVATE_PROTOCOL_SENTINEL"
+        reply = dict(
+            choices=[
+                dict(
+                    finish_reason="tool_calls",
+                    message=dict(
+                        role="assistant",
+                        content=None,
+                        tool_calls=[request],
+                        reasoning_content=opaque,
+                    ),
+                )
+            ]
+        )
+        t = self.send(text, reply, "排好了，下午两点开始阅读。")
+        self.assertEqual(t["status"], "ok")
+        self.assertEqual(len(self.http.payloads), 3)
+        self.assertEqual(
+            [v["thinking"]["type"] for v in self.http.payloads], ["disabled", "enabled", "disabled"]
+        )
+        self.assertEqual(len(t["trace"]), 1)
+        self.assertNotIn(opaque, str(self.http.payloads))
+        self.assertNotIn(opaque, str(self.ctx))
+        self.send("还在吗？", "还在。")
+        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], "enabled")
+        self.assertNotIn(opaque, str(self.http.payloads[-1]))
+        context.clear(self.ctx)
+        self.send("另一件事。", "说吧。")
+        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], "disabled")

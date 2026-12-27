@@ -40,9 +40,17 @@ class DeepSeek:
             return decode(reply.read(256_000))
 
     def complete(self, messages, attempts, *, final=False, authorized):
+        # Spend reasoning on resolving prior dialogue, without classifying the
+        # user's text or adding a preliminary request. Tool continuations use
+        # only their observable arguments and results, never private reasoning.
+        contextual = (
+            not final
+            and any(m["role"] == "assistant" for m in messages)
+            and not any(m["role"] == "tool" for m in messages)
+        )
         payload = dict(
             model=TOOL_MODEL,
-            thinking=dict(type="disabled"),
+            thinking=dict(type="enabled" if contextual else "disabled"),
             temperature=0.35,
             max_tokens=1400,
             messages=list(messages),
