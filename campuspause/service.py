@@ -287,6 +287,7 @@ class Service:
     def _view(self, ctx, space):
         day = day_value(ctx["day"])
         out = deepcopy(ctx)
+        out.pop("_before_switch", None)
         out.pop("_total_minutes", None)
         out.pop("_reference_issue", None)
         if not out.get("focus") and out["turns"]:
@@ -403,7 +404,7 @@ class Service:
                 still_authorized=still_authorized,
             )
         elif op == "clear_chat_memory":
-            ctx.pop("_chat_ids", None)
+            chat_context.discard(ctx)
         elif op == "new":
             drafts.reset(ctx)
             chat_context.clear(ctx)

@@ -324,6 +324,7 @@ class DeepSeek:
                     and set(body) == {"message", "recent_chat"}
                     and chat_context.allowed(msg)
                     and chat_context.validate(body["recent_chat"])
+                    and chat_context.select(msg, body["recent_chat"]) == body["recent_chat"]
                 ):
                     raise RemoteError("private_input")
                 meta["chat_pairs"] = len(body["recent_chat"])

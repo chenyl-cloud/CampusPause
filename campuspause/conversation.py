@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from .runtime import day_value
 
-from .chat_context import asks_recall
+from .chat_context import asks_recall, social_followup
 from .clock import minutes
 from .expression import reason
 from .planning import family
@@ -491,6 +491,12 @@ def decision(text, facts, now, last, active):
         _EDIT.search(re.sub("帮我排(?=了|的)", "", own))
         and not re.search("不想改|别改|不要改|不用改|没打算改|只是问问|并没答应", own)
     )
+    if (
+        not explicit
+        and social_followup(s)
+        and not re.search(r"计划|安排|推荐|天气|为什么这样|预测|打卡|反馈|[0-9][:点时]|空档", s)
+    ):
+        return dict(action="listen", updates={}, listen_only=True)
     if (
         _PLAN_REFERENCE.search(own)
         and _RECALL.search(own)

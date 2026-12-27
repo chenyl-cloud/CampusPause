@@ -54,7 +54,10 @@ class Consent(unittest.TestCase):
         self.say(ASK)
         self.assertEqual(self.received[-1], {"message": ASK})
         self.say(FIRST)
-        self.assertEqual(self.received[-1]["recent_chat"], [dict(user=ASK, assistant=ANSWER)])
+        # FIRST is a new, self-contained story. It doesn't need the earlier question.
+        self.assertEqual(self.received[-1], {"message": FIRST})
+        self.say(ASK)
+        self.assertEqual(self.received[-1]["recent_chat"], [dict(user=FIRST, assistant=ANSWER)])
         self.set_memory(False)
         self.set_memory()
         self.say(ASK)

@@ -215,3 +215,39 @@ class ReviewScope(unittest.TestCase):
                         ),
                     )
             self.assertEqual(srv.read(owner, "personal")["diary"], [])
+
+
+class ContextUse(unittest.TestCase):
+    def test_switch_then_resume(self):
+        for line, n in [("我想跟他道歉", 0), ("说回刚才和同学的争执，我想道歉。", 1)]:
+            t = Trial()
+            t.say(STORY)
+            self.assertFalse(t.say("换个话题，给我讲个笑话。")["pairs"])
+            self.assertEqual(t.say(line)["pairs"], n)
+        t = Trial()
+        t.say(STORY)
+        t.say("室友借了我的书")
+        self.assertFalse(t.say("我要怎么和他开口？")["pairs"])
+
+    def test_send_only_relevant_user_evidence(self):
+        from campuspause.chat_context import select, unsupported_reference
+        from campuspause.remote import LISTEN, RemoteError
+
+        t = Trial()
+        t.say(STORY)
+        self.assertFalse(t.say("给我写个欢迎新生的开场白。")["pairs"])
+        pair = dict(user="好烦", assistant="是和室友吵架了吗？")
+        self.assertFalse(select("我要怎么跟他开口？", [pair]))
+        self.assertTrue(unsupported_reference("我想和他和好", "你可以跟室友说。", [pair]))
+        with self.assertRaises(RemoteError):
+            t.bot.provider.request(
+                LISTEN, dict(message="这事儿先放下，讲个笑话", recent_chat=[pair]), "route", {}
+            )
+
+    def test_topic_can_be_resumed_over_tools_not_beyond_window(self):
+        t = Trial()
+        t.say(STORY)
+        t.say(BOOK)
+        self.assertTrue(t.say("我还在纠结刚才那次争执，先听我说。")["story_sent"])
+        t.say("换个话题，想聊电影。")
+        self.assertFalse(t.say("说回刚才和同学的争执。")["story_sent"])

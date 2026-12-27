@@ -58,8 +58,13 @@ def forget_request(text, *, reviewing=False):
     )
 
 
-def clear(ctx):
+def discard(ctx):
     ctx.pop("_chat_ids", None)
+    ctx.pop("_before_switch", None)
+
+
+def clear(ctx):
+    discard(ctx)
     ctx["settings"]["chat_memory"] = False
 
 
@@ -113,17 +118,102 @@ def _pair(t):
     return None
 
 
+_SWITCH = re.compile(
+    r"换(?:个|一?个|下|一下)?(?:话题|问题|件事|个事|别的)|(?:聊|说|谈)点别的|另(?:一件事|一个问题)|"
+    r"(?:别|不想|不再|不)(?:再|想|继续)?(?:说|提|聊|讲|谈|管)(?:了|那|这|刚才|之前|上面|旧事)|"
+    r"无关|撇开|翻篇|先放一放|先放下|(?:来|说|讲|给我).{0,6}(?:笑话|段子)"
+)
+_PERSON = re.compile(r"室友|同学|队友|朋友|老师|舍友|同桌|学长|学姐|同事|组员|搭档|同伴|导师")
+_DISPUTE = re.compile(r"争执|闹别扭|吵|闹翻|闹僵|争论|冲突|拌嘴|矛盾|误会|冷战")
+_COMMUNICATE = re.compile(
+    r"开口|道歉|和好|和解|解释|致歉|开场白|第一句|认错|怎么回|怎么说|缓和|说开"
+)
+_LINK = re.compile(
+    r"这(?:件?事|话|句|个|回|样)|那(?:件?事|句话|次|位|个|天)|刚(?:才|刚)|后来|接着|然后呢|"
+    r"还想说|还在想|接下来呢|继续(?:说|聊|讲)|刚说的|[他她]|对方|说下去|怎么办|想.{0,5}办法|"
+    r"给.{0,3}建议|换个说法|再.{0,4}(?:句|说|写)|说得|能再|先听|听我说|别问"
+)
+_RETURN = re.compile(
+    r"回到|说回|再说说|继续聊|再聊聊|返回|重提|刚才(?:说|聊|提|那)|之前(?:说|聊|提|那)"
+)
+
+
+def social_followup(text):
+    return bool(_COMMUNICATE.search(text) or (_DISPUTE.search(text) and _LINK.search(text)))
+
+
 def retain(ctx, t):
     if not enabled(ctx) or t["kind"] in ("blocked", "safety"):
-        ctx.pop("_chat_ids", None)
-    elif _pair(t):
-        ctx["_chat_ids"] = [*ctx.get("_chat_ids", []), t["id"]][-2:]
+        discard(ctx)
+        return
+    ids = ctx.get("_chat_ids", [])
+    # Mark a boundary even if the switch itself isn't eligible for recall.
+    if ids and _SWITCH.search(t["question"]):
+        ctx["_before_switch"] = ids.copy()
+    if _pair(t):
+        ctx["_chat_ids"] = [*ids, t["id"]][-2:]
+        if "_before_switch" in ctx:
+            ctx["_before_switch"] = [i for i in ctx["_before_switch"] if i in ctx["_chat_ids"]]
+
+
+def select(question, pairs):
+    """A pair's eligibility does not imply relevance. Only user text is evidence."""
+    if not pairs or _SWITCH.search(question):
+        return []
+    recall = asks_recall(question)
+    follow = _LINK.search(question) or _RETURN.search(question)
+    social = social_followup(question)
+    if not (recall or follow or social):
+        return []
+    named = set(_PERSON.findall(question))
+    if named and not (
+        recall
+        or social
+        or _RETURN.search(question)
+        or re.search("那位|那个|这个|这位|上次", question)
+    ):
+        return []
+    persons = [set(_PERSON.findall(p["user"])) for p in pairs]
+    if named:
+        matches = [p for p, names in zip(pairs, persons) if names & named]
+        if not matches:
+            return []
+        pairs = matches
+    elif len(set().union(*persons)) > 1 and (social or re.search("他|她|对方|谁", question)):
+        return []
+    if _DISPUTE.search(question):
+        pairs = [p for p in pairs if _DISPUTE.search(p["user"])]
+    elif social or re.search("他|她|对方", question):
+        # A self-contained request to write about a new subject needs no history.
+        if not follow and re.search("关于|给.{1,8}写|为.{1,8}写|主题|范文|举例", question):
+            return []
+        if not any(_PERSON.search(p["user"]) or _DISPUTE.search(p["user"]) for p in pairs):
+            return []
+    if not pairs:
+        return []
+    last = pairs[-1]["user"]
+    if (
+        len(pairs) == 2
+        and _LINK.search(last)
+        and not _SWITCH.search(last)
+        and not _PERSON.search(last)
+    ):
+        return pairs
+    if (social or re.search("他|她|对方", question)) and not (
+        _PERSON.search(last) or _DISPUTE.search(last)
+    ):
+        return []
+    return pairs[-1:]
 
 
 def recent(ctx, question):
     if not enabled(ctx) or not ctx.get("_chat_ids") or not allowed(question):
         return []
-    return [pair for t in ctx["turns"] if t["id"] in ctx["_chat_ids"] and (pair := _pair(t))][-2:]
+    ids = ctx["_chat_ids"][-2:]
+    if not _RETURN.search(question) and not asks_recall(question):
+        ids = [i for i in ids if i not in ctx.get("_before_switch", ())]
+    pairs = [p for t in ctx["turns"] if t["id"] in ids and (p := _pair(t))]
+    return select(question, pairs)
 
 
 def consume_state(ctx):
@@ -155,11 +245,15 @@ def asks_recall(question):
 def unsupported_reference(question, answer, recent):
     """A pronoun alone cannot disambiguate two different people or recover erased context."""
     recall = asks_recall(question)
-    if not recall and not re.search(
-        r"开口|跟[他她]|和[他她]|上次.*谁|说谁|记得.*谁|还记得|上回.*谁", question
+    if (
+        not recall
+        and not social_followup(question)
+        and not re.search(
+            r"开口|跟[他她]|和[他她]|上次.*谁|说谁|记得.*谁|还记得|上回.*谁", question
+        )
     ):
         return False
-    people = r"室友|同学|队友|朋友|老师|舍友|同桌|学长|学姐|同事"
+    people = _PERSON
     known = set(re.findall(people, question))
     prior = {person for pair in recent for person in re.findall(people, pair["user"])}
     reported = set(re.findall(people, answer))
@@ -175,4 +269,4 @@ def unsupported_reference(question, answer, recent):
             r"不确定|不清楚|记不|不知道|不记得|没有.{0,8}(?:信息|上下文|提到|印象|线索)|没法确定|不能确定|没看到",
             answer,
         ) or bool(reported)
-    return bool(reported - known - prior) and not known
+    return bool(reported - known - prior)
