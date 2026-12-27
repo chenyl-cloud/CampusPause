@@ -16,6 +16,7 @@ from .notes import (
     _OTHER,
     self_report,
     unquoted,
+    without_diary_request,
     duration_events,
     bucket,
     extract_draft,
@@ -304,7 +305,11 @@ def handle(ctx, turn, text):
     ):
         ctx.pop("focus", None)
         return None
-    if (explicit or duration_events(s)) and "?" not in normalize(text):
+    if (
+        (explicit or duration_events(s))
+        and "?" not in normalize(text)
+        and without_diary_request(s) == s
+    ):
         if msg := _two_days(ctx, s):
             return "", msg, None
         if re.search("昨天|昨日", s) and re.search("今天|今日", s):

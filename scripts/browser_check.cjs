@@ -1093,6 +1093,49 @@ async function checkSession(browser,base,width) {
   console.log('V6.1 at '+width+': draft, clarification, confirmed refresh, feedback and discard passed.');
 }
 
+async function checkReview63(browser, base, width) {
+  const p = await make(browser, base, width, width < 600 ? 795 : 910);
+  const step = async (id, arg) => {
+    await press(p, id, arg);
+    await wait(p);
+  };
+  await step('space', 'personal');
+  await input(p, '明天16点到17点想看书');
+  await input(p, '边聊边记今天吧。');
+  await input(p, '四，睡眠三分，专注两分。');
+  const card = p.locator('[aria-label="本机会话草稿"]');
+  assert.match(await card.innerText(), /专注程度 2 分/);
+  await step('editDraft');
+  assert.equal(await p.locator('#sheet [name=q3]').inputValue(), '2');
+  await p.locator('#diary [data-act=close]').click();
+  await input(p, '情绪4分，这项别记');
+  await input(p, '午休跟室友聊了半小时。');
+  assert.match(await card.innerText(), /30 分钟/);
+  assert.match(await card.innerText(), /未保存/);
+  await verifyRoom(p,'pending duration '+width);
+  await input(p, '改成听歌，先停一下。');
+  assert.match(await p.locator('.dialogue').last().innerText(), /音乐/);
+  await step('editDraft');
+  for (const [name, value] of [['q2','3'],['q3','2'],['q5',''],['q6_6','']])
+    assert.equal(await p.locator('#sheet [name='+name+']').inputValue(),value);
+  await confirm(p,'diary');
+  await wait(p);
+  assert.equal(await card.count(),0);
+  await step('settings');
+  await step('preference','enable');
+  await step('close');
+  await input(p, '以后通常想自己待着。');
+  await step('preference','confirm');
+  await step('settings');
+  await p.locator('#preferences [data-arg=delete-company]').waitFor();
+  await step('preference','disable');
+  await p.locator('#preferences [data-arg=enable]').waitFor();
+  assert.equal(await p.locator('[data-arg=delete-company]').count(),0);
+  await verifyRoom(p,'preferences revoked '+width);
+  await p.close();
+  console.log('V6.3 review, return, refusal, edit, save and revoke passed at '+width);
+}
+
 async function checkReview62(browser, base, width) {
   const p = await make(browser, base, width, width < 600 ? 795 : 910);
   const step = async (id, arg) => {
@@ -1141,10 +1184,20 @@ async function checkReview62(browser, base, width) {
       headless: true,
       ...(process.env.CP_CHROME ? { channel: 'chrome' } : {}),
     });
+    if (process.argv.includes('--v63-only') || !process.argv.slice(2).some(x=>x.endsWith('-only'))) {
+      for (const width of [1440,390,320]) await checkReview63(browser,base,width);
+      assert.deepEqual(errors, []);
+      if (process.argv.includes('--v63-only')) return;
+    }
     if (process.argv.includes('--v62-only') || !process.argv.slice(2).some(x=>x.endsWith('-only'))) {
       for (const width of [1440,390,320]) await checkReview62(browser,base,width);
       assert.deepEqual(errors, []);
-      if (process.argv.includes('--v62-only')) return;
+      if (process.argv.includes('--v63-only') || !process.argv.slice(2).some(x=>x.endsWith('-only'))) {
+      for (const width of [1440,390,320]) await checkReview63(browser,base,width);
+      assert.deepEqual(errors, []);
+      if (process.argv.includes('--v63-only')) return;
+    }
+    if (process.argv.includes('--v62-only')) return;
     }
     if(!process.argv.some(x=>['--trip-only','--preview-only','--agenda-only'].includes(x))) {
       for (const width of [1440, 390, 320]) {

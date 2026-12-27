@@ -85,6 +85,21 @@ def card_only(turn):
     p = turn["plan"]
     b = p.get("backup")
     params = next((e["params"] for e in turn["trace"] if e["tool"] == "plan_activity"), {})
+    if turn.get("simple_edit"):
+        a = p["first"]
+        return bool(
+            b
+            and p.get("replaces")
+            and not params.get("alternative")
+            and not p["model_changes"]
+            and not a["travel"]
+            and not a["prep"]
+            and not a["conditions"]
+            and not p.get("agenda")
+            and not re.search(r"备选|备用|第二|两种|另一个|替代", turn.get("question", ""))
+            and b["title"] not in turn["reply"]
+            and clocks(turn["reply"]) == [p["start"], a["return_at"]]
+        )
     meta = (turn.get("remote") or {}).get("compose") or {}
     return bool(
         turn.get("spoken_primary_only")

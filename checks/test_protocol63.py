@@ -251,3 +251,52 @@ class ContextUse(unittest.TestCase):
         self.assertTrue(t.say("我还在纠结刚才那次争执，先听我说。")["story_sent"])
         t.say("换个话题，想聊电影。")
         self.assertFalse(t.say("说回刚才和同学的争执。")["story_sent"])
+
+
+class ExpressionChecks(unittest.TestCase):
+    def test_hypotheses_and_unsent_messages(self):
+        from campuspause.expression import conversational_answer
+
+        for text in (
+            "天气预报为什么不请假？今天晴天。",
+            "我刚发给他了。",
+            "我查了最新天气预报。",
+            "你上次跟我说过这件事。",
+            "我已经把计划改成了散步。",
+            "他肯定是故意的。",
+        ):
+            self.assertFalse(conversational_answer("给我讲个笑话", text), text)
+        example = "比如，咱们先聊3分钟，好吗？"
+        self.assertEqual(conversational_answer("举个例子", example), example)
+
+    def test_read_only_time_and_single_edit(self):
+        from scripts.chat_evidence import card_only, bound_returns
+
+        t = Trial()
+        t.say(BOOK)
+        t.offer = "edit"
+        change = t.say("那帮我改成听歌")
+        self.assertEqual(change["tools"], ["plan_activity"])
+        self.assertEqual(change["calls"], 1)
+        edit = t.ctx["turns"][-1]
+        self.assertTrue(card_only(edit))
+        self.assertTrue(bound_returns(edit, edit["reply"]))
+        self.assertFalse(card_only(dict(edit, reply=edit["reply"].replace("16:10", "16:11"))))
+        for text, expected in (("几点结束？", "16:10"), ("还剩多久？", "50 分钟")):
+            r = t.say(text)
+            self.assertIn(expected, r["reply"])
+            self.assertFalse(r["tools"] or r["changed"] or r["calls"])
+            self.assertLess(len(r["reply"]), 30)
+
+    def test_no_forced_choice_or_booking_while_writing(self):
+        for text in (
+            "帮我改成听歌或散步",
+            "我想换成听歌，又想换成散步。",
+            "换成听歌或者散步吧，我还没决定。",
+            "帮我想一句‘我今天只想听歌’，别动安排。",
+        ):
+            t = Trial()
+            t.say(BOOK)
+            t.offer = "edit"
+            result = t.say(text)
+            self.assertFalse(result["changed"] or result["tools"], text)

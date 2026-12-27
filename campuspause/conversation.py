@@ -120,6 +120,18 @@ def local_listener(question, updates, continuing=False):
             return "不好意思啊，刚才是我做得不妥，对不起。"
         if re.search("笑话|段子|逗我笑", question):
             return "同学问我，为什么每次去图书馆都带把尺子？我说，想看看自己到底进步了多少。"
+        if re.search("婉拒|礼貌.{0,3}拒绝|不想答应", question):
+            return "可以说“谢谢你想到我，这次我就不参加了，祝你们玩得开心。”"
+        if re.search("道歉|致歉|和好|和解|说对不起", question) and not re.search(
+            "不想道歉|不要道歉|不道歉", question
+        ):
+            return "可以先说“对不起，刚才有些话我没说好。等你方便的时候，我想听听你的想法。”"
+        if re.search(r"(?:话|消息|文字).{0,5}改得", question):
+            return "把原话贴过来吧，我帮你保留意思，把语气放柔一点。"
+        if re.search(r"(?:帮我|给我|替我)想一?句", question) and (
+            quote := _QUOTE.search(question)
+        ):
+            return f"可以这样说“{quote[0][1:-1].rstrip('。')}，谢谢你理解。”"
         if re.search("开场白|写一句|写句|说开", question):
             return "可以这样说：“刚才我有点急，怕没把自己的意思说清楚。咱们找个时间聊聊？”"
         if re.search("两个办法|两个主意|两种办法", question):
@@ -130,8 +142,6 @@ def local_listener(question, updates, continuing=False):
             return "我这边没有那段对话的线索。给我个关键词就好。"
         if re.search("上次.*谁|上面说谁|记得我.*谁", question):
             return "我现在没法确定你说的是谁。给我一点提示就好。"
-        if re.search(r"(?:怎么|怎样|如何).{0,8}道歉", question):
-            return "可以先说：“对不起，我想把刚才的事说清楚，也想听听你当时的感受。”接着说你想道歉的具体那件事就好。"
         if re.search(
             r"(?:怎么|怎样|如何).{0,8}(?:开口|跟[他她]说|和[他她]说|沟通|和解)", question
         ):
@@ -213,6 +223,8 @@ def explain(ctx, route):
         )
     if route.get("aspect") == "current":
         return f"还在，{p['start']} 到 {p['end']} 这段安排的是{a['title']}，{a['return_at']} {'返回' if a['travel'] else '结束'}。"
+    if route.get("aspect") == "finish":
+        return f"{a['title']} {a['return_at']} {'返回' if a['travel'] else '结束'}。"
     if route.get("aspect") == "timing":
         return f"{p['start']} 到 {p['end']} 有空，{a['title']} 在 {a['return_at']} 结束。"
     window = [p["start"], p["end"]]
@@ -365,7 +377,7 @@ _KEEP = re.compile(
     r"^(?:那|唉|还是|先|又|啊)?算了(?:吧)?$"
 )
 _WRITE = re.compile(
-    r"(?:帮我|给我|替我|能不能|怎么|请).{0,8}(?:写|起草|润色|回一|回复|组织|婉拒|拒绝|措辞|开口|开场白|道歉|说得|说才)|代写|改写|只是复述|这句话怎么"
+    r"(?:帮我|给我|替我|能不能|怎么|请).{0,8}(?:写|起草|润色|回一|回复|组织|婉拒|拒绝|措辞|开口|开场白|道歉|说得|说才)|代写|改写|(?:帮我|给我|替我)想(?:个|一?句|一?段)(?:话|说法|[“‘「『]|$)|只是复述|这句话怎么|(?:这|那|一)(?:段|句)(?:话|消息|文字).{0,5}改(?:得|成|为)"
 )
 _COMMIT = re.compile(
     r"(?:(?:给|帮|替)我|请你?|现在|还是|就|决定|这回)?(?:换成|换为|改成|改为|改到|改听|调到|重新排|取消(?:这次|当前)?(?:计划|安排)|重排|重新安排|帮我排|给我安排)|"
@@ -407,7 +419,7 @@ def mandate(text):
     for part in re.finditer(r"[^,。;!?]+", own):
         clause = part[0]
         if _KEEP.search(clause) and not re.search(
-            r"^(?:开始时间|时间|地点|时段|备选|主选|截止时间|路程|时长|日期|其他|其余|别的|活动本身)(?:都|先|还是)?(?:不变|不改|照旧|别动|按原来)",
+            r"^(?:开始|结束|截止|出发|返回|.{0,8}(?:时间|时长|时刻|起止|分钟|小时|起点|终点)|地点|时段|备选|主选|路程|日期|其他|其余|别的|活动本身)(?:都|先|还是)?(?:不变|不改|照旧|别动|按原来)",
             clause,
         ):
             # A refusal of one activity is handled by the activity parser.
@@ -483,7 +495,7 @@ def decision(text, facts, now, last, active):
             local_only=True,
             response="好，原来的安排留着。" if active else "好，先不安排。",
         )
-    if evidence.tentative and not explicit and not re.search("反馈|打卡|完成了|为什么|几点", s):
+    if evidence.tentative and not re.search("反馈|打卡|完成了|为什么|几点", s):
         return dict(action="listen", updates={}, listen_only=True)
     if explicit and own and s.endswith(own) and _KEEP.search(s[: -len(own)].strip(",。;!?")):
         text = own
@@ -494,11 +506,17 @@ def decision(text, facts, now, last, active):
     if (
         not explicit
         and social_followup(s)
+        and not _NARRATION.search(s)
         and not re.search(r"计划|安排|推荐|天气|为什么这样|预测|打卡|反馈|[0-9][:点时]|空档", s)
     ):
         return dict(action="listen", updates={}, listen_only=True)
     if (
-        _PLAN_REFERENCE.search(own)
+        not (
+            social_followup(s)
+            and _NARRATION.search(s)
+            and not re.search("计划|安排|主选|备选", s)
+        )
+        and _PLAN_REFERENCE.search(own)
         and _RECALL.search(own)
         and not explicit
         and not re.search(
@@ -531,6 +549,24 @@ def decision(text, facts, now, last, active):
         asks_recall(s) and not explicit and not _PLAN_REFERENCE.search(s)
     ):
         return dict(action="listen", updates={}, listen_only=True)
+    if (
+        active
+        and not explicit
+        and re.fullmatch(
+            r"(?:那|按|照|照着|照原来|照现在|现在|这样|这次|我|总共|还能|大概)*(?:还剩|剩下|还有)(?:多少时间|多少分钟|多久|几分钟|多长时间|多少空闲)(?:啊|呢|呀)?[!?。]*",
+            s,
+        )
+    ):
+        return dict(action="review", updates={}, explain=True, local_only=True, aspect="spare")
+    if (
+        active
+        and not explicit
+        and re.fullmatch(
+            r"(?:那|我|大概|预计|这样|主选|首选|刚才那个|活动)*(?:(?:几点|什么时候)(?:能|可以|会)?(?:结束|回来|返回|回去)|(?:结束|回来|返回)(?:是)?几点)(?:啊|呢|呀)?[!?。]*",
+            s,
+        )
+    ):
+        return dict(action="review", updates={}, explain=True, local_only=True, aspect="finish")
     if active and re.search("宽裕|有富余|挤得下|松快|空出来|来得及吗", s) and not explicit:
         return dict(action="review", explain=True, updates={}, weak=True)
     route = understand(text, facts, now, pending=last)
@@ -539,6 +575,32 @@ def decision(text, facts, now, last, active):
         route.pop("listen_only", None)
         route["missing_goal"] = True
     if route["action"] == "plan_activity":
+        choices = [
+            m
+            for m in route.get("mentions", ())
+            if m["polarity"] == "want"
+            and m["strength"] == "explicit"
+            and not m["conditional"]
+            and m["actor"] == "self"
+        ]
+        if (
+            any(
+                a["target"] != b["target"]
+                and re.search("或|还是|又想|也想|要么", s[a["span"][1] : b["span"][0]])
+                for a, b in zip(choices, choices[1:])
+            )
+            and re.search("换成|改成|究竟|到底|要么|又想", own)
+            and not re.search(
+                "备选|不行|不成|不然|都可以|都行|帮我选|还是(?:改|换|想改|想换)|改主意|算了",
+                own,
+            )
+        ):
+            return dict(
+                action="clarify",
+                updates={},
+                local_only=True,
+                reason="这两个你更想选哪个？我先不改。",
+            )
         if (
             re.search("怎么|为什么|为啥|理由|原因", s)
             and explicit

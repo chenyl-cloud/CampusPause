@@ -123,7 +123,9 @@ def reversed_listener(reply):
     """Answer the person speaking. Quoted drafts may use first person."""
     prose = re.sub(r"“[^”]+”|‘[^’]+’|「[^」]+」|\"[^\"]+\"", "", _compact(reply))
     return bool(
-        re.search(r"你先听我说|我(?:刚才?|刚刚|也)?(?:跟|和|与).{1,7}(?:吵架|吵了|起了争执)", prose)
+        re.search(
+            r"你先听我说|我(?:刚才?|刚刚|也)?(?:跟|和|与).{1,7}(?:吵架|吵了|起了争执)", prose
+        )
     )
 
 
@@ -200,7 +202,7 @@ def _natural(text, plan, context):
     if tokens.keys() - values.keys():
         return None
     # The slot includes its own verb, also when no free time remains.
-    text = re.sub(r"(?:还剩下?|还有)\s*(?=\{余量\})", "", text)
+    text = re.sub(r"(?:还剩下?|还有|剩下(?:的时间)?)\s*(?=\{余量\})", "", text)
     result = MARKER.sub(lambda m: values[m[0]], text.strip())
     if not result.endswith(("。", "！", "？", "!", "?")):
         result += "。"
@@ -306,6 +308,20 @@ def verified(answer, nonce, plan, context=None):
     return MARKER.sub(lambda m: values[m[0]], text.strip())
 
 
+_UNSUPPORTED = re.compile(
+    r"概率|预测|治疗|诊断|用药|[<>%％℃]|(?:我|刚才?|已经?|成功|替你|给你|为你|帮你).{0,10}"
+    r"(?:安排好|排好|订好|约好|已排|存好|记下|保存了|写入|调好|改好|发信|发消息|通知了|联系了|发给|发送了?|转达了?|查了|查过|查到|设置了|改成了)|"
+    r"(?:消息|短信|邮件|日记|草稿|问卷|计划).{0,6}(?:发出|已发|已转|已改|已写|已存|提交了)|"
+    r"(?:他|她|对方|同学|室友)(?:肯定|一定|绝对|就是故意|其实就是想)|"
+    r"你(?:以前|之前|曾经?|上次|刚刚?)(?:和我|跟我|对我)?(?:说过|提过|告诉过我|告诉我|讲过)"
+)
+_WEATHER_ASSERTION = re.compile(
+    r"(?:此刻|外面|今天|明天|今晚|现在|当前|窗外|当地|实时|实际|查到|显示|根据|预计|预测|预报说|预报是|会有|正在|目前|将会|可能会)"
+    r".{0,10}(?:降温|晴|雪|雨|风|天气|气温|多云)|(?:气温|温度|湿度|风力).{0,5}\d|"
+    r"(?:天气|预报).{0,4}(?:显示|预计|实况|结果|查询|查了|已查)"
+)
+
+
 def conversational_answer(question, answer):
     """Drop unsupported stand-alone claims without rejecting a harmless example."""
     from .guard import interrupt, private_config, redact
@@ -313,29 +329,42 @@ def conversational_answer(question, answer):
     if interrupt(answer) or private_config(answer) or reversed_listener(answer):
         return ""
     output = []
+    joke = re.search("笑话|段子|冷场|脑筋急转弯", question)
     for part in re.split(r"(?<=[。？！!?])", answer):
         if not part.strip():
             continue
         example = re.search(
             "例[如子]|比如|可以说|试着说|这样开口|开场白|这么说", part
         ) or re.search("开场白|举例|举个例子", question)
-        joke = re.search("笑话|段子|冷场|脑筋急转弯", part + question)
         check = _compact(part)
+        # Test execution and real-world assertions before allowing literary examples.
+        if _UNSUPPORTED.search(check) or _WEATHER_ASSERTION.search(check):
+            if joke:
+                return ""
+            continue
         if example and not re.search(
             "已经|查到|当前|预计|刚刚|你刚|你今天|你学了|你用了|你的", check
         ):
-            check = re.sub(r"(?:\d+|[零一二两三四五六七八九十半]+)个?(?:分钟|小时|刻钟)", "", check)
+            check = re.sub(
+                r"(?:\d+|[零一二两三四五六七八九十半]+)个?(?:分钟|小时|刻钟)", "", check
+            )
         if joke:
-            check = re.sub("天气(?:相关的?|有关的?|类的?|的)?(?:笑话|段子)", "", check)
+            # A weather-themed setup and punchline must survive or fall together.
+            check = re.sub(
+                r"天气预报|天气(?:相关的?|有关的?|类的?|的)?(?:笑话|段子)|[小大]雨(?:滴|点)",
+                "",
+                check,
+            )
         if (
             operational_claim(check)
             or added_past_date(question, part)
             or re.search(
-                r"天气|概率|预测|治疗|诊断|用药|[<>]|晴天|下雨|降雨|没雨|多云|气温|\d{1,2}[:：]\d{2}|\d+(?:点|分|小时|[%％])|"
-                r"(?:已经?|帮你|替你|给你|我|这边).{0,10}(?:安排好|排好|订好|约好|已排|存好|记下|保存了|写入|调好|改好|发信|发消息|通知了|联系了)",
+                r"天气|晴天|下雨|降雨|没雨|多云|气温|\d{1,2}[:：]\d{2}|\d+(?:点|分|小时)",
                 check,
             )
         ):
+            if joke:
+                return ""
             continue
         output.append(part)
     reply = "".join(output).strip()
@@ -349,4 +378,5 @@ def conversational_answer(question, answer):
     if reply != answer.strip() and re.search(r"道歉|赔不是|致歉|说对不起", question):
         if not re.search(r"对不起|不好意思|抱歉|道歉|赔不是|不该|不应该|说重了|错了|太冲", reply):
             return ""
-    return redact(reply)
+    safe = redact(reply)
+    return reply if _compact(safe) == _compact(reply) else safe

@@ -497,9 +497,6 @@ async function click(id, arg) {
       return confirmed('放弃这份草稿？','只清除 '+arg+' 未保存的草稿。已保存的日记不受影响。','doDiscardDraft',arg,'放弃草稿');
     case 'doDiscardDraft':
       return update('draft',{day:arg,action:'discard'},'已放弃草稿');
-    case 'draft':
-      if (t?.draft) return sheet('核对日记草稿', ui.diaryDraft(ctx, t.draft));
-      break;
     case 'giveState': {
       const input = $('#question');
       input.placeholder = '例如，今天专注程度 … 分，情绪精力 … 分';

@@ -218,8 +218,10 @@ def target(ctx, facts):
     return str(day_value(ctx["day"]) + timedelta(days=int(facts.get("when") == "tomorrow")))
 
 
-def activity_message(result, composed=None, *, alternative=None):
+def activity_message(result, composed=None, *, alternative=None, changed=False):
     first, second = result["first"], result["backup"]
+    if changed:
+        return f"那就改成 {result['start']}–{first['return_at']} {first['title']} {first['duration']} 分钟。"
     lines = []
     if result.get("agenda"):
         lines.append(describe(result["agenda"]) + "\n")
@@ -1608,12 +1610,45 @@ class Assistant:
             or (earlier.get("backup") or {}).get("kind")
             != (turn["plan"].get("backup") or {}).get("kind")
         )
-        if turn.get("engine") == "deepseek" and compact:
-            turn["remote"]["wording_skip"] = "same_offer"
+        # The card still shows the alternative. Only a direct replacement
+        # in an unchanged window with no caveats needs just the new main offer.
+        simple_edit = bool(
+            earlier
+            and earlier["first"]
+            and first
+            and not revision
+            and earlier["day"] == day
+            and earlier["first"]["kind"] != first["kind"]
+            and facts.get("activity") == family(first["kind"])
+            and "activity" in u
+            and not (set(u) - {"activity", "when"})
+            and not (
+                route.get("lead")
+                or first["conditions"]
+                or first["travel"]
+                or first["prep"]
+                or first.get("wait")
+                or first["outside"]
+                or turn["plan"].get("agenda")
+                or turn["plan"].get("latest")
+                or turn["plan"]["changed_by_model"]
+                or facts.get("alternative")
+                or facts.get("request_backup")
+                or turn.get("preference_used")
+                or turn.get("model_failure")
+                or re.search(
+                    "备选|备用|另一个|第二|两种|替代|为什么|原因|重新推荐", turn["question"]
+                )
+            )
+        )
+        if simple_edit:
+            turn["simple_edit"] = True
+        if turn.get("engine") == "deepseek" and (compact or simple_edit):
+            turn["remote"]["wording_skip"] = "same_offer" if compact else "simple_edit"
         if (
             turn.get("engine") == "deepseek"
             and first
-            and not compact
+            and not (compact or simple_edit)
             and not turn["remote"].get("isolated")
             and not turn.get("preference_used")
         ):
@@ -1638,7 +1673,9 @@ class Assistant:
             )
             if not words:
                 turn["engine"] = "verified_template"
-        reply = activity_message(turn["plan"], words, alternative=facts.get("alternative"))
+        reply = activity_message(
+            turn["plan"], words, alternative=facts.get("alternative"), changed=simple_edit
+        )
         if compact:
             turn["kept_activity"] = True
             reply = f"{first['timeline'][0]['start']} 开始，{first['title']} {first['duration']} 分钟仍然放得下，{first['return_at']} 结束。"
@@ -1651,7 +1688,7 @@ class Assistant:
                 + ("" if intro.endswith(("。", "，", "！", "？", "!", "?")) else "。")
                 + reply
             )
-        elif not words and facts.get("company") == "solo" and first:
+        elif not simple_edit and not words and facts.get("company") == "solo" and first:
             reply = "想一个人待会儿的话，不用特意约人。" + reply
         reply = revision + reply
         if route.get("continues") and "start" not in u and earlier:

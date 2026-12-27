@@ -210,18 +210,27 @@ function diaryProgress(c, day, changes = {}) {
 function draftCards(c) {
   return Object.entries(c.drafts || {}).map(([day, row]) => {
     const paused = c.paused?.[day];
-    const conflicts = Object.keys(c.draft_changes?.[day] || {});
+    const changes = c.draft_changes?.[day] || {};
+    const conflicts = Object.keys(changes).filter(k => changes[k][0] === row[k]);
+    const values = Object.keys(qNames).filter(k => row[k]).map(k => {
+      const value = v => k.startsWith('q6') ? bins[v] : v + ' 分';
+      const change = changes[k];
+      if (!change) return qNames[k] + ' ' + value(row[k]);
+      return qNames[k] + ' ' + value(change[0]) +
+        (conflicts.includes(k) ? ' 或 ' + value(change[1]) + '（待核对）' : ' → ' + value(row[k]));
+    }).join('，');
     const { count, missing } = diaryProgress(c, day, row);
     const episodes = Object.entries(c.segments?.[day] || {})
       .map(([field, entry]) => qNames[field] + ' ' + entry.minutes.join('、') + ' 分钟')
       .join('，');
-    const hint = conflicts.length ? '有分值变更，请核对。'
+    const hint = conflicts.length ? '有不同的回答，暂时保留原值。可以直接更正或打开草稿核对。'
       : missing.includes('q4') ? '还缺全天身体精力自评。'
       : !missing.length ? '六项已填齐，请核对后保存。'
       : '可以直接保存。还可补充' + missing.map(k => qNames[k]).join('、') + '。';
     return `<section class="session-note" aria-label="本机会话草稿">
       <div class="draft-label">${icon('diary',16)}<strong>${day === c.day ? '今天' : '昨天'}的回顾</strong>
         <small>${count} / 6 · ${paused?'已暂停':'未保存'}</small></div>
+      ${!paused && values ? `<p>${esc(values)}</p>` : ''}
       ${paused ? '' : `<p>${hint}</p>`}
       ${!paused && episodes ? `<p>${esc(episodes)}。这些片段还没算入全天，请核对总时长。</p>` : ''}
       <div>${act('editDraft', paused?'继续填写':'核对日记草稿', 'soft', day)}
@@ -332,7 +341,6 @@ function comparison(c, r, i) {
 
 function bubble(c, r, i) {
   const showConfirm = r.kind === 'confirm' && r.for_plan === c.current && i === c.turns.length - 1;
-  const diaryButton = r.draft && !c.drafts ? act('draft', icon('diary', 15) + '核对日记草稿', 'soft', r.id) : '';
   const feedbackButton = showConfirm
     ? act('feedback', icon('check', 14) + '核对并确认记录', 'soft', [r.reason, r.choice || 'first', r.followup_feeling || ''].join('/'))
     : '';
@@ -358,7 +366,7 @@ function bubble(c, r, i) {
   const shortcut =
     p && p.id === c.current ? act('jump', '查看安排 ' + icon('down', 14), 'link mobile-link') : '';
   return `<article class="dialogue"><div class="mine">${esc(r.question)}</div><div class="answer">
-    <img width="29" height="29" src="/icon.svg" alt="助手"><div class="response"><p>${esc(r.reply)}</p>${comparison(c, r, i)}${feedbackButton}${diaryButton}${sub}${shortcut}</div>
+    <img width="29" height="29" src="/icon.svg" alt="助手"><div class="response"><p>${esc(r.reply)}</p>${comparison(c, r, i)}${feedbackButton}${sub}${shortcut}</div>
   </div></article>`;
 }
 function suggestions(c, t) {
@@ -1015,9 +1023,9 @@ export function diaryDraft(c, row, inline = false) {
   }).join('');
   return (
     '<p class="note">只在本机提取明确的分数与时长。' +
-    (found ? '该日已有记录，未提及的项目沿用原值。' : '未识别或互相矛盾的字段留空。') +
+    (found ? '该日已有记录，未提及的项目沿用原值。' : '缺项可以留空，冲突项请核对。') +
     '请逐项核对。</p>' + segments + (sources?'<details><summary>查看填写依据</summary><ul>'+sources+'</ul></details>':'') +
-    (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>明确改过的项目已更新，有疑问的项目保留原值。请在下方选定后保存。</div>`:'') +
+    (conflicts ? `<div class="session-note"><strong>请核对这些变化</strong><ul>${conflicts}</ul>明确改过的项目已更新，有疑问的项目保留原值。请在下方选定后保存。</div>`:'') +
     dailyForm(c, { ...found, ...row }, !inline)
   );
 }
