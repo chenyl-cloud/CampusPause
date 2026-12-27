@@ -14,6 +14,7 @@ from campuspause.runtime import MODELS, ROOT
 from scripts.chat_evidence import (
     bound_returns,
     card_only,
+    narrative_ok,
     reference,
     review_ok,
     validated_text,
@@ -83,6 +84,8 @@ def observe(slots, turn, facts):
 def judge(step, turn, previous=None):
     tests = {}
     tests["kind"] = turn["kind"] == step["expect"]
+    if turn.get("engine") == "deepseek":
+        tests["spoken_roles"] = narrative_ok(turn)
     if turn.get("explains") or turn.get("kind") == "review":
         tests["review_evidence"] = review_ok(turn, previous)
     tests["tool_sequence"] = [r["tool"] for r in turn["trace"]] == [NAMES[k] for k in step["tools"]]

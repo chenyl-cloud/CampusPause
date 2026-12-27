@@ -53,7 +53,7 @@ def reason(p, context=None):
 
 
 _PAST_DATE = re.compile(
-    r"前天|昨天|昨日|昨晚|昨夜|上个?星期[一二三四五六日天]?|上周[一二三四五六日天]?|上个月|去年"
+    r"前天|昨[天日晚夜儿早]|上个?(?:星期|礼拜|周)[一二三四五六日天]?|上个月|去年"
 )
 
 
@@ -117,7 +117,17 @@ _UNVERIFIED_ACTION = re.compile(
 )
 
 
-def safe_prose(text):
+def reversed_listener(reply):
+    """Answer the person speaking. Quoted drafts may use first person."""
+    prose = re.sub(r"“[^”]+”|‘[^’]+’|「[^」]+」|\"[^\"]+\"", "", _compact(reply))
+    return bool(
+        re.search(r"你先听我说|我(?:刚才?|刚刚|也)?(?:跟|和|与).{1,7}(?:吵架|吵了|起了争执)", prose)
+    )
+
+
+def safe_prose(text, question=""):
+    if added_past_date(question, text) or reversed_listener(text):
+        return False
     compact = _compact(MARKER.sub("，", text))
     if _AMOUNT.search(compact) or _EXTRA_FACT.search(compact) or operational_claim(compact):
         return False
@@ -126,7 +136,7 @@ def safe_prose(text):
 
 def grounded_lead(text, question):
     """Accept only a relevant acknowledgement, never feed it back to the planner."""
-    if not text or not safe_prose(text) or MARKER.search(text):
+    if not text or not safe_prose(text, question) or MARKER.search(text):
         return False
     if re.search(
         r"安排|推荐|建议|备选|出发|返回|还剩|主选|应该|你需要|不如|试试|我会|不想|拒绝|(?:我|你)想",
@@ -150,11 +160,16 @@ def _natural(text, plan, context):
         return None
     if not safe_prose(text):
         raise ValueError("unsupported_claim")
-    # Alternatives may come first in the prose. They are never sequential tasks.
+    # Alternatives may be mentioned first in the prose. They are never sequential tasks.
     links = re.sub(r"[\s、，,：:;；。!！?？…\-]+", "", _compact(text))
     if re.search(
         r"(?:主选|首选|优先|首推)(?:为|是|选)?\{另一种\}|\{另一种\}(?:才|就)?(?:为|是|当作|作为)(?:主选|首选)|"
         r"(?:备选|备用|第二选择)(?:为|是|选)?\{安排\}|\{安排\}(?:为|是|当作|作为)(?:备选|备用)|"
+        r"(?:再|另外再|然后再|并且|同时还)(?:考虑|试试|换成)?\{(?:另一种|安排)\}|"
+        r"(?:首先|首推|首选|优先|第一选择)(?:就|请|推荐|建议|考虑|选|试试)*\{另一种\}|"
+        r"\{另一种\}(?:为主|才是首选|最合适|最优先|最推荐|优先)|"
+        r"\{安排\}(?:留[作做]|只?作为|当[作成]|做|是)?(?:备选|备用|次选|其次|第二选择)(?!\{另一种\})|"
+        r"(?:两(?:项|个|件事|种|件)|全)?都(?:得|要|一起|必须|可以)?(?:做|执行|安排上|试一遍)|"
         r"两(?:项|个|件事)都|然后|接着|之后|顺便|再(?:加|做|来|去|安排)|同时做|一起做|做完",
         links,
     ):
@@ -173,6 +188,13 @@ def _natural(text, plan, context):
     }
     if b:
         values["{另一种}"] = _option(b)
+        if (
+            "{余量}" in text
+            and "{另一种}" in text
+            and a["spare"] != b["spare"]
+            and text.index("{另一种}") < text.index("{余量}")
+        ):
+            values["{余量}"] = "按首选算，" + values["{余量}"]
     if tokens.keys() - values.keys():
         return None
     result = MARKER.sub(lambda m: values[m[0]], text.strip())

@@ -99,6 +99,47 @@ def card_only(turn):
     )
 
 
+def narrative_ok(turn):
+    """Check the displayed roles and date claims independently of the model's markers."""
+    if turn.get("engine") != "deepseek" or turn["kind"] not in ("listen", "plan"):
+        return True
+    reply = unicodedata.normalize("NFKC", turn["reply"])
+    days = re.findall(
+        r"前天|昨[早晚天日夜儿]|上个?(?:周|星期|礼拜)[一二三四五六日天]?|上个月|去年", reply
+    )
+    if any(day not in turn.get("question", "") for day in days):
+        return False
+    p = turn.get("plan") or {}
+    a, b = p.get("first"), p.get("backup")
+    if not a:
+        return True
+    if any(int(n) != a["spare"] for n in re.findall(r"(?:还剩|剩下的?)\s*(\d+)\s*分钟", reply)):
+        return False
+    for opt in (a, b):
+        if not opt:
+            continue
+        shown = re.findall(re.escape(opt["title"]) + r"\s*(\d+)\s*分钟", reply)
+        if any(int(n) != opt["duration"] for n in shown):
+            return False
+    if not b or b["title"] not in reply:
+        return True
+    # Replace the two *rendered offers*, rather than asking the emitter
+    # about its source text. A bad response can still have legal clocks.
+    for item, label in ((a, "甲"), (b, "乙")):
+        title = re.escape(item["title"])
+        reply = re.sub(
+            title + r"\s*\d+\s*分钟[,，]\s*\d\d?:\d\d\s*(?:回来|结束|返回)", label, reply
+        )
+        reply = reply.replace(item["title"], label)
+    compact = re.sub(r"[\s、,。!?:;…\-]+", "", reply)
+    return not re.search(
+        r"再(?:来|去|做|试试)?[甲乙]|接着|然后|两(?:项|个|件事)都|都(?:要|得|必须|一起)?做|"
+        r"(?:首选|主选|首推|先做|首先|优先)(?:是|为|考虑|选|推荐)?乙|乙(?:最合适|是首选|为主|优先)|"
+        r"(?:备用|备选|次选)(?:为|是|选)?甲|甲(?:留作|留做|当作|作为|是|为)?(?:备选|备用|其次|第二选择)(?!乙)",
+        compact,
+    )
+
+
 def bound_returns(turn, body):
     """Remove exact labelled intervals. Each remaining return must belong to its own offer."""
     p = turn["plan"]

@@ -27,6 +27,7 @@ from scripts.assess import (
 from scripts.chat_evidence import (
     bound_returns,
     card_only,
+    narrative_ok,
     reference,
     review_ok,
     validated_text,
@@ -40,6 +41,7 @@ def require(ok, reason):
 
 def inspect_turn(t, previous=None):
     """Check factual bindings independently of task success and response style."""
+    require(narrative_ok(t), "Misleading alternative or unsupported date")
     trace = t["trace"]
     ids = [event["id"] for event in trace]
     require(len(ids) == len(set(ids)), "Repeated result ID")

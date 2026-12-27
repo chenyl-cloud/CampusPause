@@ -77,7 +77,7 @@ class NaturalDialogue(unittest.TestCase):
                     inspect_turn(t)
 
     def test_no_added_dates_in_a_reply_and_no_repeated_slot_label(self):
-        for day in ("昨晚", "上周五", "前天", "昨天"):
+        for day in ("昨晚", "上周五", "前天", "昨天", "昨儿", "上礼拜"):
             answer = {"choices": [{"message": {"content": f"你可以说，{day}那件事让我挺介意的。"}}]}
             t = self.say("我刚和队友吵架了，怎么和他开口？", answer)
             self.assertNotIn(day, t["reply"])
@@ -135,6 +135,13 @@ class NaturalDialogue(unittest.TestCase):
             "{安排}。然后，{另一种}。",
             "{另一种}是首选。{安排}是备选。",
             "{安排}。两项都做，{另一种}。",
+            "先{安排}，再{另一种}。",
+            "{另一种}最合适，{安排}留作备选。",
+            "{另一种}为主，{安排}备用。",
+            "首先考虑{另一种}，{安排}其次。",
+            "{安排}和{另一种}都要做。",
+            "{另一种}。再{安排}。",
+            "昨晚的事让人挺委屈。{安排}。",
             "{安排}。一点出门。",
             "{安排}。一点就出门。",
             "{安排}。一点整离开。",
@@ -159,6 +166,55 @@ class NaturalDialogue(unittest.TestCase):
                 t = self.say("15点到16点看书", intent("plan_activity", use=[]), bad)
                 self.assertEqual(t["engine"], "verified_template")
                 self.assertNotIn("{", t["reply"])
+
+    def test_speaker_stays_with_the_person_telling_the_story(self):
+        bad = "我和同学吵架了，你先听我说。"
+        t = self.say("我跟同学吵了一架。先听我说。", intent("listen", reply=bad))
+        self.assertNotIn(bad, t["reply"])
+        quote = "可以试着说，“你先听我说，我最在意的是咱们怎么分工。”"
+        self.assertEqual(self.say("怎么和他开口？", intent("listen", reply=quote))["reply"], quote)
+
+    def test_plan_lead_must_not_invent_dates(self):
+        t = self.say(
+            "刚和同学吵架，16点到17点想散步",
+            intent("plan_activity", lead="刚和同学吵架。昨晚的事真难受。", use=[]),
+            "{安排}。",
+        )
+        self.assertNotIn("昨晚", t["reply"])
+
+    def test_visible_reply_audits_are_independent_of_role_flags(self):
+        from copy import deepcopy
+
+        from scripts.assess import judge
+        from scripts.review_examples import inspect_turn
+
+        t = self.say(
+            "16点到17点想看书",
+            intent("plan_activity", use=["forecast_energy"]),
+            "{安排}。想换换口味的话，也可以{另一种}。",
+        )
+        self.assertEqual(t["engine"], "deepseek")
+        options = [t["plan"][name] for name in ("first", "backup")]
+        a, b = [
+            f"{item['title']} {item['duration']} 分钟，{item['return_at']} 结束" for item in options
+        ]
+        for forged in (
+            f"先{a}，再{b}。",
+            f"{b}最合适，{a}留作备选。",
+            f"{b}为主，{a}备用。",
+            f"首先考虑{b}，{a}其次。",
+            f"{a}和{b}都要做。",
+            f"{b}。再{a}。",
+            "昨晚很委屈。" + t["reply"],
+            f"{a}，还剩 500 分钟。或者{b}。",
+            f"{a}。也可以{options[1]['title']} 900 分钟，{options[1]['return_at']} 结束。",
+        ):
+            with self.subTest(forged=forged):
+                fake = deepcopy(t)
+                fake["reply"] = forged
+                with self.assertRaises(ValueError):
+                    inspect_turn(fake)
+                self.assertTrue(judge(dict(expect="plan", tools=["energy", "plan"]), fake)[0])
 
     def test_asking_for_advice_does_not_book_a_slot(self):
         saved = self.say("16点到17点看书", intent("plan_activity", use=[]), "{安排}。")["plan"][
