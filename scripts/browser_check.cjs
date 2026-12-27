@@ -874,6 +874,78 @@ async function onboarding(browser, base, width) {
   console.log('First use, listening and automatic Q1/F6/off passed at '+width+'.');
 }
 
+async function checkSources(browser, base, width) {
+  const p = await make(browser, base, width, width < 600 ? 795 : 900);
+  await input(p,'明天16点到17点想散步');
+  const evidence = p.locator('.evidence');
+  const original = await evidence.innerText();
+  await input(p, '看看今天的精力预测');
+  assert.equal(await evidence.innerText(), original, 'standalone forecast must not appear in the live plan');
+  await press(p,'queryDetail');
+  assert.match(await p.locator('#sheet').innerText(), /2026-12-24/);
+  await press(p,'close');
+  await input(p,'查询上海今天17点到18点天气');
+  assert.equal(await evidence.innerText(),original);
+  await press(p,'settings');
+  await p.selectOption('#settings [name=source]','off');
+  await confirm(p,'settings');
+  await wait(p);
+  if (await p.locator('dialog[open]').count()) await press(p,'close');
+  await press(p,'weather');
+  assert.match(await p.locator('#sheet').innerText(),/已关闭/);
+  await press(p,'close');
+  await press(p,'space','personal');
+  await wait(p);
+  await press(p,'settings');
+  await key(p,'forecast').check();
+  await confirm(p,'settings');
+  await wait(p);
+  await input(p,'今天身体精力2分，专注4分，运动半小时。明天16点到17点看书');
+  await nav(p,'diary');
+  assert.ok(await p.locator('#diary input[name=q4][value="2"]').isChecked());
+  assert.equal(await p.locator('#diary select[name=q3]').inputValue(),'4');
+  assert.equal(await p.locator('#diary select[name=q6_7]').inputValue(),'2');
+  await p.locator('#diary input[name=q4][value="3"]').check();
+  await confirm(p,'diary');
+  await wait(p);
+  await current(p).waitFor();
+  await nav(p,'diary');
+  assert.equal(await p.locator('#diary select[name=q3]').inputValue(),'4');
+  assert.equal(await p.locator('#diary select[name=q6_7]').inputValue(),'2');
+  await press(p,'predict');
+  await wait(p);
+  await press(p,'close');
+  await p.locator('#diary input[name=q4][value="5"]').check();
+  await confirm(p,'diary');
+  await wait(p);
+  await nav(p,'today');
+  assert.match(await p.locator('[data-act=energy]').innerText(),/未预测/);
+  await input(p,'看看明天的精力预测');
+  assert.match(await p.locator('[data-act=energy]').innerText(),/一题版/);
+  await input(p,'今天专注改为3分');
+  await press(p,'pauseDraft');
+  await wait(p);
+  await nav(p,'diary');
+  assert.equal(await p.locator('#diary button[type=submit]').count(),0);
+  await press(p,'editDraft');
+  await wait(p);
+  assert.equal(await p.locator('#diary').count(),1);
+  assert.match(await p.locator('#editor').innerText(),/专注.*4.*→.*3/);
+  await verifyRoom(p,'inline draft ' + width);
+  await confirm(p,'diary');
+  await wait(p);
+  await press(p,'predict');
+  await wait(p);
+  await press(p,'close');
+  await press(p,'delete');
+  await press(p,'doDelete');
+  await wait(p);
+  await nav(p,'today');
+  assert.match(await p.locator('[data-act=energy]').innerText(),/未预测/);
+  await p.close();
+  console.log('Current plan evidence, query expiry and inline drafts passed at ' + width);
+}
+
 async function checkSession(browser,base,width) {
   const p=await make(browser,base,width,width<600?795:900);
   await press(p,'space','personal');
@@ -959,7 +1031,10 @@ async function checkSession(browser,base,width) {
         assert.deepEqual(errors, []);
         return;
       }
-      for(const width of [1440,390,320]) await checkSession(browser,base,width);
+      for(const width of [1440,390,320]) {
+        await checkSources(browser,base,width);
+        await checkSession(browser,base,width);
+      }
       if(process.argv.includes('--session-only')) {
         assert.deepEqual(errors,[]);
         return;

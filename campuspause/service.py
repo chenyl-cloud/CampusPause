@@ -93,6 +93,13 @@ def read_form(args):
     return u
 
 
+def _expire_queries(ctx, *kinds):
+    """Keep a read-only trace, but never present stale values as live evidence."""
+    for turn in ctx["turns"]:
+        if turn["kind"] in kinds:
+            turn["outdated"] = True
+
+
 def change_settings(ctx, values, available):
     if not isinstance(values, dict) or not values or set(values) - {*OPTIONS, "online"}:
         raise ValueError("无法识别的设置")
@@ -106,7 +113,14 @@ def change_settings(ctx, values, available):
         raise ValueError("情景天气仅供示例使用")
     if ctx["profile"] != "personal" and values.get("source") == "live":
         raise ValueError("请在个人空间用实际日期查询预报")
-    if any(k != "online" and ctx["settings"][k] != v for k, v in values.items()):
+    changed = {k for k, v in values.items() if ctx["settings"][k] != v}
+    if "city" in values and values["city"] != ctx["facts"].get("city", ctx["settings"]["city"]):
+        changed.add("city")
+    if "mode" in changed:
+        _expire_queries(ctx, "energy")
+    if changed & {"source", "city"}:
+        _expire_queries(ctx, "weather")
+    if changed - {"online"}:
         if ctx["current"] and ctx["facts"].get("agenda"):
             ctx["superseded"] = ctx["current"]
         ctx["current"] = None
@@ -294,6 +308,8 @@ class Service:
                 d = str(day_value(body.get("day")))
             if d > ctx["day"] or d < "1900-01-01":
                 raise ValueError("只能填写今天或更早的日记")
+            if op == "entry" and d in ctx.get("paused", {}):
+                raise ValueError("这一天的对话草稿已暂停，请先继续核对或放弃草稿")
             dates = {r["day"]: r for r in ctx["diary"]}
             if op == "entry":
                 dates[d] = row.copy()
@@ -314,6 +330,7 @@ class Service:
                     past["reply"] = "草稿已关闭。可在日记页核对当前记录。"
             drafts.close(ctx, d, discard=True)
             drafts.detach(ctx)
+            _expire_queries(ctx, "energy")
             ctx.update(diary=rows, current=None)
         elif op == "example" and space == "demo":
             ctx = self.example(body.get("name"))

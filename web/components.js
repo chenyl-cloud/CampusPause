@@ -301,7 +301,13 @@ function bubble(c, r, i) {
   const detail = r.trace.length
     ? act('trace', icon('branch', 15) + r.trace.length + ' 个工具' + icon('right', 13), 'chip', r.id)
     : '';
-  const sub = `<div class="meta">${detail}<span>${engines[r.engine]} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
+  const query = r.kind === 'energy' ? r.energy : r.kind === 'weather' ? r.weather : null;
+  const standalone = query
+    ? r.outdated
+      ? '<small class="micro">历史查询 · 条件已变</small>'
+      : act('queryDetail', esc(query.day) + ' · 单独查询' + icon('right', 14), 'link', r.id)
+    : '';
+  const sub = `${standalone}<div class="meta">${detail}<span>${engines[r.engine]} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
   const p = r.plan;
   const shortcut =
     p && p.id === c.current ? act('jump', '查看安排 ' + icon('down', 14), 'link mobile-link') : '';
@@ -503,9 +509,12 @@ function planCard(c, t) {
 }
 
 function evidence(c, t) {
-  const recent = c.turns.at(-1);
-  const e = recent?.kind === 'energy' ? recent.energy : t?.energy;
-  const w = recent?.kind === 'weather' ? recent.weather : t?.weather;
+  // While a plan is active both cards belong to that same plan. A separate
+  // query has its own dated link in the chat and never replaces just one card.
+  const last = c.turns.at(-1);
+  const recent = !t && !last?.outdated ? last : null;
+  const e = c.settings.mode === 'off' ? null : (recent?.kind === 'energy' ? recent.energy : t?.energy);
+  const w = c.settings.source === 'off' ? null : (recent?.kind === 'weather' ? recent.weather : t?.weather);
   const eCaption = e
     ? `${e.requested_mode === 'auto' ? '自动 · ' : ''}${modes[e.mode]} · ${e.retrospective ? '补记回放' : e.observations + ' 天参照'}${e.fallback ? ' · 缺项' : ''}`
     : c.settings.mode === 'off'
@@ -638,6 +647,8 @@ function sensitivity(e) {
 }
 
 export function energyDetails(c, t) {
+  if (t?.outdated || c.settings.mode === 'off')
+    return '<p>日记或预测设置已变更，请按当前条件重新查询。</p>' + act('diary','打开精力日记','primary');
   const e = t?.energy;
   if (!e && t?.forecast_status === 'replay')
     return `<p>前一天的日记在目标日才补填。正式安排没有使用补记分数。可单独查看回放，当前计划会保留。</p>${act('predict', '查看补记回放', 'primary')}`;
@@ -669,7 +680,7 @@ export function energyDetails(c, t) {
 }
 
 export function weatherDetails(c, t) {
-  const w = t?.weather;
+  const w = t?.outdated || c.settings.source === 'off' ? null : t?.weather;
   if (!w)
     return `<p>${c.settings.source === 'off' ? '天气服务已关闭。' : '本轮没有请求天气。室内活动可直接按时间安排。'}</p>${act('settings', '天气设置', 'primary')}`;
   return `<p class="hint">${esc(w.city)} · ${esc(w.day)} · ${w.start} – ${w.end}</p>
@@ -897,7 +908,7 @@ const bins = {
   6: '超过 8 小时',
 };
 const scores = { '': '未填写', 1: '1 · 很低', 2: '2 · 较低', 3: '3 · 一般', 4: '4 · 较高', 5: '5 · 很高' };
-export function diaryDraft(c, row) {
+export function diaryDraft(c, row, inline = false) {
   const found = c.diary.find((r) => r.day === row.day);
   const changes = {...(c.draft_changes?.[row.day]||{})};
   if (found) for (const k of Object.keys(qNames)) {
@@ -912,7 +923,7 @@ export function diaryDraft(c, row) {
     (found ? '该日已有记录，未提及的项目沿用原值。' : '未识别或互相矛盾的字段留空。') +
     '请逐项核对。</p>' +
     (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>下方已选中最新值，保存前仍可更改。</div>`:'') +
-    dailyForm(c, { ...found, ...row }, true)
+    dailyForm(c, { ...found, ...row }, !inline)
   );
 }
 function dailyForm(c, row, isDraft = false) {
@@ -920,7 +931,7 @@ function dailyForm(c, row, isDraft = false) {
   return `<form id="diary" class="stack"><div class="row"><h2>${filled ? '编辑回顾' : '记录一天'}</h2>${isDraft ? '' : act('day', '昨天', 'link', c.yesterday)}</div>
     ${label('回顾日期', input('day', 'date', row.day, `min="1900-01-01" max="${c.day}" ${isDraft ? 'readonly' : ''} required`))}
     <fieldset><legend>全天身体精力</legend><div class="rating">${['很低', '较低', '一般', '较高', '很高'].map((v, i) => `<label><input type="radio" name="q4" value="${i + 1}" ${row.q4 === i + 1 ? 'checked' : ''} required><span>${i + 1}<small>${v}</small></span></label>`).join('')}</div></fieldset>
-    <details ${c.settings.mode === 'full' || row.q2 ? 'open' : ''} class="optional"><summary>补充五项 <small>选填，用于六题版</small></summary>
+    <details ${c.settings.mode === 'full' || Object.keys(qNames).slice(1).some(k => row[k]) ? 'open' : ''} class="optional"><summary>补充五项 <small>选填，用于六题版</small></summary>
       <div class="fields">${Object.entries(qNames)
         .slice(1)
         .map(([k, v]) =>
@@ -951,6 +962,15 @@ function chart(c) {
 export function diaryPage(c, chosen) {
   const day = chosen || c.day,
     row = c.diary.find((v) => v.day === day) || { day };
+  const pending = c.drafts?.[day];
+  const editor = !pending
+    ? dailyForm(c, row)
+    : c.paused?.[day]
+      ? `<div class="session-note"><strong>${esc(dateLabel(day))} · 草稿已暂停</strong>
+        <p>未保存的内容不会用于预测。继续核对或放弃草稿后，可以编辑当天的回顾。</p>
+        <div>${act('editDraft', '继续核对', 'soft', day)}${act('discardDraft', '放弃草稿', 'link', day)}</div></div>`
+      : `<div class="diary-pending">已带入对话草稿，尚未保存${act('pauseDraft', '暂停', 'link', day)}</div>` +
+        diaryDraft(c, pending, true);
   const history = c.diary
     .map(
       (r) =>
@@ -971,8 +991,7 @@ export function diaryPage(c, chosen) {
     ) +
     `<div class="diary-layout">
     <section class="card edit-day" id="editor">
-      ${c.drafts?.[day] ? `<div class="diary-pending">${c.paused?.[day] ? '草稿已暂停' : '有一份对话草稿'}${act('editDraft', '继续核对', 'link', day)}</div>` : ''}
-      ${dailyForm(c, row)}
+      ${editor}
     </section>
     <div class="history">
       <section class="card padded"><div class="row"><h2>近 14 天的身体精力</h2><span class="small">1 – 5 分</span></div>

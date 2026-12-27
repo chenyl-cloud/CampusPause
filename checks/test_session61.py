@@ -247,8 +247,28 @@ class SaveAndRefresh(unittest.TestCase):
             row = self.do("chat", text=MIXED)["draft"]
             self.do("chat", text=reply)
             n = len(self.c["turns"])
+            if reply == "跳过日记":
+                with self.assertRaisesRegex(ValueError, "暂停"):
+                    self.do("entry", row=row)
+                self.assertFalse(self.c["diary"])
+                self.do("draft", day=row["day"], action="resume")
             self.do("entry", row=row)
             self.assertEqual(len(self.c["turns"]), n, reply)
+
+    def test_standalone_query_lifetime(self):
+        day = self.c["day"]
+        self.do("entry", row={"day": day, "q4": 2})
+        for op, changes in (
+            ("entry", {"row": {"day": day, "q4": 4}}),
+            ("settings", {"values": {"mode": "auto"}}),
+            ("delete_entry", {"day": day}),
+        ):
+            q = self.do("chat", text="看看明天的精力预测")
+            self.assertTrue(q["energy"])
+            self.assertFalse(q.get("outdated"))
+            self.do(op, **changes)
+            self.assertTrue(self.c["turns"][-1].get("outdated"))
+            self.assertTrue(self.c["turns"][-1]["energy"])  # original trace stays intact
 
     def test_save_is_durable_before_a_single_refresh(self):
         self.do("remember", enabled=True)

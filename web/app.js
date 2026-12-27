@@ -383,6 +383,11 @@ async function click(id, arg) {
     case 'backup':
       if (current?.plan.backup) return sheet('改选备选活动', ui.formFields(ctx, current.plan.backup));
       break;
+    case 'queryDetail':
+      if (!t || t.outdated) return;
+      if (t.kind === 'weather') return sheet('单独查询 · 逐小时天气', ui.weatherDetails(ctx, t));
+      if (t.kind === 'energy') return sheet('单独查询 · 全天低精力概率', ui.energyDetails(ctx, t));
+      return;
     case 'energy':
       return sheet('全天低精力概率', ui.energyDetails(ctx, t));
     case 'weather':
@@ -410,6 +415,10 @@ async function click(id, arg) {
     case 'editDraft':
       if (!ctx.drafts?.[arg]) return;
       if (ctx.paused?.[arg]) await update('draft',{day:arg,action:'resume'});
+      if (page === 'diary') {
+        diaryDay = arg;
+        return draw();
+      }
       return sheet('核对日记草稿',ui.diaryDraft(ctx,ctx.drafts[arg]));
     case 'pauseDraft':
       return update('draft',{day:arg,action:'pause'},'草稿已暂停，未保存的内容不参与预测');
