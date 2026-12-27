@@ -543,7 +543,13 @@ def prepare(ctx, turn, text, question, guard, trial):
     if turn.get("review_edit") or (refused and request and not draft):
         from .clauses import Parts
 
-        parts = Parts(request, mixed=True, local=True, no_external=True)
+        # A scoped refusal removes only the declined answer. Keep other
+        # fields (and any date clarification) in the local diary path.
+        if parts and parts.diary and not turn.get("review_edit"):
+            parts.local = parts.no_external = True
+            parts.public = ""
+        else:
+            parts = Parts(request, mixed=True, local=True, no_external=True)
     if local_rating:
         # A rating such as “精力只有3分” is not a three-minute opening.
         request = re.sub(

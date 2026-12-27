@@ -415,3 +415,23 @@ class FollowUpRegressions(unittest.TestCase):
         plan = Trial(False).say("我们先聊到这里，帮我安排16:00到17:00看书。")
         self.assertTrue(plan["changed"])
         self.assertEqual(plan["activity"], "read")
+
+    def test_scoped_refusal_before_opening_a_review(self):
+        for online in (False, True):
+            t = Trial(online)
+            result = t.say("专注两分，午休走了半小时，这段别记。")
+            self.assertFalse(result["calls"] or result["tools"] or t.draft()["fields"])
+            self.assertEqual(t.ctx.get("undated"), {"q3": 2})
+            self.assertIn("昨天", result["reply"])
+            t.say("是今天。")
+            self.assertEqual(t.draft(), dict(fields={"q3": 2}, pending={}, memory=online))
+            self.assertNotIn("半小时", str(t.ctx))
+
+            t = Trial(online)
+            t.say(BOOK)
+            result = t.say("今天体力四分，这项别记，专注三分，帮我改成听歌。")
+            self.assertEqual(t.draft(), dict(fields={"q3": 3}, pending={}, memory=online))
+            self.assertEqual(result["tools"], ["plan_activity"])
+            self.assertEqual(result["activity"], "music")
+            self.assertFalse(result["calls"])
+            self.assertNotIn("体力四分", str(t.ctx))
