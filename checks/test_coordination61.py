@@ -1,0 +1,36 @@
+"""Fixed demo records are examples, never new evaluation items."""
+
+import json
+import unittest
+from pathlib import Path
+
+from scripts.dialogue_demo import run, verify
+
+
+class Demo(unittest.TestCase):
+    def test_generated_diary_and_preference(self):
+        def unexpected(url):
+            self.fail("Unexpected network call")
+
+        data = run(weather_request=unexpected)
+        self.assertEqual(data["request"], "offline")
+        self.assertTrue(data["verified"])
+        self.assertNotIn("remote", data["turns"][0])
+        data["turns"][1]["plan"]["energy_id"] = "unlinked"
+        self.assertFalse(verify(data))
+
+    def test_committed_demo(self):
+        data = json.loads(
+            (Path(__file__).resolve().parents[1] / "results/v61/coordination.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertTrue(verify(data))
+        self.assertEqual(data["request"], "live")
+        for r in data["turns"]:
+            self.assertEqual(len(r["remote"]["durations_ms"]), r["remote"]["calls"])
+            self.assertEqual(r["remote"]["executed"], [t["tool"] for t in r["trace"]])
+            self.assertNotIn("diary", r)
+            self.assertEqual(r["weather"]["hours"][0]["time"], "16:00")
+            self.assertEqual(r["weather"]["hours"][0]["until"], "17:00")
+            self.assertTrue(r["remote"]["compose"]["valid"])

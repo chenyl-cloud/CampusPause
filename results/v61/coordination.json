@@ -1,0 +1,450 @@
+{
+  "scenario": "Fictional conversation and generated diary. Shanghai local time (UTC+8).",
+  "request": "live",
+  "weather_source": "Weather by Open-Meteo (https://open-meteo.com/), CC BY 4.0. Shanghai city-centre hourly forecast. Temperature at start, precipitation at end of hour.",
+  "turns": [
+    {
+      "input": "明天16:00到17:00想看书，备选散步，预留十分钟",
+      "at": "2026-12-27T14:29:54+08:00",
+      "kind": "plan",
+      "engine": "deepseek",
+      "remote": {
+        "calls": 2,
+        "durations_ms": [
+          2254.62,
+          513.16
+        ],
+        "proposed": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "issues": [],
+        "attribution": {
+          "other": 0,
+          "retracted": 0
+        },
+        "route": "plan_activity",
+        "normalized": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "accepted": [],
+        "confirmed": [
+          "when",
+          "activity",
+          "alternative",
+          "start",
+          "end",
+          "buffer"
+        ],
+        "rejected": [],
+        "compose": {
+          "attempts": 1,
+          "first_valid": true,
+          "valid": true,
+          "fallback": false,
+          "errors": []
+        },
+        "executed": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "added": [],
+        "removed": []
+      },
+      "trace": [
+        {
+          "tool": "forecast_energy",
+          "at": "2026-12-27T14:29:56+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "mode": "full",
+            "backend": "python",
+            "replay": false,
+            "requested_mode": "auto"
+          },
+          "id": "F-60fbb2ac9f",
+          "ms": 5.546,
+          "ok": true,
+          "summary": "residual_F6_28_day · 49.2%"
+        },
+        {
+          "tool": "get_weather",
+          "at": "2026-12-27T14:29:58+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "city": "上海",
+            "start": "16:00",
+            "end": "17:00",
+            "source": "live"
+          },
+          "id": "G-c5daed0db4",
+          "ms": 1708.145,
+          "ok": true,
+          "summary": "1 小时 · 降水概率较低",
+          "attempts": 1
+        },
+        {
+          "tool": "plan_activity",
+          "at": "2026-12-27T14:29:58+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 10,
+            "activity": "read",
+            "alternative": "walk",
+            "when": "tomorrow",
+            "energy_id": "F-60fbb2ac9f",
+            "weather_id": "G-c5daed0db4"
+          },
+          "id": "P-ad7ff23b7e",
+          "ms": 0.304,
+          "ok": true,
+          "summary": "短时阅读 · 16:10 返回"
+        }
+      ],
+      "reply": "这段空档正好短时阅读 10 分钟，16:10 结束，日记预测这天精力可能偏低，先试试短版。还剩 40 分钟。想换个节奏的话，也可以走校园小圈 10 分钟，16:20 回来。",
+      "ms": 4511.16,
+      "forecast": {
+        "id": "F-60fbb2ac9f",
+        "day": "2026-12-28",
+        "mode": "full",
+        "model": "residual_F6_28_day",
+        "probability": 0.4916226088171261,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "fallback": false,
+        "backend": "python"
+      },
+      "weather": {
+        "id": "G-c5daed0db4",
+        "source": "open-meteo",
+        "city": "上海",
+        "day": "2026-12-28",
+        "start": "16:00",
+        "end": "17:00",
+        "timezone": "Asia/Shanghai",
+        "fetched_at": "2026-12-27T14:29:56+08:00",
+        "attempts": 1,
+        "hours": [
+          {
+            "time": "16:00",
+            "until": "17:00",
+            "temp": 8.7,
+            "rain": 0,
+            "code": 0
+          }
+        ],
+        "wet": false,
+        "ok": true
+      },
+      "plan": {
+        "id": "P-ad7ff23b7e",
+        "replaces": null,
+        "energy_id": "F-60fbb2ac9f",
+        "weather_id": "G-c5daed0db4",
+        "start": "16:00",
+        "end": "17:00",
+        "buffer": 10,
+        "first": {
+          "kind": "short_read",
+          "title": "短时阅读",
+          "total": 10,
+          "outside": false,
+          "group": false,
+          "travel": 0,
+          "prep": 0,
+          "duration": 10,
+          "spare": 40,
+          "return_at": "16:10",
+          "timeline": [
+            {
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "16:00",
+              "end": "16:10"
+            }
+          ],
+          "conditions": [],
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ]
+        },
+        "backup": {
+          "kind": "short_walk",
+          "title": "走校园小圈",
+          "total": 20,
+          "outside": true,
+          "group": false,
+          "travel": 10,
+          "prep": 0,
+          "duration": 10,
+          "spare": 30,
+          "return_at": "16:20",
+          "timeline": [
+            {
+              "label": "去程",
+              "minutes": 5,
+              "start": "16:00",
+              "end": "16:05"
+            },
+            {
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "16:05",
+              "end": "16:15"
+            },
+            {
+              "label": "返程",
+              "minutes": 5,
+              "start": "16:15",
+              "end": "16:20"
+            }
+          ],
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ]
+        }
+      }
+    },
+    {
+      "input": "我想选常规版，时段不变",
+      "at": "2026-12-27T14:29:58+08:00",
+      "kind": "plan",
+      "engine": "deepseek",
+      "remote": {
+        "calls": 2,
+        "durations_ms": [
+          1517.98,
+          672.54
+        ],
+        "proposed": [
+          "forecast_energy",
+          "plan_activity"
+        ],
+        "issues": [
+          {
+            "stage": "validation",
+            "reason": "unconfirmed_when"
+          },
+          {
+            "stage": "validation",
+            "reason": "unconfirmed_activity"
+          },
+          {
+            "stage": "tools",
+            "reason": "dependency_adjustment"
+          }
+        ],
+        "attribution": {
+          "other": 0,
+          "retracted": 0
+        },
+        "route": "plan_activity",
+        "normalized": [
+          "forecast_energy",
+          "plan_activity"
+        ],
+        "accepted": [],
+        "confirmed": [],
+        "rejected": [
+          "when",
+          "activity"
+        ],
+        "compose": {
+          "attempts": 1,
+          "first_valid": true,
+          "valid": true,
+          "fallback": false,
+          "errors": []
+        },
+        "executed": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "added": [
+          "get_weather"
+        ],
+        "removed": []
+      },
+      "trace": [
+        {
+          "tool": "forecast_energy",
+          "at": "2026-12-27T14:30:00+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "mode": "full",
+            "backend": "python",
+            "replay": false,
+            "requested_mode": "auto"
+          },
+          "id": "F-d33cc125ab",
+          "ms": 4.151,
+          "ok": true,
+          "summary": "residual_F6_28_day · 49.2%"
+        },
+        {
+          "tool": "get_weather",
+          "at": "2026-12-27T14:30:00+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "city": "上海",
+            "start": "16:00",
+            "end": "17:00",
+            "source": "live"
+          },
+          "id": "G-0f12ae1959",
+          "ms": 736.437,
+          "ok": true,
+          "summary": "1 小时 · 降水概率较低",
+          "attempts": 1
+        },
+        {
+          "tool": "plan_activity",
+          "at": "2026-12-27T14:30:00+08:00",
+          "params": {
+            "day": "2026-12-28",
+            "start": "16:00",
+            "end": "17:00",
+            "buffer": 10,
+            "activity": "read",
+            "alternative": "walk",
+            "when": "tomorrow",
+            "preference": "long",
+            "energy_id": "F-d33cc125ab",
+            "weather_id": "G-0f12ae1959"
+          },
+          "id": "P-11fe177377",
+          "ms": 0.327,
+          "ok": true,
+          "summary": "读几页书 · 16:20 返回"
+        }
+      ],
+      "reply": "这段空档正好读几页书 20 分钟，16:20 结束，两种时长都能安排，按你刚才的偏好来，还剩 30 分钟，够用。想换个节奏的话，也可以走校园大圈 20 分钟，16:30 回来。",
+      "ms": 2940.98,
+      "forecast": {
+        "id": "F-d33cc125ab",
+        "day": "2026-12-28",
+        "mode": "full",
+        "model": "residual_F6_28_day",
+        "probability": 0.4916226088171261,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "fallback": false,
+        "backend": "python"
+      },
+      "weather": {
+        "id": "G-0f12ae1959",
+        "source": "open-meteo",
+        "city": "上海",
+        "day": "2026-12-28",
+        "start": "16:00",
+        "end": "17:00",
+        "timezone": "Asia/Shanghai",
+        "fetched_at": "2026-12-27T14:30:00+08:00",
+        "attempts": 1,
+        "hours": [
+          {
+            "time": "16:00",
+            "until": "17:00",
+            "temp": 8.7,
+            "rain": 0,
+            "code": 0
+          }
+        ],
+        "wet": false,
+        "ok": true
+      },
+      "plan": {
+        "id": "P-11fe177377",
+        "replaces": "P-ad7ff23b7e",
+        "energy_id": "F-d33cc125ab",
+        "weather_id": "G-0f12ae1959",
+        "start": "16:00",
+        "end": "17:00",
+        "buffer": 10,
+        "first": {
+          "kind": "read",
+          "title": "读几页书",
+          "total": 20,
+          "outside": false,
+          "group": false,
+          "travel": 0,
+          "prep": 0,
+          "duration": 20,
+          "spare": 30,
+          "return_at": "16:20",
+          "timeline": [
+            {
+              "label": "读几页书",
+              "minutes": 20,
+              "start": "16:00",
+              "end": "16:20"
+            }
+          ],
+          "conditions": [],
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ]
+        },
+        "backup": {
+          "kind": "long_walk",
+          "title": "走校园大圈",
+          "total": 30,
+          "outside": true,
+          "group": false,
+          "travel": 10,
+          "prep": 0,
+          "duration": 20,
+          "spare": 20,
+          "return_at": "16:30",
+          "timeline": [
+            {
+              "label": "去程",
+              "minutes": 5,
+              "start": "16:00",
+              "end": "16:05"
+            },
+            {
+              "label": "走校园大圈",
+              "minutes": 20,
+              "start": "16:05",
+              "end": "16:25"
+            },
+            {
+              "label": "返程",
+              "minutes": 5,
+              "start": "16:25",
+              "end": "16:30"
+            }
+          ],
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ]
+        }
+      }
+    }
+  ],
+  "verified": true
+}
