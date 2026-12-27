@@ -488,6 +488,11 @@ def opt_outs(text):
 
 def _new_request(route, text):
     """A feeling alone can refresh a plan, but is not a request after completion."""
+    if _NO_REPLAN.search(text) or re.search(
+        r"(?:别|不要|不用|不需要|请勿|不必|无需|先不)(?:再|给我|帮我|重新|接着|继续|往下)*(?:推荐|安排|规划|建议|排了)",
+        text,
+    ):
+        return False
     return route["action"] == "select_backup" or (
         route["action"] == "plan_activity"
         and (
@@ -614,7 +619,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         if p
     ):
         return dict(action="cancel", updates={}, local_only=True)
-    if _NO_REPLAN.search(s):
+    if _NO_REPLAN.search(s) and (not _FEEDBACK.search(s) or NO_WRITE.search(s)):
         return dict(
             action="listen", updates={}, local_only=True, response="未记录反馈，当前安排保持不变。"
         )

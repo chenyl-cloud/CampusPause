@@ -97,17 +97,21 @@ def command(ctx, text):
         if day not in rows:
             return "", "没有对应的未保存草稿。已保存的日记没有变化。", None
         if command[1] in ("继续", "恢复", "继续填写"):
-            if ctx.get("resume_note", {}).get("day") == day:
-                return "", "", update(ctx, ctx.pop("resume_note"))
-            ctx.get("paused", {}).pop(day, None)
-            _close_card(ctx, day)
-            return "", "", rows[day].copy()
+            return "", "", resume(ctx, day)
         close(ctx, day, discard=True)
         return "", "已放弃这份草稿，已保存的日记没有变化。", None
     for d in rows:
         if not day or d == day:
             close(ctx, d, discard=False)
     return s[pause.end() :].strip(",。!?;"), "已跳过日记，未保存的内容不会参与预测。", None
+
+
+def resume(ctx, day):
+    if ctx.get("resume_note", {}).get("day") == day:
+        return update(ctx, ctx.pop("resume_note"))
+    ctx.get("paused", {}).pop(day, None)
+    _close_card(ctx, day)
+    return ctx["drafts"][day].copy()
 
 
 def paused_prompt(ctx):

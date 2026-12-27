@@ -123,6 +123,24 @@ class Conversation(unittest.TestCase):
         self.assertTrue(t.get("provisional"))
         self.assertFalse(self.c.get("period_window"))
 
+    def test_completion_and_explicit_no_more_plans(self):
+        for refusal in (
+            "别给我推荐了",
+            "不用再帮我安排",
+            "不需要重排",
+            "请勿再规划",
+            "先不安排了，明天再说",
+            "先别推荐了",
+        ):
+            self.c = workspace("empty")
+            pid = self.send("16点到17点走小圈")["plan"]["id"]
+            t = self.send("小圈走完了，还是有点累，" + refusal)
+            self.assertEqual(t["reason"], "done", refusal)
+            self.assertEqual(t["followup_feeling"], "tired")
+            self.assertFalse(t.get("followup"), refusal)
+            self.bot.confirm(self.c, pid, "done", confirmed=True, followup_feeling="tired")
+            self.assertFalse(self.c["current"])
+
     def test_no_new_request_when_describing_completion(self):
         pid = self.send("16点到17点走小圈")["plan"]["id"]
         t = self.send("小圈走完了，还是有点累，别记录")
@@ -185,6 +203,17 @@ class SaveAndRefresh(unittest.TestCase):
     def do(self, op, **kwargs):
         self.c = self.app.change(OWNER, self.request(op, **kwargs))
         return self.c["turns"][-1] if self.c["turns"] else {}
+
+    def test_form_and_chat_resume_apply_the_same_proposed_change(self):
+        day = self.c["day"]
+        self.do("chat", text="今天体力4分，专注2分")
+        self.do("draft", day=day, action="pause")
+        self.do("chat", text="今天专注3分")
+        self.assertEqual(self.c["drafts"][day]["q3"], 2)
+        self.do("draft", day=day, action="resume")
+        self.assertNotIn("resume_note", self.c)
+        self.assertEqual(self.c["draft_changes"][day]["q3"], [2, 3])
+        self.assertEqual(self.c["drafts"][day]["q3"], 3)
 
     def test_saved_row_runs_once_and_supersedes(self):
         self.do("chat", text=MIXED)

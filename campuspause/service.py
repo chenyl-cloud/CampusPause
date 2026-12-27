@@ -250,7 +250,7 @@ class Service:
             if body.get("action") in ("discard", "pause"):
                 drafts.close(ctx, day, discard=body["action"] == "discard")
             elif body.get("action") == "resume":
-                ctx.get("paused", {}).pop(day, None)
+                drafts.resume(ctx, day)
             else:
                 raise ValueError("请检查草稿操作")
         elif op == "apply_preview":
