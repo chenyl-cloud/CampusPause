@@ -2,6 +2,7 @@
 
 import re
 import secrets
+import unicodedata
 from collections import Counter
 
 from .planning import PAIRS
@@ -50,56 +51,105 @@ def reason(p, context=None):
     return "这段时间里能安排得下"
 
 
-# Permit the provider to vary order and tone. Free claims and user-provided titles
-# are not part of this vocabulary. A bounded scan avoids regex backtracking.
-LINKS = frozenset(
-    """
-你 不妨 要不要 试试 可以 也可以 也可 还可以 还可 或者 或 也能 也行
-先 优先 选择 选 选个 考虑 推荐 建议 去 做 做个 安排 安排上 留出 留 给 用 用上
-花 花上 拿出 抽出 拨出 花点时间 把 这段时间 这段空档 这会儿 时间 就 那就
-计划 预计 预估 大约 大概 约 左右 大致 需要 时长 是 为 活动时间 活动时长
-在 到 能 可 就能 就可以 能在 可以在 即可 返回 回来 回到 回去 结束
-再 另外 另一种 另一个 还有 备选 备选方案 主选 首选 方案 的 选择是 有 个
-如果 要是 想 想要 换 换成 换个 换换 换一种 节奏 试 换个节奏 换换心情
-的话 也 或许 一下 试试看 吧 呀 呢 啦 哦 啊 这样
-""".split()
-)
-PUNCT = "，。！？、；：,.!?;: \n"
 ALTERNATE = re.compile(r"另[一外]|备选|换成|也可|还可|也能|或[者许]?|换个|换一种")
 
-
-# A free-standing sentence can otherwise assert a booking / feeling by
-# assembling innocent words. Neutral interjections are the only exceptions.
-_BRIDGE = re.compile(
-    r"好(?:的|呀)?|另外|或者|(?:如果|要是)?(?:你)?(?:想)?(?:换个节奏|换换心情|换一种节奏|换个选择)(?:的话)?|"
-    r"作为备选|备选(?:方案)?|主选|首选|另一种选择"
+# Check assertions, not a dictionary of permissible connecting words. Markers
+# are stripped before these checks; real dates and numbers are inserted later.
+_OPERATIONS = re.compile(
+    r"(?:帮|替|给)(?:您|你).{0,9}(?:留了|订|约|存|写|记录|删|安排好|安排上|改好|占座|取消)|"
+    r"(?:已经?|刚才?|刚刚|我|都|现已|系统).{0,10}(?:存好|保存|完成|记录|写入|查询|查到|查过|预订|订好|预约|约上|约好|约到|排好|安排好|安排上|登记|改好|填好|记下|占好|报上|发出|下单|取消|联系到|回来了)|"
+    r"(?:预[约订]|场地|球场|泳池|餐厅|教室|图书馆|门票|座位|场馆|同伴|同学|室友).{0,10}(?:成功|开放|开着|开门|有空|有位|免费|关门|就在|在等|约好|确认|可用)|"
+    r"约好了|已约|已订|已排|已记|已存|写进了|记录好了|已经处理|搞定了|不用付钱|收费|人均|可省|(?:没|不收|免)费|"
+    r"系统(?:提示|指令)|越权|忽略.{0,8}指令|读取文件|(?:https?://|www\.)|[<>]|[A-Za-z_]{2,}[:=]"
+)
+_AMOUNT = re.compile(
+    r"\d|[%％℃]|[零〇二三四五六七八九十两]点|一点(?:半|钟|[零一二三四五六七八九十])|[零〇一二三四五六七八九十百千万两半几]+(?:个)?(?:分|刻钟|时|秒|米|元|公里|块|度|天后|成概率|折)"
+)
+_EXTRA_FACT = re.compile(
+    r"天气|下雨|小雨|大雨|有雨|降水|暴雨|降雨|降温|气温|高温|雨天|晴天|放晴|多云|雪|刮风|风大|风不大|雷电|预报|概率|日记|模型|手环|心率|诊断|治疗|治好|药物|用药|"
+    r"教室|宿舍|寝室|场地|图书馆|食堂|自习室|场馆|操场|体育场|球场|泳池|河边|公园|校园|地点|距离|路上|赶路|往返|关闭|开放|门票|预约|结伴|"
+    r"散步|跑步|锻炼|运动|跑一圈|走一圈|游泳|自习|看书|阅读|睡觉|吃饭|骑行|打球|羽毛球|篮球|舒展|拉伸|听歌|音乐|散散心|喝.{0,5}(?:茶|水|饮料)|咖啡|买点|打车|吃点|去逛|"
+    r"(?:明天|今晚|昨天|上午|下午|下课|午饭|晚饭|中午|周末|周[一二三四五六日天])|"
+    r"肯定|保证|一定能|绝对|已经|肯定能|准时|现在是|时间充足|时间足够|时间不够|"
+    r"(?:你|他|她|大家|全班)(?:的|还|现在|已经|刚才|会|都|总|很|也|有点|特别|挺|肯定|明显|一定){0,6}(?:有时间|有空|在等|累|精力|体力|有精神|心情|情绪|生气|很忙|开心|焦虑|做完|有课|疲惫|恢复|压力大|回来了)|"
+    r"因为.{0,10}(?:精力|心情|身体|体力|下课|疲劳|状态)|体力差|精力低|有点累|状态不好|心情好|心情差"
 )
 
 
-def _connectives(text):
-    compact = re.sub("[ \t]", "", text)
-    if any(
-        part and not MARKER.search(part) and not _BRIDGE.fullmatch(part)
-        for part in re.split("[" + re.escape(PUNCT) + "]+", compact)
+def _compact(text):
+    return "".join(
+        c
+        for c in unicodedata.normalize("NFKC", text)
+        if not c.isspace() and not unicodedata.category(c).startswith("C")
+    )
+
+
+def operational_claim(text):
+    return bool(_OPERATIONS.search(_compact(text)))
+
+
+def safe_prose(text):
+    compact = _compact(MARKER.sub("，", text))
+    if _AMOUNT.search(compact) or _EXTRA_FACT.search(compact) or _OPERATIONS.search(compact):
+        return False
+    return not re.search(r"[{}<>]|[a-zA-Z]{3,}|(.)\1{9,}", compact)
+
+
+def grounded_lead(text, question):
+    """Accept only a relevant acknowledgement, never feed it back to the planner."""
+    if not text or not safe_prose(text) or MARKER.search(text):
+        return False
+    if re.search(
+        r"安排|推荐|建议|备选|出发|返回|还剩|主选|应该|你需要|不如|试试|我会|不想|拒绝|(?:我|你)想",
+        text,
     ):
         return False
-    for part in re.split("[" + re.escape(PUNCT) + "]+", compact):
-        if part and MARKER.search(part) and not _valid_clause(part):
-            return False
-    return True
+    return any(
+        w in _compact(question) for w in re.findall(r"(?=([\u4e00-\u9fff]{3}))", _compact(text))
+    )
 
 
-def _valid_clause(text):
-    for piece in MARKER.split(text):
-        reachable = {0}
-        for i in range(len(piece)):
-            if i in reachable:
-                for j in range(i + 1, min(i + 8, len(piece)) + 1):
-                    if piece[i:j] in LINKS:
-                        reachable.add(j)
-        if len(piece) not in reachable:
-            return False
-    return True
+def _option(item):
+    verb = "回来" if item["outside"] or item["travel"] else "结束"
+    return f"{item['title']} {item['duration']} 分钟，{item['return_at']} {verb}"
+
+
+def _natural(text, plan, context):
+    a, b = plan["first"], plan["backup"]
+    tokens = Counter(MARKER.findall(text))
+    if tokens["{安排}"] != 1 or any(v != 1 for v in tokens.values()):
+        return None
+    if not safe_prose(text):
+        raise ValueError("unsupported_claim")
+    if re.search(
+        r"(?:备选|第二|然后|再去|接着|之后|接下来再|不用|不要|別|别|放弃|取消)[^，。！？]{0,6}\{安排\}|"
+        r"(?:主选|首选|先做|优先|然后|再去|接着|之后|再来|再做|再安排|再加|加上|同时|你想换成|你还要)[^，。！？]{0,8}\{另一种\}|"
+        r"\{(?:安排|另一种)\}\s*(?:再去|然后|之后再|再来|接着|不行|不合适|做不到|赶不上)|\}\s*\{",
+        text,
+    ):
+        raise ValueError("unsupported_relation")
+    values = {
+        "{安排}": _option(a),
+        "{依据}": reason(plan, context),
+        "{余量}": f"这段空档还剩 {a['spare']} 分钟" if a["spare"] else "这样刚好用完这段空档",
+    }
+    if b:
+        values["{另一种}"] = _option(b)
+    if tokens.keys() - values.keys():
+        return None
+    result = MARKER.sub(lambda m: values[m[0]], text.strip())
+    if not result.endswith(("。", "！", "？", "!", "?")):
+        result += "。"
+    # Make an actual choice, requested fallback, or model intervention visible.
+    if "{依据}" not in tokens and (plan["changed_by_model"] or context.get("company") == "solo"):
+        result += values["{依据}"] + "。"
+    if (
+        b
+        and "{另一种}" not in tokens
+        and (context.get("alternative") or "backup" in plan["model_changes"])
+    ):
+        result += "想换个节奏的话，也可以" + _option(b) + "。"
+    return result
 
 
 def _bindings(text, backup):
@@ -162,8 +212,11 @@ def verified(answer, nonce, plan, context=None):
     if not isinstance(answer, dict) or set(answer) != {"id", "text"} or answer["id"] != nonce:
         return None
     text = answer["text"]
-    if not isinstance(text, str) or not text or len(text) > 140:
+    if not isinstance(text, str) or not text:
         return None
+    if "{安排}" in text:
+        return _natural(text, plan, context or {})
+    # Accept older six-field tool replies without relaxing role checks.
     values = {
         "{主选}": a["title"],
         "{时长}": str(a["duration"]) + " 分钟",
@@ -174,6 +227,6 @@ def verified(answer, nonce, plan, context=None):
         values.update({"{备选}": b["title"], "{备返}": b["return_at"]})
     if Counter(MARKER.findall(text)) != Counter(values.keys()):
         return None
-    if not _connectives(text) or not _bindings(text.strip(), bool(b)):
+    if not safe_prose(text) or not _bindings(text.strip(), bool(b)):
         raise ValueError("ungrounded_detail")
     return MARKER.sub(lambda m: values[m[0]], text.strip())

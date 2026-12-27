@@ -47,7 +47,7 @@ _ACTS = [
     ("gym", r"健身|撸铁"),
     ("stretch", r"舒展|拉伸"),
     ("music", r"听歌|听音乐"),
-    ("rest", r"休息|睡个?午觉|小憩|歇[一会下]|发呆|冥想|午睡|打盹"),
+    ("rest", r"休息|睡个?午觉|小憩|歇[一会下歇]|发呆|冥想|午睡|打盹"),
     ("meal", r"吃[饭午早晚]|就餐|食堂"),
     ("coffee", r"咖啡"),
     ("chat", r"和朋友聊|找朋友|聊聊天|找人聊"),
@@ -126,6 +126,8 @@ def _clocks(s):
         if period in ("凌晨", "早上", "上午", "明早"):
             if h == 12 and period == "凌晨":
                 h = 0
+        elif period == "中午" and h in (10, 11):
+            pass
         elif 1 <= h <= 11 and (
             period in ("中午", "下午", "傍晚", "晚上", "今晚")
             or (not period and h < 8 and not m[3])
@@ -579,7 +581,7 @@ def _cost_edits(s):
 # “一点到两点” denote real times. Keep the latter for the clock parser.
 _DEGREE = re.compile(
     r"(?:[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟远闲]|"
-    r"[多少再][读看走睡跑留歇学玩]|缓过来|提前|推迟|延后|舒服|好受|省时|"
+    r"[多少再][读看走睡跑留歇学玩]|清净|清静|缓过来|提前|推迟|延后|舒服|好受|省时|"
     r"稍微|稍稍|好转|轻松|平静|冷静|放松|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
     r"(?:好受|缓和|轻松|冷静|放松|缓过来|平静|好转|舒服|恢复|开心|消气)了)$"
 )
@@ -587,6 +589,8 @@ _DEGREE = re.compile(
 
 def _degree_words(text):
     def substitute(match):
+        if re.match(r"(?:也|都)(?:没|不)", text[match.end() :]):
+            return "完全"
         if match[0] == "一点点":
             return "些"
         if not _DEGREE.search(text[: match.start()]):
@@ -607,20 +611,41 @@ _LISTEN = re.compile(
     r"(?:只|就)想(?:倾诉|聊聊|说说|吐槽|抱怨|说几句)|先听我|听我说|听我讲|陪我聊|让我说完|别分析|别给建议|不用建议|先别安排|听我吐槽|能听听我"
 )
 _EXPLAIN = re.compile(
-    r"(?:为什么|为啥|怎么(?=选的|会|又|还|这样|这么|给我|没|把|是|只|让我|就|问)|凭什么|为何|解释一下|解释下|说说)[^。!?;]{0,14}"
-    r"(?:排|推荐|选择|选的|这个|这样|这么|这段|时段|时间|让我|叫我|问我|整小时|一?个?小时|用满|留空|余量|问.*几点)|"
-    r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|考虑|怎么想)|"
-    r"怎么又问|怎么没排满|为啥是|为什么是|(?:刚才|之前|上次).{0,5}不是说.+吗"
+    r"(?:为什么|为啥|凭什么|为何|解释一下|解释下|说说|怎么(?:会|又|还|这样|这么|给我|没|把|是|只|让我|就|问))[^。!?;]{0,14}"
+    r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息)|"
+    r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
+    r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
+)
+_CHAT_QUESTION = re.compile(
+    r"怎么(?:才能|和好|跟|和.{0,5}(?:说|沟通|解释)|开口|面对|安慰|提高|说服|理解)|如何(?:跟|提高|学会|坚持)|"
+    r"(?:为什么|为啥|怎么)(?:我|你|会|有点|感觉|这么|那么)*(?:难过|难受|开心|焦虑|烦|累|伤心)|"
+    r"(?:有什么|教我|分享|给点).{0,20}(?:技巧|窍门|方法|诀窍)|不是要排活动|你(?:能|会|可以)做什么|"
+    r"(?:帮我|替我)(?:写|改|润色|起草).{0,12}(?:话|消息|短信|邮件|文案|措辞)|^(?:谢谢你?|在吗|你好|嗨|哈喽|多谢)[!?。]*$"
 )
 
 
 def _explanation(s, pending):
-    if not _EXPLAIN.search(s) and not (
+    if re.search(
+        r"怎么(?:给我|帮我|来|重新)?(?:安?排|规划)(?:好|才好|比较好|合适|合理|一下)?(?:呢|啊|呀|嘛)?[。?!]*$",
+        s,
+    ):
+        return None
+    dispute = bool(
         pending
-        and pending.get("kind") in ("plan", "review", "clarify")
-        and re.fullmatch(
-            r"(?:那|这|这是)?(?:为什么|为啥|怎么回事|怎么想的|说说理由|解释一下)(?:啊|呢|呀)?[。!?]*",
-            s,
+        and re.search("不是(?:说|要|从)?", s)
+        and re.search("吗|[?]", s)
+        and len(_TIME.findall(s)) == 2
+    )
+    if (
+        not dispute
+        and not _EXPLAIN.search(s)
+        and not (
+            pending
+            and pending.get("kind") in ("plan", "review", "clarify")
+            and re.fullmatch(
+                r"(?:那|这|这是)?(?:为什么|为啥|怎么回事|怎么想的|说说理由|解释一下)(?:啊|呢|呀)?[。!?]*",
+                s,
+            )
         )
     ):
         return None
@@ -673,37 +698,71 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
+    if _CHAT_QUESTION.search(s) and not (
+        _TIME.search(s)
+        or _FEEDBACK.search(s)
+        or re.search(r"规划|重排|查询|预报|天气|精力预测|取消安排|确认|帮我安?排", s)
+    ):
+        return dict(action="listen", updates={}, listen_only=True)
+    # A question followed by an explicit new instruction contains two windows.
+    # Resolve only the new command; a question alone remains read-only.
+    correction = re.split(
+        r"[?,。;!](?=(?:请|帮我|那就|给我)?(?:改到|改成|改为|换成|重新安排|重排|取消安排))", s, 1
+    )
+    if len(correction) == 2 and _explanation(correction[0], pending):
+        s = correction[1]
     why = _explanation(s, pending)
     if why:
         return why
+    field = "end" if re.search("截止|结束|回来|返回|得走|离开", s) else "start"
     if (
-        facts.get("start")
+        facts.get(field)
+        and not _TIME.search(s)
         and re.search(
-            r"(?:开始|出发|下课|起始).{0,8}(?:提前|早|推迟|延后|晚)些|(?:早|晚|提前|推迟)些(?:出发|开始)",
+            r"(?:开始|出发|下课|起始|截止|结束|回来|返回|得走|离开).{0,8}(?:提前|早|推迟|延后|晚)些|"
+            r"(?:早|晚|提前|推迟)些(?:出发|开始|结束|回来|返回|离开)",
             s,
         )
-        and not _TIME.search(s)
     ):
+        if re.search(r"(?:不想|不要|不用|不必|别|不)(?:再)?(?:提前|早|推迟|延后|晚)", s):
+            return dict(
+                action="listen", updates={}, local_only=True, response="好，原来的时间不变。"
+            )
         shift = -1 if re.search("提前|早些", s) else 1
+        label = "开始" if field == "start" else "结束"
         return dict(
             action="clarify",
             local_only=True,
             updates={},
-            shift_start=shift,
-            reason=f"原来是 {facts['start']} 开始。想{'提前' if shift < 0 else '推迟'}几分钟？也可以直接告诉我新的开始时间。",
+            adjustment=dict(field=field, direction=shift),
+            reason=f"原来是 {facts[field]} {label}。想{'提前' if shift < 0 else '推迟'}几分钟？也可以直接告诉我新的{label}时间。",
         )
-    if pending and pending.get("shift_start") and facts.get("start"):
-        span = re.fullmatch(r"(?:提前|延后|推迟|就|那就)?" + _SPAN + r"(?:左右|吧)?[。!?]?", s)
-        if span:
-            new = minutes(facts["start"]) + pending["shift_start"] * _length(span)
-            if not 0 <= new < 1440 or (facts.get("end") and new >= minutes(facts["end"])):
+    if pending and pending.get("adjustment"):
+        edit = pending["adjustment"]
+        field = edit["field"]
+        span = re.fullmatch(r"(提前|延后|推迟|就|那就)?" + _SPAN + r"(?:左右|吧)?[。!?]?", s)
+        value = re.fullmatch(
+            r"(?:那就|改成|换成|就|改到)?(?:凌晨|上午|下午|早上|晚上|中午|傍晚)?\d{1,2}(?:点(?:半|\d{1,2}分?)?|:\d{2})(?:吧)?[。!?]?",
+            s,
+        )
+        if span and facts.get(field):
+            direction = {"提前": -1, "延后": 1, "推迟": 1}.get(span[1], edit["direction"])
+            new = minutes(facts[field]) + direction * _length(span)
+            if (
+                not 0 <= new < 1440
+                or (field == "start" and facts.get("end") and new >= minutes(facts["end"]))
+                or (field == "end" and facts.get("start") and new <= minutes(facts["start"]))
+            ):
                 return dict(
                     action="clarify",
                     local_only=True,
                     updates={},
-                    reason="这个改法会跨天或超过截止时间。想改到当天几点开始？",
+                    adjustment=edit,
+                    reason="这个改法会跨天或让结束早于开始。想改到当天几点？",
                 )
-            s = clock(new) + "开始"
+            s = clock(new)
+        if value or span:
+            s = ("开始" if field == "start" else "截止") + s
     own = self_statement(s)
     if own != s and not own.strip(",。;!?"):
         return dict(action="listen", updates={}, local_only=True)
@@ -1070,7 +1129,7 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         u["company"] = "together"
     if re.search(
-        "独自|自己去|自己走|自己静|一个人|不想见人|(?:不要|别|不想)(?:安排)?(?:要|需要)?(?:见人|碰面|约人)|独处|不想社交|不想和|不想跟|不想找人聊",
+        "独自|自己去|自己走|自己静|自己歇|一个人|不想见人|(?:不要|别|不想)(?:安排)?(?:要|需要)?(?:见人|碰面|约人)|独处|不想社交|不想和|不想跟|不想找人聊",
         s,
     ) or re.search(_NO + r"(?:再|和别人|找个?|约)?(?:搭子|结伴|一起|人陪)", s):
         u["company"] = "solo"
@@ -1168,6 +1227,10 @@ def understand(text, facts, now, *, split=True, pending=None):
         mood_words,
     ):
         u["mood"] = "down"
+    elif re.search(
+        r"(?:并不|不是|不太|不|没有)(?:感觉|觉得)?(?:很|太|特别|非常)?(?:开心|高兴)", present
+    ):
+        u["mood"] = "neutral"
     elif re.search("开心|心情好|高兴", mood_words):
         u["mood"] = "up"
     if re.search(
@@ -1311,7 +1374,7 @@ def understand(text, facts, now, *, split=True, pending=None):
             and (u.get("pool") or (u.get("skip_weather") and ("start" in u or "end" in u)))
         )
         or re.search(
-            "安排|规划|计划|活动|推荐|做什么|改约|调整|重排|改为|换一个|放松|怎么办|建议|干什么|干点|做点",
+            "安排|帮我排|给我排|怎么排|可以排了|继续排|回到刚才|规划|计划|活动|推荐|做什么|改约|调整|重排|改为|换一个|放松|怎么办|建议|干什么|干点|做点",
             s,
         )
     )

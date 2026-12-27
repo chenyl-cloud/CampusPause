@@ -5,7 +5,6 @@ import math
 import statistics
 from datetime import timedelta
 from pathlib import Path
-import re
 
 from campuspause.clock import minutes
 from campuspause.guard import redact
@@ -24,8 +23,8 @@ from scripts.assess import (
     quality,
     scenario_list,
     summarize,
-    without_revision,
 )
+from scripts.chat_evidence import clocks, reference, review_ok, validated_text
 
 
 def require(ok, reason):
@@ -55,13 +54,14 @@ def inspect_turn(t, previous=None):
         require(network["calls"] == len(network["durations_ms"]), "Unaccounted remote request")
     p = t.get("plan")
     if not p:
+        require(review_ok(t, previous), "Unbound review")
         return
     for name in ("energy", "weather"):
         require(p[name + "_id"] == (t.get(name) or {}).get("id"), "Wrong tool reference")
     expected = minutes(p["end"]) - minutes(p["start"]) - p["buffer"]
     require(p["available"] == expected, "Incorrect available time")
     allowed = set()
-    remaining = without_revision(t["reply"], p, previous)
+    remaining = validated_text(t, previous)
     for ix, key in enumerate(("first", "backup")):
         o = p[key]
         if not o:
@@ -78,7 +78,9 @@ def inspect_turn(t, previous=None):
             minutes(o["return_at"]) == cursor == minutes(p["start"]) + used, "Incorrect return time"
         )
         require(
-            o["title"] in t["reply"] and o["return_at"] in t["reply"],
+            (key == "backup" and t.get("kept_activity"))
+            or o["title"] in t["reply"]
+            and o["return_at"] in t["reply"],
             "Missing title or return time",
         )
         allowed.add(o["return_at"])
@@ -88,7 +90,7 @@ def inspect_turn(t, previous=None):
         if key == "first":
             require(str(o["duration"]) + " 分钟" in t["reply"], "Stated duration differs")
     require(
-        set(re.findall(r"(?<!\d)[0-2]?\d:\d\d(?!\d)", remaining)) <= allowed,
+        set(clocks(remaining)) <= allowed,
         "Unsupported time in reply",
     )
     if t["weather"]:
@@ -198,9 +200,10 @@ def inspect_series(subset, scenarios, labels=None):
         require(len(case["steps"]) == len(entry["turns"]), "Incomplete session")
         ctx = fixture(case)
         valid = True
-        prev = None
+        history = []
         for i, (turn, step) in enumerate(zip(entry["turns"], case["steps"]), 1):
             total += 1
+            prev = reference(turn, history)
             check, used = judge(step, turn, prev)
             require(
                 check == turn["errors"] and used == turn["tools_ok"], "Stored judgement differs"
@@ -212,7 +215,7 @@ def inspect_series(subset, scenarios, labels=None):
                 inspect_extended_turn(turn, step, ctx, labels[f"{entry['case']}.{i}"])
             if turn["energy"]:
                 replay_energy(ctx, turn, labels is not None)
-            prev = turn
+            history.append(turn)
             valid = valid and not check
             tools += used
             plans += int(turn["plan"] is not None)
@@ -330,8 +333,9 @@ def inspect_browser(data):
 def inspect_forward_weather(data):
     """Validate the archived forecast and the planner's use of it without querying again."""
     from datetime import datetime, timedelta
-    from campuspause.clock import ZONE
+
     from campuspause.agent import workspace
+    from campuspause.clock import ZONE
 
     require(
         data.get("source") == "Weather by Open-Meteo (https://open-meteo.com/), CC BY 4.0"

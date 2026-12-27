@@ -167,6 +167,77 @@ class Conversation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 inspect_turn(contaminated, before)
 
+    def test_negation_explanations_and_short_edits_do_not_rebook_by_accident(self):
+        p = self.say("16点到17点怎么给我安排比较好？")["plan"]
+        for message in (
+            "为什么只给我15分钟？",
+            "为什么不选散步？",
+            "为什么不是看书？",
+            "不是16点到17点吗",
+            "你怎么安排的？",
+            "为什么让我独处？",
+        ):
+            with self.subTest(message=message):
+                self.assertEqual(self.say(message)["kind"], "review")
+                self.assertEqual(self.c["current"], p["id"])
+        for message in ("我一点也不开心", "我一点都不累", "我一点也不想见人", "想清净一点"):
+            self.say(message)
+            self.assertEqual(self.c["facts"]["start"], "16:00")
+        self.assertEqual(self.say("截止能提前一点吗")["kind"], "clarify")
+        self.assertEqual(self.say("十五分钟")["plan"]["end"], "16:45")
+        self.assertEqual(self.say("结束时间能晚一点吗")["kind"], "clarify")
+        self.assertEqual(self.say("那就16:55")["plan"]["end"], "16:55")
+        self.assertEqual(self.c["facts"]["start"], "16:00")
+        self.assertEqual(self.say("明天中午十一点到十二点想读书")["plan"]["start"], "11:00")
+
+    def test_extra_chat_does_not_restart_the_planner(self):
+        p = self.say("16:00到17:00想找朋友聊聊天")["plan"]
+        for message in (
+            "先听我说",
+            "我一个人做了全部的作业，他却说我偷懒",
+            "他说我不够努力",
+            "我还是有些委屈",
+            "为什么我这么难过？",
+        ):
+            t = self.say(message)
+            self.assertEqual(t["kind"], "listen", message)
+            self.assertEqual(self.c["current"], p["id"])
+        self.assertEqual(self.say("好了现在帮我排一下")["kind"], "plan")
+
+    def test_changed_times_do_not_pass_even_if_both_are_valid_returns(self):
+        from scripts.assess import judge
+        from scripts.chat_evidence import reference
+        from scripts.review_examples import inspect_turn
+
+        before = self.say("16:00到16:10看书")
+        query = self.say("你为什么这样推荐？")
+        inspect_turn(query, before)
+        with self.assertRaises(ValueError):
+            inspect_turn(dict(query, reply=query["reply"].replace("16:00", "16:11")), before)
+        after = self.say("16:20前回来")
+        self.assertEqual(reference(after, [before, query]), before)
+        inspect_turn(after, before)
+        for good, bad in (
+            ("推迟", "提前"),
+            ("16:10", "16:20"),
+            ("10 分钟", "33 分钟"),
+            ("。", "。17：12出门。"),
+            ("。", "。17点12分开会。"),
+        ):
+            t = dict(after, reply=after["reply"].replace(good, bad, 1))
+            self.assertIn(
+                "no_extra_times", judge(dict(expect="plan", tools=["energy", "plan"]), t, before)[0]
+            )
+            with self.assertRaises(ValueError):
+                inspect_turn(t, before)
+        self.c = workspace()
+        p = self.say("16点到17点想看书")
+        q = self.say("为什么这么排？")
+        short = self.say("16:40就得走")
+        self.assertTrue(short["kept_activity"])
+        inspect_turn(short, reference(short, [p, q]))
+        self.assertFalse(judge(dict(expect="plan", tools=["energy", "plan"]), short, p)[0])
+
     def test_listening_has_no_unauthorized_side_effects(self):
         for q in ("只想吐槽一下", "先听我说完，别给建议", "别分析了，陪我聊聊", "让我说完再安排"):
             for name, args in (

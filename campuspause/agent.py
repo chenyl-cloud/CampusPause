@@ -1154,8 +1154,8 @@ class Assistant:
             return
         if action == "clarify":
             turn.update(kind="clarify", reply=route["reason"])
-            if route.get("shift_start"):
-                turn["shift_start"] = route["shift_start"]
+            if route.get("adjustment"):
+                turn["adjustment"] = route["adjustment"]
             if route.get("missing_task"):
                 turn["missing_task"] = route["missing_task"]
             return
@@ -1221,6 +1221,14 @@ class Assistant:
             return
         if action == "review" and route.get("explain"):
             turn.update(kind="review", reply=conversation.explain(ctx, route))
+            if ctx.get("current") and not (
+                ctx["turns"]
+                and ctx["turns"][-1]["kind"] == "clarify"
+                and route.get("about_question")
+            ):
+                turn["explains"] = ctx["current"]
+                if route.get("quoted") and "要改用" in turn["reply"]:
+                    turn["disputed"] = route["quoted"]
             return
         if action == "review":
             previous = next(
@@ -1444,7 +1452,23 @@ class Assistant:
                 planning_facts["day_review"] = "low" if recorded <= 2 else "other"
         tools.schedule(day, planning_facts)
         words = None
-        if turn.get("engine") == "deepseek" and turn["plan"]["first"]:
+        revision, same = conversation.revision(earlier, turn["plan"])
+        first = turn["plan"]["first"]
+        compact = same and not (
+            first["conditions"]
+            or first["travel"]
+            or first["prep"]
+            or turn["plan"].get("agenda")
+            or facts.get("alternative")
+            or first["outside"]
+            or turn["plan"].get("latest")
+            or turn["plan"]["buffer"] != earlier["buffer"]
+            or (earlier.get("backup") or {}).get("kind")
+            != (turn["plan"].get("backup") or {}).get("kind")
+        )
+        if turn.get("engine") == "deepseek" and compact:
+            turn["remote"]["wording_skip"] = "same_offer"
+        if turn.get("engine") == "deepseek" and first and not compact:
             meta = turn["remote"]
             before = meta["calls"]
             words = self.provider.attempt(
@@ -1461,20 +1485,16 @@ class Assistant:
             if not words:
                 turn["engine"] = "verified_template"
         reply = activity_message(turn["plan"], words, alternative=facts.get("alternative"))
-        revision, same = conversation.revision(earlier, turn["plan"])
-        first = turn["plan"]["first"]
-        if same and not (
-            first["conditions"]
-            or first["travel"]
-            or first["prep"]
-            or turn["plan"].get("agenda")
-            or facts.get("alternative")
-            or first["outside"]
-            or turn["plan"].get("latest")
-        ):
-            reply = f"{first['timeline'][0]['start']} 开始的{first['title']}仍然放得下，{first['return_at']} 结束。"
+        if compact:
+            turn["kept_activity"] = True
+            reply = f"{first['timeline'][0]['start']} 开始，{first['title']} {first['duration']} 分钟仍然放得下，{first['return_at']} 结束。"
             if first["spare"]:
                 reply += f"还剩 {first['spare']} 分钟可以自由支配。"
+        elif route.get("lead") and first and not revision:
+            intro = route["lead"]
+            reply = (
+                intro + ("" if intro.endswith(("。", "，", "！", "？", "!", "?")) else "。") + reply
+            )
         elif not words and facts.get("company") == "solo" and first:
             reply = "想一个人待会儿的话，不用特意约人。" + reply
         reply = revision + reply

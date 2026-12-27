@@ -95,12 +95,14 @@ class Extended(unittest.TestCase):
                         older["reply"] = reported["reply"]
                 # V6.1 preserves the archived V6 file and tool decisions. The
                 # new conversation snapshots deliberately include changed wording.
-                snapshot=json.loads((assess.ROOT/"checks/dialogue61_replies.json").read_text(encoding="utf-8"))
-                current_turns=deepcopy(new["turns"])
-                for ix,(before,after) in enumerate(zip(expected,current_turns),1):
-                    replacement=snapshot.get(f"{original['case']}.{ix}")
+                snapshot = json.loads(
+                    (assess.ROOT / "checks/dialogue61_replies.json").read_text(encoding="utf-8")
+                )
+                current_turns = deepcopy(new["turns"])
+                for ix, (before, after) in enumerate(zip(expected, current_turns), 1):
+                    replacement = snapshot.get(f"{original['case']}.{ix}")
                     if replacement:
-                        for source in (before,after):
+                        for source in (before, after):
                             source.update(replacement)
                 self.assertEqual(canonical(expected), canonical(actual["turns"]))
                 self.assertEqual(canonical(current_turns), canonical(actual["turns"]))

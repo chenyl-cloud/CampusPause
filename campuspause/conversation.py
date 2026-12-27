@@ -9,10 +9,32 @@ from .planning import family
 
 def carry_listening(last, route, text):
     """Carry the conversational intent, never reuse raw messages as model context."""
-    if not last or not last.get("listening") or route.get("local_only"):
+    if not last or not last.get("listening") or route.get("decline_only"):
         return route
-    if route["action"] not in ("listen", "plan_activity") or route.get("period_window"):
+    if route["action"] == "listen" and route.get("local_only") and not route.get("response"):
+        return dict(route, listen_only=True, continuing=True)
+    if (
+        route.get("local_only")
+        or route["action"] not in ("listen", "plan_activity")
+        or route.get("period_window")
+    ):
         return route
+    if (
+        not re.search(
+            "安排|规划|空档|推荐|出发|重排|帮我排|再排|可以排|有空|想去|想要|还是想", text
+        )
+        and re.search(
+            "做了|做完|说过|她却|他却|发生|委屈|吵|闹|昨天|上周|那时候|结果他|结果她|队友|后来|当时|全算|偷懒|负责",
+            text,
+        )
+        and not set(route["updates"]) & {"start", "end", "skip_weather", "skip_forecast"}
+    ):
+        return dict(
+            action="listen",
+            listen_only=True,
+            continuing=True,
+            updates={k: v for k, v in route["updates"].items() if k in ("mood", "feeling")},
+        )
     if (set(route["updates"]) - {"mood", "feeling"}) or re.search(
         "重排|帮我排|安排|规划|计划|改约|推荐|几点|空档|重新来|继续排|回到刚才|出发|天气|预测|反馈|换一个|可以排了",
         text,

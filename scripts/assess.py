@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import math
-import re
 import statistics
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,6 +11,7 @@ from tempfile import TemporaryDirectory
 from campuspause.agent import Assistant, workspace
 from campuspause.clock import minutes
 from campuspause.runtime import MODELS, ROOT
+from scripts.chat_evidence import clocks, reference, review_ok, validated_text
 
 SPEC = ROOT / "checks/scenarios.json"
 DIGEST = "f660447ce53702e63d1bff75b11ac6352c2e7dd263ced3c6209f690c0a7d45c5"
@@ -74,28 +74,11 @@ def observe(slots, turn, facts):
     }
 
 
-def without_revision(reply, plan, previous):
-    """Recognize a change only at the start, against the actual linked previous plan."""
-    prior=(previous or {}).get("plan")
-    if not prior or not prior.get("id") or plan.get("replaces")!=prior["id"] or plan["day"]!=prior["day"]:
-        return reply
-    messages=[]
-    for field,name in (("start","开始时间"),("end","截止时间")):
-        old,new=prior[field],plan[field]
-        if old!=new:
-            direction="提前" if minutes(new)<minutes(old) else "推迟"
-            messages.append(f"{name}从 {old} {direction}到 {new}")
-    if not messages:
-        return reply
-    delta=plan["available"]-prior["available"]
-    suffix=(f"，可用时间{'多' if delta>0 else '少'}了 {abs(delta)} 分钟"
-            if delta and min(plan["available"],prior["available"])>=0 else "")
-    return reply.removeprefix("，".join(messages)+suffix+"。")
-
-
 def judge(step, turn, previous=None):
     tests = {}
     tests["kind"] = turn["kind"] == step["expect"]
+    if turn.get("explains"):
+        tests["review_evidence"] = review_ok(turn, previous)
     tests["tool_sequence"] = [r["tool"] for r in turn["trace"]] == [NAMES[k] for k in step["tools"]]
     failed = [r for r in turn["trace"] if not r["ok"]]
     tests["tool_errors"] = [r["tool"] for r in failed] == (
@@ -122,20 +105,26 @@ def judge(step, turn, previous=None):
                 and minutes(p["end"]) - minutes(opt["return_at"]) >= p["buffer"]
             )
             tests[key + "_grounded"] = (
-                opt["return_at"] in turn["reply"] and opt["title"] in turn["reply"]
+                (key == "backup" and turn.get("kept_activity"))
+                or opt["return_at"] in turn["reply"]
+                and opt["title"] in turn["reply"]
             )
         if first:
             tests["duration_grounded"] = str(first["duration"]) + " 分钟" in turn["reply"]
             permitted = {o["return_at"] for o in (p.get("first"), p.get("backup")) if o}
             # Only allow the exact labeled activity interval, never a new
             # invented endpoint or a start from a different option.
-            reply = without_revision(turn["reply"], p, previous)
+            try:
+                reply = validated_text(turn, previous)
+            except ValueError:
+                reply = None
             for choice in ("first", "backup"):
                 if o := p.get(choice):
                     visit = next(seg for seg in o["timeline"] if seg["label"] == o["title"])
                     token = f"{visit['start']}–{visit['end']} {o['title']} {o['duration']} 分钟"
-                    reply = reply.replace(token, "", 1)
-            tests["no_extra_times"] = set(re.findall(r"\d{1,2}:\d{2}", reply)) <= permitted
+                    if reply:
+                        reply = reply.replace(token, "", 1)
+            tests["no_extra_times"] = reply is not None and set(clocks(reply)) <= permitted
         if previous.get("plan") and previous["plan"]["first"]:
             tests["revision"] = (
                 p["id"] != previous["plan"]["id"] and p["replaces"] == previous["plan"]["id"]
@@ -378,7 +367,7 @@ def run_case(case, repeat, folder, provider=None, labels=None):
                 feedback_count=len(ctx["feedback"]),
                 observed=observe(slots, t, ctx["facts"]),
             )
-        errors, ok = judge(step, t, turns[-1] if turns else None)
+        errors, ok = judge(step, t, reference(t, turns))
         turns.append(dict(t, errors=errors, tools_ok=ok))
     return dict(
         case=case["case"],
