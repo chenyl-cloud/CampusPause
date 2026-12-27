@@ -173,10 +173,10 @@ class DailyPlanning(unittest.TestCase):
         self.bot = Assistant(provider=DeepSeek(transport=fake))
         self.ctx["settings"].update(mode="full", online=True)
         t = self.chat(DEMO)
-        self.assertEqual(len(calls), 2)
+        self.assertFalse(calls)
         self.assertNotIn("报告", str(calls))
         self.assertNotIn("17:40", str(calls))
-        self.assertEqual(t["engine"], "deepseek")
+        self.assertEqual(t["engine"], "local")
         self.assertNotIn("duration", self.ctx["facts"])
         self.check(t, "short_walk", "18:20", 30)
 

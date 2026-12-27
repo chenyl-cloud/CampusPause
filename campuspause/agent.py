@@ -8,7 +8,7 @@ from time import perf_counter
 
 from . import chat_context, conversation, drafts, itinerary
 from . import preview as what_if
-from .clauses import split_message
+from .clauses import safe_planning_text
 from .clock import clock, local_now, minutes, stamp
 from .guard import (
     contains_address,
@@ -21,9 +21,8 @@ from .guard import (
     private_context,
     redact,
     separate_refusal,
-    trial_permissions,
 )
-from .intent import opt_outs, self_statement, understand
+from .intent import understand
 from .notes import extract_draft, without_diary_request
 from .planning import CATALOG, PAIRS, family, needs_weather, observation_applies, plan
 from .runtime import FIELDS, MODELS, day_value, forecast
@@ -462,6 +461,8 @@ class Tools:
                 previous = last["id"]
         out.update(ids, day=day, replaces=self.ctx["current"] or previous)
         self.turn["plan"] = out
+        self.ctx.pop("needs_review",None)
+        self.ctx["_depends_from"]=conversation.PlanEvidence.dependency(self.ctx,day,facts,energy)
         first = out["first"]
         self.ctx["current"] = out["id"] if first else None
         self.turn["trace"][-1]["summary"] = (
@@ -535,43 +536,12 @@ class Assistant:
         if local_only(text) and (not trial or separate_refusal(text)):
             chat_context.clear(ctx)
             ctx["settings"].update(online=False, source="off")
-            ctx["current"] = None
+            if any(t.get("weather") and (t.get("plan") or {}).get("id")==ctx["current"] and ctx["current"] for t in ctx["turns"]):
+                ctx["current"]=None
             turn["network_disabled"] = True
-        request, status, draft = question, "", None
-        if not (guard or trial):
-            request, status, draft = drafts.command(ctx, question)
-        refusals = opt_outs(trial_permissions(question) if trial else request) if request else {}
-        if "skip_forecast" in refusals or trial:
-            drafts.detach(ctx)
-        if refusals:
-            ctx["facts"].update(refusals)
-            if guard:
-                ctx["current"] = None
-        before = request
-        request = without_diary_request(request) if request else ""
-        # The original message has already been checked for whole-turn vetoes.
-        declined = before != request
-        local_rating = declined or mentions_rating(text)
-        parts = None
-        if request and not (guard or trial or declined):
-            parts = split_message(request, continuing=bool(ctx.get("drafts")))
-            if parts.mixed or parts.live:
-                request = parts.request or parts.live
-            if parts.live or parts.diary:
-                turn["question"] = "涉及个人记录（仅本机处理）"
-        if local_rating:
-            # A rating such as “精力只有3分” is not a three-minute opening.
-            request = re.sub(
-                r"(?:身体精力|精力|体力|心情|情绪|睡眠|专注)[^，,。！？;!?]{0,10}?[0-5一二两三四五]分(?!钟)",
-                "",
-                request,
-            )
-        if local_rating and guard != "credentials":
-            turn["question"] = "涉及个人日记（仅本机处理）"
-        if parts and parts.diary:
-            draft = drafts.collect(ctx, self_statement(parts.diary))
-        if status:
-            turn["question"] = "管理本机日记草稿"
+        request,status,draft,refusals,declined,local_rating,parts = drafts.prepare(
+            ctx,turn,text,question,guard,trial
+        )
         mixed = bool(parts and parts.mixed)
         if (
             contains_address(text)
@@ -632,7 +602,7 @@ class Assistant:
                 ctx.pop("period_window", None)
             last = ctx["turns"][-1] if ctx["turns"] else None
             choice = conversation.window_choice(last, ctx["current"], request)
-            route = understand(choice or request, ctx["facts"], now, pending=last)
+            route = conversation.decision(choice or request, ctx["facts"], now, last, ctx["current"])
             if choice is False:
                 route = dict(
                     action="listen", local_only=True, updates={}, response="好，保留原来的安排。"
@@ -696,6 +666,7 @@ class Assistant:
             if mentions_measurement(request if mixed else question):
                 route["local_only"] = True
                 turn["question"] = "含个人设备或睡眠资料（仅本机处理）"
+            old_reason = conversation.explain(ctx,{}) if route.get("explain_first") else None
             preview = merge(ctx["facts"], route["updates"], ctx["settings"]["city"])
             availability = forecast_status(ctx, preview, target(ctx, preview))
             message = parts.public if mixed else route.get("message", question)
@@ -707,12 +678,18 @@ class Assistant:
                     r"\1",
                     message,
                 ).strip("，,。；;、")
+            if request and private_context(request,text) and not mixed and message!=question and "travel" not in route["updates"]:
+                route["local_only"]=True
             plain_chat = (
                 route.get("listen_only")
                 and not mixed
                 and message == turn["question"]
                 and chat_context.allowed(message)
             )
+            private_plan = mixed or any(k in preview for k in (*itinerary.EXTRAS,"agenda","travel","alternative_costs"))
+            isolated = private_plan and not plain_chat
+            if isolated and not mixed and route["action"]=="plan_activity" and not private_context(request,text):
+                message=request
             if (
                 ctx["settings"].get("online")
                 and self.provider
@@ -721,8 +698,9 @@ class Assistant:
                 and not private_context(message, text)
                 and not mentions_rating(message)
                 and not mentions_measurement(message)
-                and (plain_chat or not any(k in preview for k in itinerary.EXTRAS))
-                and route["action"] not in ("review", "unknown_city")
+                and not tools.no_external
+                and (not isolated or (safe_planning_text(message) and not private_context(message,text)))
+                and (route.get("weak") or route["action"] not in ("review", "unknown_city"))
                 and not (route["action"] == "forecast_energy" and availability in ("off", "replay"))
                 and not (route["action"] == "get_weather" and preview.get("skip_weather"))
             ):
@@ -763,6 +741,9 @@ class Assistant:
                     allow_forecast=availability == "ready",
                     allow_weather=allow_sky,
                 )
+                if isolated:
+                    context={}
+                    meta["isolated"]=True
                 route["prior_avoid"] = set(ctx["facts"].get("avoid", []))
 
                 def propose():
@@ -781,6 +762,8 @@ class Assistant:
                     turn["engine"] = "deepseek"
                 else:
                     turn["engine"] = "fallback"
+            if route.get("weak") and route["action"]=="plan_activity":
+                route=dict(action="listen",updates={},listen_only=True)
             if "wet_now" in route["updates"]:
                 ctx["observed_at"] = now
             if re.search(
@@ -789,6 +772,8 @@ class Assistant:
             ):
                 route["continues"] = True
             self.respond(ctx, turn, tools, route, now)
+            if old_reason and turn.get("plan"):
+                turn["reply"]="原先，"+old_reason+"\n这次，"+turn["reply"]
             if route.get("no_record"):
                 turn["reply"] = "未记录反馈。" + turn["reply"]
             if turn.get("remote"):
@@ -1539,7 +1524,7 @@ class Assistant:
         )
         if turn.get("engine") == "deepseek" and compact:
             turn["remote"]["wording_skip"] = "same_offer"
-        if turn.get("engine") == "deepseek" and first and not compact:
+        if turn.get("engine") == "deepseek" and first and not compact and not turn["remote"].get("isolated"):
             meta = turn["remote"]
             before = meta["calls"]
             words = self.provider.attempt(

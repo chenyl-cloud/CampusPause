@@ -37,7 +37,9 @@ class Gateway(unittest.TestCase):
         def api(payload):
             sent.append(payload)
             if "tools" in payload:
-                return intent("plan_activity", activity="walk", use=["forecast_energy", "get_weather"])
+                return intent(
+                    "plan_activity", activity="walk", use=["forecast_energy", "get_weather"]
+                )
             evidence = json.loads(payload["messages"][-1]["content"])
             return response(
                 {
@@ -50,6 +52,12 @@ class Gateway(unittest.TestCase):
         ctx["settings"]["online"] = True
         bot = Assistant(provider=DeepSeek(transport=api))
         t = bot.send(ctx, "我邮箱 abc@example.invalid，17:00 到 18:00 想散步。")
+        self.assertEqual(t["engine"], "local")
+        self.assertFalse(sent)
+        self.assertNotIn("example.invalid", str(t))
+        ctx = workspace("low")
+        ctx["settings"]["online"] = True
+        t = bot.send(ctx, "17:00 到 18:00 想散步。")
         self.assertEqual(t["engine"], "deepseek")
         self.assertEqual(t["plan"]["first"]["kind"], "short_walk")
         self.assertIn("17:20", t["reply"])
@@ -58,7 +66,9 @@ class Gateway(unittest.TestCase):
         self.assertNotIn("example.invalid", str(sent) + str(t))
         self.assertNotIn("q4", str(sent))
         self.assertNotIn("2026-12-23", str(sent))
-        self.assertEqual(t["remote"]["proposed"], ["forecast_energy", "get_weather", "plan_activity"])
+        self.assertEqual(
+            t["remote"]["proposed"], ["forecast_energy", "get_weather", "plan_activity"]
+        )
 
     def test_forged_inputs_fail_closed_and_unverified_outputs_fall_back(self):
         from campuspause.remote import DeepSeek
@@ -117,10 +127,15 @@ class Gateway(unittest.TestCase):
 
         def api(payload):
             if "tools" in payload:
-                return intent("plan_activity", activity="swim", place="inside", use=["forecast_energy"])
+                return intent(
+                    "plan_activity", activity="swim", place="inside", use=["forecast_energy"]
+                )
             ev = json.loads(payload["messages"][-1]["content"])
             return response(
-                {"id": ev["id"], "text": "可以{主选}，用{时长}，{返回}回来。{依据}。也可以{备选}，{备返}回来。"}
+                {
+                    "id": ev["id"],
+                    "text": "可以{主选}，用{时长}，{返回}回来。{依据}。也可以{备选}，{备返}回来。",
+                }
             )
 
         c = workspace("steady")

@@ -5,10 +5,20 @@ import secrets
 from datetime import timedelta
 
 from .guard import normalize
-from .notes import DURATIONS, RATINGS, extract_draft
+from .notes import (
+    DURATIONS,
+    RATINGS,
+    extract_draft,
+    duration_events,
+    bucket,
+    normalize_durations,
+    LENGTH,
+    minutes_of,
+)
 from .runtime import day_value
 
 _STATE = (
+    "segments",
     "drafts",
     "draft_changes",
     "draft_versions",
@@ -49,7 +59,7 @@ def close(ctx, day, *, discard):
     if ctx.get("resume_note", {}).get("day") == day:
         ctx.pop("resume_note")
     if discard:
-        for name in ("drafts", "draft_changes", "draft_versions", "paused"):
+        for name in ("drafts", "draft_changes", "draft_versions", "paused", "segments"):
             ctx.get(name, {}).pop(day, None)
     elif day in ctx.get("drafts", {}):
         ctx.setdefault("paused", {})[day] = True
@@ -139,14 +149,86 @@ def paused_prompt(ctx):
     return f"{day}的草稿已暂停。要补上这部分，请说“继续{day}的日记”。"
 
 
-def collect(ctx, note):
+def _amounts(ctx, row, note, events=None):
+    """One episode is a preview. Multiple or overlapping episodes require a total."""
+    day = row["day"]
+    events = duration_events(note) if events is None else events
+    old = ctx.get("segments", {}).get(day, {})
+    final = re.search("两项都是全天|都是全天总数|两项都是总数", note)
+    correction = re.search(
+        r"(?:更正|说少了|说多了|说错了)[,，]?(?:是|为|改为)?(" + LENGTH + r")$",
+        normalize_durations(note.strip("。!?")),
+    )
+    if not events and not (old and (final or correction)):
+        return
+    pending = ctx.setdefault("segments", {}).setdefault(day, {})
+    draft = ctx.get("drafts", {}).get(day, {})
+    saved = next((r for r in ctx["diary"] if r["day"] == day), {})
+    for key, n, total, span in events:
+        if (
+            total
+            or re.search(
+                r"(?:今天|昨天|今日|昨日)(?:运动|社交|锻炼|步行)(?:[0-9一二两三四五六七八九十半])",
+                note,
+            )
+            and key in draft
+            and not re.search("又|上午|下午|晚上|还有|另外|再", note)
+        ):
+            row[key] = bucket(n)
+            pending.pop(key, None)
+            continue
+        item = pending.setdefault(
+            key,
+            dict(
+                minutes=[],
+                spans=[],
+                unit="min",
+                ambiguous=key in saved or key in draft and "又" in note,
+            ),
+        )
+        item["minutes"].append(n)
+        item["spans"].append(list(span))
+        item["ambiguous"] |= len(item["minutes"]) > 1 or bool(re.search("散步聊天|边走边聊", note))
+        if item["ambiguous"]:
+            row.pop(key, None)
+            if key in draft:
+                draft.pop(key)
+                ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
+    if correction:
+        match = re.fullmatch(LENGTH, correction[1])
+        n = minutes_of(match)
+        keys = {ev[0] for ev in events} or set(pending)
+        if n is not None and len(keys) == 1:
+            k = next(iter(keys))
+            if any(ev[2] for ev in events):
+                row[k] = bucket(n)
+            elif k in pending:
+                pending[k]["minutes"][-1] = n
+                if not pending[k]["ambiguous"]:
+                    row[k] = bucket(n)
+        elif len(keys) > 1:
+            for k in keys:
+                pending[k]["ambiguous"] = True
+                draft.pop(k, None)
+    if final:
+        for k, item in list(pending.items()):
+            if not item["ambiguous"]:
+                row[k] = bucket(item["minutes"][0])
+                del pending[k]
+
+
+def collect(ctx, note, clauses=()):
     if not note:
         return None
     note = re.sub("记下", "记一下", note)
     dated = _DATE.search(note)
     row = extract_draft(note, ctx["day"], allow_duration=True)
+    if row is None and "没有步行和其他活动" in note:
+        row = {"day": _day(ctx, note), "q6_7": 1} if dated else {}
     if row is None:
-        return None
+        if not (ctx.get("segments") and re.search("都是全天|都是总数|说少了|说多了|更正", note)):
+            return None
+        row = {}
     ctx.pop("resume_note", None)
     if not dated:
         active = [d for d in ctx.get("drafts", {}) if d not in ctx.get("paused", {})]
@@ -165,6 +247,13 @@ def collect(ctx, note):
         ctx["resume_note"] = row
         return {}
     ctx.pop("undated", None)
+    events = [
+        (k, n, total, (c.start, c.end))
+        for c in clauses
+        for k, n, total, _ in c.events
+        if c.purpose == "record"
+    ]
+    _amounts(ctx, row, note, events if events and "全天" not in note else None)
     return update(ctx, row, note=note)
 
 
@@ -192,7 +281,12 @@ def conflict_prompt(ctx, day):
 
     changes = unresolved(ctx, day)
     if not changes:
-        return ""
+        keys = [
+            _NAMES[k]
+            for k, item in ctx.get("segments", {}).get(day, {}).items()
+            if item["ambiguous"]
+        ]
+        return f"这一天的{keys[0]}一共多久？也可以跳过。" if keys else ""
     details = "；".join(
         f"{_NAMES[k]}之前是{label(k, a)}，这次是{label(k, b)}" for k, (a, b) in changes.items()
     )
@@ -206,7 +300,9 @@ def explicit_edit(note, k):
     name = RATINGS.get(k) or DURATIONS[k]
     # A dated, explicit activity total is a new measurement for that day.
     # A loose follow-up or a contradictory self-rating needs confirmation.
-    if k in DURATIONS and re.search(rf"(?:今天|昨天|今日|昨日)(?:没有|没)?(?:{name})", note):
+    if k in DURATIONS and re.search(
+        rf"全天|没有步行和其他活动|(?:今天|昨天|今日|昨日)(?:没有|没)?(?:{name})", note
+    ):
         return True
     edit = r"(?:改为|改成|改到|其实是|应该是|实际上是|才是|更正为|填错了?|写错了?|记错了?)"
     return bool(re.search(rf"(?:{name}){edit}|{edit}(?:今天|昨天)?(?:{name})", note))
@@ -292,3 +388,57 @@ def eligible(ctx, day):
         ),
         None,
     )
+
+
+def prepare(ctx, turn, text, question, guard, trial):
+    """Apply local draft and permission commands before a route can be proposed."""
+    from .clauses import split_message
+    from .guard import mentions_rating, trial_permissions
+    from .intent import self_statement, opt_outs
+    from .notes import without_diary_request
+
+    request, status, draft = question, "", None
+    if not (guard or trial):
+        request, status, draft = command(ctx, question)
+    refusals = opt_outs(trial_permissions(question) if trial else request) if request else {}
+    if "skip_forecast" in refusals or trial:
+        detach(ctx)
+    if refusals:
+        ctx["facts"].update(refusals)
+        if guard:
+            ctx["current"] = None
+    if re.search("这项不打分", request) and re.search("步行|走去|交流|社交", request):
+        request = re.sub(r"[^，,。]*[，,]这项不打分", "", request)
+    before = request
+    request = without_diary_request(request) if request else ""
+    # The original message has already been checked for whole-turn vetoes.
+    declined = before != request
+    local_rating = declined or mentions_rating(text)
+    parts = None
+    if request and not (guard or trial or declined):
+        parts = split_message(request, continuing=bool(ctx.get("drafts")))
+        if (
+            ctx.get("segments")
+            and re.search("都是全天|都是总数|说少了|说多了|更正.*分钟", request)
+            and not parts.diary
+        ):
+            parts.diary = request
+            parts.local = True
+        if parts.mixed or parts.live:
+            request = parts.request or parts.live
+        if parts.live or parts.diary:
+            turn["question"] = "涉及个人记录（仅本机处理）"
+    if local_rating:
+        # A rating such as “精力只有3分” is not a three-minute opening.
+        request = re.sub(
+            r"(?:身体精力|精力|体力|心情|情绪|睡眠|专注)[^，,。！？;!?]{0,10}?[0-5一二两三四五]分(?!钟)",
+            "",
+            request,
+        )
+    if local_rating and guard != "credentials":
+        turn["question"] = "涉及个人日记（仅本机处理）"
+    if parts and parts.diary:
+        draft = collect(ctx, self_statement(parts.diary), parts.clauses)
+    if status:
+        turn["question"] = "管理本机日记草稿"
+    return request, status, draft, refusals, declined, local_rating, parts

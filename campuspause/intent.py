@@ -3,6 +3,7 @@
 import re
 import unicodedata
 
+from .conversation import explanation
 from . import journey_text, schedule_text
 from .clock import clock, minutes
 from .weather import CITIES
@@ -636,13 +637,6 @@ _LISTEN = re.compile(
     r"想(?:跟你|和你)(?:聊聊|说说|吐槽)|想(?:找人|找个人)?说说|(?:别|不用|不需要)(?:再)?(?:给我|给|提)建议|"
     r"(?:只|就)想(?:倾诉|聊聊|说说|吐槽|抱怨|说几句)|先听我|听我说|听我讲|陪我聊|让我说完|别分析|别给建议|不用建议|先别安排|听我吐槽|能听听我"
 )
-_EXPLAIN = re.compile(
-    r"(?:为什么|为啥|凭什么|为何|解释一下|解释下|(?<!想)(?<!找人)说说|怎么(?:会|又|还|这样|这么|给我|没|把|是|只|让我|就|问))[^。!?;]{0,14}"
-    r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息)|"
-    r"(?:你|刚才|之前)(?:为什么)?(?:会)?(?:排|选|推荐).{1,12}(?:理由|原因|依据)|"
-    r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
-    r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
-)
 # A chat with someone else can be a proposed activity or the background
 # to a request. Only the latter permits dropping the introductory clause.
 _PAST_CHAT = re.compile(
@@ -661,50 +655,6 @@ _CHAT_QUESTION = re.compile(
     r"(?:帮我|替我)(?:组织|斟酌|想想).{0,6}(?:语言|措辞|怎么说)|"
     r"(?:帮我|替我)(?:写|改|润色|起草).{0,12}(?:话|消息|短信|邮件|文案|措辞)|^(?:谢谢你?|在吗|你好|嗨|哈喽|多谢)[!?。]*$"
 )
-
-
-def _explanation(s, pending):
-    if re.search(
-        r"怎么(?:给我|帮我|来|重新)?(?:安?排|规划)(?:好|才好|比较好|合适|合理|一下)?(?:呢|啊|呀|嘛)?[。?!]*$",
-        s,
-    ):
-        return None
-    dispute = bool(
-        pending
-        and re.search("不是(?:说|要|从)?", s)
-        and re.search("吗|[?]", s)
-        and len(_TIME.findall(s)) == 2
-    )
-    if (
-        not dispute
-        and not _EXPLAIN.search(s)
-        and not (
-            pending
-            and pending.get("kind") in ("plan", "review", "clarify")
-            and re.fullmatch(
-                r"(?:那|这|这是)?(?:为什么|为啥|怎么回事|怎么想的|说说理由|解释一下)(?:啊|呢|呀)?[。!?]*",
-                s,
-            )
-        )
-    ):
-        return None
-    if re.search(
-        r"(?:请|帮我|给我|还是|现在|那就|重新|直接|我要|我想|那|,)(?:改到|改成|改为|换成|重排|重新排|换一个|取消)|(?:^|[,。!?])(?:改成|改到|改为|换成|重排|重新安排|取消安排)",
-        s,
-    ):
-        return None
-    try:
-        times = [time for time, _ in _clocks(s)]
-    except ValueError:
-        times = []
-    return dict(
-        action="review",
-        explain=True,
-        local_only=True,
-        updates={},
-        quoted=times if len(times) == 2 else [],
-        about_question=bool(re.search("问|追问|多个时段", s)),
-    )
 
 
 def understand(text, facts, now, *, split=True, pending=None):
@@ -737,6 +687,8 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
+    if re.search(r"开场白|你先别问|帮我想.{0,4}(?:办法|主意)|笑话|(?:写论文|背单词|写作业|写代码|报告|作业).{0,10}(?:难|烦|压力|出错|好累)",s) and not re.search("安排|改成|换成|规划|重排|反馈",s):
+        return dict(action="listen",updates={},listen_only=True)
     if _PAST_CHAT.search(s):
         background = re.split(r"[,。;!?]", s, maxsplit=1)
         if (
@@ -747,9 +699,9 @@ def understand(text, facts, now, *, split=True, pending=None):
             rest = background[1].lstrip(",。;!?")
             if rest and (
                 _TIME.search(rest)
-                or _explanation(rest, pending)
+                or explanation(rest, pending)
                 or re.search(
-                    r"改成|改到|换成|改为|重排|安排|取消|提前|推迟|延后|截止|我要|想去|想自己|想一个人|天气|反馈|预测",
+                    r"改成|改到|换成|改为|重排|安排|取消|提前|推迟|延后|截止|我要|想去|想自己|想一个人|天气|反馈|预测|帮我改|想听",
                     rest,
                 )
             ):
@@ -786,11 +738,11 @@ def understand(text, facts, now, *, split=True, pending=None):
     # A question followed by an explicit new instruction contains two windows.
     # Resolve only the new command; a question alone remains read-only.
     correction = re.split(
-        r"[?,。;!](?=(?:请|帮我|那就|给我)?(?:改到|改成|改为|换成|重新安排|重排|取消安排))", s, 1
+        r"[?,。;!](?=(?:请|帮我|那就|给我|再)?(?:改到|改成|改为|换成|重新安排|重排|取消安排))", s, maxsplit=1
     )
-    if len(correction) == 2 and _explanation(correction[0], pending):
+    if len(correction) == 2 and explanation(correction[0], pending):
         s = correction[1]
-    why = _explanation(s, pending)
+    why = explanation(s, pending)
     if why:
         return why
     field = "end" if re.search("截止|结束|回来|返回|得走|离开", s) else "start"

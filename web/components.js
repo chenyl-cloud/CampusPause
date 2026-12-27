@@ -984,7 +984,7 @@ function dailyForm(c, row, isDraft = false) {
         )
         .join('')}</div>
     </details>
-    <p class="micro">今晚回顾今天，明天可以使用。今天补写昨天，只能回放今天的预测。缺项可留空。${c.tentative?.day===row.day && c.tentative.plan===c.current ? "保存后将用已核对的分数重算明天的暂定安排。":"保存会使旧安排失效。"}</p>
+    <p class="micro">今晚回顾今天，明天可以使用。今天补写昨天，只能回放今天的预测。缺项可留空。${c.tentative?.day===row.day && c.tentative.plan===c.current ? "保存后将用已核对的分数重算明天的暂定安排。":"只需复核用到这条记录的安排。已有记录会保留，主动改为“未填写”才会清除该项。"}</p>
     <div class="formfoot">${isDraft ? act('close','继续对话','secondary') : ''}${filled && !isDraft ? act('delete', '删除这天', 'ghost destructive', row.day) : ''}<button class="primary" type="submit">${filled ? '更新回顾' : '保存回顾'}</button></div>
   </form>`;
 }

@@ -129,6 +129,11 @@ MULTI = {k: v for k, v in PLAN.items() if k not in ("activity", "alternative", "
 MULTI["intents"] = dict(type="array", items=EVENT, maxItems=6)
 TOOLS = [
     function("plan_activity", "安排或更新活动，含前置工具选择。", dict(PLAN, **EXTRA), ["use"]),
+    function(
+        "explain_plan",
+        "查询现有安排的依据、余量、起止、变化或备选，不重排。",
+        dict(aspect=enum("reason", "spare", "timing", "changes", "alternatives")),
+    ),
     function("forecast_energy", "只问指定日期的精力预测。", {"when": WINDOW["when"]}),
     function("get_weather", "只问天气。", WINDOW),
     function(
@@ -242,6 +247,36 @@ def validate(name, values):
                 raise RemoteError("duplicate_dependency")
 
 
+def verify_context(body):
+    """Validate the final wire shape even if an upstream caller is replaced."""
+    booleans = {
+        "has_window",
+        "has_active_plan",
+        "allow_forecast",
+        "allow_weather",
+        "viable_outdoor",
+    }
+    if set(body) - booleans - {"message", "previous", "day", "time", "recent_chat"}:
+        raise RemoteError("private_input")
+    for key in booleans & body.keys():
+        if type(body[key]) is not bool and not (key == "viable_outdoor" and body[key] is None):
+            raise RemoteError("private_input")
+    previous = body.get("previous", {})
+    if not isinstance(previous, dict) or set(previous) - {
+        "activity",
+        "preference",
+        "company",
+        "place",
+        "when",
+    }:
+        raise RemoteError("private_input")
+    validate("plan_activity", dict(previous, use=[]))
+    if "time" in body:
+        minutes(body["time"])
+    if "day" in body and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", body["day"]):
+        raise RemoteError("private_input")
+
+
 class DeepSeek:
     """Fixed HTTPS destination. Never accepts credentials or URLs from the browser."""
 
@@ -276,6 +311,7 @@ class DeepSeek:
             ],
         )
         if stage == "route":
+            verify_context(body)
             msg = body["message"]
             if "recent_chat" in body:
                 if not (
@@ -395,7 +431,7 @@ class DeepSeek:
         raw = args.pop("use", [])
         before = [tool for tool in DEPENDENCIES if tool in raw]
         meta["route"] = name
-        terminal = [name] if name not in ("listen", "ask_feedback") else []
+        terminal = [name] if name not in ("listen", "ask_feedback", "explain_plan") else []
         meta["proposed"] = raw + terminal
         meta["normalized"] = before + terminal
         expected = {"feedback": "ask_feedback"}.get(local["action"], local["action"])
@@ -404,8 +440,18 @@ class DeepSeek:
             or expected == "listen"
             and re.search("先听|只想|别安排|听我说|不用建议", question)
         )
+        if (
+            name == "explain_plan"
+            and not must_listen
+            and (local.get("weak") or expected in ("listen", "review"))
+        ):
+            return dict(
+                action="review", explain=True, updates={}, aspect=args.get("aspect", "reason")
+            )
         if (must_listen or expected != "listen") and name != expected:
             meta["issues"].append(dict(stage="tools", reason="explicit_intent"))
+            return None
+        if name == "explain_plan":
             return None
         u = reconcile(
             question,

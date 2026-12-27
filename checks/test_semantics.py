@@ -142,14 +142,13 @@ class Meaning(unittest.TestCase):
             self.bot.send(ctx, f"17:00到18:00自习45分钟，不行就散步12分钟，往返{trip}分钟")
             ctx["settings"]["online"] = True
             t = bot.send(ctx, "组会提前20分钟")
-            self.assertEqual(seen[-1]["viable_outdoor"], active)
-            self.assertNotIn("组会", str(seen[-1]))
+            self.assertFalse(seen)  # A meeting shift depends on private scheduling details.
             self.assertEqual(bool(t["weather"]), active)
-            self.assertNotIn("alternative_costs", str(seen[-1]))
-            self.assertNotIn("q4", str(seen[-1]))
-            self.assertNotIn("probability", str(seen[-1]))
+            bot.send(ctx, "时间改成16点到16点50分")
+            self.assertEqual(seen, [{"message": "时间改成16点到16点50分"}])
+            seen.clear()
         bot.send(ctx, "手环显示昨晚睡了413分钟，今天想散步")
-        self.assertEqual(len(seen), 2)
+        self.assertFalse(seen)
 
     def test_provider_cannot_invent_refusals_or_lift_them_by_omission(self):
         calls = []

@@ -13,7 +13,10 @@ RATINGS = {
     "q3": r"专注(?:力|程度)?|认知精力|注意力",
     "q5": r"情绪(?:精力)?|心情",
 }
-DURATIONS = {"q6_7": "运动|身体活动|锻炼|步行", "q6_6": "社交|和朋友聊天"}
+DURATIONS = {
+    "q6_7": "运动|身体活动|锻炼|步行|走路|散步|走去上课|走|跑步|骑行|游泳",
+    "q6_6": "社交|聊天?|交流|交谈",
+}
 SCORE = r"(?:是|为|给|打|有|打了|改成|改为|改到|更正为|其实是|应该是|实际上是|才是|评分|:)*([1-5一二两三四五])分(?!钟)"
 LENGTH = (
     r"(?:时长|了|共|有|为|约|:)*"
@@ -40,10 +43,20 @@ def normalize_durations(text):
     return re.sub(r"(\d{1,2})个半小时", r"\1小时半", text)
 
 
-def duration_bin(match):
+def minutes_of(match):
     h, extra, half, m, short, _ = match.groups()
     n = int(h or 0) * 60 + int(extra or 0) + int(m or 0) + 30 * int(bool(half or short))
     if n > 1440 or int(extra or 0) > 59:
+        return None
+    return n
+
+
+def duration_bin(match):
+    return bucket(minutes_of(match))
+
+
+def bucket(n):
+    if n is None or not 0 <= n <= 1440:
         return None
     return (
         1 if n == 0 else 2 if n < 60 else 3 if n < 120 else 4 if n < 240 else 5 if n <= 480 else 6
@@ -102,13 +115,7 @@ def extract_draft(text, day, *, allow_duration=False):
         }
         if options:
             scores[k] = options
-    if allow_duration:
-        s = re.sub(r"(?:没有|没)(运动|社交|锻炼|步行)(?=[,。;!?、]|$)", r"\1没有", s)
-    if (
-        allow_duration
-        and re.search("(?:" + "|".join(DURATIONS.values()) + ")" + LENGTH, normalize_durations(s))
-        and not re.search("想|打算|计划|安排|明天", s)
-    ):
+    if allow_duration and duration_events(s):
         requested = True
     if not scores and (not requested or re.search("不想填|不要填|不填|不想记", s)):
         return None
@@ -117,10 +124,54 @@ def extract_draft(text, day, *, allow_duration=False):
     if yesterday == today or re.search("明天|明日|前天|上周|下周|后天", s):
         return {}
     row = {"day": str(day_value(day) - timedelta(days=int(yesterday)))}
-    for k, pattern in DURATIONS.items():
-        matches = re.finditer("(?:" + pattern + ")" + LENGTH, normalize_durations(s))
-        scores[k] = {duration_bin(m) for m in matches}
+    if allow_duration:
+        for field, n, total, span in duration_events(s):
+            scores.setdefault(field, set()).add(bucket(n))
     for k, options in scores.items():
         if len(options) == 1 and None not in options:
             row[k] = next(iter(options))
     return row
+
+
+_OTHER = re.compile(
+    r"^(?:昨天|今天|刚才|上午|下午|昨天晚上|今天上午|今天下午)?(?:我(?:的)?)?(?:同学|室友|队友|朋友|同伴|学长|他|她|老师)(?!和我|跟我|陪我|与我)"
+)
+_FUTURE = re.compile(
+    "计划|准备|打算|安排|明天|要是|如果|想|等会|待会|希望|假如|将要|有空|或许|假设|可能|去程|回程|往返|来回|路上"
+)
+
+
+def duration_events(text):
+    """Only reported, first-person amounts. No implicit addition or rounding."""
+    events = []
+    total = False
+    for part in re.finditer(r"[^,;。!?、，]+", text):
+        s = normalize_durations(part[0])
+        if (
+            _FUTURE.search(s)
+            or _OTHER.search(s)
+            or re.search(r"他说|她说|室友说|谁说|据说|听说|[“‘「]", s)
+        ):
+            continue
+        if re.search("全天|一共|总共|总计|合计|加起来|总数", s):
+            total = True
+        if re.search("没有步行和其他活动|完全没有身体活动|全天没有任何活动", s):
+            events.append(("q6_7", 0, True, part.span()))
+            continue
+        if re.search("完全没有社交|全天没有交流", s):
+            events.append(("q6_6", 0, True, part.span()))
+            continue
+        if re.search("没(?:有)?|不是|不到|不确定|并非|不算|没到|还差|不满", s):
+            continue
+        for field, pattern in DURATIONS.items():
+            for match in re.finditer(
+                "(?:"
+                + pattern
+                + r")(?:聊天?|散步|花了|用了|花|用|大约|约|共|总共|一共|总计|加起来|只有|大概|时间|的时间)*"
+                + LENGTH,
+                s,
+            ):
+                n = minutes_of(match)
+                if n is not None and not re.search(r"^[多到至~-]", s[match.end() :]):
+                    events.append((field, n, total, part.span()))
+    return events

@@ -46,8 +46,9 @@ class Conversation(unittest.TestCase):
         self.assertNotIn("duration", self.c["facts"])
         self.assertEqual(t["plan"]["start"], "17:00")
         t = self.send("今天没运动，心情2分，明天下午四点到五点想看书")
-        self.assertEqual(t["draft"]["q6_7"], 1)
+        self.assertNotEqual(t["draft"].get("q6_7"), 1)
         self.assertEqual(t["draft"]["q5"], 2)
+        self.assertEqual(self.send("今天没有步行和其他活动")["draft"]["q6_7"], 1)
         self.assertEqual(self.c["facts"]["activity"], "read")
 
     def test_explicit_fractional_hours_are_converted_before_binning(self):
@@ -117,8 +118,8 @@ class Conversation(unittest.TestCase):
     def test_mixed_changes_and_multiple_unresolved_values(self):
         self.send("今天体力5分，专注4分，运动两小时")
         t = self.send("专注3分，体力2分，睡眠4分，运动半小时")
-        self.assertEqual(t["draft"], dict(q3=4, q4=5, q2=4, q6_7=4, day=self.c["day"]))
-        self.assertIn("不足", t["reply"])
+        self.assertEqual(t["draft"], dict(q3=4, q4=5, q2=4, day=self.c["day"]))
+        self.assertTrue(self.c["segments"][self.c["day"]]["q6_7"]["ambiguous"])
         self.assertIsNone(self.send("用新值").get("draft"))
         t = self.send("专注改为3分，体力4分")
         self.assertEqual(t["draft"]["q3"], 3)

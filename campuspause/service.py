@@ -6,6 +6,7 @@ from threading import RLock
 from time import monotonic
 
 from . import chat_context, drafts, itinerary
+from .conversation import PlanEvidence
 from .agent import FEEDBACK, Assistant, code, workspace
 from .clock import clock, local_now, minutes
 from .guard import interrupt, redact
@@ -320,6 +321,7 @@ class Service:
         elif op == "new":
             drafts.reset(ctx)
             chat_context.clear(ctx)
+            ctx.pop("needs_review",None)
             ctx.update(facts={}, turns=[], current=None)
             for key in ("superseded", "period_window", "resume", "resume_expired", "observed_at"):
                 ctx.pop(key, None)
@@ -344,8 +346,19 @@ class Service:
                 raise ValueError("这一天的对话草稿已暂停，请先继续核对或放弃草稿")
             dates = {r["day"]: r for r in ctx["diary"]}
             if op == "entry":
-                dates[d] = row.copy()
-                ctx["entered"][d] = ctx["day"]
+                version=ctx.get("draft_versions",{}).get(d)
+                if body.get("draft_version",version)!=version:
+                    raise Conflict("草稿已更新，请核对后再保存。")
+                merged={**dates.get(d,{}),**row}
+                clear=body.get("clear",[])
+                if not isinstance(clear,list) or any(k not in ("q2","q3","q5","q6_6","q6_7") or k in row for k in clear):
+                    raise ValueError("只能明确清除未重新填写的选填项")
+                for k in clear:
+                    merged.pop(k,None)
+                changed=merged!=dates.get(d)
+                dates[d]=merged
+                if changed:
+                    ctx["entered"][d] = ctx["day"]
             elif d in dates:
                 del dates[d]
                 ctx["entered"].pop(d, None)
@@ -361,9 +374,10 @@ class Service:
                     past.pop("draft", None)
                     past["reply"] = "草稿已关闭。可在日记页核对当前记录。"
             drafts.close(ctx, d, discard=True)
-            drafts.detach(ctx)
-            _expire_queries(ctx, "energy")
-            ctx.update(diary=rows, current=None)
+            if op=="delete_entry" or changed or refresh:
+                _expire_queries(ctx, "energy")
+                PlanEvidence.expire(ctx,d)
+            ctx.update(diary=rows)
         elif op == "example" and space == "demo":
             ctx = self.example(body.get("name"))
         elif op == "remember" and space == "personal" and type(body.get("enabled")) is bool:

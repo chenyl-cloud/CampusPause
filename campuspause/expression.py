@@ -202,12 +202,15 @@ def _natural(text, plan, context):
     result = MARKER.sub(lambda m: values[m[0]], text.strip())
     if not result.endswith(("。", "！", "？", "!", "?")):
         result += "。"
+    points_to_card=bool(re.search(r"另一种|另一个选项|备选|其他选择|另一项",MARKER.sub("",text)))
+    if points_to_card and not b:
+        raise ValueError("missing_alternative")
     # Make an actual choice, requested fallback, or model intervention visible.
     if "{依据}" not in tokens and (plan["changed_by_model"] or context.get("company") == "solo"):
         result += values["{依据}"] + "。"
     if (
         b
-        and "{另一种}" not in tokens
+        and "{另一种}" not in tokens and not points_to_card
         and (
             context.get("alternative")
             or context.get("request_backup")

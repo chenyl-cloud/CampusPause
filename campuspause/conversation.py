@@ -1,6 +1,9 @@
 """Discourse across turns. Questions about a plan never recreate it."""
 
 import re
+from dataclasses import dataclass
+from datetime import timedelta
+from .runtime import day_value
 
 from .clock import minutes
 from .expression import reason
@@ -140,21 +143,27 @@ def explain(ctx, route):
         if "时段" in last.get("reply", "") or "几点" in last.get("reply", ""):
             return "刚才我没能确认可用时段的起止时间，怕占了你有事的那一段，所以多问了一句。"
         return "上一轮我没能确定你的意思，先停下来核对了。" + last.get("reply", "")
-    record = next(
-        (
-            t
-            for t in reversed(ctx["turns"])
-            if t.get("plan") and t["plan"]["id"] == ctx.get("current")
-        ),
-        None,
-    )
-    if not record:
+    evidence = PlanEvidence.current(ctx)
+    if not evidence:
         return "目前没有生效的安排。你指的是之前哪一次建议？"
-    p = record["plan"]
-    a = p["first"]
-    facts = next(
-        (item["params"] for item in record["trace"] if item["tool"] == "plan_activity"), {}
-    )
+    p, a, facts = evidence.plan, evidence.plan["first"], evidence.inputs
+    if route.get("aspect") == "changes":
+        prior = next(
+            (
+                t["plan"]
+                for t in ctx["turns"]
+                if t.get("plan") and t["plan"]["id"] == p.get("replaces")
+            ),
+            None,
+        )
+        if not prior or not prior["first"]:
+            return "没有可对照的上一版安排。"
+        return (
+            revision(prior, p)[0]
+            + f"原来是{prior['first']['title']}，现在是{a['title']}，{a['return_at']} 结束。"
+        )
+    if route.get("aspect") == "timing":
+        return f"{p['start']} 到 {p['end']} 有空，{a['title']} 在 {a['return_at']} 结束。"
     window = [p["start"], p["end"]]
     quoted = route.get("quoted")
     if quoted and quoted != window:
@@ -179,6 +188,16 @@ def explain(ctx, route):
     spare = f"剩下的 {a['spare']} 分钟留给你自己，不必排满。" if a["spare"] else ""
     if p["buffer"]:
         spare = f"另留了 {p['buffer']} 分钟。" + spare
+    aspect = route.get("aspect")
+    if aspect == "alternatives" or route.get("compare"):
+        b = p.get("backup")
+        return (
+            f"两种任选一种。{chosen}。另一种是{b['title']}，用 {b['duration']} 分钟，{b['return_at']} 结束。"
+            if b
+            else f"这次只有一个可行选项。{chosen}。"
+        )
+    if aspect == "spare":
+        return f"按{a['title']}算，还剩 {a['spare']} 分钟。"
     return f"{intro}{why}。{chosen}。{spare}"
 
 
@@ -204,3 +223,168 @@ def revision(previous, plan):
         and all(a[k] == b[k] for k in ("kind", "title", "duration", "timeline", "return_at"))
     )
     return head + "。", unchanged
+
+
+_EXPLAIN = re.compile(
+    r"还剩(?:多长|多少|多久)|剩余时间|还(?:有|留)(?:多少|多久|几分钟).{0,5}(?:空闲|时间|余量|空档)|还有多少余量|"
+    r"(?:比较|对比|区别|差别).{0,10}(?:备选|首选|主选)|(?:主选|首选|备选).{0,15}(?:对比|差别|区别)|先说为什么|"
+    r"(?:为什么|为啥|凭什么|为何|解释一下|解释下|(?<!想)(?<!找人)说说|怎么(?:会|又|还|这样|这么|给我|没|把|是|只|让我|就|问))[^。!?;]{0,14}"
+    r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息)|"
+    r"(?:你|刚才|之前)(?:为什么)?(?:会)?(?:排|选|推荐).{1,12}(?:理由|原因|依据)|"
+    r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
+    r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
+)
+
+
+def explanation(s, pending):
+    from .intent import _clocks, _TIME
+
+    if re.search(
+        r"怎么(?:给我|帮我|来|重新)?(?:安?排|规划)(?:好|才好|比较好|合适|合理|一下)?(?:呢|啊|呀|嘛)?[。?!]*$",
+        s,
+    ):
+        return None
+    dispute = bool(
+        pending
+        and re.search("不是(?:说|要|从)?", s)
+        and re.search("吗|[?]", s)
+        and len(_TIME.findall(s)) == 2
+    )
+    if (
+        not dispute
+        and not _EXPLAIN.search(s)
+        and not (
+            pending
+            and pending.get("kind") in ("plan", "review", "clarify")
+            and re.fullmatch(
+                r"(?:那|这|这是)?(?:为什么|为啥|怎么回事|怎么想的|说说理由|解释一下)(?:啊|呢|呀)?[。!?]*",
+                s,
+            )
+        )
+    ):
+        return None
+    if re.search(
+        r"(?:请|帮我|给我|还是|现在|那就|重新|直接|我要|我想|那|,)(?:改到|改成|改为|换成|重排|重新排|换一个|取消)|(?:^|[,。!?])(?:改成|改到|改为|换成|重排|重新安排|取消安排)",
+        s,
+    ):
+        return None
+    try:
+        times = [time for time, _ in _clocks(s)]
+    except ValueError:
+        times = []
+    return dict(
+        action="review",
+        explain=True,
+        compare=bool(re.search("比较|对比|区别|差别", s)),
+        local_only=True,
+        updates={},
+        quoted=times if len(times) == 2 else [],
+        about_question=bool(re.search("问|追问|多个时段", s)),
+    )
+
+
+_EDIT = re.compile(
+    r"(?:[帮给]我|请|我也想|我想|还是|再|直接)?(?:调到|改成|换成|改为|改到|调成|改一下|重排|安排一下|重新安排|换一下|帮我排)|(?:我想|我要|我也想|现在想|想去)(?:去|换|听|看|跑|读|练|自己|独处|找|约|一个人)|得走|得回|最晚|截止|到.{0,4}点"
+)
+_NARRATION = re.compile(
+    r"吐槽|提到|笑我|说我|总?让我|没答应|没同意|好委屈|发愁|崩溃|挫败|考砸|看不进去|读不进去|难过|先听|烦死|我只是说|不是要改|不用改|别改计划|没打算改|讲笑话|举个例子|打个比方|开场白|想聊电影|写代码老出错"
+)
+_QUOTE = re.compile(r"""[“‘「『"'].*?[”’」』"']""")
+_REPORTED = re.compile(
+    r"(?:他|她|同学|室友|队友|朋友|老师|别人)(?:们)?(?:总是?|一直|非要|还|又|刚才)?(?:说|想|要求|叫|让|建议|希望|要我|劝|问|推荐)[^,。;!?]*"
+)
+
+
+def decision(text, facts, now, last, active):
+    """Keep a read-only question separate from a change to the current plan."""
+    from .intent import understand
+    from .guard import normalize
+
+    s = re.sub(r"\s+", "", normalize(text)) if text.strip() else ""
+    own = _REPORTED.sub("", _QUOTE.sub("", s))
+    explicit = bool(
+        _EDIT.search(own)
+        and not re.search("不想改|别改|不要改|不用改|没打算改|只是问问|并没答应", own)
+    )
+    story = _NARRATION.search(s) or (
+        s != own and re.search("没答应|没同意|先听|只是|并不|没说|可没", s)
+    )
+    if (
+        story
+        and not explicit
+        and not re.search(r"反馈|打卡|完成了|走完|[0-9][:点时]|为什么|为啥|别安排", s)
+    ):
+        observed = understand(own or "听我说", facts, now, pending=last)
+        return dict(
+            action="listen",
+            updates={k: v for k, v in observed["updates"].items() if k in ("feeling", "mood")},
+            listen_only=True,
+        )
+    if active and re.search("宽裕|有富余|挤得下|松快|空出来|来得及吗", s) and not explicit:
+        return dict(action="review", explain=True, updates={}, weak=True)
+    route = understand(text, facts, now, pending=last)
+    if route["action"] == "plan_activity":
+        if (
+            re.search("怎么|为什么|为啥|理由|原因", s)
+            and explicit
+            and re.search("改为|改成|换成|改到|重排", own)
+        ):
+            route["explain_first"] = True
+        if (
+            not explicit
+            and not route.get("local_only")
+            and not (set(route["updates"]) - {"activity", "mood", "feeling", "when"})
+        ):
+            if route.get("mentions") and all(
+                m.get("strength") == "weak" for m in route["mentions"]
+            ):
+                route["weak"] = True
+    return route
+
+
+@dataclass(frozen=True)
+class PlanEvidence:
+    """Read-only reference into a completed local turn; no second copy of the plan."""
+
+    source: str
+    plan: dict
+    inputs: dict
+    first_day: str | None
+
+    @classmethod
+    def current(cls, ctx):
+        for turn in reversed(ctx["turns"]):
+            p = turn.get("plan")
+            if (
+                p
+                and p.get("id") == ctx.get("current")
+                and p.get("first")
+                and not turn.get("outdated")
+            ):
+                params = next(
+                    (x["params"] for x in turn["trace"] if x["tool"] == "plan_activity"), {}
+                )
+                return cls(turn["id"], p, params, ctx.get("_depends_from"))
+        return None
+
+    @staticmethod
+    def dependency(ctx, day, facts, energy):
+        if ctx["settings"]["mode"] == "off" or facts.get("skip_forecast"):
+            return None
+        if "day_review" in facts:
+            return day
+        return str(day_value(day) - timedelta(days=29 if energy else 1))
+
+    @classmethod
+    def expire(cls, ctx, day):
+        current = cls.current(ctx)
+        if current and (
+            not current.first_day or not current.first_day <= day <= current.plan["day"]
+        ):
+            return
+        if ctx.get("current"):
+            for turn in ctx["turns"]:
+                if (turn.get("plan") or {}).get("id") == ctx["current"]:
+                    turn["outdated"] = True
+            ctx["needs_review"] = ctx["current"]
+            ctx["current"] = None

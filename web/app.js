@@ -451,7 +451,7 @@ async function click(id, arg) {
     case 'delete':
       return confirmed(
         '删除这天的回顾',
-        '将删除 ' + arg + ' 的日记，并使当前安排失效。',
+        '将删除 ' + arg + ' 的日记，只需重新核对用到这条记录的安排。',
         'doDelete',
         arg,
         '确认删除',
@@ -561,12 +561,14 @@ async function sendForm(form) {
         else if (k !== 'day') f[k] = Number(f[k]);
       }
       diaryDay = f.day;
-      return update('entry', { row: f }, '',async ()=>{
+      const saved = ctx.diary.find(row => row.day === f.day);
+      const clear = Object.keys(saved || {}).filter(k => k.startsWith('q') && !(k in f) && form.elements[k]?.dataset.cleared);
+      return update('entry', {row:f, clear, draft_version:ctx.draft_versions?.[f.day] ?? null}, '',async ()=>{
         const t=ctx.turns.at(-1);
         if(t?.refreshed && ctx.current===t.plan?.id) {
           if(page!=='today') await go('today');
           toast('回顾已保存，明天的安排已重新核算');
-        } else toast('回顾已保存。');
+        } else toast(ctx.needs_review ? '回顾已保存，原安排的依据有变化，请重新核对。' : '回顾已保存。');
       });
     case 'feedback':
       if (f.reason !== 'done') delete f.followup_feeling;
@@ -716,6 +718,11 @@ document.addEventListener('change', (e) => {
 document.addEventListener('submit', (e) => {
   e.preventDefault();
   task(() => sendForm(e.target));
+});
+document.addEventListener('change', e => {
+  if (e.target.form?.id === 'diary' && e.target.matches('select')) {
+    e.target.dataset.cleared = e.target.value === '' ? 'yes' : '';
+  }
 });
 document.addEventListener('keydown', (e) => {
   if (e.target.id === 'question' && !e.isComposing && e.key === 'Enter' && !e.shiftKey && e.keyCode !== 229) {
