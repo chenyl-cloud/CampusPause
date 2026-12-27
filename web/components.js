@@ -967,7 +967,7 @@ export function diaryDraft(c, row, inline = false) {
     '<p class="note">只在本机提取明确的分数与时长。' +
     (found ? '该日已有记录，未提及的项目沿用原值。' : '未识别或互相矛盾的字段留空。') +
     '请逐项核对。</p>' +
-    (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>下方已选中最新值，保存前仍可更改。</div>`:'') +
+    (conflicts ? `<div class="session-note"><strong>请确认以下变化</strong><ul>${conflicts}</ul>明确改过的项目已更新，有疑问的项目保留原值。请在下方选定后保存。</div>`:'') +
     dailyForm(c, { ...found, ...row }, !inline)
   );
 }

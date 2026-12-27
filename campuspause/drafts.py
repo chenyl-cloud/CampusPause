@@ -5,7 +5,7 @@ import secrets
 from datetime import timedelta
 
 from .guard import normalize
-from .notes import extract_draft
+from .notes import DURATIONS, RATINGS, extract_draft
 from .runtime import day_value
 
 _STATE = (
@@ -65,6 +65,20 @@ def _day(ctx, text):
 def command(ctx, text):
     """Return (remaining request, status message, draft). No commands run on quotes."""
     s = re.sub(r"\s+", "", normalize(text)).strip(",。!?;")
+    # Resolve a short answer only for one conflict on the immediately preceding card.
+    choice = re.fullmatch(
+        r"(?:就|请|还是)?(用新值|用新的|选新的|保留原值|用原来的|按原来的)(?:吧)?", s
+    )
+    if choice:
+        last = ctx["turns"][-1] if ctx["turns"] else {}
+        day = (last.get("draft") or {}).get("day")
+        waiting = unresolved(ctx, day)
+        if not waiting and choice[1] not in ("用新值", "保留原值"):
+            return text, "", None
+        if len(waiting) != 1 or day in ctx.get("paused", {}):
+            return "", "请在对应日期的草稿中逐项选择，核对后再保存。", None
+        field, (old, new) = next(iter(waiting.items()))
+        return "", "", update(ctx, {"day": day, field: new if "新" in choice[1] else old})
     if ctx.get("undated") and re.fullmatch(
         r"(?:是|算|记到|记在|补记|就是)?(?:今天|昨天|昨日|今日|昨晚|今晚)(?:的|吧|的日记|的回顾)?",
         s,
@@ -145,20 +159,70 @@ def collect(ctx, note):
         ctx["resume_note"] = row
         return {}
     ctx.pop("undated", None)
-    return update(ctx, row)
+    return update(ctx, row, note=note)
 
 
-def update(ctx, row):
+_NAMES = {
+    "q2": "睡眠质量",
+    "q3": "专注程度",
+    "q4": "身体精力",
+    "q5": "情绪精力",
+    "q6_6": "社交时长",
+    "q6_7": "运动时长",
+}
+_BINS = ("", "无", "不足 1 小时", "1 到 2 小时", "2 到 4 小时", "4 到 8 小时", "超过 8 小时")
+
+
+def unresolved(ctx, day):
+    row = ctx.get("drafts", {}).get(day, {})
+    return {
+        k: v for k, v in ctx.get("draft_changes", {}).get(day, {}).items() if row.get(k) == v[0]
+    }
+
+
+def conflict_prompt(ctx, day):
+    def label(k, value):
+        return _BINS[value] if k in DURATIONS else f"{value} 分"
+
+    changes = unresolved(ctx, day)
+    if not changes:
+        return ""
+    details = "；".join(
+        f"{_NAMES[k]}之前是{label(k, a)}，这次是{label(k, b)}" for k, (a, b) in changes.items()
+    )
+    if len(changes) == 1:
+        return details + "。用哪个？可以说“保留原值”或“用新值”，核对后再保存。"
+    return details + "。这几项先保留原值，请在草稿里逐项核对。"
+
+
+def explicit_edit(note, k):
+    # A correction belongs only to the field it qualifies.
+    name = RATINGS.get(k) or DURATIONS[k]
+    # A dated, explicit activity total is a new measurement for that day.
+    # A loose follow-up or a contradictory self-rating needs confirmation.
+    if k in DURATIONS and re.search(rf"(?:今天|昨天|今日|昨日)(?:没有|没)?(?:{name})", note):
+        return True
+    edit = r"(?:改为|改成|改到|其实是|应该是|实际上是|才是|更正为|填错了?|写错了?|记错了?)"
+    return bool(re.search(rf"(?:{name}){edit}|{edit}(?:今天|昨天)?(?:{name})", note))
+
+
+def update(ctx, row, *, note=None):
     day = row["day"]
     _close_card(ctx, day)
     ctx.get("paused", {}).pop(day, None)
     rows = ctx.setdefault("drafts", {})
     old = rows.get(day, {})
     pending = ctx.setdefault("draft_changes", {}).setdefault(day, {})
+    merged = old.copy()
     for k, v in row.items():
         if k in old and old[k] != v:
             pending[k] = [old[k], v]
-    rows[day] = dict(old, **row)
+            if note is not None and not explicit_edit(note, k):
+                continue
+        elif k in pending and v == pending[k][0]:
+            pending.pop(k)
+        merged[k] = v
+    rows[day] = merged
     version = secrets.token_hex(8)
     ctx.setdefault("draft_versions", {})[day] = version
     link = ctx.get("tentative")

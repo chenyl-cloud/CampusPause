@@ -85,6 +85,46 @@ class Conversation(unittest.TestCase):
         self.assertEqual(t["plan"]["first"]["kind"], "long_walk")
         self.assertNotIn(self.c["facts"].get("feeling"), ("good", "tired"))
 
+    def test_followup_period_in_a_sentence(self):
+        for reply, result in [
+            ("我是说下午。", "15:00"),
+            ("我的意思是上午", "03:00"),
+            ("我指下午呀", "15:00"),
+            ("刚才说的是凌晨", "03:00"),
+        ]:
+            self.c = workspace("empty")
+            self.send("明天三点到四点，想在室内看小说。")
+            for vague in (
+                "我是说下午吗？",
+                "我可能是说下午",
+                "我指的不是下午",
+                "我是说下午还是上午？",
+            ):
+                self.assertFalse(self.send(vague)["plan"])
+            plan = self.send(reply)["plan"]
+            self.assertEqual((plan["start"], self.c["facts"]["activity"]), (result, "read"), reply)
+
+    def test_ambiguous_diary_change_requires_an_explicit_choice(self):
+        for reply, value in [("用新值", 2), ("保留原值", 4), ("专注改为2分", 2)]:
+            self.c = workspace("empty")
+            self.send("今天体力5分，专注4分")
+            t = self.send("再补一下，专注2分")
+            self.assertEqual(t["draft"]["q3"], 4)
+            self.assertRegex(t["reply"], "专注.*4.*2.*[？?]")
+            self.assertEqual(self.send(reply)["draft"]["q3"], value)
+            self.assertFalse(self.c["diary"])
+
+    def test_mixed_changes_and_multiple_unresolved_values(self):
+        self.send("今天体力5分，专注4分，运动两小时")
+        t = self.send("专注3分，体力2分，睡眠4分，运动半小时")
+        self.assertEqual(t["draft"], dict(q3=4, q4=5, q2=4, q6_7=4, day=self.c["day"]))
+        self.assertIn("不足", t["reply"])
+        self.assertIsNone(self.send("用新值").get("draft"))
+        t = self.send("专注改为3分，体力4分")
+        self.assertEqual(t["draft"]["q3"], 3)
+        self.assertEqual(t["draft"]["q4"], 5)
+        self.assertFalse(self.c["diary"])
+
     def test_cross_day_clock_resolution(self):
         for answer, expected in [("下午", "16:00"), ("凌晨", "04:00"), ("上午", "04:00")]:
             self.c = workspace("empty")

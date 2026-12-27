@@ -195,7 +195,7 @@ def period_choice(text):
     s = re.sub(r"\s+", "", text).replace("，", ",").strip(",。!！")
     s = re.sub(rf"^(?:不是{name}|{name}(?:不行|不对|不方便|不合适)),?", "", s)
     match = re.fullmatch(
-        rf"(?:是|指|选|我说的是|明天|我指的是|改成|换成|改|那就|就|定在)*({name})(?:的|吧|那个|可以|就好|没错)?(?:,(.+))?",
+        rf"(?:那就|就|明天|刚才|刚刚|我|我的意思是|我是说|指的是|说的是|说的|是|指|选|改成|换成|改|定在){{0,4}}({name})(?:的|吧|呀|啊|呢|那个|可以|就好|没错)?(?:,(.+))?",
         s,
     )
     if match and not re.search(
@@ -609,7 +609,8 @@ class Assistant:
                 draft=draft or None,
                 question="填写身体精力日记（仅本机）",
                 reply=(
-                    "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。"
+                    drafts.conflict_prompt(ctx, draft["day"])
+                    or "已在本机整理成回顾草稿。请核对日期和各项分值，点击保存后才会使用。"
                     if draft
                     else "请明确是今天还是昨天的回顾，每次只记录一天。也可打开日记按日期填写。"
                 ),
