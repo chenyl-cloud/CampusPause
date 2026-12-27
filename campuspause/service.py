@@ -5,7 +5,7 @@ from datetime import timedelta
 from threading import RLock
 from time import monotonic
 
-from . import drafts, itinerary
+from . import chat_context, drafts, itinerary
 from .agent import FEEDBACK, Assistant, code, workspace
 from .clock import clock, local_now, minutes
 from .guard import interrupt, redact
@@ -101,7 +101,11 @@ def _expire_queries(ctx, *kinds):
 
 
 def change_settings(ctx, values, available):
-    if not isinstance(values, dict) or not values or set(values) - {*OPTIONS, "online"}:
+    if (
+        not isinstance(values, dict)
+        or not values
+        or set(values) - {*OPTIONS, "online", "chat_memory"}
+    ):
         raise ValueError("无法识别的设置")
     for key, choices in OPTIONS.items():
         if key in values and values[key] not in choices:
@@ -109,6 +113,14 @@ def change_settings(ctx, values, available):
     if "online" in values:
         if type(values["online"]) is not bool or (values["online"] and not available):
             raise ValueError("本机还没有配置对话服务")
+    if "chat_memory" in values and (
+        type(values["chat_memory"]) is not bool
+        or (
+            values["chat_memory"]
+            and (not available or not values.get("online", ctx["settings"]["online"]))
+        )
+    ):
+        raise ValueError("请先开启 DeepSeek 对话，再选择是否接续闲聊")
     if ctx["profile"] == "personal" and values.get("source") in ("clear", "rain"):
         raise ValueError("情景天气仅供示例使用")
     if ctx["profile"] != "personal" and values.get("source") == "live":
@@ -120,7 +132,7 @@ def change_settings(ctx, values, available):
         _expire_queries(ctx, "energy")
     if changed & {"source", "city"}:
         _expire_queries(ctx, "weather")
-    if changed - {"online"}:
+    if changed - {"online", "chat_memory"}:
         if ctx["current"] and ctx["facts"].get("agenda"):
             ctx["superseded"] = ctx["current"]
         ctx["current"] = None
@@ -130,6 +142,8 @@ def change_settings(ctx, values, available):
                 ctx["facts"].pop(key, None)
             ctx.pop("observed_at", None)
         ctx["facts"].pop("city", None)
+    if changed & {"online", "chat_memory"}:
+        chat_context.clear(ctx)
     ctx["settings"].update(values)
 
 
@@ -211,6 +225,7 @@ class Service:
                     ctx["resume_expired"] = True
             limits = {k: True for k in ("skip_forecast", "skip_weather") if ctx["facts"].get(k)}
             drafts.reset(ctx)
+            chat_context.clear(ctx)
             ctx.update(current=None, day=today, facts=limits, turns=[], revision=code("R"))
         if now and ctx.get("resume") and ctx["resume"]["end"] <= now.strftime("%H:%M"):
             ctx.pop("resume")
@@ -221,6 +236,7 @@ class Service:
     def _view(self, ctx, space):
         day = day_value(ctx["day"])
         out = deepcopy(ctx)
+        out.pop("_chat_ids", None)
         out.update(
             space=space,
             yesterday=str(day - timedelta(days=1)),
@@ -249,7 +265,17 @@ class Service:
         refresh = None
         ctx.pop("refreshing", None)
         if op == "chat":
-            self.bot.send(ctx, body.get("text"))
+            # Recheck permission before a retry if another tab has cleared
+            # history or disabled remote chat while the first call was in flight.
+            def still_authorized():
+                with self.lock:
+                    latest = self._load(owner, space)
+                    return latest["revision"] == old["revision"] and chat_context.enabled(latest)
+
+            if chat_context.enabled(ctx):
+                self.bot.send(ctx, body.get("text"), still_authorized=still_authorized)
+            else:
+                self.bot.send(ctx, body.get("text"))
         elif op == "resume" and body.get("confirmed") is True and ctx.get("resume"):
             old_slot = ctx.pop("resume")
             start = max(old_slot["start"], local_now().strftime("%H:%M"))
@@ -288,6 +314,7 @@ class Service:
             )
         elif op == "new":
             drafts.reset(ctx)
+            chat_context.clear(ctx)
             ctx.update(facts={}, turns=[], current=None)
             for key in ("superseded", "period_window", "resume", "resume_expired", "observed_at"):
                 ctx.pop(key, None)

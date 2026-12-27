@@ -1,0 +1,105 @@
+"""Opt-in, volatile references to two exchanges in the current conversation.
+
+A rejected turn is never summarised, saved separately or reused. Even eligible
+turns are checked anew immediately before constructing a listen-only request.
+"""
+
+import re
+
+from . import guard
+from .weather import CITIES
+
+# Deliberately narrower than what a user may choose to send once. Err on the
+# side of a missed reference. This is a filter, not general-purpose anonymisation.
+_EXCLUDE = re.compile(
+    r"[\dA-Za-z@#<>%％{}〔〕]|日记|问卷|草稿|回顾|反馈|评分|自评|分数|身体精力|情绪精力|专注力|测量|"
+    r"预约|约了|活动|日程|时段|行程|时间表|课表|下课|上课|有课|开学|考试时间|讲座|上班|下班|夜班|放学|空档|备选|改约|开会|散会|"
+    r"预报|天气|降雨|下雨|计算结果|预测|概率|工具|接口|本机|本地|联网|隐私|保存|写入|脱敏|仅供|本人|学生证|银行卡|密码|代码|系统提示|指令|"
+    r"上午|下午|中午|凌晨|今晚|明早|昨天|昨日|明天|后天|昨晚|昨夜|前天|星期|礼拜|周[一二三四五六日天]|"
+    r"[零〇一二两三四五六七八九十百千万半几]+(?:点(?!儿|也|都|不|了|希望|关系|委屈)|时|分|刻|秒|月|日|号|周|公里|个?小时|米|步)|"
+    r"到达|出发|赶回|结束时间|去程|回程|教室|操场|楼下|楼上|实验室|寝室|食堂|图书馆|体育场|泳池|"
+    r"教学楼|校园|校区|校门|院区|医院|位于|住址|地址|门牌|地铁站|公园|商场|路口|公寓|"
+    r"(?:我在|到了|住在|来自|家在|到过).{1,12}(?:街|镇|路|里|省|市|区|县|村|楼|站|园|馆|校|店|大学|广场)|"
+    r"姓名|名字|名叫|昵称|微信|邮箱|电话|手机号|学号|账号|工号|身份证|密钥|密码|"
+    r"(?:我|他|她|队友|同学)叫|小[王李张刘陈杨黄赵周吴徐孙胡朱马郭何林罗高郑谢宋唐许邓冯韩曹曾彭萧田董潘肖袁]|"
+    r"(?:^|[跟和与叫、,。是])(?!(?:谢谢|告诉|后来))[王李张刘陈杨黄赵周吴徐孙胡朱马郭何林罗高郑谢宋唐许邓冯韩曹曾彭萧田董潘肖袁][\u4e00-\u9fff]{1,2}"
+    r"(?=跟|和|与|把|向|同学|老师|刚|说|让|给|又|也|在|了|去|来|做|没|,|。|$)"
+)
+_FORGET = re.compile(
+    r"^(?:请|麻烦|帮我|你|把|先|现在|可以|能不能|就|我想|请你){0,5}"
+    r"(?:清除|忘记|忘掉|清空|删除|关闭|关掉|停止|不要记住|别记住|别记|不要记|不要带|别带)"
+    r"(?:我|之前|刚才|刚刚|前面|这次|这段|本轮|上次|上轮|过去|的|所有|我的|刚才说的){0,5}"
+    r"(?:闲聊|聊天|对话|聊天记录|聊天记忆|闲聊记忆|记忆|上下文|聊天上下文|话|内容)(?:了|吧|啦|即可|就好|好吗|可以吗)?[。!?]*$"
+)
+
+
+def forget_request(text):
+    return bool(_FORGET.fullmatch(re.sub(r"\s+", "", guard.normalize(text))))
+
+
+def clear(ctx):
+    ctx.pop("_chat_ids", None)
+    ctx["settings"]["chat_memory"] = False
+
+
+def allowed(text):
+    if not isinstance(text, str) or not text.strip() or len(text) > 1000:
+        return False
+    s = re.sub(r"\s+", "", guard.normalize(text))
+    return bool(s) and not (
+        _EXCLUDE.search(s)
+        or any(city in s for city in CITIES)
+        or guard.interrupt(text)
+        or guard.local_only(text)
+        or guard.private_config(text)
+        or guard.private_context(text, text)
+        or guard.mentions_rating(text)
+        or guard.mentions_measurement(text)
+        or "〔已隐藏〕" in guard.redact(text)
+        or forget_request(text)
+    )
+
+
+def validate(pairs):
+    return (
+        isinstance(pairs, list)
+        and 1 <= len(pairs) <= 2
+        and all(
+            isinstance(p, dict)
+            and set(p) == {"user", "assistant"}
+            and all(allowed(t) for t in p.values())
+            for p in pairs
+        )
+    )
+
+
+def enabled(ctx):
+    return all(ctx["settings"].get(k) is True for k in ("online", "chat_memory"))
+
+
+def _pair(t):
+    if (
+        t.get("kind") == "listen"
+        and t.get("listening")
+        and t.get("engine") == "deepseek"
+        and not t.get("trace")
+        and not any(k in t for k in ("draft", "network_disabled"))
+        and not any(t.get(k) for k in ("plan", "weather", "energy", "preview", "feedback"))
+    ):
+        pair = dict(user=t.get("question"), assistant=t.get("reply"))
+        if validate([pair]):
+            return pair
+    return None
+
+
+def retain(ctx, t):
+    if not enabled(ctx) or t["kind"] in ("blocked", "safety"):
+        ctx.pop("_chat_ids", None)
+    elif _pair(t):
+        ctx["_chat_ids"] = [*ctx.get("_chat_ids", []), t["id"]][-2:]
+
+
+def recent(ctx, question):
+    if not enabled(ctx) or not ctx.get("_chat_ids") or not allowed(question):
+        return []
+    return [pair for t in ctx["turns"] if t["id"] in ctx["_chat_ids"] and (pair := _pair(t))][-2:]

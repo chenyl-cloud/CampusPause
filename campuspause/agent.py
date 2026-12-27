@@ -6,7 +6,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from time import perf_counter
 
-from . import conversation, drafts, itinerary
+from . import chat_context, conversation, drafts, itinerary
 from . import preview as what_if
 from .clauses import split_message
 from .clock import clock, local_now, minutes, stamp
@@ -71,6 +71,7 @@ def workspace(profile="steady", *, day=None):
             mode="light" if demo else "off",
             source="clear" if demo else "off",
             online=False,
+            chat_memory=False,
             city="上海",
         ),
         facts={},
@@ -471,7 +472,7 @@ class Assistant:
         self.folder = folder
         self.weather_request = weather_request
 
-    def send(self, ctx, text, *, now=None):
+    def send(self, ctx, text, *, now=None, still_authorized=None):
         began = perf_counter()
         now = now or ("10:00" if ctx["profile"] != "personal" else local_now().strftime("%H:%M"))
         question = redact(text)
@@ -490,6 +491,15 @@ class Assistant:
         if private_config(text):
             turn["question"] = "〔已隐藏含凭据的输入〕"
             guard = guard or "credentials"
+        if not guard and chat_context.forget_request(text):
+            chat_context.clear(ctx)
+            turn.update(
+                kind="listen",
+                reply="已关闭闲聊记忆。下一次聊天不会带上之前的话。要清掉屏幕上的记录，可以新建对话。",
+                ms=round((perf_counter() - began) * 1000, 2),
+            )
+            ctx["turns"].append(turn)
+            return turn
         trial = None if guard else what_if.read(question)
         if not guard and ctx["turns"] and ctx["turns"][-1].get("preview"):
             reply = question.strip(" !。！").replace("，", ",")
@@ -504,6 +514,7 @@ class Assistant:
             ):
                 trial = dict(change="keep")
         if local_only(text) and (not trial or separate_refusal(text)):
+            chat_context.clear(ctx)
             ctx["settings"].update(online=False, source="off")
             ctx["current"] = None
             turn["network_disabled"] = True
@@ -721,11 +732,19 @@ class Assistant:
                     allow_weather=allow_sky,
                 )
                 route["prior_avoid"] = set(ctx["facts"].get("avoid", []))
-                proposal = self.provider.attempt(
-                    "route",
-                    meta,
-                    lambda: self.provider.route(message, context, route, meta),
-                )
+
+                def propose():
+                    if still_authorized is not None and not still_authorized():
+                        return None
+                    if route.get("listen_only") and not mixed and message == turn["question"]:
+                        recent = chat_context.recent(ctx, message)
+                        if recent:
+                            return self.provider.route(
+                                message, dict(recent_chat=recent), route, meta
+                            )
+                    return self.provider.route(message, context, route, meta)
+
+                proposal = self.provider.attempt("route", meta, propose)
                 if proposal:
                     route = proposal
                     turn["engine"] = "deepseek"
@@ -764,6 +783,7 @@ class Assistant:
         if turn.get("network_disabled"):
             turn["reply"] += " 已关闭该空间的在线对话和天气查询，可在设置中重新开启。"
         turn["ms"] = round((perf_counter() - began) * 1000, 2)
+        chat_context.retain(ctx, turn)
         ctx["turns"].append(turn)
         return turn
 

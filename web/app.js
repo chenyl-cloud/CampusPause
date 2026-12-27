@@ -147,7 +147,7 @@ async function task(fn) {
     if ($('#messages') && !dialog.open) {
       $('#messages').insertAdjacentHTML(
         'beforeend',
-        '<div class="working" id="working">正在核对时间和条件…</div>',
+        '<div class="working" id="working">正在回复…</div>',
       );
       scrollChat();
     }
@@ -567,7 +567,7 @@ async function sendForm(form) {
       return update('feedback', { ...f, confirmed: true }, '已记录反馈');
     case 'settings': {
       const remember = el.remember?.checked;
-      const values = { city: f.city, source: f.source, mode: el.forecast.checked ? f.mode : 'off', online: el.online.checked };
+      const values = { city: f.city, source: f.source, mode: el.forecast.checked ? f.mode : 'off', online: el.online.checked, chat_memory: el.online.checked && el.chat_memory.checked };
       await command('settings', { values });
       if (remember !== undefined && ctx.remember !== remember)
         await command('remember', { enabled: remember });
@@ -671,6 +671,10 @@ document.addEventListener('change', (e) => {
       }
     }
     adjustFields();
+  } else if (el.form?.id === 'settings' && el.name === 'online') {
+    el.form.querySelector('#chat-consent').hidden = !el.checked;
+    el.form.chat_memory.disabled = !el.checked;
+    if (!el.checked) el.form.chat_memory.checked = false;
   } else if (el.form?.id === 'settings' && ['forecast', 'mode'].includes(el.name)) {
     const advanced = el.form.querySelector('.mode-preference');
     advanced.hidden = !el.form.forecast.checked;

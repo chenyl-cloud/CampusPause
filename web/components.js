@@ -227,7 +227,7 @@ export function today(c, draft) {
     <div class="desk">
       <section class="card chat-panel" aria-label="活动对话">
         <div class="chat-head row"><div class="agent-name"><span class="live-dot"></span><h2>活动助手</h2>
-        <span class="small">${c.settings.online ? 'DeepSeek 已启用' : '本地模式'}</span></div>
+        <span class="small">${c.settings.online ? (c.settings.chat_memory ? 'DeepSeek · 闲聊记忆开' : 'DeepSeek 已启用') : '本地模式'}</span></div>
         ${act('new', icon('plus', 16) + '新对话', 'ghost')}</div>
         ${demo && c.example === 'pool' && c.turns.length === 1 ? startActions(c) : ''}
         <div class="messages" id="messages" tabindex="0" aria-label="对话内容">
@@ -307,7 +307,7 @@ function bubble(c, r, i) {
       ? '<small class="micro">历史查询 · 条件已变</small>'
       : act('queryDetail', esc(query.day) + ' · 单独查询' + icon('right', 14), 'link', r.id)
     : '';
-  const sub = `${standalone}<div class="meta">${detail}<span>${engines[r.engine]} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
+  const sub = `${standalone}<div class="meta">${detail}<span>${engines[r.engine]}${r.remote?.chat_pairs ? ' · 参考了 ' + r.remote.chat_pairs + ' 轮闲聊' : ''} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
   const p = r.plan;
   const shortcut =
     p && p.id === c.current ? act('jump', '查看安排 ' + icon('down', 14), 'link mobile-link') : '';
@@ -865,6 +865,10 @@ export function settings(c) {
       ${label('预测方式', select('mode', { auto: '按记录自动选择', light: '一题版 · 身体精力与历史', full: '六题版 · 缺项时用一题版' }, s.mode === 'off' ? 'auto' : s.mode))}
     </details>
     ${switcher('online', '使用 DeepSeek 对话', remote, s.online, !c.remote_available)}
+    <div id="chat-consent" ${s.online ? '' : 'hidden'}>
+      ${switcher('chat_memory', '接续最近两轮闲聊', '仅在闲聊时，把开启后通过筛查的问答原文带给 DeepSeek。计划、日记与工具结果不参与。关闭或新建对话会清空接续内容。', s.chat_memory, !c.remote_available || !s.online)}
+      <p class="micro">筛查可能遗漏姓名等信息，请勿输入隐私。关闭后，已发出的内容无法撤回。</p>
+    </div>
     <details class="key-help"><summary>如何在本机配置 DeepSeek？</summary>
       <p>无需密钥也能对话、规划和运行本机预测。可选的 DeepSeek 对话会使用你的 API 额度，可能产生费用。</p>
       <ol><li>在 <code>run.py</code> 同一目录，将 <code>config.example</code> 复制为 <code>.env</code>。</li>
