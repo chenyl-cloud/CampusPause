@@ -142,6 +142,8 @@ def explain(ctx, route):
         why = f"{blocked['title']}这次没排上，{blocked['reason']}"
     elif facts.get("company") == "solo" and "不用约" not in why:
         why = "你想一个人待着，我避开了需要约人的活动。" + why
+    elif facts.get("company") == "together" and a["kind"] == "chat":
+        why = "你想结伴，所以先推荐找朋友聊聊。记得先问问对方有没有空"
     elif why == "这段时间里能安排得下" and family(a["kind"]) == facts.get("activity"):
         why = "你提过想做这件事，时间也够"
     intro = ("对，" if quoted else "") + "–".join(window) + " 是你能用的整段时间。"

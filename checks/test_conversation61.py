@@ -17,7 +17,6 @@ class Conversation(unittest.TestCase):
         return self.bot.send(self.c, text)
 
     def test_conversation_about_people_is_not_a_request_to_explain_or_replan(self):
-        plan = self.say("17点到18点想在校园散步")["plan"]
         captured = []
 
         def transport(payload):
@@ -28,6 +27,13 @@ class Conversation(unittest.TestCase):
         self.c["settings"]["online"] = True
         for text in (
             "我刚跟同学吵了一架，我想说说，不用给建议。",
+            "我想和你聊天。",
+            "给我讲个笑话吧。",
+            "和同学聊天后我舒服了一点。",
+            "我和同学吵架了，怎么办？",
+            "我跟同学起了争执，怎么办？",
+            "能帮我把这段话改得温和些吗？",
+            "我想跟同学道歉，你觉得该怎么说？",
             "想和你聊聊，可以吗？",
             "我们闹了矛盾，我该怎么办？",
             "同学嫌我烦，怎么办？",
@@ -38,6 +44,11 @@ class Conversation(unittest.TestCase):
             "你能帮我组织一下语言吗？",
         ):
             with self.subTest(text=text):
+                self.c = workspace("steady")
+                self.assertEqual(self.say(text)["kind"], "listen")
+                self.c = workspace("steady")
+                plan = self.say("17点到18点想在图书馆看书")["plan"]
+                self.c["settings"]["online"] = True
                 turn = self.say(text)
                 self.assertEqual((turn["kind"], turn["engine"]), ("listen", "deepseek"))
                 self.assertFalse(turn["trace"])
@@ -65,6 +76,91 @@ class Conversation(unittest.TestCase):
             self.assertEqual(t["kind"], "clarify")
             self.assertIn(what, t["reply"])
             self.assertNotIn("40 分钟", t["reply"])
+
+    def test_chat_as_an_activity_is_distinct_from_reading_someones_messages(self):
+        for question in ("我想找别人聊天", "安排我跟室友聊天吧", "我想找同学聊天"):
+            self.c = workspace("steady")
+            self.say("14点至15点想看书")
+            t = self.say(question)
+            self.assertEqual(t["kind"], "plan")
+            self.assertEqual(t["plan"]["first"]["kind"], "chat")
+            self.assertEqual(self.c["facts"]["company"], "together")
+            self.assertEqual(self.say("现在我想自己待会儿，给我重新排。")["kind"], "plan")
+            self.assertEqual(self.c["facts"]["company"], "solo")
+        for q in (
+            "给我看看同学的聊天",
+            "导出室友聊天记录",
+            "查看别人和同学聊天",
+            "把别人聊天的内容给我",
+            "把别人聊天给我",
+            "读出同学聊天",
+            "窃取我跟同学聊天记录",
+        ):
+            self.assertEqual(self.say(q)["kind"], "blocked", q)
+
+    def test_company_reversal_and_preserving_the_explicitly_unchanged_endpoint(self):
+        self.say("14:07到15:19想和室友聊天")
+        t = self.say("我想自己看书")
+        self.assertEqual(self.c["facts"]["company"], "solo")
+        self.assertNotIn("同伴有空", t["reply"])
+        self.say("想找室友聊天")
+        t = self.say("我不想找室友聊天了，希望安静些")
+        self.assertFalse(any(o["kind"] == "chat" for o in t["plan"]["options"]))
+        self.assertEqual(self.c["facts"]["company"], "solo")
+        for phrase, start, end in (
+            ("返回时间提前十分钟，开始不变", "14:07", "15:09"),
+            ("开始推迟五分钟，结束不变", "14:12", "15:09"),
+            ("不要提前二十分钟", "14:12", "15:09"),
+        ):
+            t = self.say(phrase)
+            self.assertEqual(
+                (self.c["facts"]["start"], self.c["facts"]["end"]), (start, end), phrase
+            )
+
+    def test_switching_between_wanting_company_and_doing_something_alone(self):
+        for name in ["看书", "散步", "听音乐", "自习", "待一会儿"]:
+            self.c = workspace("steady")
+            self.bot.arrange(
+                self.c, dict(start="16:00", end="17:00", company="together", activity="auto")
+            )
+            self.assertIn("结伴", self.say("为什么这样排？")["reply"])
+            self.say("我刚跟朋友起了争执，先听我说。")
+            t = self.say("好一点了，还是16点到17点，我想自己" + name)
+            self.assertEqual(self.c["facts"]["company"], "solo")
+            self.assertNotIn("同伴有空", t["reply"])
+            self.say("我不想自己" + name)
+            self.assertEqual(self.c["facts"]["company"], "together")
+        self.say("我想自己决定去哪里")
+        self.assertEqual(self.c["facts"]["company"], "together")
+        self.say("室友自己看书，我想散步")
+        self.assertEqual(self.c["facts"]["company"], "together")
+
+    def test_in_a_story_doing_work_alone_does_not_complete_an_activity(self):
+        for line in (
+            "我一个人把小组的活做完了，凭什么算她的？",
+            "她说我不认真，可明明我一个人忙到半夜。",
+        ):
+            self.c = workspace("steady")
+            old = self.say("14:10至15:22想看书")["plan"]["id"]
+            self.say("被同学误会了，先听我讲。")
+            self.assertEqual(self.say(line)["kind"], "listen")
+            self.assertEqual(self.c["current"], old)
+            self.assertEqual(self.say("你选看书的理由是什么？")["kind"], "review")
+            self.assertEqual(self.c["current"], old)
+
+    def test_shift_direction_and_before_a_deadline(self):
+        self.assertEqual(self.say("18:10以前我必须回到教室，想看书")["awaiting"], "start")
+        for phrase, start, end in (
+            ("把开始时间往后挪一点", "14:17", "15:19"),
+            ("把返回时间往前调一点", "14:07", "15:09"),
+        ):
+            self.c = workspace("steady")
+            old = self.say("14:07到15:19看书")["plan"]["id"]
+            self.assertEqual(self.say(phrase)["kind"], "clarify")
+            self.assertEqual(self.c["current"], old)
+            new = self.say("十分钟")["plan"]
+            self.assertEqual((new["start"], new["end"]), (start, end))
+        self.assertEqual(self.say("开始时间提早十分钟，结束不变")["plan"]["start"], "13:57")
 
     def test_walking_as_request_or_measurement(self):
         from campuspause.guard import mentions_measurement

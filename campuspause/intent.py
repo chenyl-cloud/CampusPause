@@ -53,7 +53,10 @@ _ACTS = [
     ("rest", r"休息|睡个?午觉|小憩|歇[一会下歇]|发呆|冥想|午睡|打盹"),
     ("meal", r"吃[饭午早晚]|就餐|食堂"),
     ("coffee", r"咖啡"),
-    ("chat", r"和朋友聊|找朋友|聊聊天|找人聊"),
+    (
+        "chat",
+        r"和朋友聊|找朋友|聊聊天|找人聊|(?:找|约|跟|和|与)(?:别人|同学|室友|队友)(?:一起)?聊(?:天|聊|会)",
+    ),
 ]
 
 
@@ -205,7 +208,7 @@ def _times(s, facts, now):
         )
         is_end = (
             re.match(
-                r"前|之前|回来|返回|回到|结束|(?:就|还|必须)?(?:要|得)?回|开会|有课|上课|.{0,5}(?:组会|得去开会|要开会)",
+                r"前|之前|以前|回来|返回|回到|结束|(?:就|还|必须)?(?:要|得)?回|开会|有课|上课|.{0,5}(?:组会|得去开会|要开会)",
                 suffix,
             )
             or re.search(
@@ -238,8 +241,11 @@ def _times(s, facts, now):
         r"(提前|推迟|延后|推后|[往向][前后](?:推|调|移|挪|延|顺延)?|顺延)(?:了|个|约)?" + _SPAN, s
     )
     if m and facts.get("end") and "end" not in u:
-        key = "start" if re.search("出发|开始|下课", s) else "end"
-        if facts.get(key):
+        # Bind the shift to its own clause. A later “开始不变” cannot retarget it.
+        left = re.split("[,。;!?]", s[: m.start()])[-1]
+        right = re.split("[,。;!?]", s[m.end() :])[0]
+        key = "start" if re.search("出发|开始|下课|起始", left + right) else "end"
+        if facts.get(key) and not re.search(r"(?:不要|不想|不用|别|无需|不再|不)(?:再)?$", left):
             u[key] = clock(minutes(facts[key]) + (-1 if "前" in m[1] else 1) * _length(m))
     m = re.search(_SPAN + "(?:之)?后(?:再)?(?:开始|出门|出发)", s)
     if m and "start" not in u:
@@ -585,7 +591,7 @@ def _cost_edits(s):
 _DEGREE = re.compile(
     r"(?:[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟远闲]|"
     r"[多少再][读看走睡跑留歇学玩]|清净|暖和|清凉|凉快|随意|清静|缓过来|提前|推迟|延后|舒服|好受|省时|"
-    r"稍微|稍稍|好转|轻松|平静|冷静|放松|放空|休息|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
+    r"[往向][前后](?:推|调|移|挪|延)?|稍微|稍稍|好转|轻松|平静|冷静|放松|放空|休息|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
     r"(?:好受|缓和|轻松|冷静|放松|缓过来|平静|好转|舒服|恢复|开心|消气)了)$"
 )
 
@@ -624,6 +630,8 @@ def _degree_words(text):
     )
 
 
+# "自己决定" does not mean "go alone". Share the same scope for both polarities.
+_ALONE = r"(?:独自|一个人|独处|自己(?=去|走|静|歇|待|呆|看书|读书|自习|散步|休息|听歌|听音乐|运动|跑步|学习|阅读|凉快|放松))"
 _LISTEN = re.compile(
     r"想(?:跟你|和你)(?:聊聊|说说|吐槽)|想(?:找人|找个人)?说说|(?:别|不用|不需要)(?:再)?(?:给我|给|提)建议|"
     r"(?:只|就)想(?:倾诉|聊聊|说说|吐槽|抱怨|说几句)|先听我|听我说|听我讲|陪我聊|让我说完|别分析|别给建议|不用建议|先别安排|听我吐槽|能听听我"
@@ -631,10 +639,14 @@ _LISTEN = re.compile(
 _EXPLAIN = re.compile(
     r"(?:为什么|为啥|凭什么|为何|解释一下|解释下|(?<!想)(?<!找人)说说|怎么(?:会|又|还|这样|这么|给我|没|把|是|只|让我|就|问))[^。!?;]{0,14}"
     r"(?:安排|排|选|推荐|建议|这段|时段|时间|让我|叫我|问我|小时|分钟|用满|留空|余量|问.*几点|看书|散步|独处|备选|主选|休息)|"
+    r"(?:你|刚才|之前)(?:为什么)?(?:会)?(?:排|选|推荐).{1,12}(?:理由|原因|依据)|"
     r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
     r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
 )
 _CHAT_QUESTION = re.compile(
+    r"(?:跟|和|与|找)(?:同学|室友|朋友|别人|队友)聊(?:完天?|天[以之]?后|了)|"
+    r"(?:和你|跟你)(?:聊天|聊聊)|(?:想|要|跟|向|给).{0,6}道歉.{0,12}(?:怎么说|开口)|"
+    r"(?:帮我|替我)(?:把|将).{0,12}(?:话|短信|消息|邮件|措辞).{0,5}(?:改|润色)|"
     r"(?:怎么|怎样|如何)(?:道歉|和解|才能|和好|跟|(?:向|和|对).{0,6}(?:说|开口|道歉|沟通|谈|解释|提)|开口|回(?:应|复|他|她)|面对|安慰|提高|说服|理解|学会|坚持)|"
     r"怎么说(?:才|比较|更|能|呢|好|合适)|(?:我要|我该|我应该)?怎么做才(?:好|合适)|你觉得呢|我想跟你聊|我想聊聊|"
     r"(?:为什么|为啥|怎么)(?:我|你|会|有点|感觉|这么|那么)*(?:难过|难受|开心|焦虑|烦|累|伤心)|"
@@ -691,7 +703,7 @@ def _explanation(s, pending):
 def understand(text, facts, now, *, split=True, pending=None):
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
     s = _degree_words(s)
-    s = s.replace("明晚", "明天晚上")
+    s = s.replace("明晚", "明天晚上").replace("提早", "提前")
     s = re.sub(r"(?<![\d:点时])(\d{1,2})(?=(?:到|至|[-~—–])\d{1,2}点)", r"\1点", s)
     s = s.replace("点一刻", "点15分").replace("点三刻", "点45分")
     s = s.replace("同一时间", "相同时段").replace("同一时段", "相同时段")
@@ -718,6 +730,25 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
+    # A participant in a disagreement does not become a companion for an activity.
+    if (
+        pending
+        and pending.get("listening")
+        and re.search(
+            r"(?:他说|她说|同学说|队友说|同伴说|凭什么|冤枉|误会|委屈|明明).{0,18}(?:我|他|她)|(?:一个人|自己).{0,12}(?:做完|忙到|做了)",
+            s,
+        )
+        and not re.search(
+            r"反馈|活动|打卡|上次安排|计划|重排|帮我排|改约|(?:想|要)(?:去|待|呆|静)", s
+        )
+    ):
+        return dict(
+            action="listen",
+            updates={},
+            listen_only=True,
+            continuing=True,
+            local_only=bool(_TIME.search(s)),
+        )
     if _CHAT_QUESTION.search(s) and not (
         _TIME.search(s)
         or _FEEDBACK.search(s)
@@ -739,7 +770,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         facts.get(field)
         and not _TIME.search(s)
         and re.search(
-            r"(?:开始|出发|下课|起始|截止|结束|回来|返回|得走|离开).{0,8}(?:提前|早|推迟|延后|晚)些|"
+            r"(?:开始|出发|下课|起始|截止|结束|回来|返回|得走|离开).{0,8}(?:提前|早|推迟|延后|晚|[往向][前后](?:推|调|移|挪|延)?)些|"
             r"(?:早|晚|提前|推迟)些(?:出发|开始|结束|回来|返回|离开)",
             s,
         )
@@ -748,7 +779,7 @@ def understand(text, facts, now, *, split=True, pending=None):
             return dict(
                 action="listen", updates={}, local_only=True, response="好，原来的时间不变。"
             )
-        shift = -1 if re.search("提前|早些", s) else 1
+        shift = -1 if re.search("提前|早些|[往向]前", s) else 1
         label = "开始" if field == "start" else "结束"
         return dict(
             action="clarify",
@@ -1145,23 +1176,22 @@ def understand(text, facts, now, *, split=True, pending=None):
             )
         )
     if re.search(
-        "一起|结伴|和朋友|和同学|跟朋友|跟同学|约人|搭子|找人陪|有人陪|找人聊|找朋友聊", s
+        "一起|结伴|和朋友|和同学|跟朋友|跟同学|约人|搭子|找人陪|有人陪|找人聊|找朋友聊|(?:找|约|跟|和|与)(?:别人|同学|室友|队友)(?:一起)?聊",
+        s,
     ):
         u["company"] = "together"
     if re.search(
-        "独自|自己去|自己走|自己静|自己歇|一个人|不想见人|(?:不要|别|不想)(?:安排)?(?:要|需要)?(?:见人|碰面|约人)|独处|不想社交|不想和|不想跟|不想找人聊",
+        rf"{_ALONE}|不想见人|(?:不要|别|不想)(?:安排)?(?:要|需要)?(?:见人|碰面|约人)|不想社交|不想和|不想跟|(?:别|不想|不要)找(?:人|别人|同学|室友|队友|朋友)聊",
         s,
     ) or re.search(_NO + r"(?:再|和别人|找个?|约)?(?:搭子|结伴|一起|人陪)", s):
         u["company"] = "solo"
-    if re.search(
-        r"(?:不想|不愿|不要)(?:再)?(?:一个人|独处|独自|自己去|自己走|自己待|自己呆|落单)", s
-    ):
+    if re.search(rf"(?:不想|不愿|不要)(?:再)?(?:我)?(?:{_ALONE}|落单)", s):
         u["company"] = "together"
     if (
         u.get("company") == "solo"
         and not u.get("activity")
         and re.search(
-            r"一个人(?:待|呆|静)|独自静|独处|自己静|不想见人|别安排(?:要|需要)?(?:见人|碰面)", s
+            r"(?:一个人|自己)(?:待|呆|静)|独自静|独处|不想见人|别安排(?:要|需要)?(?:见人|碰面)", s
         )
     ):
         u["activity"] = "auto"
@@ -1355,14 +1385,20 @@ def understand(text, facts, now, *, split=True, pending=None):
         return dict(action="review", updates={})
     personal_story = (
         re.search(
-            r"争执|吵架|吵了|吵过|拌嘴|闹了?矛盾|闹翻|闹掰|冷战|被误会|起了冲突|好委屈|想聊聊|嫌我|说我偷懒|跟[他她]吵",
+            r"争执|吵架|吵了|吵过|拌嘴|闹了?矛盾|闹翻|闹掰|冷战|被.{0,5}误会|起了冲突|好委屈|想聊聊|嫌我|说我偷懒|跟[他她]吵",
             s,
         )
         and not (
-            matches or changes or single or automatic or rejected or set(u) - {"mood", "feeling"}
+            matches
+            or changes
+            or single
+            or automatic
+            or rejected
+            or set(u) - {"mood", "feeling", "company"}
         )
         and not re.search(
-            "天气|预测|反馈|推荐|规划|安排|重排|出发|改约|改到|改成|有空|空档|几点", s
+            "天气|预测|反馈|推荐|规划|安排|重排|出发|改约|改到|改成|有空|空档|几点|独处|自己待|一个人待|结伴|想一起",
+            s,
         )
     )
     if (_LISTEN.search(s) or personal_story) and not event:
@@ -1423,6 +1459,13 @@ def understand(text, facts, now, *, split=True, pending=None):
         and not (facts.get("activity") and u)
         and not any(k in u for k in ("start", "end", "place", "company"))
     ):
+        # A generic message can be answered directly without sending plan context.
+        # Keep the tool route for indirect activity requests the local vocabulary missed.
+        if not u and not re.search(
+            r"想|准备|打算|希望|需要|空闲|时段|剩下|去|能不能|能否|可以|带我|周围|附近|去哪|来点|上次|刚才的|换成|改一下",
+            s,
+        ):
+            return dict(action="listen", updates={}, listen_only=True)
         return dict(action="listen", updates=u)
     for item in evidence:
         at = item["span"][0]
