@@ -21,6 +21,13 @@ def reference(turn, history):
 
 def clocks(text):
     s = unicodedata.normalize("NFKC", text)
+    s = re.sub(r"(?<=\d)\s*[:∶﹕]\s*(?=\d)", ":", s)
+    s = re.sub(
+        r"一点(?=余地|空间|余量|力气|精神|耐心|心情|勇气|动力|兴趣|时间|都|儿|点)"
+        r"|(?<=[松轻闲慢好短静多快少暖留宽])一点(?!半|钟|出|走|到|回|离|去|[0-9一二三四五六七八九十])",
+        "些",
+        s,
+    )
     values = re.findall(r"(?<!\d)\d{1,2}:\d{2}(?!\d)", s)
     # Neither an unverified Chinese timestamp nor a visually similar colon
     # may introduce an additional departure or return.
@@ -33,7 +40,16 @@ def clocks(text):
 
 def review_ok(turn, previous):
     if not turn.get("explains"):
-        return True
+        # A stripped reference must not turn a factual explanation into free chat.
+        return not (
+            turn.get("kind") == "review"
+            and (
+                turn.get("disputed")
+                or "是你能用的整段时间" in turn["reply"]
+                or "我按 " in turn["reply"]
+                and "要改用" in turn["reply"]
+            )
+        )
     p = (previous or {}).get("plan") or {}
     if not p or turn["explains"] != p.get("id") or not p.get("first") or turn.get("trace"):
         return False
@@ -52,8 +68,56 @@ def review_ok(turn, previous):
     return (
         shown == times + [first["return_at"]]
         and first["title"] in turn["reply"]
-        and f"{first['duration']} 分钟" in turn["reply"]
+        and f"{first['title']}本身用 {first['duration']} 分钟" in turn["reply"]
+        and re.findall(r"剩下的 (\d+) 分钟", turn["reply"])
+        == ([str(first["spare"])] if first["spare"] else [])
+        and re.findall(r"另留了 (\d+) 分钟", turn["reply"])
+        == ([str(p["buffer"])] if p["buffer"] else [])
     )
+
+
+def card_only(turn):
+    """Only an unchanged short revision or a verified primary-only reply may omit option B."""
+    if turn.get("kept_activity"):
+        return True
+    p = turn["plan"]
+    b = p.get("backup")
+    params = next((e["params"] for e in turn["trace"] if e["tool"] == "plan_activity"), {})
+    meta = (turn.get("remote") or {}).get("compose") or {}
+    return bool(
+        turn.get("spoken_primary_only")
+        and b
+        and turn["engine"] == "deepseek"
+        and meta.get("valid")
+        and not meta.get("fallback")
+        and b["title"] not in turn["reply"]
+        and "backup" not in p["model_changes"]
+        and not params.get("alternative")
+        and not re.search(r"备选|备用|第二种|另一个方案|替代", turn.get("question", ""))
+    )
+
+
+def bound_returns(turn, body):
+    """Remove exact labelled intervals. Each remaining return must belong to its own offer."""
+    p = turn["plan"]
+    if not p.get("first") or turn.get("kept_activity"):
+        return not clocks(body)
+    ordered = []
+    for key in ("first", "backup"):
+        o = p.get(key)
+        if not o or (key == "backup" and card_only(turn)):
+            continue
+        visit = next(seg for seg in o["timeline"] if seg["label"] == o["title"])
+        label = f"{visit['start']}–{visit['end']} {o['title']} {o['duration']} 分钟"
+        if label in body:
+            body = body.replace(label, o["title"], 1)
+            if not o["travel"] and not o["prep"]:
+                continue
+        at = body.find(o["title"])
+        if at < 0:
+            return False
+        ordered.append((at, o["return_at"]))
+    return clocks(body) == [value for _, value in sorted(ordered)]
 
 
 def validated_text(turn, previous):
@@ -119,4 +183,6 @@ def validated_text(turn, previous):
         if not body.startswith(expected):
             raise ValueError("Unverified compact plan")
         body = body[len(expected) :]
+        if clocks(body) or re.search(r"\d+\s*分钟", body):
+            raise ValueError("Unexpected details after a compact revision")
     return body

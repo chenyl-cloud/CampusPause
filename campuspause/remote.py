@@ -450,4 +450,7 @@ class DeepSeek:
             raise RemoteError("ungrounded_detail") from exc
         if not text:
             raise RemoteError("evidence_mismatch")
+        backup = plan.get("backup")
+        if backup and "{安排}" in answer["text"] and backup["title"] not in text:
+            turn["spoken_primary_only"] = True
         return text

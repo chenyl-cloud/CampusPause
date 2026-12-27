@@ -57,6 +57,25 @@ class NaturalDialogue(unittest.TestCase):
         self.assertNotIn("forecast_energy", str(payload))
         self.assertFalse(self.c["feedback"])
 
+    def test_checks_allow_brief_replies_when_the_card_has_the_alternative(self):
+        from scripts.assess import judge
+        from scripts.review_examples import inspect_turn
+
+        for phrase in ("{安排}。", "{安排}。给自己留一点余地吧。或者选{另一种}。"):
+            self.c = workspace("steady")
+            self.c["settings"]["online"] = True
+            t = self.say(
+                "16:10到17:10想读书", intent("plan_activity", use=["forecast_energy"]), phrase
+            )
+            self.assertEqual(t["engine"], "deepseek")
+            self.assertTrue(t["plan"]["backup"])
+            inspect_turn(t)
+            self.assertFalse(judge(dict(expect="plan", tools=["energy", "plan"]), t)[0])
+            if "{另一种}" not in phrase:
+                self.assertTrue(t.pop("spoken_primary_only"))
+                with self.assertRaises(ValueError):
+                    inspect_turn(t)
+
     def test_plan_is_free_to_vary_with_minimal_fields(self):
         for msg in [
             "{安排}。想给自己留点余地也行。",

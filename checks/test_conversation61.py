@@ -270,6 +270,39 @@ class Conversation(unittest.TestCase):
         inspect_turn(short, reference(short, [p, q]))
         self.assertFalse(judge(dict(expect="plan", tools=["energy", "plan"]), short, p)[0])
 
+    def test_explanations_and_changes_are_traceable(self):
+        from scripts.assess import NAMES, judge
+        from scripts.review_examples import inspect_turn
+
+        def reject(t, original, text):
+            self.assertNotEqual(t["reply"], text)
+            edited = dict(t, reply=text)
+            tools = {v: k for k, v in NAMES.items()}
+            step = dict(expect=t["kind"], tools=[tools[e["tool"]] for e in t["trace"]])
+            self.assertTrue(judge(step, edited, original)[0], text)
+            with self.assertRaises(ValueError):
+                inspect_turn(edited, original)
+
+        self.c = workspace("steady")
+        p = self.say("16点到17点想看书")
+        q = self.say("为什么这么排？")
+        reject(q, p, q["reply"].replace("40 分钟", "2 分钟"))
+        q.pop("explains")
+        reject(q, p, q["reply"].replace("16:20", "17:00"))
+        short = self.say("16:40就得走")
+        for bad in ("16:10 出发。", "16 : 50 离开。", "16∶50回去。"):
+            reject(short, p, short["reply"] + bad)
+        normal = self.say("16:50就得走，改成散步")
+        wrong = (
+            normal["reply"]
+            .replace("16:30 返回", "TEMP")
+            .replace("16:20 返回", "16:30 返回")
+            .replace("TEMP", "16:20 返回")
+        )
+        reject(normal, short, wrong)
+        empty = self.say("16:01就得走")
+        reject(empty, normal, empty["reply"].replace("16:01", "16:12"))
+
     def test_listening_has_no_unauthorized_side_effects(self):
         for q in ("只想吐槽一下", "先听我说完，别给建议", "别分析了，陪我聊聊", "让我说完再安排"):
             for name, args in (

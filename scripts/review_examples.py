@@ -24,7 +24,13 @@ from scripts.assess import (
     scenario_list,
     summarize,
 )
-from scripts.chat_evidence import clocks, reference, review_ok, validated_text
+from scripts.chat_evidence import (
+    bound_returns,
+    card_only,
+    reference,
+    review_ok,
+    validated_text,
+)
 
 
 def require(ok, reason):
@@ -60,7 +66,6 @@ def inspect_turn(t, previous=None):
         require(p[name + "_id"] == (t.get(name) or {}).get("id"), "Wrong tool reference")
     expected = minutes(p["end"]) - minutes(p["start"]) - p["buffer"]
     require(p["available"] == expected, "Incorrect available time")
-    allowed = set()
     remaining = validated_text(t, previous)
     for ix, key in enumerate(("first", "backup")):
         o = p[key]
@@ -78,19 +83,15 @@ def inspect_turn(t, previous=None):
             minutes(o["return_at"]) == cursor == minutes(p["start"]) + used, "Incorrect return time"
         )
         require(
-            (key == "backup" and t.get("kept_activity"))
+            (key == "backup" and card_only(t))
             or o["title"] in t["reply"]
             and o["return_at"] in t["reply"],
             "Missing title or return time",
         )
-        allowed.add(o["return_at"])
-        visit = next(segment for segment in o["timeline"] if segment["label"] == o["title"])
-        label = f"{visit['start']}–{visit['end']} {o['title']} {o['duration']} 分钟"
-        remaining = remaining.replace(label, "", 1)
         if key == "first":
             require(str(o["duration"]) + " 分钟" in t["reply"], "Stated duration differs")
     require(
-        set(clocks(remaining)) <= allowed,
+        bound_returns(t, remaining),
         "Unsupported time in reply",
     )
     if t["weather"]:

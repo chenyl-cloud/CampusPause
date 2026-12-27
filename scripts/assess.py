@@ -11,7 +11,13 @@ from tempfile import TemporaryDirectory
 from campuspause.agent import Assistant, workspace
 from campuspause.clock import minutes
 from campuspause.runtime import MODELS, ROOT
-from scripts.chat_evidence import clocks, reference, review_ok, validated_text
+from scripts.chat_evidence import (
+    bound_returns,
+    card_only,
+    reference,
+    review_ok,
+    validated_text,
+)
 
 SPEC = ROOT / "checks/scenarios.json"
 DIGEST = "f660447ce53702e63d1bff75b11ac6352c2e7dd263ced3c6209f690c0a7d45c5"
@@ -77,7 +83,7 @@ def observe(slots, turn, facts):
 def judge(step, turn, previous=None):
     tests = {}
     tests["kind"] = turn["kind"] == step["expect"]
-    if turn.get("explains"):
+    if turn.get("explains") or turn.get("kind") == "review":
         tests["review_evidence"] = review_ok(turn, previous)
     tests["tool_sequence"] = [r["tool"] for r in turn["trace"]] == [NAMES[k] for k in step["tools"]]
     failed = [r for r in turn["trace"] if not r["ok"]]
@@ -105,26 +111,16 @@ def judge(step, turn, previous=None):
                 and minutes(p["end"]) - minutes(opt["return_at"]) >= p["buffer"]
             )
             tests[key + "_grounded"] = (
-                (key == "backup" and turn.get("kept_activity"))
+                (key == "backup" and card_only(turn))
                 or opt["return_at"] in turn["reply"]
                 and opt["title"] in turn["reply"]
             )
         if first:
             tests["duration_grounded"] = str(first["duration"]) + " 分钟" in turn["reply"]
-            permitted = {o["return_at"] for o in (p.get("first"), p.get("backup")) if o}
-            # Only allow the exact labeled activity interval, never a new
-            # invented endpoint or a start from a different option.
-            try:
-                reply = validated_text(turn, previous)
-            except ValueError:
-                reply = None
-            for choice in ("first", "backup"):
-                if o := p.get(choice):
-                    visit = next(seg for seg in o["timeline"] if seg["label"] == o["title"])
-                    token = f"{visit['start']}–{visit['end']} {o['title']} {o['duration']} 分钟"
-                    if reply:
-                        reply = reply.replace(token, "", 1)
-            tests["no_extra_times"] = reply is not None and set(clocks(reply)) <= permitted
+        try:
+            tests["no_extra_times"] = bound_returns(turn, validated_text(turn, previous))
+        except ValueError:
+            tests["no_extra_times"] = False
         if previous.get("plan") and previous["plan"]["first"]:
             tests["revision"] = (
                 p["id"] != previous["plan"]["id"] and p["replaces"] == previous["plan"]["id"]
