@@ -95,8 +95,17 @@ _NO_QUESTIONS = re.compile(
 )
 
 
+_END_CHAT = re.compile(
+    r"(?:^|[，,。！!；;\s])(?:那|好)?(?:我们)?(?:今天|这次)?(?:就)?(?:先)?"
+    r"(?:(?:聊|说|谈)到这(?:里|儿)?|不聊了)(?:吧|啦|了|啊)?"
+    r"(?:[，,。！!\s]*(?:不用|别|不必|无需)(?:再|继续)?(?:追)?问(?:我)?(?:啦|了|吧)?)?[。！!\s]*$"
+)
+
+
 def local_listener(question, updates, continuing=False):
     """Offline acknowledgements only where a topic is clear in the current message."""
+    if _END_CHAT.search(question):
+        return "好，先聊到这儿。"
     # An explicit invitation to talk takes precedence over advice, even
     # when the person is quoting something they said in an argument.
     just_listen = re.search("先听|听我说|不想听|不用给|别给|别分析|让我说完", question)

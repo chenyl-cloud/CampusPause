@@ -404,3 +404,14 @@ class FollowUpRegressions(unittest.TestCase):
                 verified(dict(id="x", text="{安排}。" + phrase + "{另一种}。"), "x", plan)
         text = verified(dict(id="x", text="如果不想出门，可以{安排}。或者{另一种}。"), "x", plan)
         self.assertIn(plan["first"]["title"], text)
+
+    def test_ending_a_chat_differs_from_listening_quietly(self):
+        for text in ("谢谢，先聊到这里，不用再问我啦。", "今天先聊到这儿吧，别再追问了。"):
+            end = Trial(False).say(text)
+            self.assertIn("聊到这", end["reply"])
+            self.assertFalse(end["tools"] or end["changed"])
+        listening = Trial(False).say("先听我说，不用再问我。")
+        self.assertIn("听", listening["reply"])
+        plan = Trial(False).say("我们先聊到这里，帮我安排16:00到17:00看书。")
+        self.assertTrue(plan["changed"])
+        self.assertEqual(plan["activity"], "read")
