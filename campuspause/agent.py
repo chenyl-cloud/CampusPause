@@ -8,7 +8,7 @@ from time import perf_counter
 
 from . import chat_context, conversation, drafts, itinerary, preferences
 from . import preview as what_if
-from .clauses import safe_planning_text
+from .clauses import safe_planning_text, trip_request
 from .clock import clock, local_now, minutes, stamp
 from .guard import (
     contains_address,
@@ -696,7 +696,8 @@ class Assistant:
             old_reason = conversation.explain(ctx, {}) if route.get("explain_first") else None
             preview = merge(ctx["facts"], route["updates"], ctx["settings"]["city"])
             availability = forecast_status(ctx, preview, target(ctx, preview))
-            message = parts.public if mixed else route.get("message", question)
+            trip = trip_request(parts, route)
+            message = parts.public if mixed else trip or route.get("message", question)
             # A standalone, locally understood cost can be omitted as a unit.
             # Keep origins, destinations and ambiguous journey clauses local.
             if not mixed and "travel" in route["updates"]:
@@ -710,6 +711,7 @@ class Assistant:
                 and private_context(request, text)
                 and not mixed
                 and message != question
+                and not trip
                 and "travel" not in route["updates"]
             ):
                 route["local_only"] = True
@@ -740,7 +742,10 @@ class Assistant:
                 ctx["settings"].get("online")
                 and self.provider
                 and message
-                and not route.get("local_only")
+                and (
+                    not route.get("local_only")
+                    or (trip and isolated and not status and not declined)
+                )
                 and not private_context(message, text)
                 and not mentions_rating(message)
                 and not mentions_measurement(message)

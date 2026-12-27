@@ -106,9 +106,11 @@ def command(ctx, text):
         s,
     ):
         row = dict(ctx.pop("undated"), day=_day(ctx, s))
+        events = row.pop("_events", [])
         if row["day"] in ctx.get("paused", {}):
             ctx["resume_note"] = row
             return "", paused_prompt(ctx), None
+        _amounts(ctx, row, "", events)
         return "", "", update(ctx, row)
     command = re.fullmatch(
         r"(?:请|帮我|我想)?(放弃|删除|丢弃|继续|恢复|继续填写)(今天|昨天)?的?(?:日记草稿|日记|草稿)",
@@ -170,7 +172,27 @@ def _amounts(ctx, row, note, events=None):
     pending = ctx.setdefault("segments", {}).setdefault(day, {})
     draft = ctx.get("drafts", {}).get(day, {})
     saved = next((r for r in ctx["diary"] if r["day"] == day), {})
+    # In a daily form dictated as named fields, "社交 1 小时" is an
+    # answer, unlike "午休聊了 1 小时". Never infer this from a date alone.
+    dictation = (
+        (re.search("日记|回顾|问卷", note) or day in ctx.get("drafts", {}))
+        and set(row).intersection(RATINGS)
+        and not re.search("午休|刚才|早上|上午|下午|晚上|中午|又|另外|后来|这次|一段|刚刚", note)
+    )
     for key, n, total, span in events:
+        label = "社交" if key == "q6_6" else "(?:运动|身体活动)"
+        if (
+            dictation
+            and key not in pending
+            and key not in draft
+            and key not in saved
+            and sum(e[0] == key for e in events) == 1
+            and re.search(
+                r"(?:^|[,、;。])" + label + r"(?:时长)?(?=[0-9半])" + LENGTH + r"(?=$|[,、;。])",
+                normalize_durations(note),
+            )
+        ):
+            total = True
         if total:
             row[key] = bucket(n)
             pending.pop(key, None)
@@ -187,8 +209,9 @@ def _amounts(ctx, row, note, events=None):
         item["minutes"].append(n)
         item["spans"].append(list(span))
         item["ambiguous"] |= len(item["minutes"]) > 1 or bool(re.search("散步聊天|边走边聊", note))
+        # Segments are evidence for the form, never an answer by themselves.
+        row.pop(key, None)
         if item["ambiguous"]:
-            row.pop(key, None)
             if key in draft:
                 draft.pop(key)
                 ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
@@ -202,8 +225,6 @@ def _amounts(ctx, row, note, events=None):
                 row[k] = bucket(n)
             elif k in pending:
                 pending[k]["minutes"][-1] = n
-                if not pending[k]["ambiguous"]:
-                    row[k] = bucket(n)
         elif len(keys) > 1:
             for k in keys:
                 if k in pending:
@@ -234,6 +255,8 @@ def collect(ctx, note, clauses=()):
         values = extract_draft("今天," + note, ctx["day"], allow_duration=True) or {}
         values.pop("day", None)
         if len(active) != 1:
+            if events := duration_events(note):
+                values["_events"] = events
             if values:
                 ctx["undated"] = values
             return {}
@@ -250,7 +273,7 @@ def collect(ctx, note, clauses=()):
         (k, n, total, (c.start, c.end))
         for c in clauses
         for k, n, total, _ in c.events
-        if c.purpose == "record"
+        if c.purpose == "record" or (c.purpose == "chat" and not c.evidence)
     ]
     _amounts(ctx, row, note, events if events and "全天" not in note else None)
     return update(ctx, row, note=note)

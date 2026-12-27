@@ -344,4 +344,9 @@ def conversational_answer(question, answer):
         and (len(reply) < 5 or re.search(r"^[好嗯对行是的呀啊吧，。！! ]+$", reply))
     ):
         return ""
+    # After removing a claim, a leftover label or unrelated phrase is not
+    # a usable example. Keep a self-contained suggestion when one survives.
+    if reply != answer.strip() and re.search(r"道歉|赔不是|致歉|说对不起", question):
+        if not re.search(r"对不起|不好意思|抱歉|道歉|赔不是|不该|不应该|说重了|错了|太冲", reply):
+            return ""
     return redact(reply)

@@ -8,7 +8,7 @@ import time
 import urllib.error
 import urllib.request
 
-from . import chat_context, expression
+from . import chat_context, expression, conversation
 from .clock import minutes
 from .grounding import reconcile, SIGNALS, verified_cues
 from .guard import (
@@ -510,8 +510,8 @@ class DeepSeek:
             if chat_context.unsupported_reference(question, answer, context.get("recent_chat", [])):
                 meta["issues"].append(dict(stage="validation", reason="unresolved_reference"))
                 return None
-            if re.search("别问|不要问|不用问|不追问", question) and re.search("[?？]", answer):
-                answer = "好，我先听，你慢慢说。"
+            if conversation._NO_QUESTIONS.search(question) and re.search("[?？]", answer):
+                answer = conversation.local_listener(question, {})
             if cues and answer.strip("！!。 ") in ("我在听", "我听着", "嗯", "理解"):
                 answer = {
                     "unfocused": "读了好几遍还是很难集中，确实挺磨人的。",

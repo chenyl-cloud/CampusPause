@@ -21,10 +21,10 @@ from .notes import (
 )
 
 _START = re.compile(
-    r"边聊边记|边聊边填|聊着记|(?:带我|陪我|帮我|开始|想|来|继续|恢复|接着|做一下|做个|填一下|填写)(?:一起)?(?:今天|昨天)?的?(?:回顾|问卷|日记|草稿)|(?:今天|昨天)(?:的)?(?:回顾|问卷)(?:吧|开始|怎么填)?$"
+    r"(?:一起|来|开始|想|我来)?做(?:一下)?(?:今天|昨天)?的?(?:日记回顾|问卷|回顾)|先问我(?:身体精力|体力|睡眠|专注|情绪)|边聊边记|边聊边填|聊着记|(?:带我|陪我|帮我|开始|想|来|继续|恢复|接着|做一下|做个|填一下|填写)(?:一起)?(?:今天|昨天)?的?(?:回顾|问卷|日记|草稿)|(?:今天|昨天)(?:的)?(?:回顾|问卷)(?:吧|开始|怎么填)?$"
 )
 _STOP = re.compile(
-    r"先不问|先别问|不用问|不要问|不想继续|先停|先这样|就到这|结束回顾|停一下|不问了|不填了|不想答了|停止提问"
+    r"先到这|先不问|先别问|(?:不用|别|不要|不必)(?:再|继续)?问|不想继续|先停|先这样|就到这|结束回顾|停一下|不问了|不填了|不想答了|停止提问"
 )
 _SKIP = re.compile(r"略过|跳过|这[题项]不(?:打分|答|记|填)|不回答|说不准|不想答|下一题|先不填")
 _SWITCH = re.compile(
@@ -117,7 +117,7 @@ def _prompt(ctx, day, hint="", prefix=""):
     )
     if not field:
         DialogueFocus("check", day).bind(ctx)
-        return prefix + (
+        return (
             "这份草稿可以核对了，点保存后才会使用。"
             if row.get("q4") or saved.get("q4")
             else "先留在草稿里。以后想保存时再补身体精力就行。"
@@ -137,6 +137,7 @@ def _two_days(ctx, s):
     if not matches or len({drafts._day(ctx, m[0]) for m in matches}) != 2:
         return None
     fields = {}
+    amounts = {}
     last = ""
     for i, m in enumerate(matches):
         part = s[m.end() : matches[i + 1].start() if i + 1 < len(matches) else None].strip(
@@ -145,10 +146,13 @@ def _two_days(ctx, s):
         if _OTHER.search(part) or re.search("别人|如果|不是|没说|假如|我同学|室友", part):
             return None
         day = drafts._day(ctx, m[0])
-        row = extract_draft(m[0] + part, ctx["day"]) or {}
+        amounts[day] = drafts.duration_events(part)
+        row = extract_draft(m[0] + part, ctx["day"], allow_duration=True) or {}
         keys = set(row) - {"day"}
         if len(keys) == 1:
             last = next(iter(keys))
+        elif row and not keys and amounts[day]:
+            last = ""
         elif not keys and last and (value := _answer(last, part)):
             row = {"day": day, last: value}
         elif not keys:
@@ -159,6 +163,7 @@ def _two_days(ctx, s):
             return None
         fields[day] = row
     for row in fields.values():
+        drafts._amounts(ctx, row, s, amounts[row["day"]])
         drafts.update(ctx, row, note=s)
     ctx.pop("focus", None)
     ctx.pop("undated", None)
@@ -177,7 +182,7 @@ def handle(ctx, turn, text):
     ):
         ctx.pop("focus", None)
         f = {}
-    guided = f.get("task") == "review"
+    guided = f.get("task") == "review" or (f.get("task") == "check" and bool(_STOP.search(s)))
     field = f.get("field", "")
     start = bool(
         _START.search(s) and not re.search("不想|不要|别记|不记|跳过|放弃|删除|暂停|不用", s)
@@ -190,13 +195,19 @@ def handle(ctx, turn, text):
     ):
         ctx.pop("focus", None)
         return None
-    if explicit and (msg := _two_days(ctx, s)):
+    if explicit and "?" not in normalize(text) and (msg := _two_days(ctx, s)):
         return "", msg, None
     if f.get("task") == "date":
         ctx.pop("focus", None)
         if re.fullmatch("今[天日]的?|昨[天日]的?", s):
             s = "边聊边记" + s
             start = True
+    if start and re.search("继续|恢复|接着", s) and not ctx.get("resume_note"):
+        date = drafts._DATE.search(s)
+        rows = ctx.get("drafts", {})
+        if not rows or (date and drafts._day(ctx, date[0]) not in rows):
+            ctx.pop("focus", None)
+            return "", "没有找到对应的草稿。已保存的日记没有变化。", None
     if ctx.get("resume_note") and re.search("继续|恢复|接着", s):
         ctx.pop("focus", None)
         return None
@@ -216,8 +227,10 @@ def handle(ctx, turn, text):
             return "", "", drafts.update(ctx, {"day": day, field: value}, confirmed=True)
     if f.get("task") == "date" and not start and not explicit:
         return None
-    if not (guided or start) and explicit and _STOP.search(s) and drafts._DATE.search(s):
-        start = True
+    if not (guided or start) and (date := drafts._DATE.search(s)):
+        bound = drafts._day(ctx, date[0]) in ctx.get("drafts", {})
+        if (explicit and _STOP.search(s)) or (bound and _hint(s) and _SKIP.search(s)):
+            start = True
     if not (guided or start):
         if ctx.get("undated") and not re.fullmatch(
             r"(?:是|算|记到|记在|补记|就是)?(?:今天|昨天|昨日|今日|昨晚|今晚)(?:的|吧|的日记|的回顾)?",
@@ -270,18 +283,23 @@ def handle(ctx, turn, text):
     stopping = _STOP.search(s)
     skip = _SKIP.search(s)
     hint = _hint(s)
-    if skip and (hint or field):
-        key = hint or field
+    skipped_field = ""
+    if skip:
+        # A skip can refer to a different field than an answer in the same turn.
+        segment = next((part for part in re.split("[,;。!?]", s) if _SKIP.search(part)), "")
+        skipped_field = _hint(segment) or field
+    if skip and skipped_field:
+        key = skipped_field
         if key not in skipped:
             skipped.append(key)
-        ctx.get("segments", {}).get(day, {}).pop(key, None)
         ctx.get("drafts", {}).get(day, {}).pop(key, None)
+        ctx.get("draft_changes", {}).get(day, {}).pop(key, None)
     speaking = re.split("[,;。!?]", s)
     direct = (
         _answer(field, speaking[0])
         if field
         and not start
-        and not skip
+        and field != skipped_field
         and "?" not in normalize(text)
         and not re.search(r"不对|并不是|不算|不是我|他说|她说|是假设", s)
         else None
@@ -357,6 +375,9 @@ def handle(ctx, turn, text):
             if choice:
                 row[hint] = _answer(hint, choice[1])
                 ctx.get("segments", {}).get(day, {}).pop(hint, None)
+    if skipped_field:
+        row.pop(skipped_field, None)
+        ctx.get("segments", {}).get(day, {}).pop(skipped_field, None)
     if stopping and not (len(row) > 1 or day in ctx.get("drafts", {})):
         ctx.pop("focus", None)
         return "", "好，先停在这里。", None
@@ -376,7 +397,7 @@ def handle(ctx, turn, text):
         if len(row) > 1 and "q4" in result:
             prefix = "已经可以核对保存。 "
         if (
-            row.get("q4")
+            result.get("q4")
             and not (hint and hint not in result)
             and not drafts.conflict_prompt(ctx, day)
             and all(k in result or k in skipped for k in _ASK)

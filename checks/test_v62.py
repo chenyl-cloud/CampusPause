@@ -797,3 +797,92 @@ class Questionnaire(Flow):
         self.assertEqual(self.row()["q6_6"], 2)
         self.send("下午又聊了30分钟", "跳过")
         self.assertNotIn("q6_6", self.row())
+
+
+class AfterFirstRun(Flow):
+    """Known-case regression. No new unseen claims from these variants."""
+
+    def test_reading_status_is_not_a_booking(self):
+        self.online()
+        p = self.seed()
+        self.send("画画真有意思啊，先听我说。")
+        self.requests.clear()
+        for question in (
+            "我的计划还有效吗？",
+            "之前你给我排了什么？",
+            "回到我的安排，主选什么时候结束？",
+            "首选和备选分别几点结束？",
+        ):
+            t = self.send(question)
+            self.assertEqual(t["kind"], "review")
+            self.assertFalse(t["trace"])
+            self.assertEqual(self.c["current"], p["id"])
+            self.assertIn(p["first"]["return_at"], t["reply"])
+        self.assertIn(p["backup"]["return_at"], t["reply"])
+        self.assertFalse(self.requests or self.urls)
+        self.assertNotEqual(self.send("那帮我换成听歌")["plan"]["id"], p["id"])
+        self.c = workspace("personal", day=DAY)
+        self.assertIn("没有", self.send("之前安排了什么？")["reply"])
+        self.assertFalse(self.c["facts"])
+
+    def test_stopping_and_drafting(self):
+        self.send("昨天的海报被退了，挺委屈的，先听我说。")
+        for line in ("我不想回答问题。", "不要再追问我了。"):
+            self.assertNotRegex(self.send(line)["reply"], "[？?]")
+        self.assertIn("对不起", self.send("帮我写一句道歉的话")["reply"])
+        joke = self.send("来个冷笑话")["reply"]
+        self.assertNotEqual(joke, self.send("哈哈，这个冷笑话真冷。")["reply"])
+        self.online()
+        self.answer = intent("listen", reply="紫色的风铃。我已经替你把消息发给他了。")
+        t = self.send("刚才语气太冲了，怎么跟他道歉？")
+        self.assertNotRegex(t["reply"], "风铃|发给")
+        self.assertRegex(t["reply"], "对不起|抱歉")
+        self.assertFalse(self.c.get("_chat_ids"))
+
+    def test_daily_field_and_episode_are_distinct(self):
+        self.online()
+        self.send("我们一起做今天的日记回顾，先问我身体精力。")
+        self.assertEqual(self.c["focus"]["field"], "q4")
+        self.send("四，睡眠质量3分，情绪精力2分。午休跟队友聊了28分钟。")
+        self.assertEqual(self.row(), dict(day=DAY, q2=3, q4=4, q5=2))
+        self.assertEqual(self.c["segments"][DAY]["q6_6"]["minutes"], [28])
+        self.send("专注5分，今天聊天全天合计122分钟，走路和运动全天共50分钟。")
+        self.assertEqual(self.row(), dict(day=DAY, q2=3, q3=5, q4=4, q5=2, q6_6=4, q6_7=2))
+        self.assertFalse(self.c["segments"][DAY])
+        self.assertNotRegex(self.send("今天先到这，不用再问了。")["reply"], "[?？]")
+        self.send("更正，今天全天聊天总共是47分钟")
+        self.assertEqual(self.row()["q6_6"], 2)
+        self.assertFalse(self.c["diary"] or self.c["facts"] or self.requests)
+        self.send("放弃今天的草稿")
+        self.assertIn("没有", self.send("继续今天的草稿")["reply"])
+        self.assertFalse(self.row())
+
+    def test_foreign_day_skip_and_zero(self):
+        self.send("开始昨天的回顾", "昨天专注4分，情绪精力跳过。")
+        day = "2026-12-23"
+        self.assertEqual(self.c["skipped"][day], ["q5"])
+        self.send("昨天整天没有和任何人交流，身体活动全天合计60分钟。")
+        self.assertEqual(self.c["drafts"][day], dict(day=day, q3=4, q6_6=1, q6_7=3))
+        self.assertFalse(self.row())
+
+    def test_two_travel_legs_remain_local(self):
+        self.online()
+        self.answer = intent("plan_activity", use=[], activity="read")
+        base = "今天 15:20 到 16:20 想去图书馆看书"
+        legs = "，去程 7 分钟，回程 5 分钟。"
+        p = self.send(base + legs)["plan"]
+        self.assertEqual(self.requests, [dict(message=base)])
+        for role in ("first", "backup"):
+            self.assertEqual(p[role]["travel"], 12)
+        self.requests.clear()
+        self.send("宿舍3楼405室，" + base + legs, base + "，去程自宿舍7分钟，返程5分钟。")
+        self.assertFalse(self.requests)
+
+    def test_sharing_news_memory_then_forget(self):
+        self.online()
+        text = "我们班选了我画的图案，真高兴，想跟你分享。"
+        self.send(text, "这事儿让我开心了好一会儿。")
+        self.assertEqual(self.requests[0], dict(message=text))
+        self.assertEqual(self.requests[1]["recent_chat"][0]["user"], text)
+        self.send("忘掉这段对话。", "我刚说的好消息是什么？")
+        self.assertNotIn("recent_chat", self.requests[-1])

@@ -137,7 +137,8 @@ def extract_draft(text, day, *, allow_duration=False):
     row = {"day": str(day_value(day) - timedelta(days=int(yesterday)))}
     if allow_duration:
         for field, n, total, span in duration_events(s):
-            scores.setdefault(field, set()).add(bucket(n))
+            if total:
+                scores.setdefault(field, set()).add(bucket(n))
     for k, options in scores.items():
         if len(options) == 1 and None not in options:
             row[k] = next(iter(options))
@@ -166,12 +167,15 @@ def duration_events(text):
             or re.search(r"他说|她说|室友说|谁说|据说|听说|[“‘「]", s)
         ):
             continue
-        if re.search("全天|一共|总共|总计|合计|加起来|总数", s):
+        if re.search("全天|整天|一整天|一共|总共|总计|合计|加起来|总数", s):
             total = True
         if re.search("没有步行和其他活动|完全没有身体活动|全天没有任何活动", s):
             events.append(("q6_7", 0, True, part.span()))
             continue
-        if re.search("完全没有社交|全天没有交流", s):
+        if re.search(
+            r"完全没有社交|(?:全天|整天)(?:都)?没(?:有)?(?:和任何人|跟任何人|与人)?(?:交流|聊天|社交)(?:过)?$",
+            s,
+        ):
             events.append(("q6_6", 0, True, part.span()))
             continue
         if re.search("没(?:有)?|不是|不到|不确定|并非|不算|没到|还差|不满", s):
@@ -180,7 +184,7 @@ def duration_events(text):
             for match in re.finditer(
                 "(?:"
                 + pattern
-                + r")(?:聊天?|散步|花了|用了|花|用|大约|约|共|总共|一共|总计|加起来|只有|大概|时间|的时间)*"
+                + r")(?:聊天?|散步|花了|用了|花|用|大约|约|共|总共|一共|总计|合计|全天|整天|是|加起来|只有|大概|时间|的时间)*"
                 + LENGTH,
                 s,
             ):

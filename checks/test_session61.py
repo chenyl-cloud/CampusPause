@@ -30,7 +30,12 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.send("今天的")["draft"], dict(day=today, q2=4, q4=3))
         t = self.send("情绪精力2分，社交一小时")
         self.assertEqual(t["draft"], dict(day=today, q2=4, q4=3, q5=2, q6_6=3))
-        self.assertEqual(self.send("运动四十分钟")["draft"]["q6_7"], 2)
+        self.assertNotIn("q6_7", self.send("运动四十分钟")["draft"])
+        self.assertEqual(self.c["segments"][today]["q6_7"]["minutes"], [40])
+        self.assertEqual(
+            self.send("两项都是全天总数")["draft"],
+            dict(day=today, q2=4, q4=3, q5=2, q6_6=3, q6_7=2),
+        )
         t = self.send("专注4分，体力改为2分")
         self.assertEqual(t["draft"]["q4"], 2)
         self.assertEqual(self.c["draft_changes"][today]["q4"], [3, 2])
@@ -42,7 +47,10 @@ class Conversation(unittest.TestCase):
 
     def test_duration_report_alongside_next_day(self):
         t = self.send("今天运动半小时，社交45分钟。明天17点到18点，想散步")
-        self.assertEqual(t["draft"], dict(day=self.c["day"], q6_7=2, q6_6=2))
+        self.assertEqual(t["draft"], dict(day=self.c["day"]))
+        segments = self.c["segments"][self.c["day"]]
+        self.assertEqual(segments["q6_7"]["minutes"], [30])
+        self.assertEqual(segments["q6_6"]["minutes"], [45])
         self.assertNotIn("duration", self.c["facts"])
         self.assertEqual(t["plan"]["start"], "17:00")
         t = self.send("今天没运动，心情2分，明天下午四点到五点想看书")
@@ -53,7 +61,10 @@ class Conversation(unittest.TestCase):
 
     def test_explicit_fractional_hours_are_converted_before_binning(self):
         t = self.send("今天运动0.5小时，社交了1.5小时。明天16:00到17:00想看书")
-        self.assertEqual(t["draft"], dict(day=self.c["day"], q6_7=2, q6_6=3))
+        self.assertEqual(t["draft"], dict(day=self.c["day"]))
+        segments = self.c["segments"][self.c["day"]]
+        self.assertEqual(segments["q6_7"]["minutes"], [30])
+        self.assertEqual(segments["q6_6"]["minutes"], [90])
         self.assertEqual(t["plan"]["start"], "16:00")
         self.assertFalse(self.c["diary"])
         self.assertNotIn("q6_6", self.send("今天社交0.75小时")["draft"])

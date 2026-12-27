@@ -87,14 +87,34 @@ def carry_listening(last, route, text):
     return dict(route, action="listen", listen_only=True, continuing=True)
 
 
+_NO_QUESTIONS = re.compile(
+    r"(?:别|不要|不必|不用|不想被|无需|不)(?:再|继续)?(?:追问|问)|不想(?:再)?(?:回答|答题|被问)|先别问"
+)
+
+
 def local_listener(question, updates, continuing=False):
     """Offline acknowledgements only where a topic is clear in the current message."""
     # An explicit invitation to talk takes precedence over advice, even
     # when the person is quoting something they said in an argument.
     just_listen = re.search("先听|听我说|不想听|不用给|别给|别分析|让我说完", question)
-    if re.search("先别问|不要问|不用问|别追问", question):
+    if _NO_QUESTIONS.search(question):
+        if re.search("用心|心血|付出|努力", question) and re.search(
+            "没人|没被|没看见|看不到", question
+        ):
+            return "花了那么多心思，却好像没人看见，确实挺委屈的。我听着。"
         return "好，我先听，你慢慢说。"
     if not just_listen:
+        if (
+            re.search("笑话|段子|冷场", question)
+            and re.search("哈哈|笑死|好笑|笑了|这个梗", question)
+            and not re.search("再来|再讲|再说", question)
+        ):
+            return "哈哈，这个梗够冷的，气氛都跟着降温了。"
+        if re.search(
+            r"(?:一句|一句话|口语|简短|随便|像平常).{0,8}道歉|道歉.{0,12}(?:一句|口语|简短|平常)",
+            question,
+        ):
+            return "不好意思啊，刚才是我做得不妥，对不起。"
         if re.search("笑话|段子|逗我笑", question):
             return "同学问我，为什么每次去图书馆都带把尺子？我说，想看看自己到底进步了多少。"
         if re.search("开场白|写一句|写句|说开", question):
@@ -176,6 +196,8 @@ def explain(ctx, route):
             revision(prior, p)[0]
             + f"原来是{prior['first']['title']}，现在是{a['title']}，{a['return_at']} 结束。"
         )
+    if route.get("aspect") == "current":
+        return f"还在，{p['start']} 到 {p['end']} 这段安排的是{a['title']}，{a['return_at']} {'返回' if a['travel'] else '结束'}。"
     if route.get("aspect") == "timing":
         return f"{p['start']} 到 {p['end']} 有空，{a['title']} 在 {a['return_at']} 结束。"
     window = [p["start"], p["end"]]
@@ -301,11 +323,22 @@ _EDIT = re.compile(
     r"(?:[帮给]我|请|我也想|我想|还是|再|直接)?(?:调到|改成|换成|改为|改到|调成|改一下|重排|安排一下|重新安排|换一下|帮我排)|(?:我想|我要|我也想|现在想|想去)(?:去|换|听|看|跑|读|练|自己|独处|找|约|一个人)|得走|得回|最晚|截止|到.{0,4}点"
 )
 _NARRATION = re.compile(
-    r"吐槽|提到|笑我|说我|总?让我|没答应|没同意|好委屈|发愁|崩溃|挫败|考砸|看不进去|读不进去|难过|先听|就想有人陪|烦死|我只是说|不是要改|不用改|别改计划|没打算改|讲笑话|举个例子|打个比方|开场白|想聊电影|写代码老出错"
+    r"吐槽|想(?:跟你|和你)?分享|想(?:跟你|和你)?说说|跟你分享|提到|笑我|说我|总?让我|没答应|没同意|好委屈|发愁|崩溃|挫败|考砸|看不进去|读不进去|难过|先听|就想有人陪|烦死|我只是说|不是要改|不用改|别改计划|没打算改|讲笑话|举个例子|打个比方|开场白|想聊电影|写代码老出错"
 )
 _QUOTE = re.compile(r"""[“‘「『"'].*?[”’」』"']""")
 _REPORTED = re.compile(
     r"(?:他|她|同学|室友|队友|朋友|老师|别人)(?:们)?(?:总是?|一直|非要|还|又|刚才)?(?:说|想|要求|叫|让|建议|希望|要我|劝|问|推荐)[^,。;!?]*"
+)
+
+
+_PLAN_REFERENCE = re.compile(
+    r"(?:安排|计划|空档|(?:上次|刚才|先前|之前|原来).{0,8}排|给我排[了的]|那段|那次|原来那[个条]|首选|主选|备选|备用|第一[个项]|第二[个项])"
+)
+_RECALL = re.compile(
+    r"还在|还有效|还算数|还是原来|还保留|没变吧|有没有变|变了吗|排了什么|排的什么|安排的啥|"
+    r"排了啥|有什么安排|安排是(?:什么|啥)|之前.{0,8}排的|原来.{0,8}排的|"
+    r"(?:几点|什么时[间候]|何时|多[长久]).{0,5}(?:开始|回|结束|出发|到|完)|"
+    r"(?:开始|返回|结束|出发).{0,5}(?:几点|什么时[间候]|何时)|各是几点|分别是几点"
 )
 
 
@@ -317,9 +350,20 @@ def decision(text, facts, now, last, active):
     s = re.sub(r"\s+", "", normalize(text)) if text.strip() else ""
     own = _REPORTED.sub("", _QUOTE.sub("", s))
     explicit = bool(
-        _EDIT.search(own)
+        _EDIT.search(re.sub("帮我排(?=了|的)", "", own))
         and not re.search("不想改|别改|不要改|不用改|没打算改|只是问问|并没答应", own)
     )
+    if (
+        _PLAN_REFERENCE.search(own)
+        and _RECALL.search(own)
+        and not explicit
+        and not re.search(
+            "如果|假如|为什么|为啥|试算|我想改|取消安排|改成|改到|重排|换成|重新排|帮我安排(?!了|的)|选择备选|就选",
+            own,
+        )
+    ):
+        aspect = "alternatives" if re.search("备选|备用|第二|各是|分别", own) else "current"
+        return dict(action="review", updates={}, explain=True, local_only=True, aspect=aspect)
     if not explicit and re.fullmatch(
         r"(?:我(?:的)?)?(?:室友|舍友|队友|朋友|老师|同学|他|她)(?:们)?(?:今天|现在|最近|说|觉得|好|太|很|有点|挺|真|非常)*(?:累|困|烦|难过|生气|没劲|疲惫|焦虑|走神|没精神|读不进|看不进)[^,。!?;]*[。!?]?",
         s,

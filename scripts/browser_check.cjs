@@ -905,7 +905,7 @@ async function onboarding(browser, base, width) {
   await nav(p,'today');
   await press(p,'new');
   await wait(p);
-  await p.locator('.start-actions [data-act=say]').click();
+  await p.locator('.start-actions').getByRole('button',{name:'只想聊聊'}).click();
   await wait(p);
   assert.equal(await current(p).count(),0);
   assert.match(await p.locator('.dialogue .response').last().innerText(),/先不安排|听|聊|今天/);

@@ -136,6 +136,32 @@ def safe_planning_text(plan):
     )
 
 
+def trip_request(parts, route):
+    """Allow only a self-contained plan followed by two bare, parsed travel costs."""
+    if (
+        not parts
+        or parts.mixed
+        or len(parts.clauses) != 3
+        or route["action"] != "plan_activity"
+        or route.get("period_window")
+    ):
+        return ""
+    plan, outward, inbound = parts.clauses
+    legs = route["updates"].get("legs", {})
+    if (
+        plan.purpose == "plan"
+        and plan.privacy == "ordinary"
+        and plan.actor == "self"
+        and not plan.conditional
+        and re.search("想|帮我排|安排|规划", plan.compact)
+        and safe_planning_text(plan.raw)
+        and re.fullmatch(rf"去程{legs.get('outbound')}分钟", outward.compact)
+        and re.fullmatch(rf"(?:回程|返程){legs.get('inbound')}分钟", inbound.compact)
+    ):
+        return plan.raw.strip()
+    return ""
+
+
 def split_message(text, *, continuing=False):
     clauses = tuple(analyze(text, continuing))
     record = any(c.purpose == "record" for c in clauses)

@@ -132,9 +132,11 @@ class Language(unittest.TestCase):
                 self.assertNotIn("duration", c["facts"])
                 self.assertNotIn(prefix, t["question"])
                 if "四十" in prefix:
-                    self.assertEqual(t["draft"]["q6_7"], 2)
+                    self.assertNotIn("q6_7", t["draft"])
+                    self.assertEqual(c["segments"][c["day"]]["q6_7"]["minutes"], [40])
                 if "一个半" in prefix:
-                    self.assertEqual(t["draft"]["q6_6"], 3)
+                    self.assertNotIn("q6_6", t["draft"])
+                    self.assertEqual(c["segments"][c["day"]]["q6_6"]["minutes"], [90])
 
     def test_mixed_privacy_boundaries(self):
         for text in (
@@ -400,7 +402,16 @@ class Language(unittest.TestCase):
             bot.weather_request = lambda _: self.fail("address triggered weather")
             t = bot.send(c, address + "，明天16点到17点想散步")
             self.assertFalse(sent)
-            self.assertNotRegex(str(t), r"明园|明月路|云桥|406|123号")
+
+            # A random ID or an elapsed time may contain the same digits as a room.
+            def visible(obj):
+                if isinstance(obj, dict):
+                    return {k: visible(v) for k, v in obj.items() if k not in ("id", "ms", "at")}
+                if isinstance(obj, list):
+                    return [visible(v) for v in obj]
+                return obj
+
+            self.assertNotRegex(str(visible(t)), r"明园|明月路|云桥|406|123号")
             self.assertEqual(c["facts"]["start"], "16:00")
 
     def test_model_cannot_strip_negative_before_or_after_quote(self):
@@ -424,7 +435,8 @@ class State(unittest.TestCase):
             "睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要",
         )
         self.assertEqual(t["kind"], "clarify")
-        self.assertEqual(len(t["draft"]), 7)
+        self.assertEqual(t["draft"], dict(day=c["day"], q2=4, q3=3, q4=3, q5=2, q6_6=3))
+        self.assertEqual(c["segments"][c["day"]]["q6_7"]["minutes"], [30])
         t = bot.send(c, "下午，预留十分钟")
         self.assertEqual(t["plan"]["start"], "16:00")
         self.assertEqual(t["plan"]["end"], "17:00")

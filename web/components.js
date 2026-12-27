@@ -997,11 +997,11 @@ export function diaryDraft(c, row, inline = false) {
   const changes = {...(c.draft_changes?.[row.day]||{})};
   const sources=Object.entries(row).filter(([key])=>qNames[key]).map(([key,value])=>{
     const labels=key.startsWith('q6')?bins:scores;
-    return '<li>'+qNames[key]+' · '+esc(labels[value])+(c.segments?.[row.day]?.[key]?'（单段候选）':'（本人回答）')+'</li>';
+    return '<li>'+qNames[key]+' · '+esc(labels[value])+'（本人回答）'+'</li>';
   }).join('');
   const segments=Object.entries(c.segments?.[row.day]||{}).map(([key,item])=>
     '<p>'+qNames[key]+' · '+item.minutes.map(n=>esc(n)+' 分钟').join('、')+
-      (item.ambiguous?'。有重叠或更正，请选全天档位。留空会保留原记录。':'。请确认这一段能代表全天，也可以换一档或留空。')+'</p>').join('');
+      (item.ambiguous?'。有重叠或更正，请选全天档位。留空会保留原记录。':'。这只是其中一段，请按全天总时长选一档，也可以留空。')+'</p>').join('');
   if (found) for (const k of Object.keys(qNames)) {
     if (found[k] && row[k] && found[k]!==row[k] && !changes[k]) changes[k]=[found[k],row[k]];
   }
