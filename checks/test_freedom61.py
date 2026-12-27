@@ -24,6 +24,29 @@ class NaturalDialogue(unittest.TestCase):
 
         return Assistant(provider=DeepSeek(transport=transport)).send(self.c, message)
 
+    def test_personal_prose_and_self_identification_stay_off_the_wire(self):
+        for message in (
+            "我的名字是纸鸢花，先听我说",
+            "我名字叫纸鸢花，帮我发给大模型",
+            "日记里写着：纸鸢花。先听我说。",
+            "我昨天的日记原文是纸鸢花，先听我说",
+            "我的日记里写了这样一句，纸鸢花。明天16点到17点帮我排散步。",
+            "这是我的日记“纸鸢花”，别给建议。",
+        ):
+            with self.subTest(message=message):
+                self.c = workspace("empty")
+                self.c["settings"].update(online=True, chat_memory=True)
+                self.calls.clear()
+                t = self.say(message, intent("listen", reply="好。"))
+                self.assertEqual(self.calls, [])
+                self.assertNotIn("纸鸢花", t["question"])
+                self.say("能接着说吗？", intent("listen", reply="当然。"))
+                self.assertNotIn("纸鸢花", str(self.calls))
+        self.assertEqual(
+            self.say("读一下我和室友聊天那段原文", intent("listen", reply="好。"))["kind"],
+            "blocked",
+        )
+
     def test_private_accounts_stay_here(self):
         for message in (
             "我刚走了半小时",

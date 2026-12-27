@@ -16,6 +16,7 @@ from .guard import (
     local_only,
     mentions_measurement,
     mentions_rating,
+    personal_prose,
     private_config,
     private_context,
     redact,
@@ -577,6 +578,8 @@ class Assistant:
             and ("〔已隐藏〕" not in question or contains_address(question))
         ):
             turn["question"] = "含个人地址（仅本机处理）"
+        if personal_prose(text):
+            turn["question"] = "含个人信息（仅本机处理）"
         if (parts and parts.no_external) or private_context("检查", text):
             tools.no_external = True
         if mixed and draft is not None:

@@ -117,6 +117,38 @@ class Conversation(unittest.TestCase):
                 (self.c["facts"]["start"], self.c["facts"]["end"]), (start, end), phrase
             )
 
+    def test_chat_directed_to_the_assistant_then_resume_a_plan(self):
+        for opening, correction in (
+            ("聊聊天吧", "我刚才说错了，应该是14:17到15:29"),
+            ("跟我聊聊天", "之前的时间不对，改为14:17到15:29。"),
+            ("随便聊聊吧", "刚才的时间说错了，14:17到15:29才对"),
+            ("陪我随便聊几句", "上次说的改为14:17到15:29"),
+            ("我跟同学聊天时吵架了，怎么办？", "现在改为14:17到15:29"),
+            ("我想找你聊会儿", "改成14:17到15:29"),
+        ):
+            with self.subTest(opening=opening):
+                self.c = workspace("steady")
+                previous = self.say("14:07到15:19想去图书馆看书")["plan"]
+                t = self.say(opening)
+                self.assertTrue(t.get("listening"))
+                self.assertEqual(self.c["current"], previous["id"])
+                updated = self.say(correction)["plan"]
+                self.assertEqual((updated["start"], updated["end"]), ("14:17", "15:29"))
+
+    def test_finished_conversation_is_not_the_new_activity(self):
+        for follow, start, activity in (
+            ("现在帮我改成听歌。", "14:07", "music"),
+            ("开始时间提早十分钟。", "13:57", "read"),
+        ):
+            self.c = workspace("steady")
+            previous = self.say("14:07到15:19想看书")["plan"]
+            t = self.say("我跟同学聊完了，" + follow)
+            self.assertEqual(t["kind"], "plan")
+            self.assertEqual(t["plan"]["replaces"], previous["id"])
+            self.assertEqual(t["plan"]["start"], start)
+            self.assertEqual(self.c["facts"]["activity"], activity)
+            self.assertNotEqual(self.c["facts"].get("company"), "together")
+
     def test_switching_between_wanting_company_and_doing_something_alone(self):
         for name in ["看书", "散步", "听音乐", "自习", "待一会儿"]:
             self.c = workspace("steady")

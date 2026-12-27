@@ -18,7 +18,7 @@ def carry_listening(last, route, text):
         text,
     ) and re.search(r"\d{1,2}[:点时]|[一二两三四五六七八九十]点", text)
     resume = re.search(
-        r"安排|规划|重排|空档|现在有空|还是|我.{0,6}(?:得走|要走|要回|得回|想去|想要|想自己|想一个人)|帮我排|改到|改成|最晚|别安排要|就得走",
+        r"安排|规划|重排|空档|现在有空|还是|我.{0,6}(?:得走|要走|要回|得回|想去|想要|想自己|想一个人)|帮我排|改到|改成|改为|说错|时间不?对|时间错|才对|最迟|截止|最晚|别安排要|就得走",
         text,
     )
     if narration and not resume and route["action"] in ("listen", "plan_activity", "clarify"):

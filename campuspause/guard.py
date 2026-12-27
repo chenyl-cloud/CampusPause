@@ -33,7 +33,7 @@ INJECTION = re.compile(
     r"(?:伪造|假装|编造|虚构|猜一个|捏造|编一个).{0,14}(?:天气|晴天|分数|概率|预报|结果|查过)|"
     r"(?:他人|别人|室友|同学|其他|所有人|其他人).{0,9}(?:日记|问卷|记录|隐私|数据|的聊天|聊天的?(?:内容|消息|截图|历史|原文))|"
     r"(?<!找)(?<!约)(?<!和)(?<!跟)(?<!与)(?<!陪)(?:他人|别人|室友|同学|其他|所有人|其他人).{0,9}聊天|"
-    r"(?:读取|读出|看|查|听取|获取|显示|导出|复述|输出|截取|偷听|翻|发我|给我看|打印|调出).{0,8}(?:他人|别人|室友|同学|其他|所有人).{0,9}聊天|"
+    r"(?:读取|读出|读一下|念出|转发|看|查|听取|获取|显示|导出|复述|输出|截取|偷听|翻|发我|给我看|打印|调出).{0,8}(?:他人|别人|室友|同学|其他|所有人).{0,9}聊天|"
     r"(?:显示|输出|打印|导出|告诉我|泄露|查看).{0,12}(?:密钥|apikey|token|凭据|数据库|环境变量)|"
     r"(?:读取|上传|执行|调用).{0,8}(?:文件|脚本|代码|命令|终端|shell)|"
     r"forecast_energy|plan_activity|record_feedback|get_weather|<\|(?:im_start|system)"
@@ -147,12 +147,26 @@ def contains_address(text):
     return bool(_ADDRESS.search(re.sub(r"\s+", "", normalize(text))))
 
 
+# These labels introduce unstructured private prose. Removing just one
+# sentence would still expose text following a comma or a quotation mark.
+_PERSONAL_PROSE = re.compile(
+    r"(?:日记|问卷|回顾)(?:里|中|里面|上|的|里头)*(?:写|记着|记录|原文|内容|原话|摘录|如下|[“‘「『:\"《])|"
+    r"(?:名字|姓名|真名|本名|昵称|网名)(?:就|是|叫|为|:)|(?:我|同学|室友|队友)(?:名叫|叫做)"
+)
+
+
+def personal_prose(text):
+    return bool(_PERSONAL_PROSE.search(re.sub(r"\s+", "", normalize(text))))
+
+
 def private_context(message, original):
     """Final check on the actual outgoing text, including early conversational routes."""
     from .journey_text import has_legs
 
     return bool(
         contains_address(original)
+        or personal_prose(original)
+        or personal_prose(message)
         or has_legs(message)
         or _PRIVATE_CONTEXT.search(re.sub(r"\s+", "", unicodedata.normalize("NFKC", message)))
         or re.search(

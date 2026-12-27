@@ -643,8 +643,15 @@ _EXPLAIN = re.compile(
     r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|怎么想)|"
     r"怎么又问|怎么没排满|怎么安?排的|怎么选的|为啥是这个|为什么是这个|(?:刚才|之前|上次).{0,5}不是说.+吗"
 )
+# A chat with someone else can be a proposed activity or the background
+# to a request. Only the latter permits dropping the introductory clause.
+_PAST_CHAT = re.compile(
+    r"(?:跟|和|与|找)(?:同学|室友|朋友|别人|队友)聊(?:完天?|天[以之]?后|了|天的?时)|"
+    r"(?:刚刚?|之前|后来|上次|刚才|昨天).{0,9}(?:同学|室友|朋友|别人|队友)聊天"
+)
 _CHAT_QUESTION = re.compile(
-    r"(?:跟|和|与|找)(?:同学|室友|朋友|别人|队友)聊(?:完天?|天[以之]?后|了)|"
+    r"^(?:我想|咱们|我们|一起|先|来|随便|简单|就|可以)*聊(?:聊|天|聊天|几句|会儿?)(?:吧|吗|嘛|好不好|好吗|呀)?[!?。]*$|"
+    r"(?:跟我|和我|陪我|找你|跟你|和你)(?:随便|简单|再|先)?聊|(?:说|讲)(?:个|一个)?笑话|"
     r"(?:和你|跟你)(?:聊天|聊聊)|(?:想|要|跟|向|给).{0,6}道歉.{0,12}(?:怎么说|开口)|"
     r"(?:帮我|替我)(?:把|将).{0,12}(?:话|短信|消息|邮件|措辞).{0,5}(?:改|润色)|"
     r"(?:怎么|怎样|如何)(?:道歉|和解|才能|和好|跟|(?:向|和|对).{0,6}(?:说|开口|道歉|沟通|谈|解释|提)|开口|回(?:应|复|他|她)|面对|安慰|提高|说服|理解|学会|坚持)|"
@@ -730,6 +737,26 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
+    if _PAST_CHAT.search(s):
+        background = re.split(r"[,。;!?]", s, maxsplit=1)
+        if (
+            len(background) == 2
+            and _PAST_CHAT.search(background[0])
+            and not _TIME.search(background[0])
+        ):
+            rest = background[1].lstrip(",。;!?")
+            if rest and (
+                _TIME.search(rest)
+                or re.search(
+                    r"改成|改到|换成|改为|重排|安排|取消|提前|推迟|延后|截止|我要|想去|想自己|想一个人|天气|反馈|预测",
+                    rest,
+                )
+            ):
+                s = rest
+        if _PAST_CHAT.search(s) and not re.search("重排|排个|帮我排|改成|改到|改为|帮我安排", s):
+            return dict(
+                action="listen", updates={}, listen_only=True, local_only=bool(_TIME.search(s))
+            )
     # A participant in a disagreement does not become a companion for an activity.
     if (
         pending
