@@ -977,7 +977,9 @@ async function checkSources(browser, base, width) {
   await nav(p,'diary');
   assert.ok(await p.locator('#diary input[name=q4][value="2"]').isChecked());
   assert.equal(await p.locator('#diary select[name=q3]').inputValue(),'4');
-  assert.equal(await p.locator('#diary select[name=q6_7]').inputValue(),'2');
+  assert.equal(await p.locator('#diary select[name=q6_7]').inputValue(),'');
+  assert.match(await p.locator('#editor').innerText(), /30 分钟.*全天总时长/);
+  await p.selectOption('#diary select[name=q6_7]', '2');
   await p.locator('#diary input[name=q4][value="3"]').check();
   await confirm(p,'diary');
   await wait(p);
@@ -1040,9 +1042,9 @@ async function checkSession(browser,base,width) {
   await confirm(p,'settings');
   await wait(p);
   await input(p,'帮我记一下今天，身体精力3分，运动半小时');
-  assert.match(await p.locator('.session-note').innerText(),/2 \/ 6.*睡眠质量.*专注程度.*情绪精力.*社交时长/s);
+  assert.match(await p.locator('.session-note').innerText(),/1 \/ 6.*睡眠质量.*专注程度.*情绪精力.*社交时长.*30 分钟.*全天/s);
   await input(p,'睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要');
-  assert.match(await p.locator('.session-note').innerText(),/6 \/ 6/);
+  assert.match(await p.locator('.session-note').innerText(),/5 \/ 6.*30 分钟.*全天/s);
   assert.match(await p.locator('.dialogue').last().innerText(),/上午.*下午/);
   assert.equal(await current(p).count(),0);
   await input(p, '下午，预留十分钟');
@@ -1054,6 +1056,8 @@ async function checkSession(browser,base,width) {
   await press(p,'editDraft');
   assert.match(await p.locator('#sheet').innerText(),/身体精力.*3.*→.*2/);
   assert.ok(await key(p,'q4').nth(1).isChecked());
+  assert.equal(await p.locator('#sheet select[name=q6_7]').inputValue(), '');
+  await p.selectOption('#sheet select[name=q6_7]', '2');
   await verifyRoom(p,'draft confirmation '+width);
   await shot(p,'v61-confirm-'+width);
   await confirm(p,'diary');

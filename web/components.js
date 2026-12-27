@@ -212,6 +212,9 @@ function draftCards(c) {
     const paused = c.paused?.[day];
     const conflicts = Object.keys(c.draft_changes?.[day] || {});
     const { count, missing } = diaryProgress(c, day, row);
+    const episodes = Object.entries(c.segments?.[day] || {})
+      .map(([field, entry]) => qNames[field] + ' ' + entry.minutes.join('、') + ' 分钟')
+      .join('，');
     const hint = conflicts.length ? '有分值变更，请核对。'
       : missing.includes('q4') ? '还缺全天身体精力自评。'
       : !missing.length ? '六项已填齐，请核对后保存。'
@@ -220,6 +223,7 @@ function draftCards(c) {
       <div class="draft-label">${icon('diary',16)}<strong>${day === c.day ? '今天' : '昨天'}的回顾</strong>
         <small>${count} / 6 · ${paused?'已暂停':'未保存'}</small></div>
       ${paused ? '' : `<p>${hint}</p>`}
+      ${!paused && episodes ? `<p>${esc(episodes)}。这些片段还没算入全天，请核对总时长。</p>` : ''}
       <div>${act('editDraft', paused?'继续填写':'核对日记草稿', 'soft', day)}
       ${c.focus?.day===day && c.focus.task==='review'?'':act('say','接着聊','link','继续'+(day===c.day?'今天':'昨天')+'的回顾')}
       ${paused?'':act('pauseDraft','跳过日记','link',day)}
@@ -997,7 +1001,7 @@ export function diaryDraft(c, row, inline = false) {
   const changes = {...(c.draft_changes?.[row.day]||{})};
   const sources=Object.entries(row).filter(([key])=>qNames[key]).map(([key,value])=>{
     const labels=key.startsWith('q6')?bins:scores;
-    return '<li>'+qNames[key]+' · '+esc(labels[value])+'（本人回答）'+'</li>';
+    return '<li>'+qNames[key]+' · '+esc(labels[value])+'（本人回答）</li>';
   }).join('');
   const segments=Object.entries(c.segments?.[row.day]||{}).map(([key,item])=>
     '<p>'+qNames[key]+' · '+item.minutes.map(n=>esc(n)+' 分钟').join('、')+
