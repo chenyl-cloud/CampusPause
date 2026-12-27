@@ -32,7 +32,10 @@ FALLBACK = re.compile(
 )
 _ACTS = [
     ("swim", r"游泳|游个泳|泳池|游几圈|游(?=\d{1,3}分|半小时)"),
-    ("walk", r"散步|散个步|散心|走走|走一[走圈]|走[大小]圈|[大小]圈|遛弯|逛逛|溜达"),
+    (
+        "walk",
+        r"散步|散个步|散心|走走|走一[走圈]|走[大小]圈|[大小]圈|遛弯|逛逛|溜达|(?<!往返)(?<!单程)(?<!还要)(?<!路上)(?<!需要)(?<!还得)走(?=个?(?:半|\d{1,3})(?:个?小时|分钟|刻钟)(?!到|才到))",
+    ),
     ("basketball", r"篮球|打球"),
     ("badminton", r"羽毛球"),
     (
@@ -145,7 +148,7 @@ def _answer_time(s, facts, pending):
     period = re.findall(
         "凌晨|早上|上午|中午|下午|傍晚|晚上|今晚|明早|明晚", pending.get("question", "")
     )
-    prefix = re.match(r"(?:那就|大约|大概|从|到|就|那|最晚|截止|我|是)*", s).end()
+    prefix = re.match(r"(?:那就|大约|大概|从|到|就|那|最晚|最迟|截止|我|是)*", s).end()
     clocks = list(_TIME.finditer(s))
     if clocks and clocks[0].start() == prefix:
         point = clocks[0]
@@ -197,7 +200,7 @@ def _times(s, facts, now):
             re.search("现在是|出发|下课|开始|起始", prefix)
             or (
                 re.match("出发|开始|下课|离开", suffix)
-                and not re.search("最晚|截止|待到|留到", prefix)
+                and not re.search("最晚|最迟|截止|待到|留到", prefix)
             )
         )
         is_end = (
@@ -206,7 +209,7 @@ def _times(s, facts, now):
                 suffix,
             )
             or re.search(
-                r"最晚|截止|结束|回来|返回|要到|回去|待到|留到|组会|改到|提前到|延到|推到|推至|延长到|离开时间|还钥匙",
+                r"最晚|最迟|截止|结束|回来|返回|要到|回去|待到|留到|组会|改到|提前到|延到|推到|推至|延长到|离开时间|还钥匙",
                 prefix,
             )
             or re.match(
@@ -745,7 +748,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         field = edit["field"]
         span = re.fullmatch(r"(提前|延后|推迟|就|那就)?" + _SPAN + r"(?:左右|吧)?[。!?]?", s)
         value = re.fullmatch(
-            r"(?:那就|改成|换成|就|改到|改为|换到|最迟|最晚|提前到|推迟到|延后到)?(?:凌晨|上午|下午|早上|晚上|中午|傍晚)?\d{1,2}(?:点(?:半|\d{1,2}分?)?|:\d{2})(?:吧)?[。!?]?",
+            r"(?:那就|改成|换成|就|改到|改为|换到|最迟|最晚|提前到|推迟到|延后到)?(?:凌晨|上午|下午|早上|晚上|中午|傍晚)?\d{1,2}(?:点(?:半|\d{1,2}分?)?|:\d{2})(?:好了|吧|就好)?[。!?]?",
             s,
         )
         if span and facts.get(field):
@@ -1136,7 +1139,9 @@ def understand(text, facts, now, *, split=True, pending=None):
         s,
     ) or re.search(_NO + r"(?:再|和别人|找个?|约)?(?:搭子|结伴|一起|人陪)", s):
         u["company"] = "solo"
-    if re.search(r"(?:不想|不愿|不要)(?:再)?(?:一个人|独处|独自|落单)", s):
+    if re.search(
+        r"(?:不想|不愿|不要)(?:再)?(?:一个人|独处|独自|自己去|自己走|自己待|自己呆|落单)", s
+    ):
         u["company"] = "together"
     if (
         u.get("company") == "solo"

@@ -16,6 +16,36 @@ class Conversation(unittest.TestCase):
     def say(self, text):
         return self.bot.send(self.c, text)
 
+    def test_walking_as_request_or_measurement(self):
+        from campuspause.guard import mentions_measurement
+
+        for phrase in (
+            "我刚骑完三公里",
+            "我走完3公里了",
+            "刚才已经走完一圈",
+            "我刚走了半小时",
+            "刚才跑完三公里",
+            "我刚刚散步20分钟",
+            "我走过了五公里",
+        ):
+            self.assertTrue(mentions_measurement(phrase), phrase)
+        for phrase, duration in (
+            ("刚好想走半小时", 30),
+            ("刚下课想走个十分钟", 10),
+            ("想走一刻钟", 15),
+            ("我在17点之前想走二十分钟", 20),
+            ("下午走十分钟吧", 10),
+        ):
+            self.assertFalse(mentions_measurement(phrase), phrase)
+            if "之前" in phrase:
+                continue
+            t = Assistant().send(workspace("empty"), "16点到17点有空，" + phrase)
+            self.assertEqual(t["plan"]["first"]["kind"], "walk_fixed", phrase)
+            self.assertEqual(t["plan"]["first"]["duration"], duration)
+        t = Assistant().send(workspace("empty"), "我刚好想跑步十分钟，16点到17点有空")
+        self.assertEqual(t["plan"]["first"]["kind"], "run")
+        self.assertEqual(t["plan"]["first"]["duration"], 10)
+
     def test_time_inside_a_story_and_qualifiers_are_not_clock_edits(self):
         self.say("16点到17点想看书")
         self.say("我和队友闹了点矛盾，先听我说")
@@ -40,12 +70,15 @@ class Conversation(unittest.TestCase):
                 self.assertEqual(self.c["facts"]["start"], "16:00")
 
     def test_named_end_adjustment_survives_follow_up(self):
-        for word in ("改为", "最迟", "提前到"):
+        self.say("16点到17点想看书，不想自己去")
+        self.assertEqual(self.c["facts"]["company"], "together")
+        self.assertEqual(self.say("最迟16:40")["plan"]["end"], "16:40")
+        for word in ("改为", "最迟", "提前到", "就"):
             with self.subTest(word=word):
                 self.c = workspace("steady")
                 self.say("16点到17点看书")
                 self.assertEqual(self.say("返回能否提前一点")["kind"], "clarify")
-                plan = self.say(word + "16:40")["plan"]
+                plan = self.say(word + "16:40" + ("好了" if word == "就" else ""))["plan"]
                 self.assertEqual((plan["start"], plan["end"]), ("16:00", "16:40"))
 
     def test_listen_resume_explain_and_revise(self):

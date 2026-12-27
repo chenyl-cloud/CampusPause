@@ -68,6 +68,8 @@ def review_ok(turn, previous):
     return (
         shown == times + [first["return_at"]]
         and first["title"] in turn["reply"]
+        and re.findall(r"共 (\d+) 分钟", turn["reply"])
+        == ([str(first["total"])] if first["prep"] or first["travel"] else [])
         and f"{first['title']}本身用 {first['duration']} 分钟" in turn["reply"]
         and re.findall(r"剩下的 (\d+) 分钟", turn["reply"])
         == ([str(first["spare"])] if first["spare"] else [])
