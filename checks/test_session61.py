@@ -1,0 +1,192 @@
+"""State-transition tests. All dates, messages and device states are synthetic."""
+
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
+from unittest.mock import patch
+
+from campuspause.agent import Assistant, workspace
+from campuspause.clock import ZONE
+from campuspause.service import Conflict, Service
+
+OWNER = "a" * 48
+TODAY = datetime(2026, 12, 24, 21, 0, tzinfo=ZONE)
+MIXED = "记一下今天体力2分，运动半小时。明天16:00到17:00散步，留10分钟"
+
+
+class Conversation(unittest.TestCase):
+    def setUp(self):
+        self.c, self.bot = workspace("empty"), Assistant()
+
+    def send(self, msg):
+        return self.bot.send(self.c, msg)
+
+    def test_undated_rows_and_conflicts(self):
+        today = self.c["day"]
+        self.assertFalse(self.send("睡眠质量4分，体力3分").get("draft"))
+        self.assertEqual(self.send("今天的")["draft"], dict(day=today, q2=4, q4=3))
+        t = self.send("情绪精力2分，社交一小时")
+        self.assertEqual(t["draft"], dict(day=today, q2=4, q4=3, q5=2, q6_6=3))
+        self.assertEqual(self.send("运动四十分钟")["draft"]["q6_7"], 2)
+        t = self.send("专注4分，体力改为2分")
+        self.assertEqual(t["draft"]["q4"], 2)
+        self.assertEqual(self.c["draft_changes"][today]["q4"], [3, 2])
+        self.send("补记昨天，体力4分")
+        self.assertFalse(self.send("睡眠3分").get("draft"))
+        self.assertEqual(self.c["drafts"][today]["q2"], 4)
+        self.assertEqual(self.send("昨天")["draft"]["q2"], 3)
+        self.assertFalse(self.c["diary"])
+
+    def test_pause_and_discard(self):
+        self.send("今天体力4分")
+        self.send("跳过日记，直接安排明天16点到17点散步")
+        self.assertFalse(self.c["facts"].get("skip_forecast"))
+        self.assertTrue(self.c["current"])
+        self.assertFalse(self.send("专注2分").get("draft"))
+        self.assertNotIn("q3", self.c["drafts"][self.c["day"]])
+        self.assertEqual(self.send("继续今天的日记")["draft"]["q4"], 4)
+        self.send("放弃今天的草稿")
+        self.assertFalse(self.c.get("drafts"))
+        self.assertFalse(any(t.get("draft") for t in self.c["turns"]))
+
+    def test_clear_recovery_requires_context(self):
+        self.send("我现在很累，只想聊聊")
+        self.assertEqual(self.c["facts"]["feeling"], "tired")
+        self.send("刚才心情很低落，听我说")
+        self.send("好多了")
+        self.assertEqual(self.c["facts"]["feeling"], "tired")
+        self.assertEqual(self.c["facts"]["mood"], "down")
+        self.send("心情好多了")
+        self.assertNotEqual(self.c["facts"].get("mood"), "down")
+        self.send("好多了")
+        self.assertNotIn(self.c["facts"].get("feeling"), ("good", "tired"))
+        self.send("16点到17点想散步，有点累，少走点")
+        t = self.send("我没那么累了，还是走大圈吧")
+        self.assertEqual(t["plan"]["first"]["kind"], "long_walk")
+        self.assertNotIn(self.c["facts"].get("feeling"), ("good", "tired"))
+
+    def test_cross_day_clock_resolution(self):
+        for answer, expected in [("下午", "16:00"), ("凌晨", "04:00"), ("上午", "04:00")]:
+            self.c = workspace("empty")
+            t = self.send("明天四点到五点，想走走")
+            self.assertEqual(t["kind"], "clarify")
+            self.assertFalse(t["trace"])
+            self.assertIsNone(self.send("我没想好")["plan"])
+            self.assertEqual(self.send(answer)["plan"]["start"], expected)
+        for value in ("明天04:00到05:00散步", "明天上午四点到五点散步", "明天四点到五点睡午觉"):
+            self.c = workspace("empty")
+            self.assertEqual(self.send(value)["kind"], "plan", value)
+
+    def test_feedback_binds_actual_variant(self):
+        first = self.send("16点到17点想走大圈")
+        self.assertEqual(first["plan"]["backup"]["kind"], "short_walk")
+        t = self.send("小圈走完了，还是有点累")
+        self.assertEqual(t["choice"], "backup")
+        self.assertNotIn("feeling", self.c["facts"])
+        args = dict(choice="backup", followup_feeling="tired")
+        with self.assertRaises(ValueError):
+            self.bot.confirm(self.c, t["for_plan"], "done", confirmed=False, **args)
+        self.bot.confirm(self.c, t["for_plan"], "done", confirmed=True, **args)
+        self.assertEqual(self.c["facts"]["feeling"], "tired")
+        self.assertEqual(self.c["feedback"][0]["activity"], "short_walk")
+        self.assertNotIn("followup_feeling", self.c["feedback"][0])
+        with self.assertRaises(ValueError):
+            self.bot.confirm(self.c, t["for_plan"], "done", confirmed=True, **args)
+        self.assertEqual(len(self.c["feedback"]), 1)
+        self.assertFalse(self.c["diary"])
+
+
+class SaveAndRefresh(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.app = Service(Path(folder.name))
+        self.now = TODAY
+        for source in ("campuspause.clock", "campuspause.service", "campuspause.agent"):
+            p = patch(source + ".local_now", side_effect=lambda: self.now)
+            p.start()
+            self.addCleanup(p.stop)
+        self.c = self.app.read(OWNER, "personal")
+        self.do("settings", values=dict(mode="light"))
+
+    def request(self, op, **kwargs):
+        return dict(op=op, space="personal", revision=self.c["revision"], **kwargs)
+
+    def do(self, op, **kwargs):
+        self.c = self.app.change(OWNER, self.request(op, **kwargs))
+        return self.c["turns"][-1] if self.c["turns"] else {}
+
+    def test_saved_row_runs_once_and_supersedes(self):
+        self.do("chat", text=MIXED)
+        old = self.c["current"]
+        self.assertFalse(self.c["turns"][-1]["energy"])
+        self.assertFalse(self.c["diary"])
+        row = self.c["drafts"][self.c["day"]]
+        post = self.request("entry", row=row)
+        t = self.do("entry", row=row)
+        self.assertEqual(t["plan"]["replaces"], old)
+        self.assertNotEqual(self.c["current"], old)
+        self.assertTrue(t["energy"])
+        self.assertEqual(self.c["facts"]["buffer"], 10)
+        self.assertNotIn(row["day"], self.c["drafts"])
+        with self.assertRaises(Conflict):
+            self.app.change(OWNER, post)
+        self.assertEqual(len(self.c["diary"]), 1)
+
+    def test_suspended_replaced_or_revoked_never_refresh(self):
+        for reply in ("跳过日记", "不要预测", "改成看书", "如果明天下雨怎么办", "取消计划"):
+            self.do("new")
+            row = self.do("chat", text=MIXED)["draft"]
+            self.do("chat", text=reply)
+            n = len(self.c["turns"])
+            self.do("entry", row=row)
+            self.assertEqual(len(self.c["turns"]), n, reply)
+
+    def test_save_is_durable_before_a_single_refresh(self):
+        self.do("remember", enabled=True)
+        row = self.do("chat", text=MIXED)["draft"]
+        post = self.request("entry", row=row)
+        entered, release = Event(), Event()
+
+        def slow(*args, **kwargs):
+            entered.set()
+            release.wait(3)
+            raise RuntimeError("synthetic error")
+
+        with (
+            patch.object(self.app.bot, "refresh_saved", side_effect=slow) as refresh,
+            ThreadPoolExecutor(2) as pool,
+        ):
+            future = pool.submit(self.app.change, OWNER, post)
+            self.assertTrue(entered.wait(2))
+            try:
+                self.assertEqual(self.app.records.read(OWNER)["diary"], [row])
+                with self.assertRaises(Conflict):
+                    self.app.change(OWNER, post)
+            finally:
+                release.set()
+            c = future.result(timeout=3)
+            self.assertEqual(refresh.call_count, 1)
+        self.assertEqual(c["diary"], [row])
+        self.assertIn("未更新", c["turns"][-1]["reply"])
+        self.assertFalse(c["current"])
+
+    def test_midnight_expires_confirmation_and_restores_only_the_window(self):
+        self.do("chat", text="明天16点到17点想散步，有点累，别查天气，别用日记")
+        old = self.c["current"]
+        self.now = TODAY + timedelta(hours=19, minutes=15)
+        self.c = self.app.read(OWNER, "personal")
+        self.assertFalse(self.c["current"])
+        self.assertEqual(set(self.c["resume"]), {"day", "start", "end", "activity"})
+        self.assertNotIn("feeling", self.c["facts"])
+        self.assertTrue(self.c["facts"]["skip_weather"])
+        with self.assertRaises(ValueError):
+            self.do("feedback", plan_id=old, confirmed=True, reason="done")
+        t = self.do("resume", confirmed=True)
+        self.assertNotEqual(t["plan"]["id"], old)
+        self.assertEqual(t["plan"]["start"], "16:15")
+        self.assertNotIn("resume", self.c)
+        self.assertEqual([r["tool"] for r in t["trace"]], ["plan_activity"])
