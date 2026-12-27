@@ -209,6 +209,11 @@ class Consent(unittest.TestCase):
             "不用接续之前的闲聊了",
             "关掉记忆功能",
             "先关掉记忆，我想说点别的",
+            "别记住我的话",
+            "不要记住我说的话",
+            "这次别记了",
+            "把刚才那段话忘掉",
+            "不要记住下面的话",
             "关闭闲聊记忆，也不要联网",
         ):
             with self.subTest(s=s):
@@ -223,6 +228,17 @@ class Consent(unittest.TestCase):
                 if "不要联网" in s:
                     self.assertFalse(self.c["settings"]["online"])
 
+    def test_separate_approval_for_diary_and_memory(self):
+        self.set_memory()
+        self.say(FIRST)
+        before = len(self.received)
+        self.say("16点到17点想看书，别把这句话记进日记。")
+        self.assertTrue(self.c["settings"]["chat_memory"])
+        self.assertEqual(len(self.received), before)
+        self.assertEqual(self.c["facts"]["activity"], "read")
+        self.say(ASK)
+        self.assertEqual(self.received[-1]["recent_chat"], [dict(user=FIRST, assistant=ANSWER)])
+
     def test_private_details_on_either_side_stay_out_of_history(self):
         for phrase in (
             "在西门",
@@ -231,6 +247,12 @@ class Consent(unittest.TestCase):
             "周末见面",
             "周二有面试",
             "明早排练",
+            "我从海棠巷回来",
+            "我刚到篮球场",
+            "课后还要值班",
+            "傍晚要补课",
+            "晚饭后要去开小组讨论",
+            "精力只给自己打了二",
             "精力值是二",
             "体力打了三",
         ):

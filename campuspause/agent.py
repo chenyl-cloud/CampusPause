@@ -504,7 +504,11 @@ class Assistant:
         if private_config(text):
             turn["question"] = "〔已隐藏含凭据的输入〕"
             guard = guard or "credentials"
-        if not guard and chat_context.forget_request(text) and not local_only(text):
+        if (
+            not guard
+            and chat_context.forget_request(without_diary_request(text))
+            and not local_only(text)
+        ):
             chat_context.clear(ctx)
             turn.update(
                 kind="listen",
