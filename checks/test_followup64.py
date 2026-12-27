@@ -335,3 +335,31 @@ class FieldRegression(Dialogue):
         self.assertEqual(
             json.loads(self.http.payloads[-1]["messages"][-1]["content"])["after"], after
         )
+
+    def test_tool_results_distinguish_the_event_and_policy_from_personal_history(self):
+        self.ctx.update(context.workspace("low"))
+        self.ctx["settings"]["online"] = True
+        t = self.send(
+            "今天的天气和晚间精力呢？",
+            [
+                call("forecast_energy", target_day="today"),
+                call("get_weather", city="上海", day="today", start="15:05", end="16:20"),
+            ],
+            "预估今天晚间回顾体力偏低的概率约 44%，天气用的是模拟情景。",
+        )
+        visible = [
+            json.loads(m["content"])
+            for m in self.http.payloads[-1]["messages"]
+            if m["role"] == "tool"
+        ]
+        self.assertEqual(t["status"], "ok")
+        energy, weather = visible
+        self.assertEqual(energy["observations"], 0)
+        self.assertIn("1 或 2", energy["target_event"])
+        self.assertIn("排序", energy["threshold_role"])
+        self.assertIn("情景", weather["rain_metric"])
+        external = context.weather_view(dict(self.ctx["weather"], source="open-meteo"))
+        self.assertIn("逐小时", external["rain_metric"])
+        self.assertNotIn("情景", external["rain_metric"])
+        self.assertNotIn("threshold_role", context.energy_view({"status": "incomplete"}))
+        self.assertNotIn("rain_metric", context.weather_view({"ok": False, "source": "off"}))

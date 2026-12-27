@@ -127,7 +127,7 @@ def result_summary(result):
 def energy_view(item):
     if not item:
         return None
-    return subset(
+    value = subset(
         item,
         "id",
         "status",
@@ -138,6 +138,12 @@ def energy_view(item):
         "observations",
         "short_first",
     )
+    if value.get("status") == "ok":
+        value.update(
+            target_event="目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+            threshold_role="只用于短版优先的排序参考，未与本人平常水平比较",
+        )
+    return value
 
 
 def weather_view(item):
@@ -164,6 +170,11 @@ def weather_view(item):
             temp_min=min(temps),
             temp_max=max(temps),
             max_rain_pct=max(h["rain"] for h in item["hours"]),
+            rain_metric=(
+                "时段内逐小时降水预报概率的最大值，不能保证实际天气"
+                if item.get("source") == "open-meteo"
+                else "模拟情景中的最高降水概率"
+            ),
         )
     return value
 
