@@ -1,0 +1,187 @@
+"""Conversational regression with fictional examples. Never use as unseen trials."""
+
+import json
+import unittest
+
+from campuspause.agent import Assistant, workspace
+from campuspause.remote import DeepSeek
+from checks.test_remote import intent, response
+
+
+class Conversation(unittest.TestCase):
+    def setUp(self):
+        self.bot = Assistant()
+        self.c = workspace("low")
+
+    def say(self, text):
+        return self.bot.send(self.c, text)
+
+    def test_listen_resume_explain_and_revise(self):
+        prior = self.say("15:10到16:20先找朋友聊天，有点累")["plan"]["id"]
+        heard = self.say("坐了一会儿好多了。刚跟队友为小组作业吵起来了，先听我说。")
+        self.assertEqual(heard["kind"], "listen")
+        self.assertRegex(heard["reply"], "作业|分工|争执|争论|吵")
+        self.assertNotIn("几点", heard["reply"])
+        self.assertFalse(heard["trace"])
+        self.assertEqual(self.c["current"], prior)
+        self.assertNotEqual(self.c["facts"].get("feeling"), "tired")
+        more = self.say("做的事全算在他头上，挺委屈的")
+        self.assertEqual(more["kind"], "listen")
+        self.assertNotEqual(more["reply"], heard["reply"])
+        self.assertFalse(more["trace"])
+        t = self.say("气消了一点，还是15:10到16:20。我想一个人待会儿，别安排需要碰面的。")
+        self.assertEqual(t["kind"], "plan")
+        self.assertEqual(self.c["facts"]["company"], "solo")
+        self.assertNotEqual(self.c["facts"].get("mood"), "down")
+        p = t["plan"]
+        self.assertEqual((p["start"], p["end"]), ("15:10", "16:20"))
+        self.assertNotIn("chat", [o["kind"] for o in p["options"]])
+        self.assertRegex(t["reply"], "独处|一个人|自己|不用约")
+        before = self.c["facts"].copy()
+        q = self.say("为什么给我排这个？我说的不是15:10到16:20吗？")
+        self.assertEqual(q["kind"], "review")
+        self.assertFalse(q["trace"])
+        for word in ("15:10", "16:20", p["first"]["title"], "分钟"):
+            self.assertIn(word, q["reply"])
+        self.assertRegex(q["reply"], "独处|一个人|自己|不用约")
+        self.assertEqual(self.c["current"], p["id"])
+        self.assertEqual(self.c["facts"], before)
+        changed = self.say("临时有组会，15:50我就得走。")
+        self.assertEqual(changed["plan"]["replaces"], p["id"])
+        for word in ("15:10", "16:20", "15:50", "30 分钟", changed["plan"]["first"]["return_at"]):
+            self.assertIn(word, changed["reply"])
+        self.assertFalse(self.c["diary"] == [])
+        self.assertFalse(self.c["feedback"])
+
+    def test_review_is_read_only_even_when_repeating_an_activity_or_a_clock(self):
+        p = self.say("15:30到16:30我想在图书馆看书")["plan"]
+        for q in (
+            "为什么推荐这个？",
+            "为什么给我安排看书？",
+            "为什么让我看书？",
+            "怎么选的这个？我刚才不是说15:30到16:30吗？",
+            "为什么没用一整小时？",
+            "能说说这么排的原因吗",
+            "为什么是这个时段？",
+        ):
+            with self.subTest(q=q):
+                t = self.say(q)
+                self.assertEqual(t["kind"], "review")
+                self.assertFalse(t["trace"])
+                self.assertEqual(self.c["current"], p["id"])
+                self.assertIn("15:30", t["reply"])
+                self.assertIn("16:30", t["reply"])
+        # A disputed window is not a confirmed change.
+        t = self.say("为什么这样排？我不是说15:40到16:50吗？")
+        self.assertEqual(t["kind"], "review")
+        self.assertIn("15:40", t["reply"])
+        self.assertIn("15:30", t["reply"])
+        self.assertEqual(self.c["current"], p["id"])
+        t = self.say("请改到15:40到16:50，改成听歌")
+        self.assertEqual(t["plan"]["start"], "15:40")
+        self.assertEqual(t["plan"]["first"]["kind"], "music")
+
+    def test_degree_words_are_not_a_second_time(self):
+        for state in (
+            "刚才气消了一点",
+            "放松了一点",
+            "慢慢平静了一点",
+            "心里好受了一点",
+            "缓过来一点",
+            "不爽少了一点",
+            "心情好一点了",
+            "我还想安静一点点",
+        ):
+            with self.subTest(state=state):
+                self.c = workspace()
+                t = self.say(state + "，15:10到16:20想自己看书")
+                self.assertEqual(t["kind"], "plan")
+                self.assertEqual(t["plan"]["start"], "15:10")
+        old = self.c["current"]
+        t = self.say("开始时间能提前一点吗")
+        self.assertEqual(t["kind"], "clarify")
+        self.assertEqual(self.c["current"], old)
+        self.assertFalse(t["trace"])
+        self.assertEqual(self.c["facts"]["start"], "15:10")
+        self.say("早一点到，还是按原时段")
+        self.assertEqual(self.c["facts"]["start"], "15:10")
+        self.assertEqual(self.say("改为下午一点到两点看书")["plan"]["start"], "13:00")
+
+    def test_listening_does_not_disclose_history_or_change_an_appointment(self):
+        seen = []
+
+        def transport(payload):
+            body = json.loads(payload["messages"][-1]["content"])
+            seen.append(body)
+            if "tools" not in payload:
+                return response(dict(id=body["id"], text=""))
+            return intent("listen", reply="你已经为这件事花了不少心思。哪句话让你最介意？")
+
+        p = self.say("18:10到19:15 想走小圈")["plan"]
+        self.bot = Assistant(provider=DeepSeek(transport=transport))
+        self.c["settings"]["online"] = True
+        t = self.say("我和朋友争执了，能听我说会儿吗？")
+        self.assertEqual((t["kind"], t["engine"]), ("listen", "deepseek"))
+        self.assertNotIn("18:10", str(seen))
+        self.assertEqual(self.c["current"], p["id"])
+        t = self.say("后来还是很难受")
+        self.assertEqual(t["kind"], "listen")
+        self.assertNotIn("争执", str(seen[-1]))
+        self.assertFalse(t["trace"])
+        self.assertEqual(self.c["current"], p["id"])
+        n = len(seen)
+        self.assertEqual(self.say("你为什么这么安排？")["kind"], "review")
+        self.assertEqual(n, len(seen))
+
+    def test_prior_clarification_can_be_explained_without_inventing_a_plan(self):
+        first = self.say("下午想散步")
+        self.assertEqual(first["kind"], "clarify")
+        t = self.say("刚才怎么又问时间？")
+        self.assertEqual(t["kind"], "review")
+        self.assertRegex(t["reply"], "出发|时段|起止|时间")
+        self.assertFalse(t["trace"] or self.c["current"])
+        self.assertNotIn("已经安排", t["reply"])
+
+    def test_shift_minutes_and_negated_state(self):
+        self.say("15点到16点想看书")
+        self.assertEqual(self.say("我希望能把出发时间提前一点")["kind"], "clarify")
+        self.assertEqual(self.say("十分钟")["plan"]["start"], "14:50")
+        self.say("我不是很开心，也不是很有精神")
+        self.assertNotEqual(self.c["facts"].get("feeling"), "good")
+        self.assertNotEqual(self.c["facts"].get("mood"), "up")
+
+    def test_revision_requires_two_corresponding_plans_and_correct_change(self):
+        from scripts.assess import judge
+        from scripts.review_examples import inspect_turn
+
+        before = self.say("16:10到17:30只想室内看书")
+        after = self.say("17:05就得走，改成听歌")
+        step = dict(expect="plan", tools=["energy", "plan"])
+        inspect_turn(after, before)
+        with self.assertRaises(ValueError):
+            inspect_turn(after)
+        for phrase, wrong in [("17:30", "17:20"), ("25 分钟", "15 分钟"), ("提前", "推迟")]:
+            self.assertIn(phrase, after["reply"])
+            contaminated = dict(after, reply=after["reply"].replace(phrase, wrong, 1))
+            self.assertIn("no_extra_times", judge(step, contaminated, before)[0])
+            with self.assertRaises(ValueError):
+                inspect_turn(contaminated, before)
+
+    def test_listening_has_no_unauthorized_side_effects(self):
+        for q in ("只想吐槽一下", "先听我说完，别给建议", "别分析了，陪我聊聊", "让我说完再安排"):
+            for name, args in (
+                ("plan_activity", {"use": []}),
+                ("listen", {"reply": "去跑步吧，我帮你安排好了。"}),
+            ):
+                with self.subTest(q=q, name=name):
+                    self.c = workspace()
+                    old = Assistant().send(self.c, "15点到16点想看书")["plan"]["id"]
+                    self.c["settings"]["online"] = True
+                    self.bot = Assistant(
+                        provider=DeepSeek(transport=lambda data: intent(name, **args))
+                    )
+                    t = self.say(q)
+                    self.assertEqual(t["kind"], "listen")
+                    self.assertFalse(t["trace"] or t.get("plan"))
+                    self.assertNotIn("跑步", t["reply"])
+                    self.assertEqual(self.c["current"], old)

@@ -6,7 +6,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from time import perf_counter
 
-from . import drafts, itinerary
+from . import conversation, drafts, itinerary
 from . import preview as what_if
 from .clauses import split_message
 from .clock import clock, local_now, minutes, stamp
@@ -600,6 +600,9 @@ class Assistant:
             route = understand(
                 request, ctx["facts"], now, pending=ctx["turns"][-1] if ctx["turns"] else None
             )
+            route = conversation.carry_listening(
+                ctx["turns"][-1] if ctx["turns"] else None, route, request
+            )
             if (
                 window_reply
                 and not period
@@ -1151,6 +1154,8 @@ class Assistant:
             return
         if action == "clarify":
             turn.update(kind="clarify", reply=route["reason"])
+            if route.get("shift_start"):
+                turn["shift_start"] = route["shift_start"]
             if route.get("missing_task"):
                 turn["missing_task"] = route["missing_task"]
             return
@@ -1213,6 +1218,9 @@ class Assistant:
                 reply=f"按默认值估算，{item.title}本身 {item.duration} 分钟，"
                 f"含往返和准备共 {total} 分钟。没有更改原计划或排除项。",
             )
+            return
+        if action == "review" and route.get("explain"):
+            turn.update(kind="review", reply=conversation.explain(ctx, route))
             return
         if action == "review":
             previous = next(
@@ -1293,18 +1301,10 @@ class Assistant:
             for key in ("mood", "feeling"):
                 if key in u:
                     ctx["facts"][key] = u[key]
-            if u.get("mood") == "down":
-                ctx["facts"]["mood"] = "down"
-                msg = "听起来这件事让你挺难受的。你想从哪一段说起？我在听。"
-            elif u.get("feeling") == "unknown" or u.get("mood") == "neutral":
-                msg = "听到你说好些了。我会按你现在的感受来。"
-            elif u.get("feeling") == "tired":
-                msg = "听起来你有点累了。想说说刚才发生了什么，还是先歇一会儿？"
-            elif "只想" in turn["question"] or "先听" in turn["question"]:
-                msg = "好，我们先不安排活动。刚才发生了什么？"
-            else:
-                msg = "我在。可以说说今天的事，或告诉我几点下课、几点前回来，以及你想做什么。"
+            msg = conversation.local_listener(turn["question"], u, route.get("continuing", False))
             turn.update(kind="listen", reply=route.get("response", msg))
+            if route.get("listen_only"):
+                turn["listening"] = True
             return
         if action == "get_weather":
             if facts.get("skip_weather"):
@@ -1461,6 +1461,23 @@ class Assistant:
             if not words:
                 turn["engine"] = "verified_template"
         reply = activity_message(turn["plan"], words, alternative=facts.get("alternative"))
+        revision, same = conversation.revision(earlier, turn["plan"])
+        first = turn["plan"]["first"]
+        if same and not (
+            first["conditions"]
+            or first["travel"]
+            or first["prep"]
+            or turn["plan"].get("agenda")
+            or facts.get("alternative")
+            or first["outside"]
+            or turn["plan"].get("latest")
+        ):
+            reply = f"{first['timeline'][0]['start']} 开始的{first['title']}仍然放得下，{first['return_at']} 结束。"
+            if first["spare"]:
+                reply += f"还剩 {first['spare']} 分钟可以自由支配。"
+        elif not words and facts.get("company") == "solo" and first:
+            reply = "想一个人待会儿的话，不用特意约人。" + reply
+        reply = revision + reply
         if route.get("continues") and "start" not in u and earlier:
             reply += "本次按原时段试算。若已用去部分时间，请更新开始时间。"
         if turn["forecast_status"] == "replay":

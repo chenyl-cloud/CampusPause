@@ -24,6 +24,7 @@ from scripts.assess import (
     quality,
     scenario_list,
     summarize,
+    without_revision,
 )
 
 
@@ -32,7 +33,7 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def inspect_turn(t):
+def inspect_turn(t, previous=None):
     """Check factual bindings independently of task success and response style."""
     trace = t["trace"]
     ids = [event["id"] for event in trace]
@@ -60,7 +61,7 @@ def inspect_turn(t):
     expected = minutes(p["end"]) - minutes(p["start"]) - p["buffer"]
     require(p["available"] == expected, "Incorrect available time")
     allowed = set()
-    remaining = t["reply"]
+    remaining = without_revision(t["reply"], p, previous)
     for ix, key in enumerate(("first", "backup")):
         o = p[key]
         if not o:
@@ -204,7 +205,7 @@ def inspect_series(subset, scenarios, labels=None):
             require(
                 check == turn["errors"] and used == turn["tools_ok"], "Stored judgement differs"
             )
-            inspect_turn(turn)
+            inspect_turn(turn, prev)
             if labels is not None:
                 if "snapshot" in step:
                     ctx["settings"]["source"] = step["snapshot"]

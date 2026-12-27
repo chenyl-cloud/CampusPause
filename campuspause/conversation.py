@@ -1,0 +1,129 @@
+"""Discourse across turns. Questions about a plan never recreate it."""
+
+import re
+
+from .clock import minutes
+from .expression import reason
+from .planning import family
+
+
+def carry_listening(last, route, text):
+    """Carry the conversational intent, never reuse raw messages as model context."""
+    if not last or not last.get("listening") or route.get("local_only"):
+        return route
+    if route["action"] not in ("listen", "plan_activity") or route.get("period_window"):
+        return route
+    if (set(route["updates"]) - {"mood", "feeling"}) or re.search(
+        "重排|帮我排|安排|规划|计划|改约|推荐|几点|空档|重新来|继续排|回到刚才|出发|天气|预测|反馈|换一个|可以排了",
+        text,
+    ):
+        return route
+    return dict(route, action="listen", listen_only=True, continuing=True)
+
+
+def local_listener(question, updates, continuing=False):
+    """Offline acknowledgements only where a topic is clear in the current message."""
+    if re.search("争执|分歧|争论|吵", question):
+        if re.search("作业|分工", question):
+            return "还得一起做作业，偏偏这时候又吵了一架。你接着说，我听着。"
+        return "刚才那场争执里，有哪句话让你特别在意吗？"
+    if "委屈" in question:
+        return (
+            "明明自己也出了力，没被看见确实委屈。"
+            if re.search("做的事|出力|功劳|全算", question)
+            else "嗯，这份委屈可以慢慢说。"
+        )
+    if updates.get("mood") == "down" or re.search("难受|伤心|很烦|压力", question):
+        return (
+            "听起来这件事还压在你心里。我在听。"
+            if continuing
+            else "听起来这件事让你挺难受的。你想从哪儿说起？"
+        )
+    if updates.get("mood") == "neutral" or updates.get("feeling") == "unknown":
+        return "缓过来一些就好。想继续说的话，我在。"
+    if updates.get("feeling") == "tired":
+        return "听起来你有点累了。想说说刚才发生了什么吗？"
+    if "谢谢" in question or "多谢" in question:
+        return "不客气，想接着聊随时都行。"
+    if continuing:
+        return "嗯，我听着。后来呢？"
+    if re.search("先听|只想|吐槽|让我说|别分析|听我|陪我聊", question):
+        return "好，你说。我先听，不急着给建议。"
+    if re.search("你好|嗨|哈喽|在吗", question):
+        return "在呀。今天想随便聊聊，还是一起看看课间能做点什么？"
+    return "我在听。想从哪儿说起？"
+
+
+def explain(ctx, route):
+    """Use the actual plan and its original inputs, not the latest mood or an expired plan."""
+    last = ctx["turns"][-1] if ctx["turns"] else {}
+    if last.get("kind") == "clarify" and (route.get("about_question") or not ctx.get("current")):
+        if last.get("awaiting") == "end":
+            return "我还没弄清最晚几点要回来，怕把后面的事挤掉。只补一个截止时间就行。"
+        if last.get("awaiting") == "start":
+            return "刚才缺的是开始时间，所以我问了出发时刻。告诉我几点开始就行。"
+        if "时段" in last.get("reply", "") or "几点" in last.get("reply", ""):
+            return "刚才我没能确认可用时段的起止时间，怕占了你有事的那一段，所以多问了一句。"
+        return "上一轮我没能确定你的意思，先停下来核对了。" + last.get("reply", "")
+    record = next(
+        (
+            t
+            for t in reversed(ctx["turns"])
+            if t.get("plan") and t["plan"]["id"] == ctx.get("current")
+        ),
+        None,
+    )
+    if not record:
+        return "目前没有生效的安排。你指的是之前哪一次建议？"
+    p = record["plan"]
+    a = p["first"]
+    facts = next(
+        (item["params"] for item in record["trace"] if item["tool"] == "plan_activity"), {}
+    )
+    window = [p["start"], p["end"]]
+    quoted = route.get("quoted")
+    if quoted and quoted != window:
+        return f"我按 {'–'.join(window)} 排的，你这次说的是 {'–'.join(quoted)}。要改用后一个时段吗？我先保留原安排。"
+    chosen = f"{a['title']}本身用 {a['duration']} 分钟"
+    if a["travel"] or a["prep"]:
+        chosen += f"，算上路上或准备的时间，共 {a['total']} 分钟"
+    chosen += f"，{a['return_at']}" + (" 回来" if a["travel"] or a["outside"] else " 结束")
+    why = reason(p, facts)
+    blocked = next((x for x in p["excluded"] if x["kind"] == p["requested"]), None)
+    if blocked and family(a["kind"]) != family(blocked["kind"]):
+        why = f"{blocked['title']}这次没排上，{blocked['reason']}"
+    elif facts.get("company") == "solo" and "不用约" not in why:
+        why = "你想一个人待着，我避开了需要约人的活动。" + why
+    elif why == "这段时间里能安排得下" and family(a["kind"]) == facts.get("activity"):
+        why = "你提过想做这件事，时间也够"
+    intro = ("对，" if quoted else "") + "–".join(window) + " 是你能用的整段时间。"
+    if p.get("agenda"):
+        intro += f"把固定事项和预留时间算进去后，这个空档有 {p['available']} 分钟。"
+    spare = f"剩下的 {a['spare']} 分钟留给你自己，不必排满。" if a["spare"] else ""
+    if p["buffer"]:
+        spare = f"另留了 {p['buffer']} 分钟。" + spare
+    return f"{intro}{why}。{chosen}。{spare}"
+
+
+def revision(previous, plan):
+    if not previous or previous["day"] != plan["day"]:
+        return "", False
+    changed = []
+    for key, label in (("start", "开始时间"), ("end", "截止时间")):
+        old, new = previous[key], plan[key]
+        delta = minutes(new) - minutes(old)
+        if delta:
+            changed.append(f"{label}从 {old} {'提前' if delta < 0 else '推迟'}到 {new}")
+    if not changed:
+        return "", False
+    head = "，".join(changed)
+    diff = plan["available"] - previous["available"]
+    if diff and min(plan["available"], previous["available"]) >= 0:
+        head += f"，可用时间{'多' if diff > 0 else '少'}了 {abs(diff)} 分钟"
+    a, b = previous["first"], plan["first"]
+    unchanged = bool(
+        a
+        and b
+        and all(a[k] == b[k] for k in ("kind", "title", "duration", "timeline", "return_at"))
+    )
+    return head + "。", unchanged

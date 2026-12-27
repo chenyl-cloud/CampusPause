@@ -162,6 +162,8 @@ def _choices(facts):
         return list(dict.fromkeys(options))
     if activity == "auto" and facts.get("company") == "together":
         options.append("chat")
+    if activity == "auto" and facts.get("company") == "solo":
+        options.extend(["rest", "music"])
     if activity == "study":
         options += ["review", "read"]
     elif activity == "rest":

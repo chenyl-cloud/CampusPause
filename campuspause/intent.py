@@ -208,7 +208,8 @@ def _times(s, facts, now):
                 prefix,
             )
             or re.match(
-                r"(?:就|我)?(?:得|要|须|必须)?(?:还钥匙|离开教室|退房|交钥匙|交还|闭馆)", suffix
+                r"(?:我)?(?:就|还)?(?:得|要|须|必须)(?:走|离开)|(?:就|我)?(?:得|要|须|必须)?(?:还钥匙|离开教室|退房|交钥匙|交还|闭馆)",
+                suffix,
             )
             or (
                 facts.get("end")
@@ -574,15 +575,77 @@ def _cost_edits(s):
     return s
 
 
+# “好了一点” is a degree, while “下午一点”“十一点” and
+# “一点到两点” denote real times. Keep the latter for the clock parser.
+_DEGREE = re.compile(
+    r"(?:[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟远闲]|"
+    r"[多少再][读看走睡跑留歇学玩]|缓过来|提前|推迟|延后|舒服|好受|省时|"
+    r"稍微|稍稍|好转|轻松|平静|冷静|放松|开心|消气|[消好静慢少累大小差低高松短轻快多]了|"
+    r"(?:好受|缓和|轻松|冷静|放松|缓过来|平静|好转|舒服|恢复|开心|消气)了)$"
+)
+
+
+def _degree_words(text):
+    def substitute(match):
+        if match[0] == "一点点":
+            return "些"
+        if not _DEGREE.search(text[: match.start()]):
+            return match[0]
+        if re.match(
+            r"(?:到|至|-|~)(?:下午|早上|上午|晚上)?[0-9一二两三四五六七八九十]+[点时:]|半(?!小时)|[0-9一二三四五六七八九十]",
+            text[match.end() :],
+        ):
+            return match[0]
+        return "些"
+
+    return re.sub(
+        r"(?<![零〇一二两三四五六七八九十百])一点点?", substitute, text.replace("有一点", "有些")
+    )
+
+
+_LISTEN = re.compile(
+    r"(?:只|就)想(?:倾诉|聊聊|说说|吐槽|抱怨|说几句)|先听我|听我说|听我讲|陪我聊|让我说完|别分析|别给建议|不用建议|先别安排|听我吐槽|能听听我"
+)
+_EXPLAIN = re.compile(
+    r"(?:为什么|为啥|怎么(?=选的|会|又|还|这样|这么|给我|没|把|是|只|让我|就|问)|凭什么|为何|解释一下|解释下|说说)[^。!?;]{0,14}"
+    r"(?:排|推荐|选择|选的|这个|这样|这么|这段|时段|时间|让我|叫我|问我|整小时|一?个?小时|用满|留空|余量|问.*几点)|"
+    r"(?:推荐|建议|安排|排这个|这么排|这样排|这次|这个计划|选这个|选它).{0,8}(?:原因|理由|依据|考虑|怎么想)|"
+    r"怎么又问|怎么没排满|为啥是|为什么是|(?:刚才|之前|上次).{0,5}不是说.+吗"
+)
+
+
+def _explanation(s, pending):
+    if not _EXPLAIN.search(s) and not (
+        pending
+        and pending.get("kind") in ("plan", "review", "clarify")
+        and re.fullmatch(
+            r"(?:那|这|这是)?(?:为什么|为啥|怎么回事|怎么想的|说说理由|解释一下)(?:啊|呢|呀)?[。!?]*",
+            s,
+        )
+    ):
+        return None
+    if re.search(
+        r"(?:请|帮我|给我|还是|现在|那就|重新|直接|我要|我想|那|,)(?:改到|改成|改为|换成|重排|重新排|换一个|取消)|(?:^|[,。!?])(?:改成|改到|改为|换成|重排|重新安排|取消安排)",
+        s,
+    ):
+        return None
+    try:
+        times = [time for time, _ in _clocks(s)]
+    except ValueError:
+        times = []
+    return dict(
+        action="review",
+        explain=True,
+        local_only=True,
+        updates={},
+        quoted=times if len(times) == 2 else [],
+        about_question=bool(re.search("问|追问|多个时段", s)),
+    )
+
+
 def understand(text, facts, now, *, split=True, pending=None):
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
-    # Degree words are not clock readings. Protect a real “一点到两点”.
-    s = re.sub(
-        r"(?:(?<=[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟])|(?<=[多少再][读看走睡跑留歇学玩]))一点(?:点)?(?!到|至|半|[0-9一二三四五六七八九十])",
-        "些",
-        s,
-    )
-    s = s.replace("有一点", "有些").replace("一点点", "少许").replace("省时一点", "省时些")
+    s = _degree_words(s)
     s = s.replace("明晚", "明天晚上")
     s = re.sub(r"(?<![\d:点时])(\d{1,2})(?=(?:到|至|[-~—–])\d{1,2}点)", r"\1点", s)
     s = s.replace("点一刻", "点15分").replace("点三刻", "点45分")
@@ -610,6 +673,37 @@ def understand(text, facts, now, *, split=True, pending=None):
             route = understand(expanded, facts, now, pending=None, split=False)
             route["local_only"] = True
             return route
+    why = _explanation(s, pending)
+    if why:
+        return why
+    if (
+        facts.get("start")
+        and re.search(
+            r"(?:开始|出发|下课|起始).{0,8}(?:提前|早|推迟|延后|晚)些|(?:早|晚|提前|推迟)些(?:出发|开始)",
+            s,
+        )
+        and not _TIME.search(s)
+    ):
+        shift = -1 if re.search("提前|早些", s) else 1
+        return dict(
+            action="clarify",
+            local_only=True,
+            updates={},
+            shift_start=shift,
+            reason=f"原来是 {facts['start']} 开始。想{'提前' if shift < 0 else '推迟'}几分钟？也可以直接告诉我新的开始时间。",
+        )
+    if pending and pending.get("shift_start") and facts.get("start"):
+        span = re.fullmatch(r"(?:提前|延后|推迟|就|那就)?" + _SPAN + r"(?:左右|吧)?[。!?]?", s)
+        if span:
+            new = minutes(facts["start"]) + pending["shift_start"] * _length(span)
+            if not 0 <= new < 1440 or (facts.get("end") and new >= minutes(facts["end"])):
+                return dict(
+                    action="clarify",
+                    local_only=True,
+                    updates={},
+                    reason="这个改法会跨天或超过截止时间。想改到当天几点开始？",
+                )
+            s = clock(new) + "开始"
     own = self_statement(s)
     if own != s and not own.strip(",。;!?"):
         return dict(action="listen", updates={}, local_only=True)
@@ -678,7 +772,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         return dict(
             action="listen", updates={}, local_only=True, response="未记录反馈，当前安排保持不变。"
         )
-    if not event and _declines_planning(s) and not re.search(r"先听|听我说|只想聊|只想倾诉", s):
+    if not event and _declines_planning(s) and not _LISTEN.search(s):
         return dict(
             action="listen",
             updates={},
@@ -976,11 +1070,20 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         u["company"] = "together"
     if re.search(
-        "独自|自己去|自己走|自己静|一个人|不想见人|独处|不想社交|不想和|不想跟|不想找人聊", s
+        "独自|自己去|自己走|自己静|一个人|不想见人|(?:不要|别|不想)(?:安排)?(?:要|需要)?(?:见人|碰面|约人)|独处|不想社交|不想和|不想跟|不想找人聊",
+        s,
     ) or re.search(_NO + r"(?:再|和别人|找个?|约)?(?:搭子|结伴|一起|人陪)", s):
         u["company"] = "solo"
     if re.search(r"(?:不想|不愿|不要)(?:再)?(?:一个人|独处|独自|落单)", s):
         u["company"] = "together"
+    if (
+        u.get("company") == "solo"
+        and not u.get("activity")
+        and re.search(
+            r"一个人(?:待|呆|静)|独自静|独处|自己静|不想见人|别安排(?:要|需要)?(?:见人|碰面)", s
+        )
+    ):
+        u["activity"] = "auto"
     if scoped:
         local_clauses = re.split(r"[,。;!?]", location_scope)
         location_scope = ",".join(
@@ -1050,25 +1153,31 @@ def understand(text, facts, now, *, split=True, pending=None):
         present,
     ):
         u["feeling"] = "good"
+    if re.search(
+        r"(?:没(?:有)?|(?:并)?不)(?:是|感觉|觉得)?(?:自己)?(?:很|太|特别|那么|非常)?(?:有精神|精神(?:很|挺)?好|精力好)",
+        present,
+    ):
+        u["feeling"] = "unknown"
     mood_words = re.sub(
-        r"(?:并不|不再|没那么|不太|不|没有)(?:沮丧|焦虑|烦躁?|低落|难过|委屈|开心|高兴)",
+        r"(?:并不|不再|没那么|不太|不|没有)(?:是|觉得|感觉)?(?:很|特别|非常|太)?(?:沮丧|焦虑|烦躁?|低落|难过|委屈|开心|高兴)",
         "",
         present,
     )
     if re.search(
-        r"心情不太?好|心情(?:很|有点|特别)?糟|心里(?:有点|很)?堵|沮丧|难过|烦|低落|吵架|吵了一架|别扭|委屈|焦虑|压力大",
+        r"心情不太?好|心情(?:很|有点|特别)?糟|心里(?:有点|很)?堵|沮丧|难过|烦|低落|吵架|吵了一架|吵起来|争执|别扭|委屈|焦虑|压力大",
         mood_words,
     ):
         u["mood"] = "down"
     elif re.search("开心|心情好|高兴", mood_words):
         u["mood"] = "up"
     if re.search(
-        "(?:不是|没(?:有)?觉得|不觉得)(?:自己)?(?:很|太|特别|那么|非常)?累|没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了",
+        "(?:不是|没(?:有)?觉得|不觉得)(?:自己)?(?:很|太|特别|那么|非常)?累|没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了|(?:坐|歇|睡|休息)[^,。!?;]{0,8}(?:好多了|好些了)|体力恢复",
         present,
     ):
         u["feeling"] = "unknown"
     if re.search(
-        r"心情(?:现在|已经)?好多了|没那么(?:难过|低落|烦)|心情一般|不(?:再)?低落", present
+        r"气消了|消气了|平静了|心情(?:现在|已经)?(?:好多了|好些了)|没那么(?:难过|低落|烦)|心情一般|不(?:再)?低落",
+        present,
     ):
         u["mood"] = "neutral"
     if re.fullmatch(r"(?:我|现在|已经|感觉|比刚才|嗯|[,。!])*好多了[。!,]*", present):
@@ -1092,7 +1201,8 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         u["preference"] = "long"
     if "short_walk" not in rejected and re.search(
-        "小圈|短版|短一点|短一些|短些|短的|少走(?:一会|些|点)?", scope
+        "小圈|短版|短一点|短一些|短些|短的|少走(?:一会|些|点)?|(?:别|不想|不要)(?:多走|走太久|走久)",
+        scope,
     ):
         u["preference"] = "short"
     if re.search("都可以|都行|随便|没有偏好|你来选|帮我选", s):
@@ -1158,9 +1268,11 @@ def understand(text, facts, now, *, split=True, pending=None):
         and not u
     ):
         return dict(action="review", updates={})
-    if re.search("只想(倾诉|聊聊|说说)|先听我|先别安排|不用建议|听我说", s):
+    if _LISTEN.search(s) and not event:
         return dict(
-            action="listen", updates={k: v for k, v in u.items() if k in ("mood", "feeling")}
+            action="listen",
+            listen_only=True,
+            updates={k: v for k, v in u.items() if k in ("mood", "feeling")},
         )
     if event and not re.search(r"不(?:用|必|要)?(?:记|记录|写入)?反馈|不作反馈|别记反馈", s):
         if completed and not re.search("没完成|没做完|没走完|没有完成|还没", s):

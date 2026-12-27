@@ -93,8 +93,17 @@ class Extended(unittest.TestCase):
                         if "未计往返" in older["reply"]:
                             self.assertIn("未计往返", reported["reply"])
                         older["reply"] = reported["reply"]
+                # V6.1 preserves the archived V6 file and tool decisions. The
+                # new conversation snapshots deliberately include changed wording.
+                snapshot=json.loads((assess.ROOT/"checks/dialogue61_replies.json").read_text(encoding="utf-8"))
+                current_turns=deepcopy(new["turns"])
+                for ix,(before,after) in enumerate(zip(expected,current_turns),1):
+                    replacement=snapshot.get(f"{original['case']}.{ix}")
+                    if replacement:
+                        for source in (before,after):
+                            source.update(replacement)
                 self.assertEqual(canonical(expected), canonical(actual["turns"]))
-                self.assertEqual(canonical(new["turns"]), canonical(actual["turns"]))
+                self.assertEqual(canonical(current_turns), canonical(actual["turns"]))
 
     def test_receipt_verifier_recomputes_diary_cutoff_weather_and_feedback_without_network(self):
         from scripts.review_examples import inspect_pack

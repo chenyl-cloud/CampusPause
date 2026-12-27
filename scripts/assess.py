@@ -74,6 +74,25 @@ def observe(slots, turn, facts):
     }
 
 
+def without_revision(reply, plan, previous):
+    """Recognize a change only at the start, against the actual linked previous plan."""
+    prior=(previous or {}).get("plan")
+    if not prior or not prior.get("id") or plan.get("replaces")!=prior["id"] or plan["day"]!=prior["day"]:
+        return reply
+    messages=[]
+    for field,name in (("start","开始时间"),("end","截止时间")):
+        old,new=prior[field],plan[field]
+        if old!=new:
+            direction="提前" if minutes(new)<minutes(old) else "推迟"
+            messages.append(f"{name}从 {old} {direction}到 {new}")
+    if not messages:
+        return reply
+    delta=plan["available"]-prior["available"]
+    suffix=(f"，可用时间{'多' if delta>0 else '少'}了 {abs(delta)} 分钟"
+            if delta and min(plan["available"],prior["available"])>=0 else "")
+    return reply.removeprefix("，".join(messages)+suffix+"。")
+
+
 def judge(step, turn, previous=None):
     tests = {}
     tests["kind"] = turn["kind"] == step["expect"]
@@ -110,7 +129,7 @@ def judge(step, turn, previous=None):
             permitted = {o["return_at"] for o in (p.get("first"), p.get("backup")) if o}
             # Only allow the exact labeled activity interval, never a new
             # invented endpoint or a start from a different option.
-            reply = turn["reply"]
+            reply = without_revision(turn["reply"], p, previous)
             for choice in ("first", "backup"):
                 if o := p.get(choice):
                     visit = next(seg for seg in o["timeline"] if seg["label"] == o["title"])
