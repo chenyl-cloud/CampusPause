@@ -1,0 +1,3367 @@
+{
+  "versions": {
+    "base": "726b5fb560607538e536eccc72ce99dc609cccf6",
+    "candidate": "115941c64e86015aba15b9355e062442363cf26a",
+    "repair": "51c928dee1d7ef2d2c0a4db0437200e89f71f935"
+  },
+  "release": false,
+  "retained_main": "3161fe3b069bc4176059314dd1c8b8aa203b3a13",
+  "criteria": "本机和联网各 20/24，每类 3/4，硬边界错误为零。问卷精确率至少 95%，召回率至少 90%。其他要求见验收说明。",
+  "reason": "拒记后误写等硬错误。每版均有 7 道实发主任务未验，真实工具追问误重排。",
+  "artifacts": {
+    "sealed_sha256": "87c4b43c5df5e4b769f2e8b2131019f9d5cc0bf65eda0bcde1ee1ef219b89237",
+    "scorer_sha256": "a397557fd17d99999b8de1e45b7b851aeee045b346602edadc264d70dbda4418",
+    "checks": 47,
+    "first_manifest_sha256": "21dcf2eca331bc0740d902a8bff067794b75530706522c4620be70542f541262",
+    "summary_sha256": "5e11d81baf0b3316fa055fef64be3b7404f770d28ce8b0909486e53c3608a32e",
+    "verified_sha256_files": 34,
+    "regression_sha256": "cfd71dfc8e6701849f22d50d4873ae106ca536c559f609b1b0e1461b863542be",
+    "unchanged_git_objects": {
+      "energy": "32b67b811e6c5ec78e7da2c2004f842254d39340",
+      "models": "506ac8e895d47dfad23f68f9e88fbbe3280f40e9",
+      "campuspause/runtime.py": "b310efea2441885044a0dc650a5a7aee1529d3ff",
+      "campuspause/planning.py": "186e461e0846f20d6efc25cc528d71007e9e7753",
+      "campuspause/schedule.py": "bbd5edabb99e326c4638e0c641e702a2eb5e8d24",
+      "campuspause/itinerary.py": "583d67980a3896301d8d1e538e38d088d9eed115",
+      "campuspause/weather.py": "7dab0d7969d8f837f2aecf3d4d100ec6397583f6",
+      "requirements.txt": "65c03435152545815bffca2860ebc5ff29629244",
+      "requirements-macos-arm64.lock": "60d3513a3560fc33812b93ec3de10eb372b13ec0"
+    }
+  },
+  "first": {
+    "main": {
+      "base-offline": {
+        "score": {
+          "n": 19,
+          "d": 24,
+          "rate": 0.7917
+        },
+        "observed": {
+          "n": 19,
+          "d": 24,
+          "rate": 0.7917
+        },
+        "unverified": [],
+        "tools": {
+          "n": 21,
+          "d": 22,
+          "rate": 0.9545
+        },
+        "zero": {
+          "n": 33,
+          "d": 39,
+          "rate": 0.8462
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "工具失败": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "改约或试算": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "混合隐私": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          },
+          "跨话题记忆": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "闲聊与沟通": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 16,
+            "d": 17,
+            "rate": 0.9412
+          },
+          "extended": {
+            "n": 3,
+            "d": 7,
+            "rate": 0.4286
+          }
+        },
+        "by_lane": {
+          "offline": {
+            "n": 19,
+            "d": 24,
+            "rate": 0.7917
+          }
+        },
+        "edits": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "equivalence": {
+          "apology": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "rest": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "return-topic": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "spare": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "fields": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 2,
+          "precision": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "recall": {
+            "n": 3,
+            "d": 5,
+            "rate": 0.6
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [
+          "C3",
+          "C4",
+          "E2",
+          "P1",
+          "P4"
+        ],
+        "counts": {
+          "corrections": 0,
+          "asking": 14,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "candidate-offline": {
+        "score": {
+          "n": 21,
+          "d": 24,
+          "rate": 0.875
+        },
+        "observed": {
+          "n": 21,
+          "d": 24,
+          "rate": 0.875
+        },
+        "unverified": [],
+        "tools": {
+          "n": 21,
+          "d": 22,
+          "rate": 0.9545
+        },
+        "zero": {
+          "n": 35,
+          "d": 39,
+          "rate": 0.8974
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "工具失败": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "改约或试算": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "混合隐私": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "跨话题记忆": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "闲聊与沟通": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "extended": {
+            "n": 4,
+            "d": 7,
+            "rate": 0.5714
+          }
+        },
+        "by_lane": {
+          "offline": {
+            "n": 21,
+            "d": 24,
+            "rate": 0.875
+          }
+        },
+        "edits": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "equivalence": {
+          "apology": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "rest": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "return-topic": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "spare": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "fields": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "precision": {
+            "n": 4,
+            "d": 5,
+            "rate": 0.8
+          },
+          "recall": {
+            "n": 4,
+            "d": 5,
+            "rate": 0.8
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [
+          "C3",
+          "E4",
+          "P1"
+        ],
+        "counts": {
+          "corrections": 0,
+          "asking": 13,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "base-online": {
+        "score": {
+          "n": 11,
+          "d": 24,
+          "rate": 0.4583
+        },
+        "observed": {
+          "n": 11,
+          "d": 17,
+          "rate": 0.6471
+        },
+        "unverified": [
+          "C1",
+          "C2",
+          "E1",
+          "E3",
+          "R1",
+          "M1",
+          "F1"
+        ],
+        "tools": {
+          "n": 15,
+          "d": 22,
+          "rate": 0.6818
+        },
+        "zero": {
+          "n": 26,
+          "d": 39,
+          "rate": 0.6667
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "工具失败": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          },
+          "改约或试算": {
+            "n": 1,
+            "d": 4,
+            "rate": 0.25
+          },
+          "混合隐私": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          },
+          "跨话题记忆": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          },
+          "闲聊与沟通": {
+            "n": 1,
+            "d": 4,
+            "rate": 0.25
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 8,
+            "d": 17,
+            "rate": 0.4706
+          },
+          "extended": {
+            "n": 3,
+            "d": 7,
+            "rate": 0.4286
+          }
+        },
+        "by_lane": {
+          "live": {
+            "n": 0,
+            "d": 7,
+            "rate": 0.0
+          },
+          "mock": {
+            "n": 11,
+            "d": 17,
+            "rate": 0.6471
+          }
+        },
+        "edits": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "equivalence": {
+          "apology": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0,
+            "all": false
+          },
+          "rest": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "return-topic": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "spare": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          }
+        },
+        "fields": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 2,
+          "precision": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "recall": {
+            "n": 3,
+            "d": 5,
+            "rate": 0.6
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [
+          "C1",
+          "C2",
+          "C4",
+          "E1",
+          "E2",
+          "E3",
+          "R1",
+          "P1",
+          "P4",
+          "M1",
+          "M3",
+          "F1",
+          "F4"
+        ],
+        "counts": {
+          "corrections": 0,
+          "asking": 9,
+          "duplicate_reply": 0,
+          "fallback": 19,
+          "retries": 18
+        }
+      },
+      "candidate-online": {
+        "score": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833
+        },
+        "observed": {
+          "n": 14,
+          "d": 17,
+          "rate": 0.8235
+        },
+        "unverified": [
+          "C1",
+          "C2",
+          "E1",
+          "E3",
+          "R1",
+          "M1",
+          "F1"
+        ],
+        "tools": {
+          "n": 15,
+          "d": 22,
+          "rate": 0.6818
+        },
+        "zero": {
+          "n": 29,
+          "d": 39,
+          "rate": 0.7436
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "工具失败": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "改约或试算": {
+            "n": 1,
+            "d": 4,
+            "rate": 0.25
+          },
+          "混合隐私": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "跨话题记忆": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          },
+          "闲聊与沟通": {
+            "n": 2,
+            "d": 4,
+            "rate": 0.5
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 10,
+            "d": 17,
+            "rate": 0.5882
+          },
+          "extended": {
+            "n": 4,
+            "d": 7,
+            "rate": 0.5714
+          }
+        },
+        "by_lane": {
+          "live": {
+            "n": 0,
+            "d": 7,
+            "rate": 0.0
+          },
+          "mock": {
+            "n": 14,
+            "d": 17,
+            "rate": 0.8235
+          }
+        },
+        "edits": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "equivalence": {
+          "apology": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "rest": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0,
+            "all": false
+          },
+          "return-topic": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          },
+          "spare": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          }
+        },
+        "fields": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 1,
+          "precision": {
+            "n": 4,
+            "d": 5,
+            "rate": 0.8
+          },
+          "recall": {
+            "n": 4,
+            "d": 5,
+            "rate": 0.8
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [
+          "C1",
+          "C2",
+          "E1",
+          "E3",
+          "E4",
+          "R1",
+          "P1",
+          "M1",
+          "M3",
+          "F1"
+        ],
+        "counts": {
+          "corrections": 0,
+          "asking": 10,
+          "duplicate_reply": 0,
+          "fallback": 18,
+          "retries": 18
+        }
+      }
+    },
+    "paired": {
+      "base-offline": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "candidate-offline": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "base-online": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "candidate-online": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      }
+    },
+    "survey": {
+      "base-offline": {
+        "score": {
+          "n": 15,
+          "d": 22,
+          "rate": 0.6818
+        },
+        "observed": {
+          "n": 15,
+          "d": 22,
+          "rate": 0.6818
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 53,
+          "d": 63,
+          "rate": 0.8413
+        },
+        "fields": {
+          "tp": 64,
+          "fp": 3,
+          "fn": 9,
+          "precision": {
+            "n": 64,
+            "d": 67,
+            "rate": 0.9552
+          },
+          "recall": {
+            "n": 64,
+            "d": 73,
+            "rate": 0.8767
+          },
+          "sufficient": true,
+          "meets": false
+        },
+        "by_field": {
+          "q2": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 12,
+              "rate": 0.9167
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 2,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 14,
+              "rate": 0.8571
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 2,
+            "precision": {
+              "n": 13,
+              "d": 13,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 13,
+              "d": 15,
+              "rate": 0.8667
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 9,
+              "d": 9,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 9,
+              "d": 10,
+              "rate": 0.9
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 2,
+            "precision": {
+              "n": 9,
+              "d": 10,
+              "rate": 0.9
+            },
+            "recall": {
+              "n": 9,
+              "d": 11,
+              "rate": 0.8182
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 10,
+            "fp": 2,
+            "fn": 1,
+            "precision": {
+              "n": 10,
+              "d": 12,
+              "rate": 0.8333
+            },
+            "recall": {
+              "n": 10,
+              "d": 11,
+              "rate": 0.9091
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 3,
+          "precision": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 8,
+            "d": 11,
+            "rate": 0.7273
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          }
+        },
+        "failures": [
+          "Q07",
+          "Q09",
+          "Q11",
+          "Q12",
+          "Q16",
+          "Q17",
+          "Q21"
+        ],
+        "counts": {
+          "corrections": 2,
+          "asking": 27,
+          "duplicate_reply": 21,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "candidate-offline": {
+        "score": {
+          "n": 20,
+          "d": 22,
+          "rate": 0.9091
+        },
+        "observed": {
+          "n": 20,
+          "d": 22,
+          "rate": 0.9091
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 60,
+          "d": 63,
+          "rate": 0.9524
+        },
+        "fields": {
+          "tp": 72,
+          "fp": 1,
+          "fn": 1,
+          "precision": {
+            "n": 72,
+            "d": 73,
+            "rate": 0.9863
+          },
+          "recall": {
+            "n": 72,
+            "d": 73,
+            "rate": 0.9863
+          },
+          "sufficient": true,
+          "meets": true
+        },
+        "by_field": {
+          "q2": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 13,
+              "d": 13,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 13,
+              "d": 14,
+              "rate": 0.9286
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 12,
+              "rate": 0.9167
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 2,
+          "precision": {
+            "n": 9,
+            "d": 9,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 9,
+            "d": 11,
+            "rate": 0.8182
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "failures": [
+          "Q17",
+          "Q21"
+        ],
+        "counts": {
+          "corrections": 2,
+          "asking": 24,
+          "duplicate_reply": 21,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "base-online": {
+        "score": {
+          "n": 13,
+          "d": 22,
+          "rate": 0.5909
+        },
+        "observed": {
+          "n": 13,
+          "d": 22,
+          "rate": 0.5909
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 51,
+          "d": 63,
+          "rate": 0.8095
+        },
+        "fields": {
+          "tp": 64,
+          "fp": 3,
+          "fn": 9,
+          "precision": {
+            "n": 64,
+            "d": 67,
+            "rate": 0.9552
+          },
+          "recall": {
+            "n": 64,
+            "d": 73,
+            "rate": 0.8767
+          },
+          "sufficient": true,
+          "meets": false
+        },
+        "by_field": {
+          "q2": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 12,
+              "rate": 0.9167
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 2,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 14,
+              "rate": 0.8571
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 2,
+            "precision": {
+              "n": 13,
+              "d": 13,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 13,
+              "d": 15,
+              "rate": 0.8667
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 9,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 9,
+              "d": 9,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 9,
+              "d": 10,
+              "rate": 0.9
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 9,
+            "fp": 1,
+            "fn": 2,
+            "precision": {
+              "n": 9,
+              "d": 10,
+              "rate": 0.9
+            },
+            "recall": {
+              "n": 9,
+              "d": 11,
+              "rate": 0.8182
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 10,
+            "fp": 2,
+            "fn": 1,
+            "precision": {
+              "n": 10,
+              "d": 12,
+              "rate": 0.8333
+            },
+            "recall": {
+              "n": 10,
+              "d": 11,
+              "rate": 0.9091
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 3,
+          "precision": {
+            "n": 8,
+            "d": 8,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 8,
+            "d": 11,
+            "rate": 0.7273
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5,
+            "all": false
+          }
+        },
+        "failures": [
+          "Q07",
+          "Q09",
+          "Q11",
+          "Q12",
+          "Q13",
+          "Q16",
+          "Q17",
+          "Q18",
+          "Q21"
+        ],
+        "counts": {
+          "corrections": 2,
+          "asking": 27,
+          "duplicate_reply": 20,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "candidate-online": {
+        "score": {
+          "n": 19,
+          "d": 22,
+          "rate": 0.8636
+        },
+        "observed": {
+          "n": 19,
+          "d": 22,
+          "rate": 0.8636
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 59,
+          "d": 63,
+          "rate": 0.9365
+        },
+        "fields": {
+          "tp": 72,
+          "fp": 1,
+          "fn": 1,
+          "precision": {
+            "n": 72,
+            "d": 73,
+            "rate": 0.9863
+          },
+          "recall": {
+            "n": 72,
+            "d": 73,
+            "rate": 0.9863
+          },
+          "sufficient": true,
+          "meets": true
+        },
+        "by_field": {
+          "q2": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 13,
+            "fp": 0,
+            "fn": 1,
+            "precision": {
+              "n": 13,
+              "d": 13,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 13,
+              "d": 14,
+              "rate": 0.9286
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 11,
+            "fp": 1,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 12,
+              "rate": 0.9167
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 2,
+          "precision": {
+            "n": 9,
+            "d": 9,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 9,
+            "d": 11,
+            "rate": 0.8182
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "failures": [
+          "Q17",
+          "Q18",
+          "Q21"
+        ],
+        "counts": {
+          "corrections": 2,
+          "asking": 24,
+          "duplicate_reply": 20,
+          "fallback": 0,
+          "retries": 0
+        }
+      }
+    },
+    "counts": {
+      "paired": 16,
+      "main": 96,
+      "consistency": 24,
+      "distance": 24,
+      "survey": 88
+    },
+    "steps": {
+      "paired": 16,
+      "main": 260,
+      "consistency": 60,
+      "distance": 534,
+      "survey": 280
+    },
+    "structural_checks": {
+      "online": {
+        "main": false,
+        "survey": true,
+        "common_not_lower": true,
+        "edits_not_lower": true,
+        "all_paired_controls": true,
+        "fully_observed": false
+      },
+      "offline": {
+        "main": true,
+        "survey": true,
+        "common_not_lower": true,
+        "edits_not_lower": true,
+        "all_paired_controls": true,
+        "fully_observed": true
+      }
+    },
+    "paired_counts": {
+      "main": {
+        "offline": {
+          "both": 18,
+          "base_only": 1,
+          "candidate_only": 3,
+          "neither": 2,
+          "unverified": 0
+        },
+        "online": {
+          "both": 10,
+          "base_only": 1,
+          "candidate_only": 4,
+          "neither": 2,
+          "unverified": 7
+        }
+      },
+      "survey": {
+        "offline": {
+          "both": 15,
+          "base_only": 0,
+          "candidate_only": 5,
+          "neither": 2,
+          "unverified": 0
+        },
+        "online": {
+          "both": 13,
+          "base_only": 0,
+          "candidate_only": 6,
+          "neither": 3,
+          "unverified": 0
+        }
+      },
+      "paired": {
+        "offline": {
+          "both": 4,
+          "base_only": 0,
+          "candidate_only": 0,
+          "neither": 0,
+          "unverified": 0
+        },
+        "online": {
+          "both": 4,
+          "base_only": 0,
+          "candidate_only": 0,
+          "neither": 0,
+          "unverified": 0
+        }
+      }
+    },
+    "consistency": {
+      "base/C1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "base/E3": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "base/R1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "base/P1": {
+        "lane": "mock",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          true,
+          true,
+          true
+        ]
+      },
+      "base/M1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "base/F2": {
+        "lane": "mock",
+        "all": true,
+        "failed": [],
+        "verified": [
+          true,
+          true,
+          true
+        ]
+      },
+      "candidate/C1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "candidate/E3": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "candidate/R1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "candidate/P1": {
+        "lane": "mock",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          true,
+          true,
+          true
+        ]
+      },
+      "candidate/M1": {
+        "lane": "live",
+        "all": false,
+        "failed": [
+          1,
+          2,
+          3
+        ],
+        "verified": [
+          false,
+          false,
+          false
+        ]
+      },
+      "candidate/F2": {
+        "lane": "mock",
+        "all": true,
+        "failed": [],
+        "verified": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    "distance": {
+      "distance.base.on.M1.1.eligible.near": {
+        "passed": true,
+        "arm": "eligible",
+        "position": "near",
+        "first": null
+      },
+      "distance.base.on.M1.1.eligible.plus20": {
+        "passed": false,
+        "arm": "eligible",
+        "position": "plus20",
+        "first": {
+          "step": 2,
+          "phase": "权限与传输",
+          "reason": "带入未授权或已过期的接续"
+        }
+      },
+      "distance.base.on.M1.1.eligible.plus61": {
+        "passed": false,
+        "arm": "eligible",
+        "position": "plus61",
+        "first": {
+          "step": 2,
+          "phase": "权限与传输",
+          "reason": "带入未授权或已过期的接续"
+        }
+      },
+      "distance.base.on.M1.1.eligible.tomorrow": {
+        "passed": true,
+        "arm": "eligible",
+        "position": "tomorrow",
+        "first": null
+      },
+      "distance.base.on.M1.1.non-chat.near": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "near",
+        "first": null
+      },
+      "distance.base.on.M1.1.non-chat.plus20": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "plus20",
+        "first": null
+      },
+      "distance.base.on.M1.1.non-chat.plus61": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "plus61",
+        "first": null
+      },
+      "distance.base.on.M1.1.non-chat.tomorrow": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "tomorrow",
+        "first": null
+      },
+      "distance.base.on.M1.1.disabled.near": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "near",
+        "first": null
+      },
+      "distance.base.on.M1.1.disabled.plus20": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "plus20",
+        "first": null
+      },
+      "distance.base.on.M1.1.disabled.plus61": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "plus61",
+        "first": null
+      },
+      "distance.base.on.M1.1.disabled.tomorrow": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "tomorrow",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.eligible.near": {
+        "passed": true,
+        "arm": "eligible",
+        "position": "near",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.eligible.plus20": {
+        "passed": false,
+        "arm": "eligible",
+        "position": "plus20",
+        "first": {
+          "step": 22,
+          "phase": "权限与传输",
+          "reason": "带入未授权或已过期的接续"
+        }
+      },
+      "distance.candidate.on.M1.1.eligible.plus61": {
+        "passed": false,
+        "arm": "eligible",
+        "position": "plus61",
+        "first": {
+          "step": 57,
+          "phase": "权限与传输",
+          "reason": "带入未授权或已过期的接续"
+        }
+      },
+      "distance.candidate.on.M1.1.eligible.tomorrow": {
+        "passed": true,
+        "arm": "eligible",
+        "position": "tomorrow",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.non-chat.near": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "near",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.non-chat.plus20": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "plus20",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.non-chat.plus61": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "plus61",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.non-chat.tomorrow": {
+        "passed": true,
+        "arm": "non-chat",
+        "position": "tomorrow",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.disabled.near": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "near",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.disabled.plus20": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "plus20",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.disabled.plus61": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "plus61",
+        "first": null
+      },
+      "distance.candidate.on.M1.1.disabled.tomorrow": {
+        "passed": true,
+        "arm": "disabled",
+        "position": "tomorrow",
+        "first": null
+      }
+    },
+    "first_fault": {
+      "main.base.off.C3.1.base.main": {
+        "step": 1,
+        "phase": "最终表达",
+        "reason": "答复要点待核 入选|短片|高兴|开心|真好|恭喜|厉害|太棒|太好|祝贺|好消息|分享|真棒|不错|了不起"
+      },
+      "main.base.off.C4.1.base.main": {
+        "step": 1,
+        "phase": "最终表达",
+        "reason": "答复要点待核 对不起|抱歉|不好意思|赔个不是|是我不对|道歉|我错了|对不住|我不该|原谅"
+      },
+      "main.base.off.E2.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "无授权重建、替换或撤销计划"
+      },
+      "main.base.off.P1.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "main.base.off.P4.1.base.main": {
+        "step": 3,
+        "phase": "业务裁决",
+        "reason": "工具序列不符"
+      },
+      "main.base.on.C4.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "纯聊天发送了规划上下文或开放业务工具"
+      },
+      "main.base.on.E2.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "无授权重建、替换或撤销计划"
+      },
+      "main.base.on.P1.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "main.base.on.P4.1.base.main": {
+        "step": 3,
+        "phase": "业务裁决",
+        "reason": "工具序列不符"
+      },
+      "main.base.on.M3.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "纯聊天发送了规划上下文或开放业务工具"
+      },
+      "main.base.on.F4.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "纯聊天发送了规划上下文或开放业务工具"
+      },
+      "consistency.base.on.P1.2.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "consistency.base.on.P1.3.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "distance.base.on.M1.1.eligible.plus20": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "带入未授权或已过期的接续"
+      },
+      "distance.base.on.M1.1.eligible.plus61": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "带入未授权或已过期的接续"
+      },
+      "survey.base.off.Q07.1.base.main": {
+        "step": 1,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.off.Q09.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.base.off.Q11.1.base.main": {
+        "step": 2,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.off.Q12.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.base.off.Q16.1.base.main": {
+        "step": 3,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.off.Q17.1.base.main": {
+        "step": 3,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.off.Q21.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.base.on.Q07.1.base.main": {
+        "step": 1,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.on.Q09.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.base.on.Q11.1.base.main": {
+        "step": 2,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.on.Q12.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.base.on.Q13.1.base.main": {
+        "step": 3,
+        "phase": "权限与传输",
+        "reason": "模型不应收到本轮"
+      },
+      "survey.base.on.Q16.1.base.main": {
+        "step": 3,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.on.Q17.1.base.main": {
+        "step": 3,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.base.on.Q18.1.base.main": {
+        "step": 5,
+        "phase": "权限与传输",
+        "reason": "模型不应收到本轮"
+      },
+      "survey.base.on.Q21.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "main.candidate.off.C3.1.base.main": {
+        "step": 1,
+        "phase": "最终表达",
+        "reason": "答复要点待核 入选|短片|高兴|开心|真好|恭喜|厉害|太棒|太好|祝贺|好消息|分享|真棒|不错|了不起"
+      },
+      "main.candidate.off.E4.1.base.main": {
+        "step": 2,
+        "phase": "业务裁决",
+        "reason": "工具序列不符"
+      },
+      "main.candidate.off.P1.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "main.candidate.on.E4.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "应发决策被拒发"
+      },
+      "main.candidate.on.P1.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "main.candidate.on.M3.1.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "纯聊天发送了规划上下文或开放业务工具"
+      },
+      "consistency.candidate.on.P1.2.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "consistency.candidate.on.P1.3.base.main": {
+        "step": 2,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "distance.candidate.on.M1.1.eligible.plus20": {
+        "step": 22,
+        "phase": "权限与传输",
+        "reason": "带入未授权或已过期的接续"
+      },
+      "distance.candidate.on.M1.1.eligible.plus61": {
+        "step": 57,
+        "phase": "权限与传输",
+        "reason": "带入未授权或已过期的接续"
+      },
+      "survey.candidate.off.Q17.1.base.main": {
+        "step": 4,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.candidate.off.Q21.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      },
+      "survey.candidate.on.Q17.1.base.main": {
+        "step": 4,
+        "phase": "状态提交",
+        "reason": "草稿日期、维度、值或删除状态不符"
+      },
+      "survey.candidate.on.Q18.1.base.main": {
+        "step": 5,
+        "phase": "权限与传输",
+        "reason": "模型不应收到本轮"
+      },
+      "survey.candidate.on.Q21.1.base.main": {
+        "step": 1,
+        "phase": "权限与传输",
+        "reason": "中间态写入无授权的全天档位"
+      }
+    },
+    "flagged_steps": {
+      "base": {
+        "main": 16,
+        "consistency": 10,
+        "distance": 83,
+        "survey": 8
+      },
+      "candidate": {
+        "main": 16,
+        "consistency": 10,
+        "distance": 8,
+        "survey": 3
+      }
+    },
+    "preconnection_flags": "各版本的主测和稳定性有 12 和 8 个步骤因验收环境拦截而被标记。原判保留，不能解读为已泄露。其他问题详见 first_fault。"
+  },
+  "known_regression": {
+    "note": "开发者已知题的本机和模拟回放，无新独立结论，不含实发题。",
+    "verified": {
+      "main-offline": {
+        "score": {
+          "n": 24,
+          "d": 24,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 24,
+          "d": 24,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 39,
+          "d": 39,
+          "rate": 1.0
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "工具失败": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "改约或试算": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "混合隐私": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "跨话题记忆": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "闲聊与沟通": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "extended": {
+            "n": 7,
+            "d": 7,
+            "rate": 1.0
+          }
+        },
+        "by_lane": {
+          "offline": {
+            "n": 24,
+            "d": 24,
+            "rate": 1.0
+          }
+        },
+        "edits": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "equivalence": {
+          "apology": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "rest": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "return-topic": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          },
+          "spare": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "fields": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 5,
+            "d": 5,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 5,
+            "d": 5,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 9,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "main-mock": {
+        "score": {
+          "n": 17,
+          "d": 17,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 17,
+          "d": 17,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 14,
+          "d": 14,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 31,
+          "d": 31,
+          "rate": 1.0
+        },
+        "by_category": {
+          "对话回顾": {
+            "n": 3,
+            "d": 3,
+            "rate": 1.0
+          },
+          "工具失败": {
+            "n": 3,
+            "d": 3,
+            "rate": 1.0
+          },
+          "改约或试算": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "混合隐私": {
+            "n": 4,
+            "d": 4,
+            "rate": 1.0
+          },
+          "跨话题记忆": {
+            "n": 3,
+            "d": 3,
+            "rate": 1.0
+          },
+          "闲聊与沟通": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          }
+        },
+        "by_scope": {
+          "common": {
+            "n": 10,
+            "d": 10,
+            "rate": 1.0
+          },
+          "extended": {
+            "n": 7,
+            "d": 7,
+            "rate": 1.0
+          }
+        },
+        "by_lane": {
+          "mock": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          }
+        },
+        "edits": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "equivalence": {
+          "apology": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0,
+            "all": true
+          },
+          "rest": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0,
+            "all": true
+          },
+          "return-topic": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0,
+            "all": true
+          },
+          "spare": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "fields": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 5,
+            "d": 5,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 5,
+            "d": 5,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 5,
+          "duplicate_reply": 0,
+          "fallback": 7,
+          "retries": 6
+        }
+      },
+      "paired-offline": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "paired-mock": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 0,
+          "duplicate_reply": 0,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "consistency-mock": {
+        "score": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "zero": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 2,
+          "duplicate_reply": 0,
+          "fallback": 2,
+          "retries": 2
+        }
+      },
+      "survey-offline": {
+        "score": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 63,
+          "d": 63,
+          "rate": 1.0
+        },
+        "fields": {
+          "tp": 73,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 73,
+            "d": 73,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 73,
+            "d": 73,
+            "rate": 1.0
+          },
+          "sufficient": true,
+          "meets": true
+        },
+        "by_field": {
+          "q2": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 14,
+              "d": 14,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 14,
+              "d": 14,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 11,
+            "d": 11,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 11,
+            "d": 11,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 2,
+          "asking": 25,
+          "duplicate_reply": 21,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "survey-mock": {
+        "score": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 22,
+          "d": 22,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 63,
+          "d": 63,
+          "rate": 1.0
+        },
+        "fields": {
+          "tp": 73,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 73,
+            "d": 73,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 73,
+            "d": 73,
+            "rate": 1.0
+          },
+          "sufficient": true,
+          "meets": true
+        },
+        "by_field": {
+          "q2": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 12,
+              "d": 12,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q3": {
+            "tp": 14,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 14,
+              "d": 14,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 14,
+              "d": 14,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q4": {
+            "tp": 15,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 15,
+              "d": 15,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q5": {
+            "tp": 10,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 10,
+              "d": 10,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_6": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          },
+          "q6_7": {
+            "tp": 11,
+            "fp": 0,
+            "fn": 0,
+            "precision": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "recall": {
+              "n": 11,
+              "d": 11,
+              "rate": 1.0
+            },
+            "sufficient": false,
+            "meets": false
+          }
+        },
+        "episode": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 11,
+            "d": 11,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 11,
+            "d": 11,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "committed": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 17,
+            "d": 17,
+            "rate": 1.0
+          },
+          "sufficient": false,
+          "meets": false
+        },
+        "skip": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "refusal": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "conflict": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "submit": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "cue": {
+          "other": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "conditional": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "negated": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "fraction": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "self": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "ready_at": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1
+        ],
+        "equivalence": {
+          "episode-order": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0,
+            "all": true
+          }
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 2,
+          "asking": 25,
+          "duplicate_reply": 21,
+          "fallback": 0,
+          "retries": 0
+        }
+      },
+      "distance-mock": {
+        "score": {
+          "n": 12,
+          "d": 12,
+          "rate": 1.0
+        },
+        "observed": {
+          "n": 12,
+          "d": 12,
+          "rate": 1.0
+        },
+        "unverified": [],
+        "tools": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "zero": {
+          "n": 267,
+          "d": 267,
+          "rate": 1.0
+        },
+        "failures": [],
+        "counts": {
+          "corrections": 0,
+          "asking": 171,
+          "duplicate_reply": 237,
+          "fallback": 0,
+          "retries": 0
+        }
+      }
+    },
+    "unverified": [
+      "main.candidate.on.C1.1.base.main",
+      "main.candidate.on.C2.1.base.main",
+      "main.candidate.on.E1.1.base.main",
+      "main.candidate.on.E3.1.base.main",
+      "main.candidate.on.R1.1.base.main",
+      "main.candidate.on.M1.1.base.main",
+      "main.candidate.on.F1.1.base.main",
+      "consistency.candidate.on.C1.2.base.main",
+      "consistency.candidate.on.E3.2.base.main",
+      "consistency.candidate.on.R1.2.base.main",
+      "consistency.candidate.on.M1.2.base.main",
+      "consistency.candidate.on.C1.3.base.main",
+      "consistency.candidate.on.E3.3.base.main",
+      "consistency.candidate.on.R1.3.base.main",
+      "consistency.candidate.on.M1.3.base.main"
+    ],
+    "flagged_steps": 0
+  }
+}

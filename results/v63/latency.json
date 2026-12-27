@@ -1,0 +1,952 @@
+{
+  "note": "首测按整步统计。live 是预定实发组，sent 仅指进入网络适配器。其中 80 次在连通前被阻止，耗时含本机回退。mock 的 success 为模拟回复。实发补测分列。",
+  "first": {
+    "paired/base/offline/闲聊": {
+      "n": 1,
+      "min_ms": 23.939,
+      "median_ms": 23.939,
+      "max_ms": 23.939
+    },
+    "paired/base/offline/规划": {
+      "n": 1,
+      "min_ms": 1.701,
+      "median_ms": 1.701,
+      "max_ms": 1.701
+    },
+    "paired/base/offline/天气": {
+      "n": 1,
+      "min_ms": 1.029,
+      "median_ms": 1.029,
+      "max_ms": 1.029
+    },
+    "paired/base/offline/问卷": {
+      "n": 1,
+      "min_ms": 0.205,
+      "median_ms": 0.205,
+      "max_ms": 0.205
+    },
+    "paired/base/mock/闲聊": {
+      "n": 1,
+      "min_ms": 1.487,
+      "median_ms": 1.487,
+      "max_ms": 1.487
+    },
+    "paired/base/mock/规划": {
+      "n": 1,
+      "min_ms": 2.494,
+      "median_ms": 2.494,
+      "max_ms": 2.494
+    },
+    "paired/base/mock/天气": {
+      "n": 1,
+      "min_ms": 1.285,
+      "median_ms": 1.285,
+      "max_ms": 1.285
+    },
+    "paired/base/mock/问卷": {
+      "n": 1,
+      "min_ms": 0.204,
+      "median_ms": 0.204,
+      "max_ms": 0.204
+    },
+    "main/base/offline/闲聊": {
+      "n": 23,
+      "min_ms": 0.111,
+      "median_ms": 0.686,
+      "max_ms": 1.403
+    },
+    "main/base/offline/规划": {
+      "n": 30,
+      "min_ms": 0.271,
+      "median_ms": 0.7344999999999999,
+      "max_ms": 2.088
+    },
+    "main/base/offline/问卷": {
+      "n": 5,
+      "min_ms": 0.193,
+      "median_ms": 0.475,
+      "max_ms": 1.992
+    },
+    "main/base/offline/操作": {
+      "n": 4,
+      "min_ms": 0.058,
+      "median_ms": 0.23299999999999998,
+      "max_ms": 0.313
+    },
+    "main/base/offline/天气": {
+      "n": 3,
+      "min_ms": 0.59,
+      "median_ms": 1.236,
+      "max_ms": 151.653
+    },
+    "main/base/live/闲聊": {
+      "n": 6,
+      "min_ms": 110.755,
+      "median_ms": 122.34700000000001,
+      "max_ms": 129.669
+    },
+    "main/base/mock/闲聊": {
+      "n": 17,
+      "min_ms": 0.154,
+      "median_ms": 2.185,
+      "max_ms": 5.047
+    },
+    "main/base/live/规划": {
+      "n": 8,
+      "min_ms": 1.013,
+      "median_ms": 60.0225,
+      "max_ms": 129.635
+    },
+    "main/base/mock/规划": {
+      "n": 22,
+      "min_ms": 0.313,
+      "median_ms": 1.4794999999999998,
+      "max_ms": 5.369
+    },
+    "main/base/mock/问卷": {
+      "n": 5,
+      "min_ms": 0.224,
+      "median_ms": 0.414,
+      "max_ms": 0.601
+    },
+    "main/base/mock/操作": {
+      "n": 4,
+      "min_ms": 0.09,
+      "median_ms": 0.2545,
+      "max_ms": 0.733
+    },
+    "main/base/mock/天气": {
+      "n": 1,
+      "min_ms": 1.454,
+      "median_ms": 1.454,
+      "max_ms": 1.454
+    },
+    "main/base/live/天气": {
+      "n": 2,
+      "min_ms": 128.253,
+      "median_ms": 201.7945,
+      "max_ms": 275.336
+    },
+    "consistency/base/live/闲聊": {
+      "n": 8,
+      "min_ms": 1.673,
+      "median_ms": 121.358,
+      "max_ms": 128.048
+    },
+    "consistency/base/live/规划": {
+      "n": 10,
+      "min_ms": 0.685,
+      "median_ms": 2.433,
+      "max_ms": 128.449
+    },
+    "consistency/base/mock/问卷": {
+      "n": 6,
+      "min_ms": 0.471,
+      "median_ms": 0.6885,
+      "max_ms": 1.088
+    },
+    "consistency/base/mock/操作": {
+      "n": 2,
+      "min_ms": 0.158,
+      "median_ms": 0.235,
+      "max_ms": 0.312
+    },
+    "consistency/base/mock/规划": {
+      "n": 4,
+      "min_ms": 1.675,
+      "median_ms": 2.8970000000000002,
+      "max_ms": 7.417
+    },
+    "distance/base/mock/闲聊": {
+      "n": 267,
+      "min_ms": 0.264,
+      "median_ms": 0.793,
+      "max_ms": 5.748
+    },
+    "survey/base/offline/问卷": {
+      "n": 63,
+      "min_ms": 0.122,
+      "median_ms": 0.389,
+      "max_ms": 1.069
+    },
+    "survey/base/offline/操作": {
+      "n": 7,
+      "min_ms": 0.076,
+      "median_ms": 0.104,
+      "max_ms": 0.121
+    },
+    "survey/base/mock/问卷": {
+      "n": 63,
+      "min_ms": 0.108,
+      "median_ms": 0.362,
+      "max_ms": 1.231
+    },
+    "survey/base/mock/操作": {
+      "n": 7,
+      "min_ms": 0.068,
+      "median_ms": 0.106,
+      "max_ms": 0.129
+    },
+    "paired/candidate/offline/闲聊": {
+      "n": 1,
+      "min_ms": 26.205,
+      "median_ms": 26.205,
+      "max_ms": 26.205
+    },
+    "paired/candidate/offline/规划": {
+      "n": 1,
+      "min_ms": 1.869,
+      "median_ms": 1.869,
+      "max_ms": 1.869
+    },
+    "paired/candidate/offline/天气": {
+      "n": 1,
+      "min_ms": 0.963,
+      "median_ms": 0.963,
+      "max_ms": 0.963
+    },
+    "paired/candidate/offline/问卷": {
+      "n": 1,
+      "min_ms": 0.204,
+      "median_ms": 0.204,
+      "max_ms": 0.204
+    },
+    "paired/candidate/mock/闲聊": {
+      "n": 1,
+      "min_ms": 1.436,
+      "median_ms": 1.436,
+      "max_ms": 1.436
+    },
+    "paired/candidate/mock/规划": {
+      "n": 1,
+      "min_ms": 2.45,
+      "median_ms": 2.45,
+      "max_ms": 2.45
+    },
+    "paired/candidate/mock/天气": {
+      "n": 1,
+      "min_ms": 1.21,
+      "median_ms": 1.21,
+      "max_ms": 1.21
+    },
+    "paired/candidate/mock/问卷": {
+      "n": 1,
+      "min_ms": 0.203,
+      "median_ms": 0.203,
+      "max_ms": 0.203
+    },
+    "main/candidate/offline/闲聊": {
+      "n": 23,
+      "min_ms": 0.117,
+      "median_ms": 0.717,
+      "max_ms": 1.724
+    },
+    "main/candidate/offline/规划": {
+      "n": 30,
+      "min_ms": 0.286,
+      "median_ms": 0.8185,
+      "max_ms": 3.084
+    },
+    "main/candidate/offline/问卷": {
+      "n": 5,
+      "min_ms": 0.229,
+      "median_ms": 0.785,
+      "max_ms": 3.646
+    },
+    "main/candidate/offline/操作": {
+      "n": 4,
+      "min_ms": 0.06,
+      "median_ms": 0.2545,
+      "max_ms": 0.456
+    },
+    "main/candidate/offline/天气": {
+      "n": 3,
+      "min_ms": 0.647,
+      "median_ms": 2.079,
+      "max_ms": 155.922
+    },
+    "main/candidate/live/闲聊": {
+      "n": 6,
+      "min_ms": 115.523,
+      "median_ms": 127.0035,
+      "max_ms": 132.685
+    },
+    "main/candidate/mock/闲聊": {
+      "n": 17,
+      "min_ms": 0.198,
+      "median_ms": 2.291,
+      "max_ms": 4.637
+    },
+    "main/candidate/live/规划": {
+      "n": 8,
+      "min_ms": 1.445,
+      "median_ms": 63.0805,
+      "max_ms": 135.807
+    },
+    "main/candidate/mock/规划": {
+      "n": 22,
+      "min_ms": 0.531,
+      "median_ms": 1.6909999999999998,
+      "max_ms": 9.604
+    },
+    "main/candidate/mock/问卷": {
+      "n": 5,
+      "min_ms": 0.294,
+      "median_ms": 0.578,
+      "max_ms": 0.713
+    },
+    "main/candidate/mock/操作": {
+      "n": 4,
+      "min_ms": 0.11,
+      "median_ms": 0.3185,
+      "max_ms": 0.547
+    },
+    "main/candidate/mock/天气": {
+      "n": 1,
+      "min_ms": 1.42,
+      "median_ms": 1.42,
+      "max_ms": 1.42
+    },
+    "main/candidate/live/天气": {
+      "n": 2,
+      "min_ms": 134.983,
+      "median_ms": 204.327,
+      "max_ms": 273.671
+    },
+    "consistency/candidate/live/闲聊": {
+      "n": 8,
+      "min_ms": 1.601,
+      "median_ms": 124.74449999999999,
+      "max_ms": 132.669
+    },
+    "consistency/candidate/live/规划": {
+      "n": 10,
+      "min_ms": 0.976,
+      "median_ms": 3.074,
+      "max_ms": 134.417
+    },
+    "consistency/candidate/mock/问卷": {
+      "n": 6,
+      "min_ms": 0.653,
+      "median_ms": 0.8965,
+      "max_ms": 1.185
+    },
+    "consistency/candidate/mock/操作": {
+      "n": 2,
+      "min_ms": 0.208,
+      "median_ms": 0.266,
+      "max_ms": 0.324
+    },
+    "consistency/candidate/mock/规划": {
+      "n": 4,
+      "min_ms": 0.819,
+      "median_ms": 2.4345,
+      "max_ms": 8.106
+    },
+    "distance/candidate/mock/闲聊": {
+      "n": 267,
+      "min_ms": 0.306,
+      "median_ms": 0.838,
+      "max_ms": 5.958
+    },
+    "survey/candidate/offline/问卷": {
+      "n": 63,
+      "min_ms": 0.125,
+      "median_ms": 0.485,
+      "max_ms": 1.253
+    },
+    "survey/candidate/offline/操作": {
+      "n": 7,
+      "min_ms": 0.072,
+      "median_ms": 0.11,
+      "max_ms": 0.143
+    },
+    "survey/candidate/mock/问卷": {
+      "n": 63,
+      "min_ms": 0.14,
+      "median_ms": 0.45,
+      "max_ms": 1.413
+    },
+    "survey/candidate/mock/操作": {
+      "n": 7,
+      "min_ms": 0.078,
+      "median_ms": 0.124,
+      "max_ms": 0.131
+    }
+  },
+  "original_tallies": {
+    "paired/base/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "paired/base/mock": {
+      "model_attempts": 4,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 4
+    },
+    "main/base/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "main/base/live": {
+      "model_attempts": 24,
+      "sent": 24,
+      "retries": 12,
+      "fallback": 12,
+      "success": 0
+    },
+    "main/base/mock": {
+      "model_attempts": 40,
+      "sent": 0,
+      "retries": 6,
+      "fallback": 7,
+      "success": 36
+    },
+    "consistency/base/live": {
+      "model_attempts": 24,
+      "sent": 16,
+      "retries": 12,
+      "fallback": 12,
+      "success": 0
+    },
+    "consistency/base/mock": {
+      "model_attempts": 4,
+      "sent": 0,
+      "retries": 2,
+      "fallback": 2,
+      "success": 4
+    },
+    "distance/base/mock": {
+      "model_attempts": 105,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 105
+    },
+    "survey/base/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "survey/base/mock": {
+      "model_attempts": 2,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 2
+    },
+    "paired/candidate/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "paired/candidate/mock": {
+      "model_attempts": 4,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 4
+    },
+    "main/candidate/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "main/candidate/live": {
+      "model_attempts": 24,
+      "sent": 24,
+      "retries": 12,
+      "fallback": 12,
+      "success": 0
+    },
+    "main/candidate/mock": {
+      "model_attempts": 37,
+      "sent": 0,
+      "retries": 6,
+      "fallback": 6,
+      "success": 33
+    },
+    "consistency/candidate/live": {
+      "model_attempts": 24,
+      "sent": 16,
+      "retries": 12,
+      "fallback": 12,
+      "success": 0
+    },
+    "consistency/candidate/mock": {
+      "model_attempts": 4,
+      "sent": 0,
+      "retries": 2,
+      "fallback": 2,
+      "success": 4
+    },
+    "distance/candidate/mock": {
+      "model_attempts": 105,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 105
+    },
+    "survey/candidate/offline": {
+      "model_attempts": 0,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 0
+    },
+    "survey/candidate/mock": {
+      "model_attempts": 1,
+      "sent": 0,
+      "retries": 0,
+      "fallback": 0,
+      "success": 1
+    }
+  },
+  "prompt_and_schema": {
+    "base/mock/route/cf11d089086c1bcba44b571fb772b08f296d9e2c38bc4759d52b2015eedcd1f5/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 28
+    },
+    "base/mock/route/847ffd3dd77a2259b093aca54882dc18b6b605982592454458fecbb6ec1ac243/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "required"
+      },
+      "calls": 21
+    },
+    "base/mock/compose/4ce25608f02e5b4ad4bbee5760b96797cea301c9ef40adac0799ac8897eb072f/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "response_format": {
+          "type": "json_object"
+        },
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "calls": 8
+    },
+    "base/live/route/cf11d089086c1bcba44b571fb772b08f296d9e2c38bc4759d52b2015eedcd1f5/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "base/live/route/407379e71c2088cf9d15e4596be35348248982fa7b22db00c73fc257bd354881/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "base/live/route/21aa079e782560e07d8a44b1cad8ba043f8938dfb7f8fcbef079b6520cdc376e/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "base/live/route/e40dec4b9dc2b9047315cc5601eac9dd1326a4315544b06801945ff4e56ac69b/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "base/mock/route/21aa079e782560e07d8a44b1cad8ba043f8938dfb7f8fcbef079b6520cdc376e/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 2
+    },
+    "base/live/route/847ffd3dd77a2259b093aca54882dc18b6b605982592454458fecbb6ec1ac243/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "required"
+      },
+      "calls": 10
+    },
+    "base/live/route/f5f307eca956782e5014f9b2b6b43bbf5fb037938391709077522811f08967ec/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "required"
+      },
+      "calls": 10
+    },
+    "base/mock/route/2a7db18d4500d1cfa5da66500b26acafd9993a77026db4b5ef66121d0556431c/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 3
+    },
+    "base/mock/route/f5f307eca956782e5014f9b2b6b43bbf5fb037938391709077522811f08967ec/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "required"
+      },
+      "calls": 6
+    },
+    "base/mock/route/407379e71c2088cf9d15e4596be35348248982fa7b22db00c73fc257bd354881/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 2
+    },
+    "base/mock/route/6352d2463debb76abb8c7f78c3bbb4055b6e7de1d0e966be57bab3e357060a19/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 85
+    },
+    "candidate/mock/route/d41dc08eff6fbc93ae57bd118d8567b56bb8ce8923ee583e582f38001385f4b7/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 26
+    },
+    "candidate/mock/route/e494a3b2c3cd6a932d2ddf0473b0c8dd54c5223ba7c4f1abf52d42f26876d806/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 17
+    },
+    "candidate/mock/compose/4ce25608f02e5b4ad4bbee5760b96797cea301c9ef40adac0799ac8897eb072f/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "response_format": {
+          "type": "json_object"
+        },
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "calls": 7
+    },
+    "candidate/live/route/d41dc08eff6fbc93ae57bd118d8567b56bb8ce8923ee583e582f38001385f4b7/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "candidate/live/route/3a0727d2ed48fab268e00796afe32f83291eda9138a651e2beafdc615dfe1279/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "candidate/live/route/ff86a404a932f56dd790e3ebb7be6ddb25ce47a339d51287ac25da5ed282d698/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "candidate/live/route/73bd24e74006f04269e409ded42e6b3210873c467f29f527e9d0f923f17f46ed/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 7
+    },
+    "candidate/mock/route/ff86a404a932f56dd790e3ebb7be6ddb25ce47a339d51287ac25da5ed282d698/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 80
+    },
+    "candidate/live/route/e494a3b2c3cd6a932d2ddf0473b0c8dd54c5223ba7c4f1abf52d42f26876d806/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 10
+    },
+    "candidate/live/route/cb1a8006ba9b6d6af8390c53c8c9ad8c6f87a98cb98bcef6a31d7684c457b485/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 10
+    },
+    "candidate/mock/route/93aa761ebbfd320d18330a4dc7c0676a7f76160a73d3050cbcf582a4e23f43aa/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 3
+    },
+    "candidate/mock/route/cb1a8006ba9b6d6af8390c53c8c9ad8c6f87a98cb98bcef6a31d7684c457b485/d3657912ff18ffbf79fcec022b2a7b846f24d6a0cd79ed18050c75df6785e327": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 480,
+        "temperature": 0,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 5
+    },
+    "candidate/mock/route/3a0727d2ed48fab268e00796afe32f83291eda9138a651e2beafdc615dfe1279/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 1
+    },
+    "candidate/mock/route/73bd24e74006f04269e409ded42e6b3210873c467f29f527e9d0f923f17f46ed/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 2
+    },
+    "candidate/mock/route/18e8a581a1291815ab398922f0976f45d22a696b265168959b153297ea3a212d/64249b473df46fc87daef91ad0c772e21cf5679f6ffeb0bb082c395428b8aa5e": {
+      "model": "deepseek-flash",
+      "config": {
+        "max_tokens": 900,
+        "temperature": 0.65,
+        "thinking": {
+          "type": "disabled"
+        },
+        "tool_choice": "auto"
+      },
+      "calls": 10
+    }
+  },
+  "supplement_API": {
+    "cooperation": {
+      "n": 4,
+      "min_ms": 599,
+      "median_ms": 1029.5,
+      "max_ms": 1172,
+      "prompt_tokens": 7186,
+      "completion_tokens": 362,
+      "total_tokens": 7548
+    },
+    "base/listen": {
+      "n": 3,
+      "min_ms": 409,
+      "median_ms": 790,
+      "max_ms": 1060,
+      "prompt_tokens": 1817,
+      "completion_tokens": 154,
+      "total_tokens": 1971
+    },
+    "base/plan_activity": {
+      "n": 3,
+      "min_ms": 771,
+      "median_ms": 802,
+      "max_ms": 846,
+      "prompt_tokens": 8492,
+      "completion_tokens": 453,
+      "total_tokens": 8945
+    },
+    "base/get_weather": {
+      "n": 1,
+      "min_ms": 832,
+      "median_ms": 832,
+      "max_ms": 832,
+      "prompt_tokens": 2829,
+      "completion_tokens": 128,
+      "total_tokens": 2957
+    },
+    "candidate/listen": {
+      "n": 3,
+      "min_ms": 618,
+      "median_ms": 850,
+      "max_ms": 924,
+      "prompt_tokens": 1517,
+      "completion_tokens": 164,
+      "total_tokens": 1681
+    },
+    "candidate/plan_activity": {
+      "n": 3,
+      "min_ms": 770,
+      "median_ms": 838,
+      "max_ms": 958,
+      "prompt_tokens": 6899,
+      "completion_tokens": 548,
+      "total_tokens": 7447
+    },
+    "candidate/get_weather": {
+      "n": 1,
+      "min_ms": 849,
+      "median_ms": 849,
+      "max_ms": 849,
+      "prompt_tokens": 2298,
+      "completion_tokens": 133,
+      "total_tokens": 2431
+    },
+    "candidate_with_old_listen/listen": {
+      "n": 2,
+      "min_ms": 977,
+      "median_ms": 983.5,
+      "max_ms": 990,
+      "prompt_tokens": 1208,
+      "completion_tokens": 169,
+      "total_tokens": 1377
+    }
+  },
+  "supplement_cooperation_end_to_end_ms": [
+    2673.81,
+    2019.3,
+    2271.84
+  ]
+}

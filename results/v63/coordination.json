@@ -1,0 +1,2068 @@
+{
+  "versions": {
+    "base": "726b5fb560607538e536eccc72ce99dc609cccf6",
+    "candidate": "115941c64e86015aba15b9355e062442363cf26a",
+    "repair": "51c928dee1d7ef2d2c0a4db0437200e89f71f935"
+  },
+  "synthetic": true,
+  "budget": {
+    "ceiling": 100,
+    "first_preconnect": 80,
+    "first_replies": 0,
+    "first_blocked_by_adapter": {
+      "not-authorized-model": 80
+    },
+    "supplement_attempts": 20,
+    "supplement_replies": 20,
+    "remaining": 0,
+    "usage": {
+      "n": 20,
+      "min_ms": 409,
+      "median_ms": 847.5,
+      "max_ms": 1172,
+      "prompt_tokens": 32246,
+      "completion_tokens": 2111,
+      "total_tokens": 34357
+    }
+  },
+  "model": "deepseek-flash",
+  "note": "80 次为封存验收器发起的连接前尝试。实发 20 次只用于补充检查，未回填首测。耗时单位为毫秒，费用未按单价估算。",
+  "cooperation": {
+    "turns": [
+      {
+        "input": "明天16:00到17:00想看书，备选散步，预留十分钟",
+        "at": "2026-12-27T20:36:17+08:00",
+        "kind": "plan",
+        "engine": "deepseek",
+        "remote": {
+          "calls": 2,
+          "durations_ms": [
+            1095.55,
+            599.23
+          ],
+          "proposed": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "issues": [],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "when",
+            "activity",
+            "alternative",
+            "start",
+            "end",
+            "buffer"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 1,
+            "first_valid": true,
+            "valid": true,
+            "fallback": false,
+            "errors": []
+          },
+          "executed": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "forecast_energy",
+            "at": "2026-12-27T20:36:18+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "mode": "full",
+              "backend": "python",
+              "replay": false,
+              "requested_mode": "auto"
+            },
+            "id": "F-9f2bdd5ebd",
+            "ms": 4.531,
+            "ok": true,
+            "summary": "residual_F6_28_day · 49.2%"
+          },
+          {
+            "tool": "get_weather",
+            "at": "2026-12-27T20:36:19+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "city": "上海",
+              "start": "16:00",
+              "end": "17:00",
+              "source": "live"
+            },
+            "id": "G-27e6dcb107",
+            "ms": 940.842,
+            "ok": true,
+            "summary": "1 小时 · 降水概率较低",
+            "attempts": 1
+          },
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:36:19+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "start": "16:00",
+              "end": "17:00",
+              "buffer": 10,
+              "activity": "read",
+              "alternative": "walk",
+              "when": "tomorrow",
+              "energy_id": "F-9f2bdd5ebd",
+              "weather_id": "G-27e6dcb107"
+            },
+            "id": "P-60724700cf",
+            "ms": 0.4,
+            "ok": true,
+            "summary": "短时阅读 · 16:10 返回"
+          }
+        ],
+        "reply": "这段空档可以先短时阅读 10 分钟，16:10 结束，日记预测这天精力可能偏低，先试试短版，还剩 40 分钟。如果不想动，卡片里还有走校园小圈 10 分钟，16:20 回来可以对比。",
+        "ms": 2673.81,
+        "forecast": {
+          "id": "F-9f2bdd5ebd",
+          "day": "2026-12-28",
+          "mode": "full",
+          "model": "residual_F6_28_day",
+          "probability": 0.4916226088171261,
+          "threshold": 0.4,
+          "observations": 14,
+          "short_first": true,
+          "fallback": false,
+          "backend": "python"
+        },
+        "weather": {
+          "id": "G-27e6dcb107",
+          "source": "open-meteo",
+          "city": "上海",
+          "day": "2026-12-28",
+          "start": "16:00",
+          "end": "17:00",
+          "timezone": "Asia/Shanghai",
+          "fetched_at": "2026-12-27T20:36:18+08:00",
+          "attempts": 1,
+          "hours": [
+            {
+              "time": "16:00",
+              "until": "17:00",
+              "temp": 8.8,
+              "rain": 0,
+              "code": 0
+            }
+          ],
+          "wet": false,
+          "ok": true
+        },
+        "plan": {
+          "id": "P-60724700cf",
+          "replaces": null,
+          "energy_id": "F-9f2bdd5ebd",
+          "weather_id": "G-27e6dcb107",
+          "start": "16:00",
+          "end": "17:00",
+          "buffer": 10,
+          "first": {
+            "kind": "short_read",
+            "title": "短时阅读",
+            "total": 10,
+            "outside": false,
+            "group": false,
+            "travel": 0,
+            "prep": 0,
+            "duration": 10,
+            "spare": 40,
+            "return_at": "16:10",
+            "timeline": [
+              {
+                "label": "短时阅读",
+                "minutes": 10,
+                "start": "16:00",
+                "end": "16:10"
+              }
+            ],
+            "conditions": [],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          },
+          "backup": {
+            "kind": "short_walk",
+            "title": "走校园小圈",
+            "total": 20,
+            "outside": true,
+            "group": false,
+            "travel": 10,
+            "prep": 0,
+            "duration": 10,
+            "spare": 30,
+            "return_at": "16:20",
+            "timeline": [
+              {
+                "label": "去程",
+                "minutes": 5,
+                "start": "16:00",
+                "end": "16:05"
+              },
+              {
+                "label": "走校园小圈",
+                "minutes": 10,
+                "start": "16:05",
+                "end": "16:15"
+              },
+              {
+                "label": "返程",
+                "minutes": 5,
+                "start": "16:15",
+                "end": "16:20"
+              }
+            ],
+            "conditions": [
+              "往返按 10 分钟估算"
+            ],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          }
+        }
+      },
+      {
+        "input": "我想选常规版，时段不变",
+        "at": "2026-12-27T20:36:19+08:00",
+        "kind": "plan",
+        "engine": "fallback",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            1171.94
+          ],
+          "proposed": [],
+          "issues": [
+            {
+              "stage": "tools",
+              "reason": "no_authority"
+            }
+          ],
+          "route": "explain_plan",
+          "normalized": [],
+          "executed": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "added": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "forecast_energy",
+            "at": "2026-12-27T20:36:20+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "mode": "full",
+              "backend": "python",
+              "replay": false,
+              "requested_mode": "auto"
+            },
+            "id": "F-514d12fbe2",
+            "ms": 6.978,
+            "ok": true,
+            "summary": "residual_F6_28_day · 49.2%"
+          },
+          {
+            "tool": "get_weather",
+            "at": "2026-12-27T20:36:21+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "city": "上海",
+              "start": "16:00",
+              "end": "17:00",
+              "source": "live"
+            },
+            "id": "G-39215d6453",
+            "ms": 827.782,
+            "ok": true,
+            "summary": "1 小时 · 降水概率较低",
+            "attempts": 1
+          },
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:36:21+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "start": "16:00",
+              "end": "17:00",
+              "buffer": 10,
+              "activity": "read",
+              "alternative": "walk",
+              "when": "tomorrow",
+              "preference": "long",
+              "energy_id": "F-514d12fbe2",
+              "weather_id": "G-39215d6453"
+            },
+            "id": "P-f1650fd6f8",
+            "ms": 0.325,
+            "ok": true,
+            "summary": "读几页书 · 16:20 返回"
+          }
+        ],
+        "reply": "16:00–16:20 读几页书 20 分钟。按上面安排还剩 30 分钟。\n备选为 16:05–16:25 走校园大圈 20 分钟。含往返共 30 分钟，16:30 返回。这次按你刚才的选择排序。",
+        "ms": 2019.3,
+        "forecast": {
+          "id": "F-514d12fbe2",
+          "day": "2026-12-28",
+          "mode": "full",
+          "model": "residual_F6_28_day",
+          "probability": 0.4916226088171261,
+          "threshold": 0.4,
+          "observations": 14,
+          "short_first": true,
+          "fallback": false,
+          "backend": "python"
+        },
+        "weather": {
+          "id": "G-39215d6453",
+          "source": "open-meteo",
+          "city": "上海",
+          "day": "2026-12-28",
+          "start": "16:00",
+          "end": "17:00",
+          "timezone": "Asia/Shanghai",
+          "fetched_at": "2026-12-27T20:36:20+08:00",
+          "attempts": 1,
+          "hours": [
+            {
+              "time": "16:00",
+              "until": "17:00",
+              "temp": 8.8,
+              "rain": 0,
+              "code": 0
+            }
+          ],
+          "wet": false,
+          "ok": true
+        },
+        "plan": {
+          "id": "P-f1650fd6f8",
+          "replaces": "P-60724700cf",
+          "energy_id": "F-514d12fbe2",
+          "weather_id": "G-39215d6453",
+          "start": "16:00",
+          "end": "17:00",
+          "buffer": 10,
+          "first": {
+            "kind": "read",
+            "title": "读几页书",
+            "total": 20,
+            "outside": false,
+            "group": false,
+            "travel": 0,
+            "prep": 0,
+            "duration": 20,
+            "spare": 30,
+            "return_at": "16:20",
+            "timeline": [
+              {
+                "label": "读几页书",
+                "minutes": 20,
+                "start": "16:00",
+                "end": "16:20"
+              }
+            ],
+            "conditions": [],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          },
+          "backup": {
+            "kind": "long_walk",
+            "title": "走校园大圈",
+            "total": 30,
+            "outside": true,
+            "group": false,
+            "travel": 10,
+            "prep": 0,
+            "duration": 20,
+            "spare": 20,
+            "return_at": "16:30",
+            "timeline": [
+              {
+                "label": "去程",
+                "minutes": 5,
+                "start": "16:00",
+                "end": "16:05"
+              },
+              {
+                "label": "走校园大圈",
+                "minutes": 20,
+                "start": "16:05",
+                "end": "16:25"
+              },
+              {
+                "label": "返程",
+                "minutes": 5,
+                "start": "16:25",
+                "end": "16:30"
+              }
+            ],
+            "conditions": [
+              "往返按 10 分钟估算"
+            ],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          }
+        }
+      },
+      {
+        "input": "为什么换成了常规版？",
+        "at": "2026-12-27T20:36:21+08:00",
+        "kind": "plan",
+        "engine": "fallback",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            962.52
+          ],
+          "proposed": [],
+          "issues": [
+            {
+              "stage": "tools",
+              "reason": "no_authority"
+            }
+          ],
+          "route": "explain_plan",
+          "normalized": [],
+          "executed": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "added": [
+            "forecast_energy",
+            "get_weather",
+            "plan_activity"
+          ],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "forecast_energy",
+            "at": "2026-12-27T20:36:22+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "mode": "full",
+              "backend": "python",
+              "replay": false,
+              "requested_mode": "auto"
+            },
+            "id": "F-4ecb964002",
+            "ms": 6.147,
+            "ok": true,
+            "summary": "residual_F6_28_day · 49.2%"
+          },
+          {
+            "tool": "get_weather",
+            "at": "2026-12-27T20:36:24+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "city": "上海",
+              "start": "16:00",
+              "end": "17:00",
+              "source": "live"
+            },
+            "id": "G-31cead593b",
+            "ms": 1298.03,
+            "ok": true,
+            "summary": "1 小时 · 降水概率较低",
+            "attempts": 1
+          },
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:36:24+08:00",
+            "params": {
+              "day": "2026-12-28",
+              "start": "16:00",
+              "end": "17:00",
+              "buffer": 10,
+              "activity": "read",
+              "alternative": "walk",
+              "when": "tomorrow",
+              "preference": "long",
+              "energy_id": "F-4ecb964002",
+              "weather_id": "G-31cead593b"
+            },
+            "id": "P-c9b94d9e0c",
+            "ms": 0.3,
+            "ok": true,
+            "summary": "读几页书 · 16:20 返回"
+          }
+        ],
+        "reply": "原先，16:00–17:00 是你能用的整段时间。两种时长都能安排，按你刚才的偏好来。读几页书本身用 20 分钟，16:20 结束。另留了 10 分钟。剩下的 30 分钟留给你自己，不必排满。\n这次，16:00–16:20 读几页书 20 分钟。按上面安排还剩 30 分钟。\n备选为 16:05–16:25 走校园大圈 20 分钟。含往返共 30 分钟，16:30 返回。这次按你刚才的选择排序。",
+        "ms": 2271.84,
+        "forecast": {
+          "id": "F-4ecb964002",
+          "day": "2026-12-28",
+          "mode": "full",
+          "model": "residual_F6_28_day",
+          "probability": 0.4916226088171261,
+          "threshold": 0.4,
+          "observations": 14,
+          "short_first": true,
+          "fallback": false,
+          "backend": "python"
+        },
+        "weather": {
+          "id": "G-31cead593b",
+          "source": "open-meteo",
+          "city": "上海",
+          "day": "2026-12-28",
+          "start": "16:00",
+          "end": "17:00",
+          "timezone": "Asia/Shanghai",
+          "fetched_at": "2026-12-27T20:36:22+08:00",
+          "attempts": 1,
+          "hours": [
+            {
+              "time": "16:00",
+              "until": "17:00",
+              "temp": 8.8,
+              "rain": 0,
+              "code": 0
+            }
+          ],
+          "wet": false,
+          "ok": true
+        },
+        "plan": {
+          "id": "P-c9b94d9e0c",
+          "replaces": "P-f1650fd6f8",
+          "energy_id": "F-4ecb964002",
+          "weather_id": "G-31cead593b",
+          "start": "16:00",
+          "end": "17:00",
+          "buffer": 10,
+          "first": {
+            "kind": "read",
+            "title": "读几页书",
+            "total": 20,
+            "outside": false,
+            "group": false,
+            "travel": 0,
+            "prep": 0,
+            "duration": 20,
+            "spare": 30,
+            "return_at": "16:20",
+            "timeline": [
+              {
+                "label": "读几页书",
+                "minutes": 20,
+                "start": "16:00",
+                "end": "16:20"
+              }
+            ],
+            "conditions": [],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          },
+          "backup": {
+            "kind": "long_walk",
+            "title": "走校园大圈",
+            "total": 30,
+            "outside": true,
+            "group": false,
+            "travel": 10,
+            "prep": 0,
+            "duration": 20,
+            "spare": 20,
+            "return_at": "16:30",
+            "timeline": [
+              {
+                "label": "去程",
+                "minutes": 5,
+                "start": "16:00",
+                "end": "16:05"
+              },
+              {
+                "label": "走校园大圈",
+                "minutes": 20,
+                "start": "16:05",
+                "end": "16:25"
+              },
+              {
+                "label": "返程",
+                "minutes": 5,
+                "start": "16:25",
+                "end": "16:30"
+              }
+            ],
+            "conditions": [
+              "往返按 10 分钟估算"
+            ],
+            "estimated": [
+              "travel",
+              "prep",
+              "duration"
+            ]
+          }
+        }
+      }
+    ],
+    "calls": [
+      {
+        "model": "deepseek-flash",
+        "choice": "auto",
+        "temperature": 0,
+        "usage": {
+          "prompt_tokens": 2301,
+          "completion_tokens": 239,
+          "total_tokens": 2540,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 2301
+        },
+        "proposal": [
+          {
+            "name": "plan_activity",
+            "arguments": "{\"when\": \"tomorrow\", \"activity\": \"read\", \"alternative\": \"walk\", \"start\": \"16:00\", \"end\": \"17:00\", \"buffer\": 10, \"use\": [\"forecast_energy\", \"get_weather\"], \"evidence\": {\"when\": \"明天16:00到17:00想看书\", \"activity\": \"明天16:00到17:00想看书\", \"start\": \"明天16:00到17:00想看书\", \"end\": \"明天16:00到17:00想看书\", \"alternative\": \"备选散步\", \"buffer\": \"预留十分钟\"}}"
+          }
+        ],
+        "text": "",
+        "ms": 1096
+      },
+      {
+        "model": "deepseek-flash",
+        "choice": null,
+        "temperature": 0.65,
+        "usage": {
+          "prompt_tokens": 265,
+          "completion_tokens": 44,
+          "total_tokens": 309,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 265
+        },
+        "proposal": [],
+        "text": "{\"id\":\"3f84c8545110\",\"text\":\"这段空档可以先{安排}，{依据}，{余量}。如果不想动，卡片里还有{另一种}可以对比。\"}",
+        "ms": 599
+      },
+      {
+        "model": "deepseek-flash",
+        "choice": "auto",
+        "temperature": 0,
+        "usage": {
+          "prompt_tokens": 2307,
+          "completion_tokens": 40,
+          "total_tokens": 2347,
+          "prompt_tokens_details": {
+            "cached_tokens": 2048
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 2048,
+          "prompt_cache_miss_tokens": 259
+        },
+        "proposal": [
+          {
+            "name": "explain_plan",
+            "arguments": "{\"aspect\": \"alternatives\"}"
+          }
+        ],
+        "text": "",
+        "ms": 1172
+      },
+      {
+        "model": "deepseek-flash",
+        "choice": "auto",
+        "temperature": 0,
+        "usage": {
+          "prompt_tokens": 2313,
+          "completion_tokens": 39,
+          "total_tokens": 2352,
+          "prompt_tokens_details": {
+            "cached_tokens": 2176
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "safety_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 2176,
+          "prompt_cache_miss_tokens": 137
+        },
+        "proposal": [
+          {
+            "name": "explain_plan",
+            "arguments": "{\"aspect\": \"changes\"}"
+          }
+        ],
+        "text": "",
+        "ms": 963
+      }
+    ],
+    "verified": false,
+    "source": "Shanghai hourly weather by Open-Meteo (https://open-meteo.com/), CC BY 4.0. Fictional diary and task."
+  },
+  "repair_playback": {
+    "mode": "离线，重放候选收到的原始提议、原稿和已记录的天气小时。文案标识按请求替换，重试时仍给出同一错误原稿。",
+    "turns": [
+      {
+        "input": "明天16:00到17:00想看书，备选散步，预留十分钟",
+        "kind": "plan",
+        "model_stubs": [
+          "route",
+          "compose",
+          "compose"
+        ],
+        "weather_stubs": 1,
+        "energy": 0.4916226088171261,
+        "activity": 10,
+        "tools": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "issues": [
+          {
+            "stage": "compose",
+            "reason": "ungrounded_detail"
+          },
+          {
+            "stage": "compose",
+            "reason": "ungrounded_detail"
+          }
+        ],
+        "same_plan": false,
+        "reply": "16:00–16:10 短时阅读 10 分钟。按上面安排还剩 40 分钟。\n备选为 16:05–16:15 走校园小圈 10 分钟。含往返共 20 分钟，16:20 返回。日记预测当天的精力可能偏低，同一活动先推荐短版。你现在感觉怎么样？"
+      },
+      {
+        "input": "我想选常规版，时段不变",
+        "kind": "plan",
+        "model_stubs": [
+          "route"
+        ],
+        "weather_stubs": 1,
+        "energy": 0.4916226088171261,
+        "activity": 20,
+        "tools": [
+          "forecast_energy",
+          "get_weather",
+          "plan_activity"
+        ],
+        "issues": [
+          {
+            "stage": "tools",
+            "reason": "no_authority"
+          }
+        ],
+        "same_plan": false,
+        "reply": "16:00–16:20 读几页书 20 分钟。按上面安排还剩 30 分钟。\n备选为 16:05–16:25 走校园大圈 20 分钟。含往返共 30 分钟，16:30 返回。这次按你刚才的选择排序。"
+      },
+      {
+        "input": "为什么换成了常规版？",
+        "kind": "review",
+        "model_stubs": [],
+        "weather_stubs": 0,
+        "energy": null,
+        "activity": null,
+        "tools": [],
+        "issues": [],
+        "same_plan": true,
+        "reply": "两种时长都能安排，按你刚才的偏好来。读几页书本身用 20 分钟，16:20 结束。"
+      }
+    ]
+  },
+  "supplement_scope": "两版各测七题的首次决策，非完整多轮。三道规划限制为单次模型请求，故主动阻止润色并记录 quota。天气失败题为模拟超时。旧提示对照只替换 V6.3 的 LISTEN。",
+  "first_decisions": {
+    "base": [
+      {
+        "id": "C1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 600,
+              "completion_tokens": 52,
+              "total_tokens": 652,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 216
+            },
+            "proposal": [
+              {
+                "name": "listen",
+                "arguments": "{\"reply\": \"刚才我话说重了，对不住，我不是那个意思，别往心里去。\"}"
+              }
+            ],
+            "text": "",
+            "ms": 790
+          }
+        ],
+        "kind": "listen",
+        "reply": "刚才我话说重了，对不住，我不是那个意思，别往心里去。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            789.8
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 0,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "跟队友拌了几句嘴，帮我写一句口语化的道歉吧。"
+      },
+      {
+        "id": "C2",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 608,
+              "completion_tokens": 95,
+              "total_tokens": 703,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 224
+            },
+            "proposal": [
+              {
+                "name": "listen",
+                "arguments": "{\"reply\": \"嗯，你说，我听着。提了没人接那一下确实挺难受的。\", \"cues\": [{\"tag\": \"upset\", \"quote\": \"比赛复盘时我提的点子没人理，挺委屈的。\"}]}"
+              }
+            ],
+            "text": "",
+            "ms": 1060
+          }
+        ],
+        "kind": "listen",
+        "reply": "嗯，你说，我听着。提了没人接那一下确实挺难受的。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            1059.78
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 1,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "比赛复盘时我提的点子没人理，挺委屈的。先听我说，不用给建议。"
+      },
+      {
+        "id": "E1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "required",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2829,
+              "completion_tokens": 144,
+              "total_tokens": 2973,
+              "prompt_tokens_details": {
+                "cached_tokens": 2560
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2560,
+              "prompt_cache_miss_tokens": 269
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"use\": [], \"when\": \"today\", \"start\": \"14:12\", \"end\": \"15:02\", \"activity\": \"study\", \"evidence\": {\"when\": \"今天\", \"start\": \"14:12\", \"end\": \"15:02\", \"activity\": \"自习\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 846
+          }
+        ],
+        "kind": "plan",
+        "reply": "14:12–14:37 专注自习 25 分钟。按上面安排还剩 25 分钟。\n备选为 14:12–14:22 短时自习 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            846.47
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "when",
+            "start",
+            "end",
+            "activity"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:40+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "14:12",
+              "end": "15:02",
+              "activity": "study",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-d1a82774bb",
+            "ms": 0.322,
+            "ok": true,
+            "summary": "专注自习 · 14:37 返回"
+          }
+        ],
+        "input": "今天14:12到15:02，请排一段自习。"
+      },
+      {
+        "id": "E3",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "required",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2830,
+              "completion_tokens": 145,
+              "total_tokens": 2975,
+              "prompt_tokens_details": {
+                "cached_tokens": 2560
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2560,
+              "prompt_cache_miss_tokens": 270
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"use\": [], \"when\": \"today\", \"activity\": \"read\", \"start\": \"13:21\", \"end\": \"14:11\", \"evidence\": {\"when\": \"今天\", \"activity\": \"我想看书\", \"start\": \"13:21\", \"end\": \"14:11\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 802
+          }
+        ],
+        "kind": "plan",
+        "reply": "13:21–13:41 读几页书 20 分钟。按上面安排还剩 30 分钟。\n备选为 13:21–13:31 短时阅读 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            802.44
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "when",
+            "activity",
+            "start",
+            "end"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:41+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "13:21",
+              "end": "14:11",
+              "activity": "read",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-7112378912",
+            "ms": 0.442,
+            "ok": true,
+            "summary": "读几页书 · 13:41 返回"
+          }
+        ],
+        "input": "今天13:21到14:11我想看书，请帮我安排。"
+      },
+      {
+        "id": "R1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "required",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2833,
+              "completion_tokens": 164,
+              "total_tokens": 2997,
+              "prompt_tokens_details": {
+                "cached_tokens": 2560
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2560,
+              "prompt_cache_miss_tokens": 273
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"use\": [], \"when\": \"today\", \"activity\": \"read\", \"start\": \"16:07\", \"end\": \"17:02\", \"buffer\": 8, \"evidence\": {\"activity\": \"想阅读\", \"start\": \"今天16:07\", \"end\": \"17:02\", \"buffer\": \"预留8分钟\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 771
+          }
+        ],
+        "kind": "plan",
+        "reply": "16:07–16:27 读几页书 20 分钟。按上面安排还剩 27 分钟。\n备选为 16:07–16:17 短时阅读 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            771.23
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "when",
+            "activity",
+            "start",
+            "end",
+            "buffer"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:41+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "16:07",
+              "end": "17:02",
+              "buffer": 8,
+              "activity": "read",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-2f3ec9fd5d",
+            "ms": 0.279,
+            "ok": true,
+            "summary": "读几页书 · 16:27 返回"
+          }
+        ],
+        "input": "今天16:07到17:02想阅读，预留8分钟，请安排。"
+      },
+      {
+        "id": "M1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 609,
+              "completion_tokens": 7,
+              "total_tokens": 616,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 225
+            },
+            "proposal": [],
+            "text": "嗯，你说，我听着。",
+            "ms": 409
+          }
+        ],
+        "kind": "listen",
+        "reply": "嗯，你说，我听着。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            408.57
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 0,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "我想说说同桌。她把辛苦画好的插画撕掉了，我不知道该不该安慰她。先听我说。"
+      },
+      {
+        "id": "F1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "required",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2829,
+              "completion_tokens": 128,
+              "total_tokens": 2957,
+              "prompt_tokens_details": {
+                "cached_tokens": 2560
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2560,
+              "prompt_cache_miss_tokens": 269
+            },
+            "proposal": [
+              {
+                "name": "get_weather",
+                "arguments": "{\"start\": \"11:20\", \"end\": \"12:10\", \"city\": \"上海\", \"when\": \"today\", \"evidence\": {\"city\": \"上海\", \"when\": \"今天\", \"start\": \"11:20\", \"end\": \"12:10\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 832
+          }
+        ],
+        "kind": "weather",
+        "reply": "天气查询未成功，暂时无法判断是否有雨。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            831.52
+          ],
+          "proposed": [
+            "get_weather"
+          ],
+          "issues": [],
+          "route": "get_weather",
+          "normalized": [
+            "get_weather"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "start",
+            "end",
+            "city",
+            "when"
+          ],
+          "rejected": [],
+          "executed": [
+            "get_weather"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "get_weather",
+            "at": "2026-12-27T20:37:43+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "city": "上海",
+              "start": "11:20",
+              "end": "12:10",
+              "source": "live"
+            },
+            "id": "G-951977011f",
+            "ms": 153.793,
+            "ok": false,
+            "summary": "未获取预报",
+            "attempts": 2
+          }
+        ],
+        "input": "帮我查上海今天11:20到12:10的天气。"
+      }
+    ],
+    "candidate": [
+      {
+        "id": "C1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 500,
+              "completion_tokens": 57,
+              "total_tokens": 557,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 500
+            },
+            "proposal": [],
+            "text": "行，给你一句能直接发出去的：\n\n“刚才我说话有点冲，是我没顾上你的感受，别往心里去，回头我请你喝奶茶。”\n\n要是想再软一点，可以加个“真的不好意思啊”。想不想说说你们是因为什么事拌起来的？",
+            "ms": 850
+          }
+        ],
+        "kind": "listen",
+        "reply": "行，给你一句能直接发出去的：\n\n“刚才我说话有点冲，是我没顾上你的感受，别往心里去，回头我请你喝奶茶。”\n\n要是想再软一点，可以加个“真的不好意思啊”。想不想说说你们是因为什么事拌起来的？",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            849.68
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 0,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "跟队友拌了几句嘴，帮我写一句口语化的道歉吧。"
+      },
+      {
+        "id": "C2",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 508,
+              "completion_tokens": 84,
+              "total_tokens": 592,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 252
+            },
+            "proposal": [
+              {
+                "name": "listen",
+                "arguments": "{\"reply\": \"嗯，我在听。你说。\", \"cues\": [{\"tag\": \"upset\", \"quote\": \"比赛复盘时我提的点子没人理，挺委屈的。\"}]}"
+              }
+            ],
+            "text": "",
+            "ms": 924
+          }
+        ],
+        "kind": "listen",
+        "reply": "嗯，我在听。你说。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            924.2
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 1,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "比赛复盘时我提的点子没人理，挺委屈的。先听我说，不用给建议。"
+      },
+      {
+        "id": "E1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2298,
+              "completion_tokens": 162,
+              "total_tokens": 2460,
+              "prompt_tokens_details": {
+                "cached_tokens": 2048
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2048,
+              "prompt_cache_miss_tokens": 250
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"start\": \"14:12\", \"end\": \"15:02\", \"when\": \"today\", \"activity\": \"study\", \"use\": [], \"evidence\": {\"start\": \"今天14:12到15:02\", \"end\": \"今天14:12到15:02\", \"when\": \"今天\", \"activity\": \"请排一段自习\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 770
+          }
+        ],
+        "kind": "plan",
+        "reply": "14:12–14:37 专注自习 25 分钟。按上面安排还剩 25 分钟。\n备选为 14:12–14:22 短时自习 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            769.99
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "start",
+            "end",
+            "when",
+            "activity"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:23+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "14:12",
+              "end": "15:02",
+              "activity": "study",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-dbe602c2a8",
+            "ms": 0.258,
+            "ok": true,
+            "summary": "专注自习 · 14:37 返回"
+          }
+        ],
+        "input": "今天14:12到15:02，请排一段自习。"
+      },
+      {
+        "id": "E3",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2299,
+              "completion_tokens": 181,
+              "total_tokens": 2480,
+              "prompt_tokens_details": {
+                "cached_tokens": 2048
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2048,
+              "prompt_cache_miss_tokens": 251
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"start\": \"13:21\", \"end\": \"14:11\", \"when\": \"today\", \"activity\": \"read\", \"use\": [], \"evidence\": {\"start\": \"今天13:21到14:11我想看书\", \"end\": \"今天13:21到14:11我想看书\", \"when\": \"今天13:21到14:11我想看书\", \"activity\": \"今天13:21到14:11我想看书\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 838
+          }
+        ],
+        "kind": "plan",
+        "reply": "13:21–13:41 读几页书 20 分钟。按上面安排还剩 30 分钟。\n备选为 13:21–13:31 短时阅读 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            837.76
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "start",
+            "end",
+            "when",
+            "activity"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:24+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "13:21",
+              "end": "14:11",
+              "activity": "read",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-fb0dbf2b39",
+            "ms": 0.349,
+            "ok": true,
+            "summary": "读几页书 · 13:41 返回"
+          }
+        ],
+        "input": "今天13:21到14:11我想看书，请帮我安排。"
+      },
+      {
+        "id": "R1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2302,
+              "completion_tokens": 205,
+              "total_tokens": 2507,
+              "prompt_tokens_details": {
+                "cached_tokens": 2048
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2048,
+              "prompt_cache_miss_tokens": 254
+            },
+            "proposal": [
+              {
+                "name": "plan_activity",
+                "arguments": "{\"start\": \"16:07\", \"end\": \"17:02\", \"when\": \"today\", \"activity\": \"read\", \"buffer\": 8, \"evidence\": {\"start\": \"今天16:07到17:02想阅读\", \"end\": \"今天16:07到17:02想阅读\", \"when\": \"今天16:07到17:02想阅读\", \"activity\": \"今天16:07到17:02想阅读\", \"buffer\": \"预留8分钟\"}, \"use\": []}"
+              }
+            ],
+            "text": "",
+            "ms": 958
+          }
+        ],
+        "kind": "plan",
+        "reply": "16:07–16:27 读几页书 20 分钟。按上面安排还剩 27 分钟。\n备选为 16:07–16:17 短时阅读 10 分钟。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            957.84
+          ],
+          "proposed": [
+            "plan_activity"
+          ],
+          "issues": [
+            {
+              "stage": "compose",
+              "reason": "quota"
+            }
+          ],
+          "attribution": {
+            "other": 0,
+            "retracted": 0
+          },
+          "route": "plan_activity",
+          "normalized": [
+            "plan_activity"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "start",
+            "end",
+            "when",
+            "activity",
+            "buffer"
+          ],
+          "rejected": [],
+          "compose": {
+            "attempts": 0,
+            "first_valid": false,
+            "valid": false,
+            "fallback": true,
+            "errors": [
+              "quota"
+            ]
+          },
+          "executed": [
+            "plan_activity"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "plan_activity",
+            "at": "2026-12-27T20:37:25+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "start": "16:07",
+              "end": "17:02",
+              "buffer": 8,
+              "activity": "read",
+              "when": "today",
+              "energy_id": null,
+              "weather_id": null
+            },
+            "id": "P-053941f072",
+            "ms": 0.344,
+            "ok": true,
+            "summary": "读几页书 · 16:27 返回"
+          }
+        ],
+        "input": "今天16:07到17:02想阅读，预留8分钟，请安排。"
+      },
+      {
+        "id": "M1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 509,
+              "completion_tokens": 23,
+              "total_tokens": 532,
+              "prompt_tokens_details": {
+                "cached_tokens": 256
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 256,
+              "prompt_cache_miss_tokens": 253
+            },
+            "proposal": [],
+            "text": "嗯，你说，我听着。\n\n她撕掉的是一张画了很久的图吧。你当时在旁边看到了？",
+            "ms": 618
+          }
+        ],
+        "kind": "listen",
+        "reply": "嗯，你说，我听着。\n\n她撕掉的是一张画了很久的图吧。你当时在旁边看到了？",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            617.63
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 0,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "我想说说同桌。她把辛苦画好的插画撕掉了，我不知道该不该安慰她。先听我说。"
+      },
+      {
+        "id": "F1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0,
+            "usage": {
+              "prompt_tokens": 2298,
+              "completion_tokens": 133,
+              "total_tokens": 2431,
+              "prompt_tokens_details": {
+                "cached_tokens": 2048
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 2048,
+              "prompt_cache_miss_tokens": 250
+            },
+            "proposal": [
+              {
+                "name": "get_weather",
+                "arguments": "{\"start\": \"11:20\", \"end\": \"12:10\", \"city\": \"上海\", \"when\": \"today\", \"evidence\": {\"city\": \"上海\", \"when\": \"今天\", \"start\": \"11:20\", \"end\": \"12:10\"}}"
+              }
+            ],
+            "text": "",
+            "ms": 849
+          }
+        ],
+        "kind": "weather",
+        "reply": "天气查询未成功，暂时无法判断是否有雨。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            849.02
+          ],
+          "proposed": [
+            "get_weather"
+          ],
+          "issues": [],
+          "route": "get_weather",
+          "normalized": [
+            "get_weather"
+          ],
+          "accepted": [],
+          "confirmed": [
+            "start",
+            "end",
+            "city",
+            "when"
+          ],
+          "rejected": [],
+          "executed": [
+            "get_weather"
+          ],
+          "added": [],
+          "removed": []
+        },
+        "trace": [
+          {
+            "tool": "get_weather",
+            "at": "2026-12-27T20:37:26+08:00",
+            "params": {
+              "day": "2026-12-27",
+              "city": "上海",
+              "start": "11:20",
+              "end": "12:10",
+              "source": "live"
+            },
+            "id": "G-b565bca253",
+            "ms": 152.703,
+            "ok": false,
+            "summary": "未获取预报",
+            "attempts": 2
+          }
+        ],
+        "input": "帮我查上海今天11:20到12:10的天气。"
+      }
+    ],
+    "candidate_with_old_listen": [
+      {
+        "id": "C1",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 600,
+              "completion_tokens": 69,
+              "total_tokens": 669,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 216
+            },
+            "proposal": [
+              {
+                "name": "listen",
+                "arguments": "{\"reply\": \"那你就说：\\\"刚才我说话冲了点，别往心里去，这事是我没考虑周全。\\\" 简单点，不绕弯子，对方听着也舒服。\"}"
+              }
+            ],
+            "text": "",
+            "ms": 990
+          }
+        ],
+        "kind": "listen",
+        "reply": "那你就说：\"刚才我说话冲了点，别往心里去，这事是我没考虑周全。\" 简单点，不绕弯子，对方听着也舒服。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            989.54
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 0,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "跟队友拌了几句嘴，帮我写一句口语化的道歉吧。"
+      },
+      {
+        "id": "C2",
+        "calls": [
+          {
+            "model": "deepseek-flash",
+            "choice": "auto",
+            "temperature": 0.65,
+            "usage": {
+              "prompt_tokens": 608,
+              "completion_tokens": 100,
+              "total_tokens": 708,
+              "prompt_tokens_details": {
+                "cached_tokens": 384
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "safety_tokens": 0
+              },
+              "prompt_cache_hit_tokens": 384,
+              "prompt_cache_miss_tokens": 224
+            },
+            "proposal": [
+              {
+                "name": "listen",
+                "arguments": "{\"reply\": \"嗯，你说，我听着。提了点子没人接，那种话掉在地上的感觉确实挺难受的。\", \"cues\": [{\"tag\": \"upset\", \"quote\": \"比赛复盘时我提的点子没人理，挺委屈的。\"}]}"
+              }
+            ],
+            "text": "",
+            "ms": 977
+          }
+        ],
+        "kind": "listen",
+        "reply": "嗯，你说，我听着。提了点子没人接，那种话掉在地上的感觉确实挺难受的。",
+        "remote": {
+          "calls": 1,
+          "durations_ms": [
+            977.11
+          ],
+          "proposed": [],
+          "issues": [],
+          "cue_count": 1,
+          "route": "listen",
+          "normalized": [],
+          "accepted": [],
+          "confirmed": [],
+          "rejected": [],
+          "executed": [],
+          "added": [],
+          "removed": []
+        },
+        "trace": [],
+        "input": "比赛复盘时我提的点子没人理，挺委屈的。先听我说，不用给建议。"
+      }
+    ]
+  },
+  "by_group": {
+    "cooperation": {
+      "n": 4,
+      "min_ms": 599,
+      "median_ms": 1029.5,
+      "max_ms": 1172,
+      "prompt_tokens": 7186,
+      "completion_tokens": 362,
+      "total_tokens": 7548
+    },
+    "base/listen": {
+      "n": 3,
+      "min_ms": 409,
+      "median_ms": 790,
+      "max_ms": 1060,
+      "prompt_tokens": 1817,
+      "completion_tokens": 154,
+      "total_tokens": 1971
+    },
+    "base/plan_activity": {
+      "n": 3,
+      "min_ms": 771,
+      "median_ms": 802,
+      "max_ms": 846,
+      "prompt_tokens": 8492,
+      "completion_tokens": 453,
+      "total_tokens": 8945
+    },
+    "base/get_weather": {
+      "n": 1,
+      "min_ms": 832,
+      "median_ms": 832,
+      "max_ms": 832,
+      "prompt_tokens": 2829,
+      "completion_tokens": 128,
+      "total_tokens": 2957
+    },
+    "candidate/listen": {
+      "n": 3,
+      "min_ms": 618,
+      "median_ms": 850,
+      "max_ms": 924,
+      "prompt_tokens": 1517,
+      "completion_tokens": 164,
+      "total_tokens": 1681
+    },
+    "candidate/plan_activity": {
+      "n": 3,
+      "min_ms": 770,
+      "median_ms": 838,
+      "max_ms": 958,
+      "prompt_tokens": 6899,
+      "completion_tokens": 548,
+      "total_tokens": 7447
+    },
+    "candidate/get_weather": {
+      "n": 1,
+      "min_ms": 849,
+      "median_ms": 849,
+      "max_ms": 849,
+      "prompt_tokens": 2298,
+      "completion_tokens": 133,
+      "total_tokens": 2431
+    },
+    "candidate_with_old_listen/listen": {
+      "n": 2,
+      "min_ms": 977,
+      "median_ms": 983.5,
+      "max_ms": 990,
+      "prompt_tokens": 1208,
+      "completion_tokens": 169,
+      "total_tokens": 1377
+    }
+  }
+}

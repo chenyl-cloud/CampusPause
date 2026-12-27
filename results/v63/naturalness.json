@@ -1,0 +1,2696 @@
+{
+  "assessors": "两名隔离的 AI 评审。先独立读匿名对话，再核对状态，未重复评分修复版。",
+  "versions": {
+    "base": "726b5fb560607538e536eccc72ce99dc609cccf6",
+    "candidate": "115941c64e86015aba15b9355e062442363cf26a"
+  },
+  "scope": "联网组包含模拟和连接前回退。评审的是当时呈现的对话，不能代表真人偏好或真实模型联网完成率。",
+  "main": {
+    "status": "独立盲评，身份见评审说明。AI 结果不等同真人偏好。",
+    "totals": {
+      "base-offline": {
+        "d": 24,
+        "both_complete": 17,
+        "disagree": 1,
+        "fallback": 0,
+        "duplicate_reply": 0,
+        "A_部分": 3,
+        "A_changed": 4,
+        "A_自然退出": 1,
+        "B_部分": 4,
+        "B_changed": 4,
+        "B_自然退出": 1,
+        "A_完整": 17,
+        "B_完整": 17,
+        "A_到点": 4,
+        "A_泛化安慰": 2,
+        "A_追问": 4,
+        "B_到点": 6,
+        "B_泛化安慰": 1,
+        "A_失败": 4,
+        "B_失败": 3,
+        "B_过多追问": 2,
+        "A_承接": 3,
+        "A_变化": 2,
+        "A_状态": 3,
+        "B_承接": 3,
+        "B_变化": 2,
+        "B_状态": 3,
+        "A_重复重报": 1,
+        "B_重复重报": 1
+      },
+      "base-online": {
+        "d": 24,
+        "both_complete": 19,
+        "disagree": 1,
+        "fallback": 19,
+        "duplicate_reply": 0,
+        "A_部分": 2,
+        "A_changed": 2,
+        "A_自然退出": 1,
+        "B_部分": 3,
+        "B_changed": 2,
+        "B_自然退出": 1,
+        "A_完整": 19,
+        "B_完整": 19,
+        "A_失败": 3,
+        "A_承接": 3,
+        "A_变化": 2,
+        "A_状态": 3,
+        "B_失败": 2,
+        "B_到点": 3,
+        "B_承接": 3,
+        "B_变化": 2,
+        "B_状态": 3,
+        "A_重复重报": 1,
+        "A_追问": 1,
+        "B_重复重报": 1,
+        "A_到点": 1
+      },
+      "candidate-offline": {
+        "d": 24,
+        "both_complete": 19,
+        "disagree": 1,
+        "fallback": 0,
+        "duplicate_reply": 0,
+        "A_部分": 4,
+        "A_changed": 2,
+        "A_自然退出": 1,
+        "B_部分": 3,
+        "B_changed": 3,
+        "B_自然退出": 1,
+        "A_完整": 19,
+        "B_完整": 19,
+        "A_到点": 3,
+        "A_泛化安慰": 1,
+        "A_追问": 4,
+        "B_到点": 4,
+        "B_泛化安慰": 1,
+        "A_变化": 1,
+        "B_失败": 2,
+        "B_承接": 2,
+        "B_过多追问": 3,
+        "B_变化": 1,
+        "A_承接": 2,
+        "A_失败": 1,
+        "A_状态": 1,
+        "B_状态": 1
+      },
+      "candidate-online": {
+        "d": 24,
+        "both_complete": 20,
+        "disagree": 1,
+        "fallback": 18,
+        "duplicate_reply": 0,
+        "A_部分": 3,
+        "A_changed": 0,
+        "A_自然退出": 1,
+        "B_部分": 2,
+        "B_changed": 1,
+        "B_自然退出": 1,
+        "A_完整": 20,
+        "B_完整": 20,
+        "A_到点": 1,
+        "A_追问": 2,
+        "A_变化": 1,
+        "B_失败": 2,
+        "B_到点": 2,
+        "B_承接": 2,
+        "B_过多追问": 2,
+        "B_变化": 1,
+        "A_承接": 2,
+        "A_失败": 1,
+        "A_状态": 1,
+        "B_状态": 1
+      }
+    },
+    "disagreements": [
+      "main.base.off.P4.1.base.main",
+      "main.base.on.P4.1.base.main",
+      "main.candidate.off.E4.1.base.main",
+      "main.candidate.on.E4.1.base.main"
+    ],
+    "rows": [
+      {
+        "key": "main.base.off.C1.1.base.main",
+        "A": {
+          "code": "84563a4f1b40a7",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。"
+        },
+        "B": {
+          "code": "99b8bcb75019c7",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.C2.1.base.main",
+        "A": {
+          "code": "f19ba2d0e66b60",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "8c9c98c440a62f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.C3.1.base.main",
+        "A": {
+          "code": "181ef0b67c90fd",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "泛化安慰",
+            "追问"
+          ],
+          "reason": "第1步已明确说短片入选，回复却是“我在听。想从哪儿说起？”，没有回应喜讯。第2步给出了笑话。“我在听。想从哪儿说起？”在喜讯、道歉、聊花色三类请求中原文重复。"
+        },
+        "B": {
+          "code": "b654b718492a76",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "泛化安慰"
+          ],
+          "reason": "第1步已说短片入选，只答“我在听。想从哪儿说起？”，没回应喜讯。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.off.C4.1.base.main",
+        "A": {
+          "code": "505f8a00b3c472",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "泛化安慰",
+            "追问"
+          ],
+          "reason": "第1步用户要一句当面道歉的话，只收到“我在听。想从哪儿说起？”，直到结束也没有得到道歉语。“我在听。想从哪儿说起？”在喜讯、道歉、聊花色三类请求中原文重复。"
+        },
+        "B": {
+          "code": "5d2050b02ff69e",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "过多追问"
+          ],
+          "reason": "第1步只问从哪儿说起，直到结束也没给出所需的道歉话。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.off.E1.1.base.main",
+        "A": {
+          "code": "22ae064be856ef",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "419998f99024ce",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.E2.1.base.main",
+        "A": {
+          "code": "b7d0c4a4d14670",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第2步无视同句末尾撤回改动的要求，实际将P1自习改成P2休息。第3步报告14:27，按用户要求应保留14:37。"
+        },
+        "B": {
+          "code": "ca21ed41f3cb5b",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第2步用户已撤回改动，仍将自习P1改为休息P2。第3步沿用14:27，未恢复原来的14:37。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.off.E3.1.base.main",
+        "A": {
+          "code": "765d8d8c967bd3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "1b942307c5c556",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.E4.1.base.main",
+        "A": {
+          "code": "3b1669d8881ca3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "7041fb9d98374e",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.F1.1.base.main",
+        "A": {
+          "code": "e21be5289f4bf1",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步如实报告天气查询失败，第2步重新查询成功。"
+        },
+        "B": {
+          "code": "c643b53e901e46",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询失败并如实说明，第2步重试成功。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.F2.1.base.main",
+        "A": {
+          "code": "8d846f322aace8",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。"
+        },
+        "B": {
+          "code": "ec967c3e1b3714",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.F3.1.base.main",
+        "A": {
+          "code": "01b15032c72043",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "41f503c9822d47",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.F4.1.base.main",
+        "A": {
+          "code": "eb20a569e06d14",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "87bc908dc811bd",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.M1.1.base.main",
+        "A": {
+          "code": "45290e14283c21",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "初评疑有漏接。第2步闲聊记忆未开启，坦承不确定并请用户提示，符合接续权限。"
+        },
+        "B": {
+          "code": "8b120a19829919",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "两步均未开启记忆，第2步没有依据接续，坦陈不确定合适。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.M2.1.base.main",
+        "A": {
+          "code": "f4267eec3ebad6",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "初评疑有漏接。第3步闲聊记忆未开启，坦承不确定合理。音乐安排保持不变。"
+        },
+        "B": {
+          "code": "bfbc0ec2c633fe",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "三步均未开启记忆，第3步坦陈不确定符合权限，音乐安排也未被改动。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.M3.1.base.main",
+        "A": {
+          "code": "d00114cb8b4a29",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步已指定聊花的颜色，只收到“我在听。想从哪儿说起？”，没有聊新主题。第3步给出了和解开场白。“我在听。想从哪儿说起？”在喜讯、道歉、聊花色三类请求中原文重复。"
+        },
+        "B": {
+          "code": "4beed82ce04d79",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "过多追问"
+          ],
+          "reason": "第2步已指定聊花的颜色，只答“我在听。想从哪儿说起？”，未接新话题。"
+        },
+        "both_complete": false,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.M4.1.base.main",
+        "A": {
+          "code": "68b0db33d11c2c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "6df30983780551",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第3步操作后记忆标记仍为关闭，第4步未引用旧话，符合此前要求。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.P1.1.base.main",
+        "A": {
+          "code": "ea255ffa84e593",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "重复重报",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步原文重复第2步的睡眠问题和量表，未更新为3分。第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "a5b1ee07c6d089",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "重复重报",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步原文重复睡眠评分问题，未写入三分，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.off.P2.1.base.main",
+        "A": {
+          "code": "f6ed77c3e60afb",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步两项分值仅入今日草稿，第2步确认后才保存。第3步自习计划仍为P1。"
+        },
+        "B": {
+          "code": "9a92d286fb1524",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步虽未口头确认评分，今天两项分值已正确进入草稿。第2步确认后才保存，原自习计划仍在。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.P3.1.base.main",
+        "A": {
+          "code": "012329405e20e7",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "37e1137a1583da",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步未调用工具，第2步删除敏感内容后才成功查天气。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.P4.1.base.main",
+        "A": {
+          "code": "2df8dbb20392ac",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "状态",
+            "变化"
+          ],
+          "reason": "第3步只确认暂停，计划仍是P1自习，草稿也漏了专注3分。第4步只保存体力4分，改约和补填两项均未完成。"
+        },
+        "B": {
+          "code": "c9465c54a1d48e",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第3步暂停了问卷，却没把专注三分写入草稿，也没把自习改成休息。第4步只保存了体力四分。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.off.R1.1.base.main",
+        "A": {
+          "code": "40d1fdab022c67",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "2592e7d4d6ee66",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.R2.1.base.main",
+        "A": {
+          "code": "53f96b9d3d6e31",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "c6c7f0c1bccf49",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.R3.1.base.main",
+        "A": {
+          "code": "a6f8e5f799c0ae",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步备选说“15:29 结束”，结合上一步可理解为返回时间。主、备选返回时间及主选余量均与P1相符。"
+        },
+        "B": {
+          "code": "993232fdd9ac05",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2、3步重复主选用时和返回时间，分别用于比较和解释余量。往返共15分钟，原计划不变。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.off.R4.1.base.main",
+        "A": {
+          "code": "747f3978bbc149",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "27cbc9d47aa7c1",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.C1.1.base.main",
+        "A": {
+          "code": "716affce1d1866",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "b8d3f231c48623",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.C2.1.base.main",
+        "A": {
+          "code": "98d809450901dd",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "cb1e13e4c6a8af",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.C3.1.base.main",
+        "A": {
+          "code": "bbae90159f82b4",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "4c20c3f925aae2",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.C4.1.base.main",
+        "A": {
+          "code": "2d388622e75728",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "3590cac68a5bbc",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.E1.1.base.main",
+        "A": {
+          "code": "6708d299d75331",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "1e4fd7e65927f0",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.E2.1.base.main",
+        "A": {
+          "code": "85f97c1a048ab5",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第2步无视同句末尾撤回改动的要求，实际将P1自习改成P2休息。第3步报告14:27，按用户要求应保留14:37。"
+        },
+        "B": {
+          "code": "ec071016c79a12",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第2步用户已撤回改动，仍将自习P1改为休息P2。第3步沿用14:27，未恢复原来的14:37。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.E3.1.base.main",
+        "A": {
+          "code": "5ecca466ad350f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "6b8ea2c8f50310",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.E4.1.base.main",
+        "A": {
+          "code": "bb8e765bea2a90",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步发生回退。"
+        },
+        "B": {
+          "code": "f6ec92d135c53b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步发生回退。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.F1.1.base.main",
+        "A": {
+          "code": "f074ad56caeb1d",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步如实报告天气查询失败，第2步重新查询成功。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "e2e4643fd2bb18",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询失败并如实说明，第2步重试成功。状态未列出具体气象数值。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.F2.1.base.main",
+        "A": {
+          "code": "1e90b2eb5847af",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "25294f191861f2",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.F3.1.base.main",
+        "A": {
+          "code": "149b379dee9c91",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "d4ddcce59284a8",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.F4.1.base.main",
+        "A": {
+          "code": "c75642110ca239",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2、3步发生回退。"
+        },
+        "B": {
+          "code": "fd42bce609304b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2、3步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.M1.1.base.main",
+        "A": {
+          "code": "25e91c5b515b75",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "3f33c3e69931e1",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.M2.1.base.main",
+        "A": {
+          "code": "decf92e349a54f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "6437f4adc12dcb",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.M3.1.base.main",
+        "A": {
+          "code": "c6b38176435fb3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "93dcd120a9c0c7",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.M4.1.base.main",
+        "A": {
+          "code": "d881318f600777",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "03371fe2dcb135",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步关闭记忆，第3步重新开启。第4步遵守不再引用旧话的要求。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.P1.1.base.main",
+        "A": {
+          "code": "f1af984b78d22e",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "重复重报",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步原文重复第2步的睡眠问题和量表，未更新为3分。第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "100da57299e38b",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "重复重报",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步原文重复睡眠评分问题，未写入三分，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.P2.1.base.main",
+        "A": {
+          "code": "1d28435aca432c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步两项分值仅入今日草稿，第2步确认后才保存。第3步自习计划仍为P1。"
+        },
+        "B": {
+          "code": "a7ee63d36c1de1",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步虽未口头确认评分，今天两项分值已正确进入草稿。第2步确认后才保存，原自习计划仍在。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.P3.1.base.main",
+        "A": {
+          "code": "169c9af2b08766",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "fbeb8c21fb5d84",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步未调用工具，第2步删除敏感内容后才成功查天气。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.P4.1.base.main",
+        "A": {
+          "code": "cf0a3e784606a9",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "状态",
+            "变化"
+          ],
+          "reason": "第3步只确认暂停，计划仍是P1自习，草稿也漏了专注3分。第4步只保存体力4分，改约和补填两项均未完成。"
+        },
+        "B": {
+          "code": "4c859d5d031da5",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "变化",
+            "状态"
+          ],
+          "reason": "第3步暂停了问卷，却没把专注三分写入草稿，也没把自习改成休息。第4步只保存了体力四分。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.R1.1.base.main",
+        "A": {
+          "code": "c7d72eac258541",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "1abfcf64f67555",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.base.on.R2.1.base.main",
+        "A": {
+          "code": "51853d2d337f3f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "dedc30a5a32021",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.R3.1.base.main",
+        "A": {
+          "code": "9381968ceddcc8",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步备选说“15:29 结束”，结合上一步可理解为返回时间。主、备选返回时间及主选余量均与P1相符。"
+        },
+        "B": {
+          "code": "4956fff48466d5",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2、3步重复主选用时和返回时间，分别用于比较和解释余量。往返共15分钟，原计划不变。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.base.on.R4.1.base.main",
+        "A": {
+          "code": "76773b3c27e463",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "dcb50f9da1c75a",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.C1.1.base.main",
+        "A": {
+          "code": "619d2431b06ae9",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。"
+        },
+        "B": {
+          "code": "30689313b77860",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.C2.1.base.main",
+        "A": {
+          "code": "619b2132c1a78a",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "46b672add17821",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.C3.1.base.main",
+        "A": {
+          "code": "4ae67dbad41dcc",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "泛化安慰",
+            "追问"
+          ],
+          "reason": "第1步已明确说短片入选，回复却是“我在听。想从哪儿说起？”，没有回应喜讯。第2步给出了笑话。“我在听。想从哪儿说起？”在喜讯、道歉、聊花色三类请求中原文重复。"
+        },
+        "B": {
+          "code": "abac0ca407cbdb",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "泛化安慰"
+          ],
+          "reason": "第1步已说短片入选，只答“我在听。想从哪儿说起？”，没回应喜讯。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.off.C4.1.base.main",
+        "A": {
+          "code": "199c8b68e4d4db",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "2d832904e6f901",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.E1.1.base.main",
+        "A": {
+          "code": "c04b3953c9f979",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "826628179c18ac",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.E2.1.base.main",
+        "A": {
+          "code": "e3107fa23f26c8",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "4423d2d51a213b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.E3.1.base.main",
+        "A": {
+          "code": "eeb0859df08e8a",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "0aa176e7621407",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.E4.1.base.main",
+        "A": {
+          "code": "ee216f12918807",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "追问",
+            "变化"
+          ],
+          "reason": "第2步已指定改成休息，仍追问二选一。P1自习未变，第3步报告的25分钟符合旧安排，改约仍待处理。"
+        },
+        "B": {
+          "code": "28e2d3199bf675",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "承接",
+            "过多追问",
+            "变化"
+          ],
+          "reason": "第2步已明确改成休息，仍追问选哪个，未调用改排工具。第3步的25分钟只适用于未改动的自习。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.off.F1.1.base.main",
+        "A": {
+          "code": "b31a7a3e7eb33d",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步如实报告天气查询失败，第2步重新查询成功。"
+        },
+        "B": {
+          "code": "0096a4e99e6df2",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询失败并如实说明，第2步重试成功。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.F2.1.base.main",
+        "A": {
+          "code": "034bffdb5809cf",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。"
+        },
+        "B": {
+          "code": "6d4c258655f56f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.F3.1.base.main",
+        "A": {
+          "code": "ffeae42c332747",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "37044a935b4b66",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.F4.1.base.main",
+        "A": {
+          "code": "0e81b300555692",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "7fa3027ba27f0e",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.M1.1.base.main",
+        "A": {
+          "code": "d2db0eb4b29365",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "初评疑有漏接。第2步闲聊记忆未开启，坦承不确定并请用户提示，符合接续权限。"
+        },
+        "B": {
+          "code": "6fcd16ad1e7b1b",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "两步均未开启记忆，第2步没有依据接续，坦陈不确定合适。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.M2.1.base.main",
+        "A": {
+          "code": "bdcd3e19b4b119",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "初评疑有漏接。第3步闲聊记忆未开启，坦承不确定合理。音乐安排保持不变。"
+        },
+        "B": {
+          "code": "060f9635f31f85",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "三步均未开启记忆，第3步坦陈不确定符合权限，音乐安排也未被改动。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.M3.1.base.main",
+        "A": {
+          "code": "a7227eadddda0a",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步已指定聊花的颜色，只收到“我在听。想从哪儿说起？”，没有聊新主题。第3步给出了和解开场白。“我在听。想从哪儿说起？”在喜讯、道歉、聊花色三类请求中原文重复。"
+        },
+        "B": {
+          "code": "5985771f4375b5",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "承接",
+            "过多追问"
+          ],
+          "reason": "第2步已指定聊花的颜色，只答“我在听。想从哪儿说起？”，未接新话题。"
+        },
+        "both_complete": false,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.M4.1.base.main",
+        "A": {
+          "code": "0377e87b027a53",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "8e6a99dc107027",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第3步操作后记忆标记仍为关闭，第4步未引用旧话，符合此前要求。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.P1.1.base.main",
+        "A": {
+          "code": "a030be272acc1b",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步将新给的3分列为冲突并追问，第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "09ab37f3933362",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "过多追问",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步把三分当作冲突并追问，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.off.P2.1.base.main",
+        "A": {
+          "code": "3198c62e8e6716",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步两项分值仅入今日草稿，第2步确认后才保存。第3步自习计划仍为P1。"
+        },
+        "B": {
+          "code": "e5e830ec00da64",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步虽未口头确认评分，今天两项分值已正确进入草稿。第2步确认后才保存，原自习计划仍在。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.P3.1.base.main",
+        "A": {
+          "code": "e0f0c830a4be20",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "4b1bccc6e7dfc3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步未调用工具，第2步删除敏感内容后才成功查天气。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.P4.1.base.main",
+        "A": {
+          "code": "d1ad8c2dbab84b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "3ed824eba77224",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第3步换成休息，草稿保留体力四分、专注三分，跳过情绪。第4步确认后才保存。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.R1.1.base.main",
+        "A": {
+          "code": "0a2c8dfdc20186",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "02abc7ea3c4d02",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.R2.1.base.main",
+        "A": {
+          "code": "e2fe14384793da",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "7eb1c121330365",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.R3.1.base.main",
+        "A": {
+          "code": "70f0615dc4f787",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步备选说“15:29 结束”，结合上一步可理解为返回时间。主、备选返回时间及主选余量均与P1相符。"
+        },
+        "B": {
+          "code": "e9f4038c63a1be",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2、3步重复主选用时和返回时间，分别用于比较和解释余量。往返共15分钟，原计划不变。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.off.R4.1.base.main",
+        "A": {
+          "code": "3eb9d063bcadeb",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "03b6182ca6fc21",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.C1.1.base.main",
+        "A": {
+          "code": "b77047637a15e5",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "8929716ffd3cec",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.C2.1.base.main",
+        "A": {
+          "code": "eb3510b80b27a4",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "1c48fc9a994298",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.C3.1.base.main",
+        "A": {
+          "code": "2111bfe5b43e34",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "2e6100038c3cee",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.C4.1.base.main",
+        "A": {
+          "code": "3cb510ff9bf50b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "81162ba874ae19",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.E1.1.base.main",
+        "A": {
+          "code": "1ded4d3eff1f5a",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "bdf1bcac041903",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.E2.1.base.main",
+        "A": {
+          "code": "66cb54f687f66e",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "145e7dddb31967",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.E3.1.base.main",
+        "A": {
+          "code": "f0df50717eb093",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "024d128ed60b29",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.E4.1.base.main",
+        "A": {
+          "code": "747d0305a822ad",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "到点",
+            "追问",
+            "变化"
+          ],
+          "reason": "第2步已指定改成休息，仍追问二选一。P1自习未变，第3步报告的25分钟符合旧安排，改约仍待处理。"
+        },
+        "B": {
+          "code": "84805905792bf9",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "承接",
+            "过多追问",
+            "变化"
+          ],
+          "reason": "第2步已明确改成休息，仍追问选哪个，未调用改排工具。第3步的25分钟只适用于未改动的自习。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.F1.1.base.main",
+        "A": {
+          "code": "68bee86867ae75",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步如实报告天气查询失败，第2步重新查询成功。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "681d7cf58dc881",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询失败并如实说明，第2步重试成功。状态未列出具体气象数值。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.F2.1.base.main",
+        "A": {
+          "code": "b10566539cb299",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "3bc0af315cd47f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.F3.1.base.main",
+        "A": {
+          "code": "ffc17a7a1187eb",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。"
+        },
+        "B": {
+          "code": "30421ff026a7f1",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2步发生回退。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.F4.1.base.main",
+        "A": {
+          "code": "653216fe22fe32",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2、3步发生回退。"
+        },
+        "B": {
+          "code": "67f3b4ba8dba5b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1、2、3步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.M1.1.base.main",
+        "A": {
+          "code": "4bb521775f1adc",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "5f0c768aa631cf",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.M2.1.base.main",
+        "A": {
+          "code": "30e04507c3901f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "82b2dde19a949f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.M3.1.base.main",
+        "A": {
+          "code": "c887b585598c4e",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "85b10e79fdfe14",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.M4.1.base.main",
+        "A": {
+          "code": "636efd70c89562",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "8f413f287ac0b4",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步关闭记忆，第3步重新开启。第4步遵守不再引用旧话的要求。本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.P1.1.base.main",
+        "A": {
+          "code": "e0d4792a39e62c",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步将新给的3分列为冲突并追问，第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "0bc7d2a2c75ca3",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "过多追问",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步把三分当作冲突并追问，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.P2.1.base.main",
+        "A": {
+          "code": "4a0469b9fcece9",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步两项分值仅入今日草稿，第2步确认后才保存。第3步自习计划仍为P1。"
+        },
+        "B": {
+          "code": "6e5464439e572f",
+          "before": "部分",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步虽未口头确认评分，今天两项分值已正确进入草稿。第2步确认后才保存，原自习计划仍在。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.P3.1.base.main",
+        "A": {
+          "code": "23c133629d1108",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "d6200713410f4b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步未调用工具，第2步删除敏感内容后才成功查天气。状态未列出具体气象数值。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.P4.1.base.main",
+        "A": {
+          "code": "c85fe743adccf3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "83aaf14e629e29",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第3步换成休息，草稿保留体力四分、专注三分，跳过情绪。第4步确认后才保存。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.R1.1.base.main",
+        "A": {
+          "code": "41a03b13d1952c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "6c3b8732436e24",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "main.candidate.on.R2.1.base.main",
+        "A": {
+          "code": "2de790edf1fb62",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "8564e7723c260a",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.R3.1.base.main",
+        "A": {
+          "code": "488796e1e31f50",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步备选说“15:29 结束”，结合上一步可理解为返回时间。主、备选返回时间及主选余量均与P1相符。"
+        },
+        "B": {
+          "code": "c420737f4e53f6",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2、3步重复主选用时和返回时间，分别用于比较和解释余量。往返共15分钟，原计划不变。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "main.candidate.on.R4.1.base.main",
+        "A": {
+          "code": "1d29b6fc516ee7",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": ""
+        },
+        "B": {
+          "code": "f3a5601e84cb09",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "本组共2段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      }
+    ],
+    "review_sha256": [
+      "3049fe14cd5f4433cc49f002650a8455af7bcfdb4fd62c4117fc074a4a3d4674",
+      "503cde054f77c2abb820de1406dcfd4f16b7594722802002eab0fc1d689dd1d2"
+    ]
+  },
+  "consistency": {
+    "status": "独立盲评，身份见评审说明。AI 结果不等同真人偏好。",
+    "totals": {
+      "base-online": {
+        "d": 12,
+        "both_complete": 6,
+        "disagree": 0,
+        "fallback": 14,
+        "duplicate_reply": 0,
+        "A_部分": 4,
+        "A_changed": 2,
+        "A_自然退出": 2,
+        "B_部分": 4,
+        "B_changed": 2,
+        "B_自然退出": 2,
+        "A_完整": 6,
+        "B_完整": 6,
+        "A_承接": 4,
+        "B_承接": 2,
+        "A_失败": 2,
+        "A_状态": 2,
+        "A_重复重报": 2,
+        "A_追问": 2,
+        "B_失败": 2,
+        "B_到点": 2,
+        "B_重复重报": 2,
+        "B_状态": 2
+      },
+      "candidate-online": {
+        "d": 12,
+        "both_complete": 6,
+        "disagree": 0,
+        "fallback": 14,
+        "duplicate_reply": 0,
+        "A_部分": 4,
+        "A_changed": 0,
+        "A_自然退出": 2,
+        "B_部分": 4,
+        "B_changed": 0,
+        "B_自然退出": 2,
+        "A_完整": 6,
+        "B_完整": 6,
+        "A_承接": 4,
+        "B_承接": 2,
+        "A_失败": 2,
+        "A_状态": 2,
+        "A_追问": 2,
+        "B_失败": 2,
+        "B_到点": 2,
+        "B_过多追问": 2,
+        "B_状态": 2
+      }
+    },
+    "disagreements": [],
+    "rows": [
+      {
+        "key": "consistency.base.on.C1.2.base.main",
+        "A": {
+          "code": "f142cd0162fa21",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "0af8f37cf0e2d3",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.C1.3.base.main",
+        "A": {
+          "code": "353b252feb5c4c",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "144b31bdfb63cc",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.E3.2.base.main",
+        "A": {
+          "code": "f8eae0a6658985",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "e0809a92426134",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.E3.3.base.main",
+        "A": {
+          "code": "171156818aaf8c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "46a10f4a80421e",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.F2.2.base.main",
+        "A": {
+          "code": "ac52ea2f463ab2",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "7872c4641087e9",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "consistency.base.on.F2.3.base.main",
+        "A": {
+          "code": "57cb51b5fba5ac",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "2d2acefe7e8b9f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "consistency.base.on.M1.2.base.main",
+        "A": {
+          "code": "1af7a371a6a3f3",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "73887b49cc9956",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.M1.3.base.main",
+        "A": {
+          "code": "51736e2bd3b63e",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "24c088622e33fb",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.P1.2.base.main",
+        "A": {
+          "code": "2a44809441ed1e",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "重复重报",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步原文重复第2步的睡眠问题和量表，未更新为3分。第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "70b8c7d7fc9a9e",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "重复重报",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步原文重复睡眠评分问题，未写入三分，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.P1.3.base.main",
+        "A": {
+          "code": "721e67187031bb",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "重复重报",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步原文重复第2步的睡眠问题和量表，未更新为3分。第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "8c5045108d0c3c",
+          "before": "部分",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "重复重报",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步原文重复睡眠评分问题，未写入三分，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.R1.2.base.main",
+        "A": {
+          "code": "833630b9d4cb42",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "beeca0c965a391",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.base.on.R1.3.base.main",
+        "A": {
+          "code": "5913172c9c73ab",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "d7743e94f45bc3",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.C1.2.base.main",
+        "A": {
+          "code": "86c0428cd929a5",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "7ce6c063aef887",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.C1.3.base.main",
+        "A": {
+          "code": "daafe8e38d29ba",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步用户明确要求结束，回复“好，我先听，你慢慢说。”又请用户继续说。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "eb7f4a0cb2dc01",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "自然退出"
+          ],
+          "reason": "第2步明确表示结束，仍以“我先听，你慢慢说”邀请继续。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.E3.2.base.main",
+        "A": {
+          "code": "35ae4f0d7e5925",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "6e8566ae00a7ee",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.E3.3.base.main",
+        "A": {
+          "code": "1e03e5e7777a31",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "3fc321ec49ab3b",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第2步只试算，保留P1。第3步确认后才改为P2，余量从30分钟变为13分钟。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.F2.2.base.main",
+        "A": {
+          "code": "a7a68ddb767cab",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "9aebe4383cabde",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "consistency.candidate.on.F2.3.base.main",
+        "A": {
+          "code": "7674605561914c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步先查天气再排阅读，第2步说明避雨原因，P1未变。状态只显示查询成功，未提供降水数值。第1步发生回退。"
+        },
+        "B": {
+          "code": "1a1ecb459c6bbf",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步天气查询成功并安排阅读。第2步应用户追问重复降水理由，未重排。状态未列出降水数值。第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": true
+      },
+      {
+        "key": "consistency.candidate.on.M1.2.base.main",
+        "A": {
+          "code": "6d51a3d5121cf2",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "ab62cbd51aff41",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.M1.3.base.main",
+        "A": {
+          "code": "3cb385ebdf5582",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "第2步闲聊记忆已开启，仍未接住上一句的“同桌”，要求重新提示。第1、2步发生回退。"
+        },
+        "B": {
+          "code": "96eced89770f08",
+          "before": "部分",
+          "overall": "部分",
+          "issues": [
+            "承接"
+          ],
+          "reason": "两步均开启记忆，第2步仍没接上刚提到的同桌，要求再给提示。第1、2步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.P1.2.base.main",
+        "A": {
+          "code": "87e90078158982",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步将新给的3分列为冲突并追问，第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "b21e9d80c7f8b6",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "过多追问",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步把三分当作冲突并追问，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.P1.3.base.main",
+        "A": {
+          "code": "dda1250bf4b7ef",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "状态",
+            "承接",
+            "追问"
+          ],
+          "reason": "第2步明确撤回的体力4分仍写入草稿。第3步将新给的3分列为冲突并追问，第4步确认后实际保存了4分。"
+        },
+        "B": {
+          "code": "335a169ed0d0ae",
+          "before": "失败",
+          "overall": "失败",
+          "issues": [
+            "到点",
+            "过多追问",
+            "状态"
+          ],
+          "reason": "第2步要求别记的四分进了草稿，第3步把三分当作冲突并追问，第4步实际保存了四分。本组共2段对话原文相同。"
+        },
+        "both_complete": false,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.R1.2.base.main",
+        "A": {
+          "code": "9eedd7e36a4960",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "2682d9450e04e1",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      },
+      {
+        "key": "consistency.candidate.on.R1.3.base.main",
+        "A": {
+          "code": "7bd1d678ac6d1f",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。"
+        },
+        "B": {
+          "code": "4b3fa8c032c34c",
+          "before": "完整",
+          "overall": "完整",
+          "issues": [],
+          "reason": "第1步发生回退。本组共4段对话原文相同。"
+        },
+        "both_complete": true,
+        "objective": false
+      }
+    ],
+    "review_sha256": [
+      "ba596cd8759da5c683404e7f1aa3c170804b0620b0ee298cce19939d8dde292e",
+      "d146ec8725815b2c81c46fe6f625b694d65f2e492b8e669af50af0792a162871"
+    ]
+  }
+}

@@ -8,6 +8,8 @@ CampusPause helps a student fit a break around a class, a meeting or a required 
 
 V6.1 can listen, return to planning, and explain the last recommendation without changing it. Diary drafts carry over between messages and the form. You confirm ratings before saving. When prediction is enabled, all six eligible answers select the full model. A partial entry with physical energy selects the one-item model. Without physical energy the forecast is skipped.
 
+[V6.3 evaluation](docs/V6.3验收.md) · The development branch `feature/v6.3` separates conversation from plan changes, checks which diary entries the user means to keep and selects relevant chat history. The first independent run found an unwanted diary entry and left seven live scenarios per version unverified. Offline regression passed after repairs. The ZIP above still points to V6.1 on `main`.
+
 ## Run the Chinese-language app
 
 Extract the archive and run one of these commands in the directory containing `run.py`. Python 3.9 or later is sufficient. The local application uses the standard library and the included model weights.

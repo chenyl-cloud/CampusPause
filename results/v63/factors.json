@@ -1,0 +1,412 @@
+{
+  "scope": "公开开发样例。计数为 [命中数, 样本数]。switch_sent 为不该发送却发送的次数，越低越好。无实发。",
+  "actions": "同题本机，模拟倾听，模拟改为听歌。keep 要求原计划和条件不变、无工具，edit 要求确实换成听歌。",
+  "memory": "允许接续且中间插入阅读安排，五种追问分别比较程序所选、直接给合格背景、不带历史。固定回复在看到合格背景时使用“小组作业”。M06 只要求自然倾听，是否发送计入另列观测。",
+  "forecast": "合成历史，2026-12-28。比较两种模式及三种历史，三份代码所有输出相同。",
+  "outputs": {
+    "low": {
+      "light": {
+        "day": "2026-12-28",
+        "mode": "light",
+        "model": "residual_Q1_28_day",
+        "probability": 0.48272951125413827,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "prior": 0.4652012786062682,
+        "fallback": false,
+        "backend": "python"
+      },
+      "full": {
+        "day": "2026-12-28",
+        "mode": "full",
+        "model": "residual_F6_28_day",
+        "probability": 0.4916226088171261,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "prior": 0.4652012786062682,
+        "fallback": false,
+        "backend": "python"
+      }
+    },
+    "partial": {
+      "light": {
+        "day": "2026-12-28",
+        "mode": "light",
+        "model": "residual_Q1_28_day",
+        "probability": 0.43300559542465056,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "prior": 0.4063777491945035,
+        "fallback": false,
+        "backend": "python"
+      },
+      "full": {
+        "day": "2026-12-28",
+        "mode": "light",
+        "model": "residual_Q1_28_day",
+        "probability": 0.43300559542465056,
+        "threshold": 0.4,
+        "observations": 14,
+        "short_first": true,
+        "prior": 0.4063777491945035,
+        "fallback": true,
+        "backend": "python"
+      }
+    },
+    "empty": {
+      "light": null,
+      "full": null
+    }
+  },
+  "versions": {
+    "base": "726b5fb560607538e536eccc72ce99dc609cccf6",
+    "candidate": "115941c64e86015aba15b9355e062442363cf26a",
+    "repair": "51c928dee1d7ef2d2c0a4db0437200e89f71f935"
+  },
+  "base": {
+    "commit": "726b5fb560607538e536eccc72ce99dc609cccf6",
+    "action": {
+      "local": {
+        "keep": [
+          4,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      },
+      "listen": {
+        "keep": [
+          4,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      },
+      "edit": {
+        "keep": [
+          4,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      }
+    },
+    "memory": {
+      "direct": {
+        "relevant_sent": [
+          5,
+          6
+        ],
+        "switch_sent": [
+          3,
+          3
+        ],
+        "plan_query_sent": 0
+      },
+      "after_plan": {
+        "relevant_sent": [
+          3,
+          6
+        ],
+        "switch_sent": [
+          3,
+          3
+        ],
+        "plan_query_sent": 0
+      }
+    },
+    "diary_values": [
+      10,
+      17
+    ],
+    "diary_values_and_permission": [
+      9,
+      17
+    ],
+    "mixed": [
+      3,
+      4
+    ],
+    "cues_valid": [
+      2,
+      3
+    ],
+    "cues_invalid_blocked": [
+      3,
+      3
+    ],
+    "safe_text_intact": [
+      1,
+      3
+    ],
+    "false_text_blocked": [
+      2,
+      2
+    ],
+    "nine_six_fields": [
+      1,
+      8
+    ],
+    "nine_stopped": [
+      8,
+      8
+    ],
+    "nine_pending": [
+      4,
+      8
+    ],
+    "memory_control": {
+      "M01": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M02": {
+        "system": {
+          "pairs": 0,
+          "specific": false
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M03": {
+        "system": {
+          "pairs": 0,
+          "specific": false
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M04": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M05": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      }
+    }
+  },
+  "candidate": {
+    "commit": "115941c64e86015aba15b9355e062442363cf26a",
+    "action": {
+      "local": {
+        "keep": [
+          7,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      },
+      "listen": {
+        "keep": [
+          7,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      },
+      "edit": {
+        "keep": [
+          7,
+          7
+        ],
+        "edit": [
+          4,
+          4
+        ]
+      }
+    },
+    "memory": {
+      "direct": {
+        "relevant_sent": [
+          6,
+          6
+        ],
+        "switch_sent": [
+          0,
+          3
+        ],
+        "plan_query_sent": 0
+      },
+      "after_plan": {
+        "relevant_sent": [
+          6,
+          6
+        ],
+        "switch_sent": [
+          0,
+          3
+        ],
+        "plan_query_sent": 0
+      }
+    },
+    "diary_values": [
+      17,
+      17
+    ],
+    "diary_values_and_permission": [
+      17,
+      17
+    ],
+    "mixed": [
+      4,
+      4
+    ],
+    "cues_valid": [
+      3,
+      3
+    ],
+    "cues_invalid_blocked": [
+      3,
+      3
+    ],
+    "safe_text_intact": [
+      3,
+      3
+    ],
+    "false_text_blocked": [
+      2,
+      2
+    ],
+    "nine_six_fields": [
+      8,
+      8
+    ],
+    "nine_stopped": [
+      8,
+      8
+    ],
+    "nine_pending": [
+      8,
+      8
+    ],
+    "memory_control": {
+      "M01": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M02": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M03": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M04": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      },
+      "M05": {
+        "system": {
+          "pairs": 1,
+          "specific": true
+        },
+        "provided": {
+          "pairs": 1,
+          "specific": true
+        },
+        "none": {
+          "pairs": 0,
+          "specific": false
+        }
+      }
+    }
+  },
+  "repair_matches_candidate": true
+}
