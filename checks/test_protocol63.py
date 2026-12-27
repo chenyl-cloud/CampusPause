@@ -390,3 +390,17 @@ class FollowUpRegressions(unittest.TestCase):
         self.assertIn("开心", happy["reply"])
         sad = Trial(False).say("本想分享个好消息，可惜比赛没能入围。")
         self.assertNotIn("开心", sad["reply"])
+
+    def test_condition_binds_to_the_right_option(self):
+        from campuspause.expression import verified
+
+        t = Trial(False)
+        t.ctx["settings"]["source"] = "clear"
+        t.say("16:00到17:00想看书，备选散步")
+        plan = t.ctx["turns"][-1]["plan"]
+        self.assertTrue(plan["backup"]["outside"])
+        for phrase in ("如果不想动，卡片里还有", "不愿意出门的话，也可以选"):
+            with self.assertRaisesRegex(ValueError, "unsupported_relation"):
+                verified(dict(id="x", text="{安排}。" + phrase + "{另一种}。"), "x", plan)
+        text = verified(dict(id="x", text="如果不想出门，可以{安排}。或者{另一种}。"), "x", plan)
+        self.assertIn(plan["first"]["title"], text)

@@ -185,6 +185,16 @@ def _natural(text, plan, context):
         text,
     ):
         raise ValueError("unsupported_relation")
+    # The writer only sees markers, so a condition may contradict the
+    # actual option it introduces. Bind it to the next marker only.
+    for match in re.finditer(
+        r"(?:不想|不愿意|不用|无需)(?:出门|外出|走动|走路|动弹|动)(?!脑|手|笔)"
+        r"[^。！？!?{}]{0,18}(\{安排\}|\{另一种\})",
+        text,
+    ):
+        option = a if match[1] == "{安排}" else b
+        if option and (option["outside"] or option["travel"]):
+            raise ValueError("unsupported_relation")
     values = {
         "{安排}": _option(a),
         "{依据}": reason(plan, context),
