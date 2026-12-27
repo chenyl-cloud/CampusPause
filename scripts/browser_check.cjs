@@ -305,6 +305,8 @@ async function desktop(browser, base) {
   assert.equal(await current(p).count(), 0);
   await press(p, 'settings');
   assert.ok(await key(p, 'online').isDisabled());
+  if (!(await key(p, 'forecast').isChecked())) await key(p, 'forecast').check();
+  await p.locator('.mode-preference summary').click();
   await p.selectOption('#settings select[name=mode]', 'full');
   await key(p, 'remember').check();
   await confirm(p, 'settings');
@@ -803,6 +805,75 @@ async function responsive(browser, base) {
   }
 }
 
+async function onboarding(browser, base, width) {
+  const p = await make(browser, base, width, width < 600 ? 795 : 910);
+  assert.equal(await p.locator('.start-actions button').count(), 3);
+  assert.match(await p.locator('.starter-hint').innerText(), /示例数据.*我的空间/s);
+  await p.locator('.start-actions [data-act=form]').click();
+  await p.locator('#arrange').waitFor();
+  await press(p, 'close');
+  await press(p, 'space', 'personal');
+  await wait(p);
+  await verifyRoom(p, 'first use ' + width);
+  await shot(p, 'v61-first-' + width, true);
+  await press(p, 'settings');
+  assert.equal(await key(p,'forecast').isChecked(), false);
+  assert.equal(await p.locator('.mode-preference').isVisible(), false);
+  await p.locator('.key-help summary').click();
+  assert.match(await p.locator('.key-help').innerText(),/config.example.*\.env.*DEEPSEEK_API_KEY=.*重启/s);
+  assert.equal(await p.locator('#settings input:not([type=checkbox])').count(),0);
+  await key(p,'forecast').check();
+  assert.equal(await p.locator('#settings [name=mode]').inputValue(),'auto');
+  await verifyRoom(p,'automatic and key help '+width);
+  await shot(p,'v61-settings-'+width);
+  await confirm(p,'settings');
+  await wait(p);
+  await press(p,'recordToday');
+  await p.locator('#editor').waitFor();
+  assert.match(await p.locator('#editor').innerText(),/今晚回顾今天/);
+  const day = p.locator('#diary [name=day]');
+  assert.equal(await day.inputValue(),await day.getAttribute('max'));
+  await p.locator('#diary input[value="2"][name=q4]').check();
+  await confirm(p,'diary');
+  await wait(p);
+  await press(p,'predict');
+  await wait(p);
+  assert.match(await p.locator('#sheet').innerText(),/自动选择.*一题版.*Q1/s);
+  await press(p,'close');
+  await p.locator('#diary .optional summary').click();
+  for (const q of ['q2','q3','q5','q6_6','q6_7']) await p.selectOption('#diary [name='+q+']','3');
+  await confirm(p,'diary');
+  await wait(p);
+  await press(p,'predict');
+  await wait(p);
+  assert.match(await p.locator('#sheet').innerText(),/自动选择.*六题版.*F6/s);
+  await verifyRoom(p,'six fields '+width);
+  await shot(p,'v61-six-'+width);
+  await press(p,'close');
+  await nav(p,'today');
+  await press(p,'new');
+  await wait(p);
+  await p.locator('.start-actions [data-act=say]').click();
+  await wait(p);
+  assert.equal(await current(p).count(),0);
+  assert.match(await p.locator('.dialogue .response').last().innerText(),/先不安排|听|聊|今天/);
+  await input(p,'明天四点到五点想看书');
+  await press(p,'say','下午');
+  await wait(p);
+  await current(p).waitFor();
+  assert.match(await p.locator('.hero').innerText(),/16:00/);
+  assert.match(await p.locator('[data-act=energy]').innerText(),/自动.*六题版/);
+  await press(p,'settings');
+  await key(p,'forecast').uncheck();
+  await confirm(p,'settings');
+  await wait(p);
+  await press(p,'close');
+  await input(p,'明天16点到17点想看书');
+  assert.match(await p.locator('[data-act=energy]').innerText(),/未预测/);
+  await p.close();
+  console.log('First use, listening and automatic Q1/F6/off passed at '+width+'.');
+}
+
 async function checkSession(browser,base,width) {
   const p=await make(browser,base,width,width<600?795:900);
   await press(p,'space','personal');
@@ -818,6 +889,8 @@ async function checkSession(browser,base,width) {
   await press(p,'new');
   await wait(p);
   await press(p,'settings');
+  if (!(await key(p, 'forecast').isChecked())) await key(p, 'forecast').check();
+  await p.locator('.mode-preference summary').click();
   await p.selectOption('#settings select[name=mode]', 'full');
   await confirm(p,'settings');
   await wait(p);
@@ -881,6 +954,11 @@ async function checkSession(browser,base,width) {
       ...(process.env.CP_CHROME ? { channel: 'chrome' } : {}),
     });
     if(!process.argv.some(x=>['--trip-only','--preview-only','--agenda-only'].includes(x))) {
+      for (const width of [1440, 390, 320]) await onboarding(browser, base, width);
+      if (process.argv.includes('--onboarding-only')) {
+        assert.deepEqual(errors, []);
+        return;
+      }
       for(const width of [1440,390,320]) await checkSession(browser,base,width);
       if(process.argv.includes('--session-only')) {
         assert.deepEqual(errors,[]);

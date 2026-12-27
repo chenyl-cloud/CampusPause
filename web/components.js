@@ -142,7 +142,7 @@ export const engines = {
   fallback: '本地接管',
   verified_template: '本机核验文本',
 };
-export const modes = { off: '关闭预测', light: '一题版', full: '六题版' };
+export const modes = { off: '关闭预测', auto: '自动选择', light: '一题版', full: '六题版' };
 export const sources = { off: '天气关闭', live: '实时预报', clear: '情景 · 少雨', rain: '情景 · 有雨' };
 export const pages = { today: '今日安排', diary: '精力日记', logs: '运行记录', study: '模型对照' };
 export const activeTurn = (c) => c.current && c.turns.find((t) => t.plan?.id === c.current);
@@ -196,7 +196,7 @@ function resumedSlot(c) {
   const slot = c.resume;
   if (!slot) return '';
   return `<div class="session-note"><strong>继续昨天安排的${esc(names[slot.activity])}？</strong>
-    <p>今天 ${esc(slot.start)}–${esc(slot.end)}。确认后按剩余时间重算。只带入时段和活动，原有日程和路程请重新核对。</p>
+    <p>今天 ${esc(slot.start)}–${esc(slot.end)}。只带入这段空档和活动。请先核对路程与日程，确认后按剩余时间重算。</p>
     <div>${act('resume', '确认沿用并重算', 'soft')}${act('form', '重新填条件', 'link')}</div></div>`;
 }
 
@@ -229,6 +229,7 @@ export function today(c, draft) {
         <div class="chat-head row"><div class="agent-name"><span class="live-dot"></span><h2>活动助手</h2>
         <span class="small">${c.settings.online ? 'DeepSeek 已启用' : '本地模式'}</span></div>
         ${act('new', icon('plus', 16) + '新对话', 'ghost')}</div>
+        ${demo && c.example === 'pool' && c.turns.length === 1 ? startActions(c) : ''}
         <div class="messages" id="messages" tabindex="0" aria-label="对话内容">
         ${c.turns.length ? c.turns.map((r, i) => bubble(c, r, i)).join('') : emptyChat(c)}
         ${resumedSlot(c)}${draftCards(c)}</div>
@@ -245,9 +246,23 @@ export function today(c, draft) {
     </div>`;
 }
 
+function startActions(c) {
+  const demo = c.space === 'demo';
+  return `<div class="starter" aria-label="开始使用">
+    <div class="starter-hint">${demo ? '示例数据 · 切到「我的空间」用自己的日程' : '时间和想法都可以直接说'}
+      ${act('settings', c.settings.online ? '已联网' : '无需密钥', 'link')}</div>
+    <div class="start-actions">
+      ${act('form', icon('calendar', 16) + '安排活动', 'start-link')}
+      ${act('recordToday', icon('diary', 16) + '记录今天', 'start-link')}
+      ${act('say', icon('chat', 16) + '只想聊聊', 'start-link', '我只想聊聊，先别安排')}
+    </div>
+  </div>`;
+}
 function emptyChat(c) {
-  return `<div class="intro"><img width="45" height="45" src="/icon.svg" alt=""><h3>接下来有多久的空档？</h3><p>告诉我何时出发、最晚几点回来。也可以说说此刻的感受，或者先聊聊今天的事。</p>
-    ${c.space === 'personal' && c.settings.source === 'off' ? act('settings', icon('sun', 16) + '按需启用逐时天气', 'link') : ''}
+  return `<div class="intro"><img width="45" height="45" src="/icon.svg" alt="">
+    <h3>接下来有多久的空档？</h3>
+    <p>告诉我何时能出发、最晚几点回来。<br>不用先填问卷，随时都能改主意。</p>
+    ${startActions(c)}
   </div>`;
 }
 export function trialOptions(c, t) {
@@ -311,7 +326,9 @@ function suggestions(c, t) {
     if (!items.length) items.push('我现在有点累');
     return `<div class="prompts">${extras.join('')}${items.map((q) => act('say', esc(q), 'quick', q)).join('')}</div>`;
   }
-  if (!c.turns.length) items = ['现在有 40 分钟，想放松一下', '明天下午三点到四点想自习', '只想聊聊'];
+  if (c.period_window) items = ['上午', '下午', '换个时间'];
+  else if (c.undated) items = ['今天', '昨天', '跳过日记'];
+  else if (!c.turns.length) items = ['现在有 40 分钟，想放松一下', '明天下午三点到四点想自习'];
   else if (c.turns.at(-1).kind === 'safety') items = [];
   else if (c.turns.at(-1).awaiting === 'start') items = ['17:00', '下午四点半', '现在出发'];
   else if (c.turns.at(-1).awaiting === 'end') items = ['30 分钟', '1 小时', '18:30'];
@@ -490,12 +507,12 @@ function evidence(c, t) {
   const e = recent?.kind === 'energy' ? recent.energy : t?.energy;
   const w = recent?.kind === 'weather' ? recent.weather : t?.weather;
   const eCaption = e
-    ? `${modes[e.mode]} · ${e.retrospective ? '补记回放' : e.observations + ' 天参照'}${e.fallback ? ' · 缺项' : ''}`
+    ? `${e.requested_mode === 'auto' ? '自动 · ' : ''}${modes[e.mode]} · ${e.retrospective ? '补记回放' : e.observations + ' 天参照'}${e.fallback ? ' · 缺项' : ''}`
     : c.settings.mode === 'off'
       ? '可在日记中开启'
-      : t?.forecast_status === 'replay'
-        ? '补记仅供回放'
-        : '查看记录条件';
+      : ({replay: '补记仅供回放', review: '已有当天回顾', missing: '缺前一天身体精力', off: '按要求跳过'}[
+          recent?.kind === 'energy' ? recent.forecast_status : t?.forecast_status
+        ] || '查看记录条件');
   let weatherTitle = w?.ok
     ? `${Math.min(...w.hours.map((h) => h.temp))}°${w.hours.length > 1 ? ' – ' + Math.max(...w.hours.map((h) => h.temp)) + '°' : ''}`
     : w
@@ -568,9 +585,10 @@ export function why(t) {
   }[p.reason];
   const blocked = p.excluded.slice(0, 5);
   const who = t.energy
-    ? (t.energy.mode === 'full' ? '六题日记和历史' : '身体精力和历史') +
+    ? (t.energy.requested_mode === 'auto' ? '自动选择 · ' : '') +
+      (t.energy.mode === 'full' ? '六题日记和历史' : '身体精力和历史') +
       (t.energy.fallback ? '（扩展项缺失）' : '')
-    : { off: '已关闭', missing: '缺少昨日日记', replay: '补记只供回放', review: '已有当日回顾' }[
+    : { off: '已关闭', missing: '缺前一天的记录', replay: '补记只供回放', review: '已有当日回顾' }[
         t.forecast_status
       ] || '未获得分数';
   const sky = t.weather?.ok
@@ -609,7 +627,7 @@ function sensitivity(e) {
     const crossed = v >= e.threshold !== e.short_first;
     return `<td${crossed ? ' class="crossed"' : ''}>${pct(v)}<small>${change > 0 ? '+' : ''}${change.toFixed(1)}${crossed ? ' *' : ''}</small></td>`;
   };
-  return `<details class="sensitivity"><summary>昨天的回答改变一档，预测会怎样？</summary>
+  return `<details class="sensitivity"><summary>目标日前一天的回答变一档，预测会怎样？</summary>
     <p class="micro">固定其他回答和历史，分别重新计算。小字是相对本次预测的百分点变化，* 表示跨过提醒线。</p>
     <table><thead><tr><th>日记项目</th><th>降低一档</th><th>提高一档</th></tr></thead>
     <tbody>${Object.entries(e.sensitivity)
@@ -623,6 +641,10 @@ export function energyDetails(c, t) {
   const e = t?.energy;
   if (!e && t?.forecast_status === 'replay')
     return `<p>前一天的日记在目标日才补填。正式安排没有使用补记分数。可单独查看回放，当前计划会保留。</p>${act('predict', '查看补记回放', 'primary')}`;
+  if (!e && t?.forecast_status === 'review')
+    return '<p>目标日已经有本人回顾，直接参考已知记录，不再预测这一天。</p>';
+  if (!e && t?.forecast_status === 'missing')
+    return `<p>没有前一天的身体精力评分。本次跳过预测，仍可安排活动。</p>${act('recordToday','记录今天','primary')}`;
   if (!e && t?.model_failure) return '<p>模型未能完成推断，本轮按时间和个人要求安排。</p>';
   if (!e && t?.forecast_status === 'off')
     return '<p>已关闭或按你的要求跳过精力预测。本轮没有用日记排序。</p>';
@@ -630,12 +652,15 @@ export function energyDetails(c, t) {
     return `<p>${c.settings.mode === 'off' ? '日记预测未开启。' : c.diary.some((d) => d.day === c.day) ? '今天已有回顾，不再预测今天。' : '只有在已授权、有前一天记录、且需要评估时才会计算。'}无评分时也可以规划。</p>${act('diary', '打开精力日记', 'primary')}`;
   return `<span class="eyebrow">${esc(e.day)} · ${modes[e.mode]} · ${e.backend === 'torch' ? 'PyTorch' : '本机 Python'}</span><div class="big-number">${pct(e.probability)}</div>
     <p>当天结束时，把全天身体精力评为 1 或 2 分（满分 5 分）的估计概率。</p>
+    <div class="compare-row"><span>本轮设置</span><b>${e.requested_mode === 'auto' ? '自动选择' : e.fallback ? '六题版' : modes[e.mode]}</b></div>
+    <div class="compare-row"><span>实际使用</span><b>${modes[e.mode]}${e.mode === 'full' ? ' · F6' : ' · Q1'}</b></div>
+    ${e.requested_mode === 'auto' ? '<p class="micro">' + (e.mode === 'full' ? '前一天六项都齐全。' : '前一天有身体精力评分，但缺少部分补充项。') + '</p>' : ''}
     <div class="compare-row"><span>过去 28 天的有效参照</span><b>${e.observations} 天</b></div>
     <div class="compare-row"><span>平滑后的个人基线</span><b>${pct(e.prior)}</b></div>
     <div class="compare-row"><span>排序提醒线</span><b>${e.retrospective ? '回放不参与排序' : '40% · ' + (e.short_first ? '已达到' : '未达到')}</b></div>
     ${e.excluded_late ? `<p class="micro">已排除在目标日或之后才补记的 ${e.excluded_late} 条历史记录。</p>` : ''}
     ${sensitivity(e)}
-    <p class="note">${e.retrospective ? '包含目标日才补记的信息，仅供回放。' : ''}${e.fallback ? '昨天六题未填全，本轮改用一题版。' : ''}${e.observations < 7 ? '个人参照不足一周，请谨慎参考。' : ''}昨天单独输入，参照窗从前天向前计算。模型对个人日间波动的辨别有限，不能判断当下体力。</p>
+    <p class="note">${e.retrospective ? '包含目标日才补记的信息，仅供回放。' : ''}${e.fallback ? '目标日前一天的六项未填全，本轮改用一题版。' : ''}${e.observations < 7 ? '个人参照不足一周，请谨慎参考。' : ''}目标日前一天单独输入，更早的记录用作个人参照。模型对个人日间波动的辨别有限，不能判断当下体力。</p>
     ${act('diary', '查看日记', 'secondary')} ${
       c.example === 'reading'
         ? act('compareReading', '对照原始阅读示例', 'primary')
@@ -812,7 +837,7 @@ export function settings(c) {
       ? { off: '已禁用联网' }
       : { off: '关闭', live: 'Open-Meteo 逐时预报' };
   const remote = c.remote_available
-    ? '启用后，向 DeepSeek 发送经基础遮盖的本轮消息、必要上下文、工具可用性和计划摘要。日记表、预测概率与天气结果留在本机。请勿在消息中写入隐私信息。可能产生费用。'
+    ? '已检测到本机配置。启用后向 DeepSeek 发送经筛选的消息和必要上下文，组织计划回复只发送占位符。日记、预测分数与天气结果留在本机。调用可能收费。'
     : c.offline
       ? '启动时已禁用外部服务。'
       : '本机未配置密钥。可以直接使用本地模式。';
@@ -821,10 +846,21 @@ export function settings(c) {
     <div class="fields">
     ${label('所在城市', select('city', Object.fromEntries(c.cities.map((x) => [x, x])), s.city))}
     ${label('天气来源', select('source', opts, s.source))}
-    ${label('全天精力预测', select('mode', { off: '不使用', light: '一题版 · 昨日身体精力与个人历史', full: '六题版 · 加入睡眠、专注、情绪、活动、社交' }, s.mode), 'span-all')}
     </div>
-    <p class="micro">${demo ? '示例使用本地生成的天气。切换到我的空间可查询实际预报。' : '启用天气后，将城市中心坐标与日期发给 Open-Meteo，不发送精确位置和日记。'}预测在本机完成。</p>
+    <p class="micro">${demo ? '示例使用本地生成的天气。切换到我的空间可查询实际预报。' : c.offline ? '这次以离线模式启动，未联网查询。' : '启用天气后，将城市中心坐标与日期发给 Open-Meteo，不发送精确位置和日记。'}预测在本机完成。</p>
+    ${switcher('forecast', '使用全天精力预测', '默认自动选择。前一天填全六项用六题版，缺少补充项用一题版，没填身体精力就跳过。', s.mode !== 'off')}
+    <details class="mode-preference" ${s.mode === 'off' ? 'hidden' : ''}>
+      <summary>高级设置 · ${s.mode === 'off' ? modes.auto : modes[s.mode]}</summary>
+      ${label('预测方式', select('mode', { auto: '按记录自动选择', light: '一题版 · 身体精力与历史', full: '六题版 · 缺项时用一题版' }, s.mode === 'off' ? 'auto' : s.mode))}
+    </details>
     ${switcher('online', '使用 DeepSeek 对话', remote, s.online, !c.remote_available)}
+    <details class="key-help"><summary>如何在本机配置 DeepSeek？</summary>
+      <p>无需密钥也能对话、规划和运行本机预测。可选的 DeepSeek 对话会使用你的 API 额度，可能产生费用。</p>
+      <ol><li>在 <code>run.py</code> 同一目录，将 <code>config.example</code> 复制为 <code>.env</code>。</li>
+      <li>只在本机文件的 <code>DEEPSEEK_API_KEY=</code> 右侧填入密钥，或设置同名环境变量。</li>
+      <li>重启服务，启动时不要带 <code>--offline</code>，回到这里开启对话并保存。</li></ol>
+      <p>请勿把密钥粘进聊天、截图或提交到仓库。天气可单独开启。</p>
+    </details>
     ${demo ? '' : switcher('remember', '本机保存日记和反馈', '保存在本机 SQLite 文件中，未加密。此浏览器以 Cookie 找回记录。关闭会删除已存副本，当前会话暂时保留。', c.remember)}
     <p class="micro">聊天记录仅存于服务内存，重启或闲置 8 小时后清除。不要输入姓名、账号等隐私内容。${demo ? '' : '清理浏览器前请在此删除本机记录。'}</p>
     ${demo ? '' : act('erase', '清空个人数据', 'link destructive')}
@@ -892,7 +928,7 @@ function dailyForm(c, row, isDraft = false) {
         )
         .join('')}</div>
     </details>
-    <p class="micro">请在一天结束后回顾全天。当天补记后，对当天的预测仅供回放。缺项可留空。${c.tentative?.day===row.day && c.tentative.plan===c.current ? "保存后将用已核对的分数重算明天的暂定安排。":"保存会使旧安排失效。"}</p>
+    <p class="micro">今晚回顾今天，明天可以使用。今天补写昨天，只能回放今天的预测。缺项可留空。${c.tentative?.day===row.day && c.tentative.plan===c.current ? "保存后将用已核对的分数重算明天的暂定安排。":"保存会使旧安排失效。"}</p>
     <div class="formfoot">${isDraft ? act('close','继续对话','secondary') : ''}${filled && !isDraft ? act('delete', '删除这天', 'ghost destructive', row.day) : ''}<button class="primary" type="submit">${filled ? '更新回顾' : '保存回顾'}</button></div>
   </form>`;
 }
@@ -913,7 +949,7 @@ function chart(c) {
     .join('')}</div>`;
 }
 export function diaryPage(c, chosen) {
-  const day = chosen || c.yesterday,
+  const day = chosen || c.day,
     row = c.diary.find((v) => v.day === day) || { day };
   const history = c.diary
     .map(
@@ -929,18 +965,21 @@ export function diaryPage(c, chosen) {
       '精力日记',
       c.space === 'demo'
         ? '当前是虚构记录，编辑不会写入个人空间。'
-        : '每天填一题即可。补齐五项后可尝试综合预测。',
+        : '今晚记今天，明天可用。只填身体精力也可以。',
       act('settings', icon('sliders', 16) + modes[c.settings.mode], 'secondary') +
         act('day', icon('plus', 15) + '记录今天', 'primary', c.day),
     ) +
     `<div class="diary-layout">
-    <section class="card edit-day" id="editor">${dailyForm(c, row)}</section>
+    <section class="card edit-day" id="editor">
+      ${c.drafts?.[day] ? `<div class="diary-pending">${c.paused?.[day] ? '草稿已暂停' : '有一份对话草稿'}${act('editDraft', '继续核对', 'link', day)}</div>` : ''}
+      ${dailyForm(c, row)}
+    </section>
     <div class="history">
       <section class="card padded"><div class="row"><h2>近 14 天的身体精力</h2><span class="small">1 – 5 分</span></div>
         ${chart(c)}
         <div class="row chart-key"><span>橙色表示 1–2 分，空白表示未填</span><span>共 ${c.diary.length} 天</span></div></section>
       <section class="card padded history-table"><div class="row"><h2>全部回顾</h2>${act('predict', '查看全天预测' + icon('right', 14), 'link')}</div>
-        ${history ? `<div class="overflow"><table><thead><tr><th>日期</th><th>身体</th><th>睡眠</th><th>专注</th><th>情绪</th><th>活动</th><th>社交</th><th></th></tr></thead><tbody>${history}</tbody></table></div>` : '<p class="hint">还没有日记。从昨天的回顾开始吧。</p>'}
+        ${history ? `<div class="overflow"><table><thead><tr><th>日期</th><th>身体</th><th>睡眠</th><th>专注</th><th>情绪</th><th>活动</th><th>社交</th><th></th></tr></thead><tbody>${history}</tbody></table></div>` : '<p class="hint">今晚记下今天的感受，明天就有一条可用的记录。</p>'}
         <p class="micro">活动、社交为时长档位 1–6。其他为自评 1–5 分。缺项显示为短横线。${c.remember ? '本机保存已开启。' : '记录只在当前会话留存。'}</p>
       </section>
       ${
@@ -1045,6 +1084,7 @@ const issueLabels = {
   unsupported_response: '回答包含未核实的内容',
   ungrounded_detail: '计划外的描述',
   evidence_mismatch: '编号或占位符不一致',
+  timeout: '请求超时',
   single_tool_required: '需要一个明确意图',
   invalid_fields: '字段不符合约定',
 };
@@ -1065,6 +1105,8 @@ function remoteTrace(t) {
     <p>原始提议　${m.route ? route(m.proposed) : '未通过校验'}</p>
     ${m.normalized ? `<p>规范顺序　${route(m.normalized)}</p>` : ''}
     <p>实际使用　${route(m.executed)}</p>
+    ${m.compose ? `<p>计划回复　${m.compose.fallback ? '核验未通过，采用本机文案' : m.compose.first_valid ? '首次核验通过' : '重试后通过'} · ${m.compose.attempts} 次请求</p>
+      <small>仅发送占位符、临时编号和备选标记，具体内容在本机填入。</small>` : ''}
     ${clarification ? '<p>先补充条件，暂不执行规划。</p>' : ''}
     ${m.added?.length ? `<p>程序补充　${route(m.added)}</p>` : ''}
     ${m.removed?.length && !clarification ? `<p>没有执行　${route(m.removed)}</p>` : ''}

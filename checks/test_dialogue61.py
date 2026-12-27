@@ -22,7 +22,7 @@ def mock_bot(sent):
         sent.append(body)
         if "tools" in payload:
             return intent("plan_activity", use=["get_weather"], activity="walk")
-        return response(dict(id=body["id"], text="先{主选}，用{时长}，{返回}回来。"))
+        return response(dict(id=body["id"], text="先{主选}，用{时长}，{返回}回来。{依据}。"))
 
     return Assistant(provider=DeepSeek(transport=transport))
 

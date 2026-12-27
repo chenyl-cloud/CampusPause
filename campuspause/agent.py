@@ -24,7 +24,7 @@ from .guard import (
 from .intent import opt_outs, self_statement, understand
 from .notes import extract_draft, without_diary_request
 from .planning import CATALOG, PAIRS, family, needs_weather, observation_applies, plan
-from .runtime import MODELS, day_value, forecast
+from .runtime import FIELDS, MODELS, day_value, forecast
 from .schedule import describe, layout, window
 from .weather import weather
 
@@ -304,6 +304,8 @@ def activity_message(result, composed=None, *, alternative=None):
         and not any("未计往返" in note for note in first["conditions"])
     ):
         lines.append("备选按已在图书馆计算，未计往返。")
+    if composed:
+        return "".join(lines)
     if result["changed_by_model"]:
         if result["standard_order"][0] == first["kind"]:
             lines.append("考虑到全天精力可能偏低，备选优先展示了短版。")
@@ -354,7 +356,16 @@ class Tools:
         entered = ctx.get("entered", {})
         history = [r for r in ctx["diary"] if start <= r["day"] < day]
         rows = [r for r in history if replay or entered.get(r["day"], r["day"]) < day]
+        automatic = mode == "auto"
+        if automatic:
+            prior = str(day_value(day) - timedelta(days=1))
+            yesterday = next((r for r in rows if r["day"] == prior), {})
+            if "q4" not in yesterday:
+                return
+            mode = "full" if all(k in yesterday for k in FIELDS) else "light"
         args = dict(day=day, mode=mode, backend=self.backend, replay=replay)
+        if automatic:
+            args["requested_mode"] = "auto"
 
         def infer():
             try:
@@ -377,6 +388,8 @@ class Tools:
         value = self.call("forecast_energy", args, infer)
         if value:
             value.update(retrospective=replay, excluded_late=len(history) - len(rows))
+            if automatic:
+                value["requested_mode"] = "auto"
         self.turn["energy"] = value
         self.turn["trace"][-1]["summary"] = (
             f"{value['model']} · {value['probability']:.1%}" if value else "无评分"
@@ -1420,16 +1433,26 @@ class Assistant:
             elif name == "get_weather":
                 tools.weather(day, slot)
         if ctx["settings"]["mode"] != "off" and not facts.get("skip_forecast"):
-            recorded = next((r["q4"] for r in ctx["diary"] if r["day"] == day), None)
+            recorded = next((r["q4"] for r in ctx["diary"] if r["day"] == day and "q4" in r), None)
             if recorded is not None:
                 planning_facts["day_review"] = "low" if recorded <= 2 else "other"
         tools.schedule(day, planning_facts)
         words = None
         if turn.get("engine") == "deepseek" and turn["plan"]["first"]:
+            meta = turn["remote"]
+            before = meta["calls"]
             words = self.provider.attempt(
-                "compose", turn["remote"], lambda: self.provider.compose(turn, turn["remote"])
+                "compose", meta, lambda: self.provider.compose(turn, meta)
             )
-            if words is None:
+            attempts = meta["calls"] - before
+            meta["compose"] = dict(
+                attempts=attempts,
+                first_valid=bool(words and attempts == 1),
+                valid=bool(words),
+                fallback=not words,
+                errors=[err["reason"] for err in meta["issues"] if err["stage"] == "compose"],
+            )
+            if not words:
                 turn["engine"] = "verified_template"
         reply = activity_message(turn["plan"], words, alternative=facts.get("alternative"))
         if route.get("continues") and "start" not in u and earlier:
@@ -1445,7 +1468,7 @@ def forecast_status(ctx, facts, day):
     """Only information available before the target date can guide ranking."""
     if ctx["settings"]["mode"] == "off" or facts.get("skip_forecast"):
         return "off"
-    dates = {r["day"] for r in ctx["diary"]}
+    dates = {r["day"] for r in ctx["diary"] if "q4" in r}
     if day in dates:
         return "review"
     yesterday = str(day_value(day) - timedelta(days=1))

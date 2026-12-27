@@ -26,7 +26,7 @@ class Collaboration(unittest.TestCase):
             self.sent.append(body)
             if "tools" in payload:
                 return proposal
-            text = "可以{主选}，用{时长}，{返回}回来。"
+            text = "可以{主选}，用{时长}，{返回}回来。{依据}。"
             if "{备选}" in body["facts"]:
                 text += "也可以{备选}，{备返}回来。"
             return response({"id": body["id"], "text": text})
@@ -265,7 +265,7 @@ class Collaboration(unittest.TestCase):
             return response(
                 dict(
                     id=ev["id"],
-                    text="图书馆今天免费。可以{主选}，用{时长}，{返回}回来。也可以{备选}，{备返}回来。",
+                    text="图书馆今天免费。可以{主选}，用{时长}，{返回}回来。{依据}。也可以{备选}，{备返}回来。",
                 )
             )
 

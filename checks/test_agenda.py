@@ -166,7 +166,7 @@ class DailyPlanning(unittest.TestCase):
             return response(
                 {
                     "id": info["id"],
-                    "text": "先{主选}，用{时长}，{返回}回来。也可{备选}，{备返}回来。",
+                    "text": "先{主选}，用{时长}，{返回}回来。{依据}。也可{备选}，{备返}回来。",
                 }
             )
 

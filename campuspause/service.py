@@ -41,7 +41,7 @@ EXAMPLES = {
     "partial": ("partial", "full", "clear", "下午四点到五点，想去校园散步。"),
 }
 OPTIONS = {
-    "mode": ("off", "light", "full"),
+    "mode": ("off", "auto", "light", "full"),
     "source": ("clear", "rain", "live", "off"),
     "city": tuple(CITIES),
 }

@@ -3135,3 +3135,79 @@ p.cost-caveat {
   line-height: 1.7;
   font-size: 14px;
 }
+
+/* The same three entry points work in a blank space and the first example. */
+.chat-panel > .starter {
+  padding: 10px var(--pad) 12px;
+  border-bottom: 1px solid var(--line);
+  background: #fafcff;
+}
+.starter-hint,
+.diary-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.starter-hint .link {
+  font-size: inherit;
+  padding: 0;
+  min-height: 24px;
+}
+.start-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.start-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 3px;
+  background: var(--paper);
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.start-link:first-child, .start-link:hover {
+  color: var(--deep);
+  background: var(--wash);
+  border-color: #d3dffa;
+}
+.diary-pending {
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  background: var(--wash);
+  border-radius: 10px;
+}
+.mode-preference, .key-help {
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.mode-preference > summary, .key-help > summary {
+  cursor: pointer;
+  color: var(--deep);
+  line-height: 2.2;
+}
+.mode-preference[open] > summary { margin-bottom: 6px; }
+.key-help > ol { margin: 8px 0; padding-left: 20px; }
+.key-help > ol li { margin-bottom: 5px; }
+#settings .mode-preference[hidden] { display: none; }
+@media (max-width: 540px) {
+  .starter-hint { font-size: 12px; }
+  .start-actions { gap: 5px; }
+  .start-link { gap: 4px; font-size: 13px; min-height: 40px; }
+  .chat-panel > .starter { padding: 8px 12px 12px; }
+}
+@media (max-width: 365px) {
+  .start-link .i { display: none; }
+}

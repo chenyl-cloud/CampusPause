@@ -42,7 +42,7 @@ class Gateway(unittest.TestCase):
             return response(
                 {
                     "id": evidence["id"],
-                    "text": "想换换心情，可以先{主选}，用{时长}，{返回}回来。也可以{备选}，{备返}回来。",
+                    "text": "想换换心情，可以先{主选}，用{时长}，{返回}回来。{依据}。也可以{备选}，{备返}回来。",
                 }
             )
 
@@ -120,7 +120,7 @@ class Gateway(unittest.TestCase):
                 return intent("plan_activity", activity="swim", place="inside", use=["forecast_energy"])
             ev = json.loads(payload["messages"][-1]["content"])
             return response(
-                {"id": ev["id"], "text": "可以{主选}，用{时长}，{返回}回来。也可以{备选}，{备返}回来。"}
+                {"id": ev["id"], "text": "可以{主选}，用{时长}，{返回}回来。{依据}。也可以{备选}，{备返}回来。"}
             )
 
         c = workspace("steady")

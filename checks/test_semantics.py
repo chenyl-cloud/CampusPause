@@ -132,7 +132,7 @@ class Meaning(unittest.TestCase):
             return response(
                 {
                     "id": args["id"],
-                    "text": "先{主选}，用{时长}，{返回}回来。也可{备选}，{备返}回来。",
+                    "text": "先{主选}，用{时长}，{返回}回来。{依据}。也可{备选}，{备返}回来。",
                 }
             )
 
@@ -168,7 +168,7 @@ class Meaning(unittest.TestCase):
             return response(
                 {
                     "id": info["id"],
-                    "text": "可以{主选}，用{时长}，{返回}回来。也可{备选}，{备返}回来。",
+                    "text": "可以{主选}，用{时长}，{返回}回来。{依据}。也可{备选}，{备返}回来。",
                 }
             )
 

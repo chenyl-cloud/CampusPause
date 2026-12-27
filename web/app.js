@@ -420,6 +420,9 @@ async function click(id, arg) {
     case 'draft':
       if (t?.draft) return sheet('核对日记草稿', ui.diaryDraft(ctx, t.draft));
       break;
+    case 'recordToday':
+      diaryDay = ctx.day;
+      return go('diary');
     case 'day':
       diaryDay = arg;
       await draw();
@@ -554,7 +557,7 @@ async function sendForm(form) {
       return update('feedback', { ...f, confirmed: true }, '已记录反馈');
     case 'settings': {
       const remember = el.remember?.checked;
-      const values = { city: f.city, source: f.source, mode: f.mode, online: el.online.checked };
+      const values = { city: f.city, source: f.source, mode: el.forecast.checked ? f.mode : 'off', online: el.online.checked };
       await command('settings', { values });
       if (remember !== undefined && ctx.remember !== remember)
         await command('remember', { enabled: remember });
@@ -658,6 +661,11 @@ document.addEventListener('change', (e) => {
       }
     }
     adjustFields();
+  } else if (el.form?.id === 'settings' && ['forecast', 'mode'].includes(el.name)) {
+    const advanced = el.form.querySelector('.mode-preference');
+    advanced.hidden = !el.form.forecast.checked;
+    if (!el.form.forecast.checked) el.form.mode.value = 'auto';
+    advanced.querySelector('summary').textContent = '高级设置 · ' + ui.modes[el.form.mode.value];
   } else if (el.form?.id === 'diary' && el.name === 'day' && el.value && el.validity.valid) {
     diaryDay = el.value;
     task(draw);
