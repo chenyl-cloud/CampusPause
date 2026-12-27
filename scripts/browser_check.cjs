@@ -805,6 +805,44 @@ async function responsive(browser, base) {
   }
 }
 
+async function checkChat(browser, base, width) {
+  const p = await make(browser, base, width, width < 600 ? 795 : 910);
+  const answer = p.locator('.dialogue .response p').last();
+  await press(p, 'new');
+  await wait(p);
+  await input(p, '下午五点到六点想找朋友聊聊天');
+  assert.match(await current(p).innerText(), /聊/);
+  await input(p, '我跟同学起了争执，先听我说。');
+  assert.match(await answer.innerText(), /听|争执/);
+  assert.match(await current(p).innerText(), /聊/);
+  assert.equal(await p.locator('.prompts,.plan-why').count(), 0);
+  assert.match(await p.locator('#question').getAttribute('placeholder'), /听/);
+  await input(p, '好一点了，还是17:00到18:00，我想一个人待着，别安排要见人的。');
+  assert.match(await p.locator('.heard').innerText(), /独处/);
+  const chosen = await current(p).innerText();
+  assert.doesNotMatch(chosen,/朋友/);
+  assert.match(await p.locator('.deadline').innerText(), /前结束/);
+  await p.locator('.heard [data-act=form]').click();
+  await p.locator('#arrange').waitFor();
+  await press(p, 'close');
+  await shot(p, 'v61-plan-chat-' + width, true);
+  await p.locator('.plan-why').click();
+  await wait(p);
+  assert.match(await answer.innerText(), /17:00.*18:00.*一个人/s);
+  assert.equal(await current(p).innerText(), chosen);
+  assert.equal(await p.locator('.plan-why').count(), 0);
+  await input(p, '组会提前了，17:40就得走。');
+  assert.match(await answer.innerText(), /18:00.*17:40.*20 分钟/s);
+  await input(p, '那我怎么跟他开口？');
+  assert.match(await answer.innerText(), /“/);
+  assert.equal(await p.locator('.prompts,.plan-why').count(), 0);
+  assert.equal(await current(p).innerText(), chosen);
+  await verifyRoom(p, 'chat continuity ' + width);
+  await shot(p, 'v61-follow-up-' + width, true);
+  await p.close();
+  console.log('Listening, changed company, explanation and late follow-up passed at ' + width + '.');
+}
+
 async function onboarding(browser, base, width) {
   const p = await make(browser, base, width, width < 600 ? 795 : 910);
   assert.equal(await p.locator('.start-actions button').count(), 3);
@@ -816,6 +854,20 @@ async function onboarding(browser, base, width) {
   await wait(p);
   await verifyRoom(p, 'first use ' + width);
   await shot(p, 'v61-first-' + width, true);
+  await p.locator('.first-guide summary').click();
+  assert.equal(await p.locator('.first-guide li').count(), 3);
+  await verifyRoom(p, 'optional guide ' + width);
+  await p.waitForFunction(() => {
+    const guide = document.querySelector('.first-guide').getBoundingClientRect();
+    const chat = document.querySelector('#messages').getBoundingClientRect();
+    return guide.bottom <= chat.bottom + 1 && guide.top >= chat.top - 1;
+  });
+  await shot(p, 'v61-guide-' + width, true);
+  await press(p, 'giveState');
+  assert.equal(await p.locator('#question').inputValue(), '');
+  assert.equal(await p.locator('.dialogue').count(), 0);
+  assert.match(await p.locator('#question').getAttribute('placeholder'), /专注.*情绪/);
+  assert.equal(await p.locator('#question').evaluate(el => el === document.activeElement), true);
   await press(p, 'settings');
   assert.equal(await key(p,'forecast').isChecked(), false);
   assert.equal(await p.locator('.mode-preference').isVisible(), false);
@@ -967,7 +1019,7 @@ async function checkSession(browser,base,width) {
   await confirm(p,'settings');
   await wait(p);
   await input(p,'帮我记一下今天，身体精力3分，运动半小时');
-  assert.match(await p.locator('.session-note').innerText(),/2 \/ 6/);
+  assert.match(await p.locator('.session-note').innerText(),/2 \/ 6.*睡眠质量.*专注程度.*情绪精力.*社交时长/s);
   await input(p,'睡眠质量4分，专注3分，情绪精力2分，社交一小时。明天四点到五点想在校园散步，跑步和游泳都不要');
   assert.match(await p.locator('.session-note').innerText(),/6 \/ 6/);
   assert.match(await p.locator('.dialogue').last().innerText(),/上午.*下午/);
@@ -1026,7 +1078,10 @@ async function checkSession(browser,base,width) {
       ...(process.env.CP_CHROME ? { channel: 'chrome' } : {}),
     });
     if(!process.argv.some(x=>['--trip-only','--preview-only','--agenda-only'].includes(x))) {
-      for (const width of [1440, 390, 320]) await onboarding(browser, base, width);
+      for (const width of [1440, 390, 320]) {
+        await onboarding(browser, base, width);
+        await checkChat(browser, base, width);
+      }
       if (process.argv.includes('--onboarding-only')) {
         assert.deepEqual(errors, []);
         return;

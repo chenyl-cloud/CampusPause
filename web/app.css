@@ -3137,6 +3137,51 @@ p.cost-caveat {
 }
 
 /* The same three entry points work in a blank space and the first example. */
+.chat-panel:has(.first-guide[open]) .prompts { display: none; }
+.intro:has(.first-guide[open]) { margin-top: 0; }
+.intro:has(.first-guide[open]) > img,
+.intro:has(.first-guide[open]) > p { display: none; }
+.intro:has(.first-guide[open]) > h3 { margin-top: 0; }
+.first-guide {
+  text-align: left;
+  color: var(--dim);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.first-guide summary {
+  cursor: pointer;
+  text-align: center;
+  padding: 5px 0;
+  color: var(--sub);
+}
+.first-guide ul {
+  padding: 6px 12px;
+  list-style: none;
+  background: var(--wash);
+  border-radius: 10px;
+  margin: 4px auto;
+}
+.first-guide li, .heard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+}
+.first-guide li + li { border-top: 1px solid #dee5f5; }
+.first-guide .link, .heard .link, .plan-why {
+  padding: 0;
+  font-size: 13px;
+  flex: none;
+  min-height: 34px;
+}
+.first-guide .link { min-width: 65px; }
+.heard {
+  flex-wrap: wrap;
+  margin-top: 5px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.plan-why + .meta { margin-top: 0; }
 .chat-panel > .starter {
   padding: 10px var(--pad) 12px;
   border-bottom: 1px solid var(--line);

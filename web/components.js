@@ -200,14 +200,26 @@ function resumedSlot(c) {
     <div>${act('resume', '确认沿用并重算', 'soft')}${act('form', '重新填条件', 'link')}</div></div>`;
 }
 
+function diaryProgress(c, day, changes = {}) {
+  const combined = { ...c.diary.find((r) => r.day === day), ...changes };
+  const fields = Object.keys(qNames);
+  const missing = fields.filter(k => !combined[k]);
+  return { count: fields.length - missing.length, missing, combined };
+}
+
 function draftCards(c) {
   return Object.entries(c.drafts || {}).map(([day, row]) => {
     const paused = c.paused?.[day];
     const conflicts = Object.keys(c.draft_changes?.[day] || {});
+    const { count, missing } = diaryProgress(c, day, row);
+    const hint = conflicts.length ? '有分值变更，请核对。'
+      : missing.includes('q4') ? '还缺全天身体精力自评。'
+      : !missing.length ? '六项已填齐，请核对后保存。'
+      : '可以直接保存。还可补充' + missing.map(k => qNames[k]).join('、') + '。';
     return `<section class="session-note" aria-label="本机会话草稿">
       <div class="draft-label">${icon('diary',16)}<strong>${day === c.day ? '今天' : '昨天'}的回顾</strong>
-        <small>${Object.keys(row).length-1} / 6 · ${paused?'已暂停':'未保存'}</small></div>
-      ${paused ? '' : `<p>${conflicts.length?'有分值变更，请核对。':!row.q4?'还缺全天身体精力自评。':Object.keys(row).length===7?'六项已填齐，请核对后保存。':'可继续补充，也可只保存已填的项目。'}</p>`}
+        <small>${count} / 6 · ${paused?'已暂停':'未保存'}</small></div>
+      ${paused ? '' : `<p>${hint}</p>`}
       <div>${act('editDraft', paused?'继续填写':'核对日记草稿', 'soft', day)}
       ${paused?'':act('pauseDraft','跳过日记','link',day)}
       ${act('discardDraft','放弃','link',day)}</div></section>`;
@@ -235,7 +247,7 @@ export function today(c, draft) {
         ${resumedSlot(c)}${draftCards(c)}</div>
         <div class="bottom">${suggestions(c, t)}
           <form id="composer" class="composer">
-            <textarea id="question" name="text" rows="2" maxlength="1000" placeholder="说说你有多少时间，想做点什么…" aria-label="输入安排或问题" required>${esc(draft)}</textarea>
+            <textarea id="question" name="text" rows="2" maxlength="1000" placeholder="${c.turns.at(-1)?.kind === 'listen' ? '接着说，我在听…' : '聊聊近况，或告诉我空档时间…'}" aria-label="输入安排或问题" required>${esc(draft)}</textarea>
             <div class="row">${act('form', icon('sliders', 16) + '填写条件', 'compose-edit')}
               <div class="sendrow"><span class="muted hint-enter">Enter 发送</span><button type="submit" class="send" aria-label="发送消息" title="发送消息">${icon('send', 20)}</button></div>
             </div>
@@ -246,38 +258,58 @@ export function today(c, draft) {
     </div>`;
 }
 
+// Adapted from the three entry points in Bi-Tianrui's dialogue-network-loop.
+// These actions are independent. A score is always the person's own report.
+function gettingStarted(c, progress) {
+  if (c.space !== 'personal' || (c.settings.online && progress.count === 6)) return '';
+  const { count, combined } = progress;
+  const prompt = combined.q3 && combined.q5 ? '已填专注和情绪精力，可随时核对。'
+    : '说出自己评的分数，确认后才会保存。';
+  const connection = c.settings.online ? '已启用 DeepSeek' : c.remote_available ? '已配置，可按需开启' : '不配密钥也能用';
+  return `<details class="first-guide">
+    <summary>联网、问卷和对话补充怎么用？</summary>
+    <ul>
+      <li>${act('settings','联网对话','link')}<span>${connection}</span></li>
+      <li>${act('recordToday','今天的问卷','link')}<span>${count ? '已填 ' + count + ' / 6 项' : '今晚记下体力，明天可用来预测。'}</span></li>
+      <li>${act('giveState','对话补充','link')}<span>${prompt}</span></li>
+    </ul></details>`;
+}
 function startActions(c) {
   const demo = c.space === 'demo';
+  const progress = diaryProgress(c, c.day);
+  const diaryAction = !progress.count ? '记录今天' : progress.count === 6 ? '查看今天' : '继续填写';
   return `<div class="starter" aria-label="开始使用">
     <div class="starter-hint">${demo ? '示例数据 · 切到「我的空间」用自己的日程' : '时间和想法都可以直接说'}
       ${act('settings', c.settings.online ? '已联网' : '无需密钥', 'link')}</div>
     <div class="start-actions">
       ${act('form', icon('calendar', 16) + '安排活动', 'start-link')}
-      ${act('recordToday', icon('diary', 16) + '记录今天', 'start-link')}
+      ${act('recordToday', icon('diary', 16) + diaryAction, 'start-link')}
       ${act('say', icon('chat', 16) + '只想聊聊', 'start-link', '我只想聊聊，先别安排')}
     </div>
+    ${gettingStarted(c, progress)}
   </div>`;
 }
 function emptyChat(c) {
   return `<div class="intro"><img width="45" height="45" src="/icon.svg" alt="">
-    <h3>接下来有多久的空档？</h3>
-    <p>告诉我何时能出发、最晚几点回来。<br>不用先填问卷，随时都能改主意。</p>
+    <h3>现在想聊点什么？</h3>
+    <p>想说说刚才的事，我会先听。<br>想安排活动，告诉我哪段时间有空就好。</p>
     ${startActions(c)}
   </div>`;
 }
+const finishVerb = (item) => item.outside || item.travel ? '返回' : '结束';
 export function trialOptions(c, t) {
   const p = t.plan;
   const options = [
     ...(p.agenda?.blocks.filter((b) => b.name === '组会').length === 1
       ? [['meeting', 'calendar', '组会延长 15 分钟', '重新找一段连续空档']]
       : []),
-    ['deadline', 'clock', '提前 10 分钟返回', '保留往返和准备时间'],
+    ['deadline', 'clock', '提前 10 分钟' + finishVerb(p.first), '保留往返和准备时间'],
     ...(t.energy ? [['baseline', 'study', '不参考精力预测', '看看预测改变了什么']] : []),
     ['rain', 'rain', '外面下雨', '对比可用的室内活动'],
     ['tired', 'energy', '我现在有点累', '优先考虑轻松的版本'],
     ['fresh', 'sun', '我现在精神很好', '看看常规时长是否合适'],
   ];
-  return `<p class="hint">当前安排为 ${esc(p.first.title)}，预计 ${p.first.return_at} 返回。选一项变化，与原安排对比。</p>
+  return `<p class="hint">当前安排为 ${esc(p.first.title)}，预计 ${p.first.return_at} ${finishVerb(p.first)}。选一项变化，与原安排对比。</p>
     <div class="trial-options">${options.map(([id, key, title, sub]) => act('trial', icon(key, 21) + `<span><b>${title}</b><small>${sub}</small></span>` + icon('right', 16), 'trial-item', id)).join('')}</div>
     <div class="note">${icon('lock', 14)} 仅使用本机已有信息，试算不联网。只有时间变更可以确认改约，确认后会重新核对。</div>`;
 }
@@ -307,7 +339,15 @@ function bubble(c, r, i) {
       ? '<small class="micro">历史查询 · 条件已变</small>'
       : act('queryDetail', esc(query.day) + ' · 单独查询' + icon('right', 14), 'link', r.id)
     : '';
-  const sub = `${standalone}<div class="meta">${detail}<span>${engines[r.engine]}${r.remote?.chat_pairs ? ' · 参考了 ' + r.remote.chat_pairs + ' 轮闲聊' : ''} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
+  const latestPlan = r.plan?.first && r.plan.id === c.current && c.turns.at(-1) === r;
+  const used = latestPlan && r.trace.find(e => e.tool === 'plan_activity')?.params;
+  const signals = used ? [
+    {solo:'想独处', together:'想有人一起'}[used.company],
+    {good:'现在有精神', tired:'现在有点累'}[used.feeling],
+  ].filter(Boolean) : [];
+  const heard = signals.length ? `<div class="heard">参考了「${signals.join('、')}」 ${act('form','调整','link')}</div>` : '';
+  const why = latestPlan ? act('say', '为什么这样排？', 'link plan-why', '为什么这样排？') : '';
+  const sub = `${standalone}${heard}${why}<div class="meta">${detail}<span>${engines[r.engine]}${r.remote?.chat_pairs ? ' · 参考了 ' + r.remote.chat_pairs + ' 轮闲聊' : ''} · ${r.ms >= 1000 ? (r.ms / 1000).toFixed(1) + ' s' : Math.max(1, Math.round(r.ms)) + ' ms'}</span></div>`;
   const p = r.plan;
   const shortcut =
     p && p.id === c.current ? act('jump', '查看安排 ' + icon('down', 14), 'link mobile-link') : '';
@@ -318,6 +358,7 @@ function bubble(c, r, i) {
 function suggestions(c, t) {
   let items = [];
   const f = c.facts;
+  if (c.turns.at(-1)?.kind === 'listen' && !c.undated && !c.period_window) return '';
   if (c.facts.agenda && c.turns.at(-1)?.kind === 'plan') {
     const meeting = c.facts.agenda.blocks.find((e) => e.name === '组会');
     const demo = c.space === 'demo' && c.example === 'agenda';
@@ -469,7 +510,7 @@ function planCard(c, t) {
   const uncertain = o.conditions.some((x) => /需先确认|请先确认|未计往返/.test(x));
   const limit = uncertain
     ? `<span class="time-tag pending">${icon('info', 14)}条件待确认</span>`
-    : `<span class="time-tag">${icon('check', 14)}预计可返回</span>`;
+    : `<span class="time-tag">${icon('check', 14)}${finishVerb(o) === '返回' ? '预计可返回' : '时间够用'}</span>`;
 
   const pieces = o.timeline
     .map(
@@ -479,7 +520,7 @@ function planCard(c, t) {
     .join('');
   const backup = b
     ? `<div class="alternate"><span class="mini-icon">${icon(b.kind.includes('walk') ? 'walk' : 'swap', 21)}</span>
-    <div><b>备选 · ${esc(b.title)}</b><small>共 ${b.total} 分钟　预计 ${b.return_at} 返回</small>${b.conditions?.length ? `<small class="cost-caveat">${esc(b.conditions.join('，'))}</small>` : ''}</div>
+    <div><b>备选 · ${esc(b.title)}</b><small>共 ${b.total} 分钟　预计 ${b.return_at} ${finishVerb(b)}</small>${b.conditions?.length ? `<small class="cost-caveat">${esc(b.conditions.join('，'))}</small>` : ''}</div>
     ${act('backup', '选这个' + icon('right', 14), 'ghost blue')}</div>`
     : '';
   return `<section class="card plan${p.agenda ? ' has-agenda' : ''}" data-plan-id="${esc(p.id)}">
@@ -498,7 +539,7 @@ function planCard(c, t) {
           ? changeLine(c, t) + agendaSummary(p)
           : `<div class="budget" aria-label="空档共 ${window} 分钟">${o.wait ? `<span class="stripe waiting" style="flex:${o.wait}" title="出发前等候 ${o.wait} 分钟"></span>` : ''}${pieces}${o.spare ? `<span class="stripe spare" style="flex:${o.spare}"></span>` : ''}${p.buffer ? `<span class="stripe reserve" style="flex:${p.buffer}"></span>` : ''}</div>
       <div class="legend">${table.map(([key, n, cls]) => `<span><i class="${cls}"></i>${key} <b>${n}</b> 分</span>`).join('')}</div>
-      <div class="deadline">${icon('flag', 16)}<div>${p.end} 前返回<span>·</span>${remaining ? `还剩 <strong>${remaining} 分钟</strong>${p.buffer ? '（含预留 ' + p.buffer + ' 分钟）' : ''}` : '刚好赶上，没有余量'}</div></div>`
+      <div class="deadline">${icon('flag', 16)}<div>${p.end} 前${finishVerb(o)}<span>·</span>${remaining ? `还剩 <strong>${remaining} 分钟</strong>${p.buffer ? '（含预留 ' + p.buffer + ' 分钟）' : ''}` : '刚好赶上，没有余量'}</div></div>`
       }
       ${journeyNotes(p)}
       ${uncertain ? `<p class="cost-caveat">${esc(o.conditions.filter((x) => /需先确认|请先确认|未计往返/.test(x)).join('，'))}</p>` : ''}
@@ -564,7 +605,7 @@ export function timeline(t) {
     ? `<div class="step"><time>${p.agenda?.slot_start || p.start}</time><b>出发前等候</b><span>${o.wait} 分钟</span></div>`
     : '';
   return `${overview}${journeyNotes(p)}<div class="steps">${wait}${o.timeline.map((x) => `<div class="step"><time>${x.start}</time><b>${esc(x.label)}</b><span>${x.minutes} 分钟</span></div>`).join('')}
-  <div class="step last"><time>${o.return_at}</time><b>返回</b><span>${o.spare} 分钟机动</span></div>
+  <div class="step last"><time>${o.return_at}</time><b>${finishVerb(o)}</b><span>${o.spare} 分钟机动</span></div>
   <div class="step last"><time>${p.agenda?.slot_end || p.end}</time><b>${p.agenda ? '活动空档结束' : '截止'}</b><span>${p.agenda ? '日程已核对' : p.buffer ? '已预留 ' + p.buffer + ' 分钟' : '未另设预留'}</span></div></div>
   <p class="note">${costing(o)}</p>
   ${p.backup ? `<details class="optional"><summary>查看备选用时 <small>与首选二选一</small></summary><p class="micro">${p.backup.timeline.map((x) => `${x.start}–${x.end} ${esc(x.label)} ${x.minutes} 分钟`).join('<br>')}</p><p class="note">${costing(p.backup)}</p></details>` : ''}

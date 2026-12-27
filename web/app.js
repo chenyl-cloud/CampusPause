@@ -77,7 +77,7 @@ const confirmed = (title, text, tag, arg = '', button = '确认') =>
 const screens = () => window.matchMedia('(max-width: 850px)').matches;
 function scrollChat() {
   const el = $('#messages');
-  if (el) el.scrollTop = el.scrollHeight;
+  if (el) el.scrollTop = el.querySelector('.intro') ? 0 : el.scrollHeight;
 }
 
 async function request(url, payload) {
@@ -430,6 +430,12 @@ async function click(id, arg) {
     case 'draft':
       if (t?.draft) return sheet('核对日记草稿', ui.diaryDraft(ctx, t.draft));
       break;
+    case 'giveState': {
+      const input = $('#question');
+      input.placeholder = '例如，今天专注程度 … 分，情绪精力 … 分';
+      input.focus();
+      return;
+    }
     case 'recordToday':
       diaryDay = ctx.day;
       return go('diary');
@@ -584,6 +590,12 @@ async function sendForm(form) {
   }
 }
 
+document.addEventListener('toggle', (e) => {
+  if (e.target.matches('.first-guide') && e.target.open) {
+    const chat = $('#messages');
+    if (chat) chat.scrollTop = chat.scrollHeight;
+  }
+}, true);
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-act]');
   if (button && !button.disabled) {
