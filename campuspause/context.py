@@ -11,6 +11,11 @@ from .state import token
 DEMO_DAY = "2026-12-24"
 HISTORY_LIMIT = 16
 CHAR_BUDGET = 14000
+PARTIAL_HISTORY = (
+    "当前仅有部分历史。回忆用户选择时，先区分问的是什么、原话实际确认了什么。"
+    "若用户可能另作一个不同选择而不与现有原话矛盾，就不能确认。"
+    "只陈述能确定的部分，缺失不等于用户从未提过。仍可从 active 核实计划。"
+)
 
 
 def workspace(profile="personal", *, day=None, now=None):
@@ -351,12 +356,6 @@ def messages(ctx, text, system):
     # A limited window cannot support claims about earlier messages.
     def encode(limited):
         state["history_limited"] = limited
-        if limited:
-            state["history_boundary"] = (
-                "部分上文缺失。回忆用户决定时须能指出对应的用户原话。"
-                "同一话题中不同对象或属性不能相互替代。没有依据就说明无法确认。"
-                "仍有效的安排可看 active。"
-            )
         return dump(dict(state=state, message=text))
 
     current = dict(
@@ -372,4 +371,7 @@ def messages(ctx, text, system):
         del prefix[1:3]
         if not state["history_limited"]:
             current["content"] = encode(True)
+    # Only the coverage flag may select a fixed instruction. User data remains user priority.
+    if state["history_limited"]:
+        prefix[0]["content"] += "\n" + PARTIAL_HISTORY
     return prefix + [current]

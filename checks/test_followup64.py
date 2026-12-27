@@ -231,10 +231,12 @@ class FieldRegression(Dialogue):
             return json.loads(stack[-1]["content"])["state"], stack
 
         self.assertFalse(current()[0]["history_limited"])
+        self.assertEqual(current()[1][0]["content"], "测试")
         context.retain(self.ctx, "最新", "嗯", [])
         state, stack = current()
         self.assertTrue(state["history_limited"])
-        self.assertIn("缺失", state["history_boundary"])
+        self.assertIn("缺失", stack[0]["content"])
+        self.assertNotIn("history_boundary", state)
         self.assertNotIn("原话00", str(stack))
         self.assertEqual(len(stack), 34)
         context.clear(self.ctx)
@@ -246,4 +248,4 @@ class FieldRegression(Dialogue):
         self.assertTrue(state["history_limited"])
         self.assertNotIn("早期", str(stack))
         self.assertIn("新话", str(stack))
-        self.assertIn("缺失", state["history_boundary"])
+        self.assertIn("缺失", stack[0]["content"])
