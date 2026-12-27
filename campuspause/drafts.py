@@ -77,8 +77,14 @@ def command(ctx, text):
             return text, "", None
         if len(waiting) != 1 or day in ctx.get("paused", {}):
             return "", "请在对应日期的草稿中逐项选择，核对后再保存。", None
+        if "?" in normalize(text):
+            return "", "", ctx["drafts"][day].copy()
         field, (old, new) = next(iter(waiting.items()))
-        return "", "", update(ctx, {"day": day, field: new if "新" in choice[1] else old})
+        return (
+            "",
+            "",
+            update(ctx, {"day": day, field: new if "新" in choice[1] else old}, confirmed=True),
+        )
     if ctx.get("undated") and re.fullmatch(
         r"(?:是|算|记到|记在|补记|就是)?(?:今天|昨天|昨日|今日|昨晚|今晚)(?:的|吧|的日记|的回顾)?",
         s,
@@ -206,7 +212,7 @@ def explicit_edit(note, k):
     return bool(re.search(rf"(?:{name}){edit}|{edit}(?:今天|昨天)?(?:{name})", note))
 
 
-def update(ctx, row, *, note=None):
+def update(ctx, row, *, note="", confirmed=False):
     day = row["day"]
     _close_card(ctx, day)
     ctx.get("paused", {}).pop(day, None)
@@ -217,7 +223,7 @@ def update(ctx, row, *, note=None):
     for k, v in row.items():
         if k in old and old[k] != v:
             pending[k] = [old[k], v]
-            if note is not None and not explicit_edit(note, k):
+            if not confirmed and not explicit_edit(note, k):
                 continue
         elif k in pending and v == pending[k][0]:
             pending.pop(k)

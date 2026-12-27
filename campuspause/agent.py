@@ -799,6 +799,9 @@ class Assistant:
                     meta["removed"] = [k for k in suggested if k not in meta["executed"]]
         if turn.get("plan") or turn["kind"] in ("cancel", "safety"):
             ctx.pop("period_window", None)
+        if mixed and draft and (prompt := drafts.conflict_prompt(ctx, draft["day"])):
+            # Only append the local question after any external composition is over.
+            turn["reply"] += "\n" + prompt
         if draft == {} and ctx.get("resume_note"):
             turn["reply"] = (turn["reply"] + " " if mixed else "") + drafts.paused_prompt(ctx)
         elif mixed and draft == {}:

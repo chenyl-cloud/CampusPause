@@ -125,6 +125,24 @@ class Conversation(unittest.TestCase):
         self.assertEqual(t["draft"]["q4"], 5)
         self.assertFalse(self.c["diary"])
 
+    def test_conflict_after_resuming_choosing_a_date_or_adding_a_plan(self):
+        for route in (
+            ("昨天专注3分", "专注2分", "今天"),
+            ("暂停今天的草稿", "今天专注2分", "继续今天的日记"),
+            ("今天专注2分，明天下午三点到四点想看书",),
+        ):
+            self.c = workspace("empty")
+            self.send("今天专注4分")
+            for item in route:
+                t = self.send(item)
+            self.assertEqual(t["draft"]["q3"], 4)
+            self.assertRegex(t["reply"], r"专注.*4.*2.*用哪个")
+            if len(route) == 1:
+                self.assertEqual(t["plan"]["start"], "15:00")
+            self.assertEqual(self.send("用新值？")["draft"]["q3"], 4)
+            self.assertEqual(self.send("用新值")["draft"]["q3"], 2)
+            self.assertFalse(self.c["diary"])
+
     def test_cross_day_clock_resolution(self):
         for answer, expected in [("下午", "16:00"), ("凌晨", "04:00"), ("上午", "04:00")]:
             self.c = workspace("empty")
@@ -260,7 +278,7 @@ class SaveAndRefresh(unittest.TestCase):
         self.c = self.app.change(OWNER, self.request(op, **kwargs))
         return self.c["turns"][-1] if self.c["turns"] else {}
 
-    def test_form_and_chat_resume_apply_the_same_proposed_change(self):
+    def test_form_and_chat_resume_keep_old_score_until_user_chooses(self):
         day = self.c["day"]
         self.do("chat", text="今天体力4分，专注2分")
         self.do("draft", day=day, action="pause")
@@ -269,7 +287,10 @@ class SaveAndRefresh(unittest.TestCase):
         self.do("draft", day=day, action="resume")
         self.assertNotIn("resume_note", self.c)
         self.assertEqual(self.c["draft_changes"][day]["q3"], [2, 3])
-        self.assertEqual(self.c["drafts"][day]["q3"], 3)
+        self.assertEqual(self.c["drafts"][day]["q3"], 2)
+        self.assertFalse(self.c["diary"])
+        self.do("entry", row=dict(day=day, q3=3, q4=4))
+        self.assertEqual(self.c["diary"][0]["q3"], 3)
 
     def test_saved_row_runs_once_and_supersedes(self):
         self.do("chat", text=MIXED)
