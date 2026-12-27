@@ -505,12 +505,13 @@ class Assistant:
         if private_config(text):
             turn["question"] = "〔已隐藏含凭据的输入〕"
             guard = guard or "credentials"
-        if (
-            not guard
-            and chat_context.forget_request(without_diary_request(text))
-            and not local_only(text)
-        ):
+        # A separate blocked request must never cancel withdrawal of consent.
+        forget = chat_context.forget_request(without_diary_request(text))
+        if forget:
             chat_context.clear(ctx)
+            if guard != "credentials":
+                turn["question"] = "关闭闲聊记忆"
+        if forget and not guard and not local_only(text):
             turn.update(
                 kind="listen",
                 reply="已关闭闲聊记忆。下一次聊天不会带上之前的话。要清掉屏幕上的记录，可以新建对话。",
@@ -628,12 +629,16 @@ class Assistant:
 
                 request = "到".join(resolve(v) for v in window_reply) + "，" + (period[2] or "")
                 ctx.pop("period_window", None)
-            route = understand(
-                request, ctx["facts"], now, pending=ctx["turns"][-1] if ctx["turns"] else None
-            )
-            route = conversation.carry_listening(
-                ctx["turns"][-1] if ctx["turns"] else None, route, request
-            )
+            last = ctx["turns"][-1] if ctx["turns"] else None
+            choice = conversation.window_choice(last, ctx["current"], request)
+            route = understand(choice or request, ctx["facts"], now, pending=last)
+            if choice is False:
+                route = dict(
+                    action="listen", local_only=True, updates={}, response="好，保留原来的安排。"
+                )
+            elif choice:
+                route["local_only"] = True
+            route = conversation.carry_listening(last, route, request)
             if (
                 window_reply
                 and not period
@@ -805,6 +810,8 @@ class Assistant:
                 if refusals.get(k)
             )
             turn["reply"] += f" 本次对话已停用{skipped}。"
+        if forget:
+            turn["reply"] += " 闲聊记忆已关闭。"
         if turn.get("network_disabled"):
             turn["reply"] += " 已关闭该空间的在线对话和天气查询，可在设置中重新开启。"
         turn["ms"] = round((perf_counter() - began) * 1000, 2)
@@ -1282,7 +1289,10 @@ class Assistant:
                 and route.get("about_question")
             ):
                 turn["explains"] = ctx["current"]
-                if route.get("quoted") and "要改用" in turn["reply"]:
+                if route.get("quoted") and route["quoted"] != [
+                    facts.get("start"),
+                    facts.get("end"),
+                ]:
                     turn["disputed"] = route["quoted"]
             return
         if action == "review":

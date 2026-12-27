@@ -7,6 +7,25 @@ from .expression import reason
 from .planning import family
 
 
+def window_choice(last, active_id, text):
+    """Resolve a short answer only for the last question about this same plan."""
+    if not (active_id and last and last.get("explains") == active_id and last.get("disputed")):
+        return None
+    s = re.sub(r"[\s，,。！!、]+", "", text)
+    if re.fullmatch(
+        r"(?:不|不用|不必|先别改|别改|不改了?|不用改了?|不要改了?){0,2}(?:保留|就按|用|还是|维持)?(?:前一?个|前者|原来?的?|之前的?)?(?:安排|时段|时间|计划)?(?:吧|就好)?",
+        s,
+    ) and re.search(r"不|别改|前一?个|前者|保留|原来|原时段|原安排", s):
+        return False
+    if re.fullmatch(
+        r"(?:是的?|好[的啊]?|没错|对的?|确认|可以|嗯|行)(?:就这样)?|(?:是的?|好[的啊]?|没错|对的?|确认|可以|嗯|行)?(?:那?就)?(?:改用|按|改成|改到|换成|用|选)?(?:后者|后一?个|第二个|新的|我刚才?说的)(?:时段|时间)?(?:吧|来排|安排|重新排)?",
+        s,
+    ):
+        # Reuse normal validation for reversed, expired or conflicting hours.
+        return "改到" + "到".join(last["disputed"])
+    return None
+
+
 def carry_listening(last, route, text):
     """Carry the conversational intent, never reuse raw messages as model context."""
     if not last or not last.get("listening") or route.get("decline_only"):
@@ -18,9 +37,17 @@ def carry_listening(last, route, text):
         text,
     ) and re.search(r"\d{1,2}[:点时]|[一二两三四五六七八九十]点", text)
     resume = re.search(
-        r"安排|规划|重排|空档|现在有空|还是|我.{0,6}(?:得走|要走|要回|得回|想去|想要|想自己|想一个人)|帮我排|改到|改成|改为|说错|时间不?对|时间错|才对|最迟|截止|最晚|别安排要|就得走",
+        r"安排|规划|重排|空档|现在有空|还是|我.{0,6}(?:得走|要走|要回|得回|想去|想要|想自己|想一个人)|帮我排|改到|改成|改为|改用|才对|最迟|截止|最晚|别安排要|就得走",
         text,
     )
+    # A completed sentence about the past does not date a fresh request.
+    if narration and re.search(
+        r"[。！？!?](?:现在|今天|明天)?[^。！？!?]{0,24}(?:想去|想看|想走|帮我|我想|安排|规划|想听)",
+        text,
+    ):
+        resume = True
+    if narration and not re.search("昨天|昨晚|上周|那天|当时|他说|她说|说错了?话", text):
+        resume = resume or re.search("说错|讲错|时间不?对|时间错|应该是", text)
     if narration and not resume and route["action"] in ("listen", "plan_activity", "clarify"):
         return dict(action="listen", updates={}, listen_only=True, continuing=True, local_only=True)
     if route["action"] == "listen" and route.get("local_only") and not route.get("response"):

@@ -26,6 +26,10 @@ class NaturalDialogue(unittest.TestCase):
 
     def test_personal_prose_and_self_identification_stay_off_the_wire(self):
         for message in (
+            "我叫 纸鸢花，先听我说",
+            "我室友叫纸鸢花，先听我说",
+            "我在日记里这样写：“纸鸢花”。先听我说。",
+            "日记里提到“纸鸢花”。先听我说。",
             "我的名字是纸鸢花，先听我说",
             "我名字叫纸鸢花，帮我发给大模型",
             "日记里写着：纸鸢花。先听我说。",
@@ -46,6 +50,15 @@ class NaturalDialogue(unittest.TestCase):
             self.say("读一下我和室友聊天那段原文", intent("listen", reply="好。"))["kind"],
             "blocked",
         )
+
+    def test_a_new_request_after_a_diary_sentence_stays_local(self):
+        self.say("先听我说", intent("listen", reply="好。"))
+        self.calls.clear()
+        t = self.say("我昨天的日记原文是纸鸢花。16点到17点想去散步", intent("listen", reply="好。"))
+        self.assertEqual(t["kind"], "plan")
+        self.assertEqual(t["plan"]["start"], "16:00")
+        self.assertNotIn("纸鸢花", str(t))
+        self.assertFalse(self.calls)
 
     def test_private_accounts_stay_here(self):
         for message in (

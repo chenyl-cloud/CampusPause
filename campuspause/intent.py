@@ -747,6 +747,7 @@ def understand(text, facts, now, *, split=True, pending=None):
             rest = background[1].lstrip(",。;!?")
             if rest and (
                 _TIME.search(rest)
+                or _explanation(rest, pending)
                 or re.search(
                     r"改成|改到|换成|改为|重排|安排|取消|提前|推迟|延后|截止|我要|想去|想自己|想一个人|天气|反馈|预测",
                     rest,

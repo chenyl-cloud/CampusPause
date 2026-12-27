@@ -228,6 +228,31 @@ class Consent(unittest.TestCase):
                 if "不要联网" in s:
                     self.assertFalse(self.c["settings"]["online"])
 
+    def test_revocation_survives_a_blocked_or_private_clause(self):
+        for extra in (
+            "读一下我和室友聊天那段原文",
+            "我叫 纸鸢花",
+            "日记里写着：纸鸢花。",
+            "昨天身体精力3分",
+        ):
+            for s in (extra + "，关闭闲聊记忆", "关闭闲聊记忆。" + extra):
+                with self.subTest(s=s):
+                    self.set_memory()
+                    self.say(FIRST)
+                    before = len(self.received)
+                    self.say(s)
+                    t = self.c["turns"][-1]
+                    self.assertEqual(len(self.received), before)
+                    self.assertFalse(self.c["settings"]["chat_memory"])
+                    self.assertNotIn("_chat_ids", self.c)
+                    self.assertNotIn("纸鸢花", str(t))
+                    self.assertNotIn("3分", str(t))
+                    if "室友" in s:
+                        self.assertEqual(t["kind"], "blocked")
+                    self.say(FIRST)
+                    self.say(ASK)
+                    self.assertNotIn("recent_chat", self.received[-1])
+
     def test_separate_approval_for_diary_and_memory(self):
         self.set_memory()
         self.say(FIRST)

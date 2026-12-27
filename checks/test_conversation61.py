@@ -327,6 +327,44 @@ class Conversation(unittest.TestCase):
         self.assertEqual(t["plan"]["start"], "15:40")
         self.assertEqual(t["plan"]["first"]["kind"], "music")
 
+    def test_confirm_only_the_immediately_disputed_window(self):
+        for answer, accept in (
+            ("是，就按后一个时段。", True),
+            ("对，按我刚说的。", True),
+            ("是的", True),
+            ("不，保留原安排。", False),
+            ("不用，就按前一个。", False),
+        ):
+            self.c = workspace("low")
+            p = self.say("14:07到15:19想去图书馆看书")["plan"]
+            self.say("我不是说14:17到15:29吗？为什么这样排？")
+            self.assertEqual(self.c["current"], p["id"])
+            t = self.say(answer)
+            if accept:
+                self.assertEqual((t["plan"]["start"], t["plan"]["end"]), ("14:17", "15:29"))
+                self.assertEqual(t["plan"]["replaces"], p["id"])
+                self.assertEqual(self.c["facts"]["activity"], "read")
+            else:
+                self.assertFalse(t["trace"])
+                self.assertEqual(self.c["current"], p["id"])
+        self.say("我不是说14:17到15:29吗？为什么这样排？")
+        self.say("先听我说")
+        self.say("是的")
+        self.assertEqual(self.c["current"], p["id"])
+
+    def test_story_clocks_and_questions_after_an_outside_conversation(self):
+        p = self.say("14:07到15:19想去图书馆看书")["plan"]
+        self.say("先听我说")
+        for q in (
+            "我昨天说错了话，14:17到15:29她都没理我。",
+            "她昨天记的时间不对，14:17到15:29我都在等她。",
+        ):
+            self.assertEqual(self.say(q)["kind"], "listen")
+        t = self.say("我跟室友聊完了，为什么推荐我看书？")
+        self.assertEqual(t["kind"], "review")
+        self.assertEqual(t["explains"], p["id"])
+        self.assertFalse(t["trace"])
+
     def test_degree_words_are_not_a_second_time(self):
         for state in (
             "刚才气消了一点",

@@ -150,8 +150,8 @@ def contains_address(text):
 # These labels introduce unstructured private prose. Removing just one
 # sentence would still expose text following a comma or a quotation mark.
 _PERSONAL_PROSE = re.compile(
-    r"(?:日记|问卷|回顾)(?:里|中|里面|上|的|里头)*(?:写|记着|记录|原文|内容|原话|摘录|如下|[“‘「『:\"《])|"
-    r"(?:名字|姓名|真名|本名|昵称|网名)(?:就|是|叫|为|:)|(?:我|同学|室友|队友)(?:名叫|叫做)"
+    r"(?:日记|问卷|回顾)(?:里|中|上|的|面|头)*(?:这样|这么|曾经|曾|还|也|有|当时|刚才|已经)*(?:写|提到|提及|说|记着|记录|原文|内容|原话|摘录|如下|[“‘「『:\"《])|"
+    r"(?:名字|姓名|真名|本名|昵称|网名)(?:就|是|叫|为|:)|(?:我|同学|室友|队友|朋友|同桌|老师|他|她)(?:名叫|叫做|叫(?!我|你|他|她|人))"
 )
 
 
