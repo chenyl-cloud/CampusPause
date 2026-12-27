@@ -64,6 +64,8 @@ class Conversation(unittest.TestCase):
             "我想多休息一点",
             "一点力气都没有了",
             "想暖和一点",
+            "想安稳一点",
+            "想找个远离人群一点的地方",
         ):
             with self.subTest(message=message):
                 self.say(message)
@@ -73,12 +75,13 @@ class Conversation(unittest.TestCase):
         self.say("16点到17点想看书，不想自己去")
         self.assertEqual(self.c["facts"]["company"], "together")
         self.assertEqual(self.say("最迟16:40")["plan"]["end"], "16:40")
-        for word in ("改为", "最迟", "提前到", "就"):
+        self.assertEqual(self.say("16:35得出发去上课")["plan"]["end"], "16:35")
+        for word in ("改为", "最迟", "提前到", "就", "就在"):
             with self.subTest(word=word):
                 self.c = workspace("steady")
                 self.say("16点到17点看书")
                 self.assertEqual(self.say("返回能否提前一点")["kind"], "clarify")
-                plan = self.say(word + "16:40" + ("好了" if word == "就" else ""))["plan"]
+                plan = self.say(word + "16:40" + ("好了" if word.startswith("就") else ""))["plan"]
                 self.assertEqual((plan["start"], plan["end"]), ("16:00", "16:40"))
 
     def test_listen_resume_explain_and_revise(self):

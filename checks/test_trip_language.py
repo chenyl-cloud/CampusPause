@@ -1,6 +1,7 @@
 """End-to-end fictional prompts. Time and place phrases must not change consent."""
 
 from unittest import TestCase
+
 from campuspause.agent import Assistant, workspace
 from campuspause.guard import redact
 
@@ -13,6 +14,46 @@ class Conversation(TestCase):
 
     def say(self, text):
         return self.bot.send(self.ctx, text, now="10:00")
+
+    def test_journey_verbs_are_not_extra_activities(self):
+        from campuspause.guard import private_context
+
+        for out in (
+            "去泳池走八分钟",
+            "到泳池得走8分钟",
+            "我得走8分钟才能到泳池",
+            "骑车去泳池8分钟",
+            "从教室走8分钟到泳池",
+        ):
+            with self.subTest(out=out):
+                self.setUp()
+                base = "16点到18点想游泳20分钟，泳池已开放，"
+                self.assertTrue(private_context(out, out))
+                q = self.say(base + out)
+                self.assertEqual(q["kind"], "clarify")
+                self.assertEqual(self.ctx["facts"]["legs"]["outbound"], 8)
+                item = self.say("回来走5分钟")["plan"]["first"]
+                self.assertEqual((item["kind"], item["duration"], item["travel"]), ("swim", 20, 13))
+        for phrase, total in [("单程走八分钟", 16), ("往返走8分钟", 8), ("路上总共走8分钟", 8)]:
+            self.setUp()
+            chosen = self.say(base + phrase)["plan"]["first"]
+            self.assertEqual(
+                (chosen["kind"], chosen["duration"], chosen["travel"]), ("swim", 20, total)
+            )
+
+    def test_cycling_records_and_requests(self):
+        from campuspause.guard import mentions_measurement
+
+        for phrase in (
+            "我骑完车了",
+            "我刚骑完单车",
+            "我骑了三百米",
+            "今天骑车半小时",
+            "我已骑完自行车",
+        ):
+            self.assertTrue(mentions_measurement(phrase), phrase)
+        chosen = self.say("16点到17点有空，我想骑自行车半小时")["plan"]["first"]
+        self.assertEqual((chosen["kind"], chosen["duration"]), ("cycle", 30))
 
     def test_only_requested_indoor(self):
         for verb in (
@@ -128,8 +169,8 @@ class Conversation(TestCase):
         self.assertEqual((t["plan"]["first"]["kind"], t["plan"]["first"]["duration"]), ("rest", 15))
 
     def test_declines_keep_active_plans_offline(self):
-        from unittest.mock import Mock
         from copy import deepcopy
+        from unittest.mock import Mock
 
         for phrase in (
             "我今天的精力3分，不要记录。",

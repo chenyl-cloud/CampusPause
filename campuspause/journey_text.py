@@ -6,8 +6,9 @@ remaining activity and free time so a minute never receives two roles.
 """
 
 import re
-from .schedule_text import _RANGE, _SPAN
+
 from .itinerary import PAIRS, WALKS, merge_costs
+from .schedule_text import _RANGE, _SPAN
 
 
 def venue(s, read_clocks):
@@ -31,6 +32,7 @@ def venue(s, read_clocks):
 
 def wording(s):
     """Move the duration next to the activity without treating a budget as a cost."""
+    s = _spoken_legs(s)
     books = r"(?:课外书|专业书|小说|杂志|教材|书)"
     s = re.sub(rf"(?:读|看)(?:足|满)?({_SPAN})(?:的)?{books}", r"阅读\1", s)
     s = re.sub(rf"(?:读|看){books}(?={_SPAN})", "阅读", s)
@@ -60,6 +62,33 @@ def wording(s):
 
 _LOC = r"(?:操场|体育场|运动场|教学楼|宿舍|寝室|图书馆|阅览室|泳池|校门口?|教室|下一间教室|下一个教室|下一节课|下一栋楼|食堂|宿舍楼|体育馆|活动室|健身房|目的地|场馆|球场)"
 _LINK = r"(?:时间|路上|大概|大约|需要|需|约|得|要|是|用时|用|走|还|也|花|各|:|改成|改为|改到|变成|变为|只要|需要走){0,5}"
+_TRAVEL_MODE = r"(?:步行|走路|走|骑自行车|骑车|骑单车|骑行|坐车|乘车)"
+_DEST = r"(?:泳池|泳馆|游泳馆|操场|体育场|球场|阅览室|图书馆|体育馆|教学楼|健身房|教室)"
+
+
+def _spoken_legs(s):
+    """Give travel time its own role before looking for activity durations."""
+    s = re.sub(
+        rf"(单程|往返|来回|路上|路程|通勤)(?:还|要|需|需要|得|总共|一共|大约|约|共)*{_TRAVEL_MODE}(?={_SPAN})",
+        r"\1",
+        s,
+    )
+    s = re.sub(
+        rf"(?:从?{_LOC})?(?:要|得|需要)?{_TRAVEL_MODE}({_SPAN})(?:才|就|还)?(?:能|可以)?(?:走|骑)?(?:到达?|去){_DEST}",
+        r"去程\1",
+        s,
+    )
+    s = re.sub(rf"{_TRAVEL_MODE}(?=回来|回去|返程|回程)", "", s)
+    s = re.sub(rf"(?:从?{_LOC})?{_TRAVEL_MODE}(?:去|到){_DEST}{_LINK}({_SPAN})", r"去程\1", s)
+    # Do not confuse “去泳池游 20 分钟” with an outbound cost.
+    s = re.sub(
+        rf"(?<!泳池)(?<!操场)(?<!图书馆)(?<!阅览室)(?:从?(?:宿舍|教学楼|教室|寝室))?(?:去|到){_DEST}(?:还|要|需|需要|得|大约|约|共)*{_TRAVEL_MODE}{_LINK}({_SPAN})",
+        r"去程\1",
+        s,
+    )
+    return s
+
+
 # Each pattern has exactly one named 'span'. Prefer paired and specific forms.
 _FIELDS = (
     (
@@ -97,7 +126,7 @@ def has_legs(text):
     s = re.sub(r"\s+", "", text)
     # Only presence matters here. Actual minute values are parsed in intent.
     s = re.sub(r"[零一二两三四五六七八九十百]+(?=个?小时|分|刻钟)", "1", s)
-    return any(pattern.search(s) for _, pattern in _LEGS)
+    return _spoken_legs(s) != s or any(pattern.search(s) for _, pattern in _LEGS)
 
 
 def mask(s, duration):
