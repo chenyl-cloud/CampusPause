@@ -394,7 +394,15 @@ class DeepSeek:
         msg = self.request(COMPOSE, body, "compose", meta)
         answer = json.loads(msg["content"])
         try:
-            text = expression.verified(answer, body["id"], plan)
+            context = next(
+                (
+                    item.get("params", {})
+                    for item in turn.get("trace", ())
+                    if item["tool"] == "plan_activity"
+                ),
+                {},
+            )
+            text = expression.verified(answer, body["id"], plan, context)
         except ValueError as exc:
             raise RemoteError("ungrounded_detail") from exc
         if not text:

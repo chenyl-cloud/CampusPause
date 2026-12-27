@@ -12,6 +12,26 @@ from checks.test_remote import intent, response
 
 
 class NetworkChoice(unittest.TestCase):
+    def test_conversational_quantities_do_not_move_the_start_to_one(self):
+        for activity, phrase, kind in [
+            ("看书", "想读久一点，保持原时段", "read"),
+            ("看书", "我想多读一会儿", "read"),
+            ("散步", "现在想多走一点", "long_walk"),
+            ("散步", "有点累，少走一点", "short_walk"),
+            ("散步", "少走一点点吧", "short_walk"),
+        ]:
+            c, bot = workspace("low"), Assistant()
+            bot.send(c, "16点到17点想" + activity)
+            t = bot.send(c, phrase)
+            self.assertIsNotNone(t.get("plan"), phrase)
+            self.assertEqual((t["plan"]["start"], t["plan"]["end"]), ("16:00", "17:00"), phrase)
+            self.assertEqual(t["plan"]["first"]["kind"], kind, phrase)
+        for text in ("明天下午一点到两点看书", "下午一点去散步，两点前回来"):
+            c = workspace("low")
+            t = Assistant().send(c, text)
+            self.assertEqual(t["plan"]["start"], "13:00")
+        self.assertEqual(Assistant().send(workspace(), "明天一点到两点看书")["kind"], "clarify")
+
     def test_explicit_choice_before_loading_a_model(self):
         self.assertEqual(workspace("personal")["settings"]["mode"], "off")
         for profile, actual in [("steady", "full"), ("partial", "light"), ("empty", None)]:
@@ -130,6 +150,8 @@ class Wording(unittest.TestCase):
             TWO.replace("{返回}", "{时间}"),
             TWO.replace("{返回}", "RET").replace("{备返}", "{返回}").replace("RET", "{备返}"),
             TWO.replace("不妨", "备选"),
+            "先{时长}，用{主选}，预计{返回}回来。也可{备选}，{备返}返回。{依据}。",
+            "先{主选}，用{时长}，预计{返回}回来。也可用{备选}，{备返}返回。{依据}。",
             TWO.replace("预计{返回}回来", "用{返回}"),
             TWO.replace("{主选}", "{备选}").replace("也可以{备选}", "也可以{主选}"),
             "{主选}{时长}{返回}{备选}{备返}{依据}",
@@ -147,6 +169,13 @@ class Wording(unittest.TestCase):
                 "已帮你保存",
                 "地点很近",
                 "建议去散散心",
+                "我约好了。",
+                "你心情好了。",
+                "已约上。",
+                "我 给 你 安 排 上 了。",
+                "我回来了。",
+                "你有时间。",
+                "你一定能准时返回。",
             )
         ]
         for text in bad:

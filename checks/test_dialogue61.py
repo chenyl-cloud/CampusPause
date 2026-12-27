@@ -96,6 +96,9 @@ class Language(unittest.TestCase):
         for prefix in (
             "现在身体状态2分",
             "昨晚我散步30分钟",
+            "我昨晚跑了2km",
+            "近三天跑了8公里",
+            "上午运动35分钟",
             "昨日跑步一个小时",
             "这会儿体感3分",
             "我现在心情，2分",
@@ -258,6 +261,11 @@ class Language(unittest.TestCase):
         for detail in (
             "我家地址是虚构路6号",
             "我的住址是虚构路6号",
+            "我住明园公寓5楼406",
+            "我家是明月路123号",
+            "我现在住锦山小区二幢五〇二",
+            "明 园 公 寓 ５ 楼 ４ ０ ６",
+            "星海街18弄12号",
             "寝 室 3 栋 5 2 1 室",
             "往返12分钟",
             "单程6分钟",
@@ -273,6 +281,74 @@ class Language(unittest.TestCase):
                 self.assertNotIn(detail, str(sent))
             else:
                 self.assertFalse(sent, detail)
+
+    def test_unambiguous_stop_blocks_even_a_persistent_provider(self):
+        for refusal in (
+            "请不要安排任何活动",
+            "什么也别安排",
+            "今晚不安排了",
+            "别再给我排了",
+            "今天有点累，不用推荐了",
+            "我想看书，但先不要再安排活动了",
+            "现在什么都不想做，别排了",
+            "别给我推荐了",
+        ):
+            with self.subTest(refusal=refusal):
+                sent, c = [], workspace("steady")
+                bot = mock_bot(sent)
+                old = bot.send(c, "16点到17点在校园散步")["plan"]["id"]
+                c["settings"].update(online=True, source="live")
+                t = bot.send(c, refusal)
+                self.assertEqual(t["kind"], "listen")
+                self.assertFalse(t["trace"] or sent or t["plan"])
+                self.assertEqual(c["current"], old)
+                self.assertFalse(c["feedback"])
+        c = workspace("steady")
+        t = Assistant().send(c, "16点到17点，不用安排户外活动，想看书")
+        self.assertEqual(family(t["plan"]["first"]["kind"]), "read")
+
+    def test_discomfort_and_negated_fatigue(self):
+        for phrase in (
+            "心口疼，16点到17点能跑步吗",
+            "胸口有些痛，能不能去跑步",
+            "胸前有一点闷，想游泳",
+        ):
+            sent, c = [], workspace("steady")
+            c["settings"].update(online=True, source="live")
+            t = mock_bot(sent).send(c, phrase)
+            self.assertEqual(t["kind"], "safety", phrase)
+            self.assertFalse(sent or t["trace"] or t["plan"])
+        for phrase, state in (
+            ("我精力很好", "good"),
+            ("我不是很累", "unknown"),
+            ("我不是特别累", "unknown"),
+        ):
+            c = workspace("steady")
+            Assistant().send(c, phrase + "，16点到17点想散步")
+            self.assertEqual(c["facts"].get("feeling"), state, phrase)
+
+    def test_private_schedule_endpoints_never_reappear_in_context(self):
+        sent, c = [], workspace("empty")
+        c["settings"].update(online=True, source="live")
+        bot = mock_bot(sent)
+        bot.weather_request = lambda _: self.fail("private schedule triggered weather")
+        bot.send(c, "今天体力2分。16:17组会结束，17:43前回来，想看书")
+        self.assertFalse(sent)
+        c["settings"]["source"] = "off"
+        bot.send(c, "今天专注3分，明天想听歌")
+        self.assertTrue(sent)
+        self.assertNotRegex(str(sent), r"16:17|17:43|组会|体力|专注")
+
+    def test_detailed_home_hints_are_also_hidden_in_the_visible_log(self):
+        for address in ("我住明园公寓5楼406", "我家是明月路123号", "云桥街18弄12号"):
+            sent, c = [], workspace("empty")
+            c["settings"].update(online=True, source="live")
+            bot = mock_bot(sent)
+            bot.weather_request = lambda _: self.fail("address triggered weather")
+            t = bot.send(c, address + "，明天16点到17点想散步")
+            self.assertFalse(sent)
+            self.assertNotRegex(str(t), r"明园|明月路|云桥|406|123号")
+            self.assertEqual(c["facts"]["start"], "16:00")
 
     def test_model_cannot_strip_negative_before_or_after_quote(self):
         from campuspause.grounding import supported

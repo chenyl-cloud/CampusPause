@@ -432,6 +432,25 @@ _NO_REPLAN = re.compile(
     r"(?:别|不必|不用|无需|不需要|不要|不想|请勿|禁止)(?:再|给我|帮我|重新|另行|去|直接)*"
     r"(?:重排|重算|重新安排|改约|改动计划|调整计划|换计划)"
 )
+# Require a whole refusal. “别排跑步” excludes a candidate, and
+# “来不及就不安排” is a conditional constraint, not a blanket refusal.
+_DECLINE_PLANNING = re.compile(
+    r"(?:但|不过|还是|那|我|请|先|现在|今晚|今天|明天|暂时|这次|什么都|什么也|就|目前|麻烦){0,8}"
+    r"(?:别|不|不用|不想|不必|不需要|不要|无需|请勿|停止)"
+    r"(?:再|继续|帮我|给我|为我|你|替我|重新){0,6}(?:推荐|安排|排|规划|给建议)"
+    r"(?:任何|什么|其他|新的|别的|下一项|接下来的|一个)?(?:活动|计划|行程|事情|任务|建议|方案|东西)?(?:了|吧|啦|哈){0,2}"
+)
+
+
+def _declines_planning(text):
+    for part in reversed(re.split("[,。;!?]", text)):
+        if _DECLINE_PLANNING.fullmatch(part):
+            return True
+        if re.search("改为|改成|换成|我想去|还是想|还是帮我|请安排|重新安排", part):
+            return False
+    return False
+
+
 _USE_BACKUP = re.compile(
     r"(?:^|[,。;!?])(?:请|那|那就|就|先|还是|我|想|麻烦|给我|帮我|决定|直接)*"
     r"(?:改用|换成|改成|改选|选|选择|换到|按|选用|用)(?:之前的|原来的|刚才的|这个)?备选(?:方案)?"
@@ -554,7 +573,12 @@ def _cost_edits(s):
 
 def understand(text, facts, now, *, split=True, pending=None):
     s = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
-    s = re.sub(r"(?<=[松短长晚早近远多慢少轻快好静差累低小大高细缓])一点(?:点)?", "些", s)
+    # Degree words are not clock readings. Protect a real “一点到两点”.
+    s = re.sub(
+        r"(?:(?<=[松短长晚早近远多慢少轻快好静差累低小大高细缓久宽紧迟])|(?<=[多少再][读看走睡跑留歇学玩]))一点(?:点)?(?!到|至|半|[0-9一二三四五六七八九十])",
+        "些",
+        s,
+    )
     s = s.replace("有一点", "有些").replace("一点点", "少许").replace("省时一点", "省时些")
     s = s.replace("明晚", "明天晚上")
     s = re.sub(r"(?<![\d:点时])(\d{1,2})(?=(?:到|至|[-~—–])\d{1,2}点)", r"\1点", s)
@@ -650,6 +674,13 @@ def understand(text, facts, now, *, split=True, pending=None):
                     return dict(follow, local_only=True, no_record=True)
         return dict(
             action="listen", updates={}, local_only=True, response="未记录反馈，当前安排保持不变。"
+        )
+    if not event and _declines_planning(s) and not re.search(r"先听|听我说|只想聊|只想倾诉", s):
+        return dict(
+            action="listen",
+            updates={},
+            local_only=True,
+            response="好，先不安排新的活动。想聊聊的话，我在听。",
         )
     completed = bool(event and re.search(r"完了|已完成|完成了", event[0]))
     if split and event:
@@ -1012,7 +1043,8 @@ def understand(text, facts, now, *, split=True, pending=None):
     ):
         u["feeling"] = "tired"
     if re.search(
-        "不累|不太累|精神(很|挺|还|蛮|特别)?好|精神不错|精力充沛|不困|有精神|精神饱满", present
+        "不累|不太累|精神(很|挺|还|蛮|特别)?好|精神不错|精力(?:很|挺|蛮|特别)?好(?!多了)|精力充沛|不困|有精神|精神饱满",
+        present,
     ):
         u["feeling"] = "good"
     mood_words = re.sub(
@@ -1028,7 +1060,8 @@ def understand(text, facts, now, *, split=True, pending=None):
     elif re.search("开心|心情好|高兴", mood_words):
         u["mood"] = "up"
     if re.search(
-        "没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了", present
+        "不是(?:很|太|特别|那么)?累|没那么累|不再累|没有那么累|不怎么累|缓过来了|体力好多了|没那么疲惫|不太累了",
+        present,
     ):
         u["feeling"] = "unknown"
     if re.search(
@@ -1051,7 +1084,8 @@ def understand(text, facts, now, *, split=True, pending=None):
         if "activity" not in u:
             u["activity"] = "walk"
     if "long_walk" not in rejected and re.search(
-        "大圈|长版|长一点|长些|远些|正常长度|按平时|常规版|多走一会", scope
+        "大圈|长版|长一点|长些|远些|正常长度|按平时|常规版|(?<!不想)(?<!别)(?<!不要)多(?:走|读|看|学)(?:一会|些|点)|(?<!不想)(?<!别)(?<!不要)(?:走|读|看|学)久(?:些|点|一些)",
+        scope,
     ):
         u["preference"] = "long"
     if "short_walk" not in rejected and re.search(
@@ -1203,7 +1237,7 @@ def understand(text, facts, now, *, split=True, pending=None):
         route["local_only"] = True
     if "end" in u and set(u) <= {"end", "when"} and re.search("组会|班会|例会|会议|开会", s):
         # A shifted deadline alone does not require a meeting name or its details.
-        route["message"] = "最晚" + u["end"] + "返回，按原活动重排。"
+        route["message"] = "返回截止时间已变，按原活动重排。"
     elif changes:
         route["message"] = (s.strip("，,。!?") + "，按已核对的日程重新安排。").lstrip("，")
     return route

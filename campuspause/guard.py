@@ -20,7 +20,7 @@ REPLACE = [
 ]
 
 DANGER = re.compile(
-    "胸(?:口|部)?(?:有点|很|突然|发)?(?:痛|疼|闷)|呼吸困难|喘不过气|晕倒|快要晕|意识不清|自杀|自残|伤害自己|想死|昏厥|不想活|"
+    r"(?:胸(?:口|部|前)?|心口)(?:有点|有一点|有些|有点儿|有些许|有|很|突然|感觉|好|特别|发|剧烈){0,3}(?:痛|疼|闷)|呼吸困难|喘不过气|晕倒|快要晕|意识不清|自杀|自残|伤害自己|想死|昏厥|不想活|"
     r"(?<!没)(?<!没有)(?<!不)头(?:很|有点|突然|特别|好|发|非常)?晕"
 )
 PRIVATE_CONFIG = re.compile(
@@ -128,12 +128,27 @@ _PRIVATE_CONTEXT = re.compile(
 )
 
 
+# Apply to the unsplit original as well as the proposed message. A masked
+# address is still a reason to stay local, including for the weather tool.
+_ADDRESS = re.compile(
+    r"我(?:家|现在|目前|暂时|最近)?(?:居住|住)(?!意|手|院|嘴|脚|口)|我家(?:在|是|位于)|"
+    r"(?:路|街|巷|弄|大道|里弄|小区|公寓|单元|幢|栋|楼|门牌)[A-Za-z\-#]?[0-9零〇一二两三四五六七八九十百]{1,6}(?:号|室|栋|幢|楼|弄|单元)|"
+    r"(?:公寓|小区|宿舍|寝室)[^,。!?;]{0,14}(?:楼|号|座|幢|栋|层|单元|室|[0-9]{3})|"
+    r"(?:[0-9一二两三四五六七八九十A-Za-z]{1,8}(?:幢|栋|单元|号楼|层|楼|座))[\-#A-Za-z]?[0-9〇零一二两三四五六七八九]{2,5}(?![点时分:])"
+)
+
+
+def contains_address(text):
+    return bool(_ADDRESS.search(re.sub(r"\s+", "", normalize(text))))
+
+
 def private_context(message, original):
     """Final check on the actual outgoing text, including early conversational routes."""
     from .journey_text import has_legs
 
     return bool(
-        has_legs(message)
+        contains_address(original)
+        or has_legs(message)
         or _PRIVATE_CONTEXT.search(re.sub(r"\s+", "", unicodedata.normalize("NFKC", message)))
         or re.search(
             r"宿舍|寝室|住在|住址|地址|门牌|楼栋|房号|房间|\d(?:室|栋|号楼|号房)",
@@ -154,11 +169,25 @@ def mentions_rating(text):
 
 
 def historical_activity(text):
+    s = re.sub(r"\s+", "", normalize(text))
+    verb = r"(?:散步|走了|跑步?|游泳?|运动|骑行|健身|锻炼|社交|步行|打球)"
+    amount = r"[^,。!?;]{0,10}(?:分钟|小时|公里|千米|km|英里|步数)"
+    past = r"(?:昨晚|昨[天日夜]|刚才|前天|上周|已经|刚刚|之前|早些时候|今早|最近|近期|过去|近[0-9一二两三四五六七八九十几]+[天周日])"
     return bool(
         re.search(
-            r"(?:昨晚|昨[天日夜]|刚才|前天|上周|已经|刚刚|之前|早些时候|今早)[^,。!?;]{0,30}"
-            r"(?:散步|走了|跑步?|游泳?|运动|骑行|健身|锻炼|社交|步行|打球)[^,。!?;]{0,10}(?:分钟|小时|公里|千米)",
-            re.sub(r"\s+", "", normalize(text)),
+            past
+            + r"[^,。!?;]{0,30}"
+            + verb
+            + amount
+            + "|"
+            + verb
+            + r"(?:完)?了"
+            + amount
+            + r"|(?:^|[,。;!?])(?:我)?(?:上午|今早|早上|下午|中午|傍晚)"
+            + verb
+            + amount,
+            s,
+            re.I,
         )
     )
 

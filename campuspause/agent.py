@@ -11,6 +11,7 @@ from . import preview as what_if
 from .clauses import split_message
 from .clock import clock, local_now, minutes, stamp
 from .guard import (
+    contains_address,
     interrupt,
     local_only,
     mentions_measurement,
@@ -542,6 +543,12 @@ class Assistant:
         if status:
             turn["question"] = "管理本机日记草稿"
         mixed = bool(parts and parts.mixed)
+        if (
+            contains_address(text)
+            and not guard
+            and ("〔已隐藏〕" not in question or contains_address(question))
+        ):
+            turn["question"] = "含个人地址（仅本机处理）"
         if (parts and parts.no_external) or private_context("检查", text):
             tools.no_external = True
         if mixed and draft is not None:
@@ -702,8 +709,7 @@ class Assistant:
                     previous={
                         k: v
                         for k, v in ctx["facts"].items()
-                        if k
-                        in ("start", "end", "activity", "preference", "company", "place", "when")
+                        if k in ("activity", "preference", "company", "place", "when")
                     },
                     has_window=valid,
                     viable_outdoor=outdoor,
