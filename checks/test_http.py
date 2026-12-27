@@ -74,8 +74,9 @@ class LocalAPI(unittest.TestCase):
             )
             return self.headers["Set-Cookie"]
 
-        self.assertNotIn("Max-Age", call("preference", action="enable"))
-        call("preference", action="choose", field="company", value="solo")
+        self.assertNotIn(
+            "Max-Age", call("preference", action="choose", field="company", value="solo")
+        )
         self.assertRegex(
             call("preference", action="confirm", confirmed=True), r"Max-Age=259(?:2000|199[0-9])"
         )
@@ -90,9 +91,14 @@ class LocalAPI(unittest.TestCase):
         self.assertIn("SameSite=Strict", self.headers["Set-Cookie"])
         self.assertIn("no-store", self.headers["Cache-Control"])
         d = json.loads(self.body)
-        args = dict(op="chat", space="demo", revision=d["revision"], text="组会提前20分钟")
+        args = dict(
+            op="arrange",
+            space="demo",
+            revision=d["revision"],
+            values=dict(day="today", start="17:00", end="18:20", activity="read"),
+        )
         self.assertEqual(self.visit("/api/change", body=args, cookie=cookie), 200)
-        self.assertEqual(json.loads(self.body)["turns"][-1]["plan"]["end"], "18:20")
+        self.assertEqual(json.loads(self.body)["current"]["plan"]["end"], "18:20")
         self.assertEqual(self.visit("/api/change", body=args, cookie=cookie), 409)
         self.assertEqual(self.visit(host="test.invalid"), 403)
         self.assertEqual(self.visit(header=False), 403)

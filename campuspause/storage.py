@@ -47,7 +47,7 @@ class Records:
         return data
 
     def save(self, owner, ctx):
-        data = {key: ctx[key] for key in ("diary", "feedback", "entered")}
+        data = {key: ctx[key] for key in ("diary", "feedback", "entered", "origins")}
         with closing(self.connect()) as db, db:
             db.execute(
                 "INSERT OR REPLACE INTO records VALUES(?,?)",

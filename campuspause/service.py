@@ -1,580 +1,338 @@
-"""Session isolation and application commands for the local browser interface."""
+"""Revisioned browser commands. No locks across model or weather requests."""
 
+import json
+import re
 from copy import deepcopy
-from datetime import timedelta
+from hashlib import sha256
 from threading import RLock
 from time import monotonic
-import re
 
-from . import chat_context, drafts, itinerary, preferences
-from .conversation import PlanEvidence
-from .agent import FEEDBACK, Assistant, code, workspace
-from .clock import clock, local_now, minutes
-from .guard import interrupt, redact
-from .planning import ACTIVITIES, family
-from .runtime import day_value, validate_diary
-from .schedule import validate as validate_agenda
+from . import actions, context, drafts, forms, protocol, ranking
+from .agent import Assistant
+from .clock import local_now
+from .state import token
 from .storage import Records
 from .weather import CITIES
 
-EXAMPLES = {
-    "agenda": (
-        "low",
-        "off",
-        "clear",
-        "17 点下课，先写 30 分钟报告。17:40 到 18:00 组会，散会后想走走，下雨就看书。18:40 前回来，留 10 分钟。",
-    ),
-    "pool": (
-        "low",
-        "light",
-        "clear",
-        "17:00 下课，18:40 前要回来。想去游泳，泳池确认开放，往返 20 分钟，换洗 30 分钟，至少游 40 分钟。来不及就散步。",
-    ),
-    "walk": ("low", "full", "clear", "下午五点到六点有空，想去校园走一圈，帮我选条路线。"),
-    "reading": ("low", "full", "clear", "17:00 到 18:00 想在图书馆阅读，预留 10 分钟。"),
-    "rain": ("steady", "light", "rain", "16:00 到 17:00，想去操场走走，不想淋雨。"),
-    "study": (
-        "steady",
-        "light",
-        "clear",
-        "15:10 到 16:00，有点心烦，想一个人在图书馆自习，预留十分钟。",
-    ),
-    "empty": ("empty", "light", "clear", "17:00 到 18:00，没有历史日记，想和朋友出去走走。"),
-    "partial": ("partial", "full", "clear", "下午四点到五点，想去校园散步。"),
+COMMANDS = {
+    "consent": "enabled",
+    "new": "",
+    "chat": "text",
+    "stop": "",
+    "retry": "",
+    "remember": "enabled",
+    "draft": "action field values day version",
+    "save": "confirmed day version update base_id",
+    "delete": "day confirmed",
+    "feedback": "id confirmed",
+    "apply": "id confirmed",
+    "undo": "id",
+    "preference": "action field value confirmed",
+    "example": "name",
+    "arrange": "values",
+    "forecast": "values",
+    "variant": "values",
+    "trial": "values",
+    "propose": "values",
+    "settings": "values",
+    "erase": "confirmed",
+    "refresh": "id",
 }
-OPTIONS = {
-    "mode": ("off", "auto", "light", "full"),
-    "source": ("clear", "rain", "live", "off"),
-    "city": tuple(CITIES),
-}
-CHOICES = {
-    "activity": ACTIVITIES,
-    "company": ("any", "solo", "together"),
-    "place": ("any", "inside", "outside", "outside_only"),
-    "preference": ("auto", "short", "long"),
-    "pool": ("unknown", "open", "closed"),
-    "feeling": ("unknown", "good", "tired"),
-    "when": ("today", "tomorrow"),
-    "city": tuple(CITIES),
-    "alternative": tuple(k for k in ACTIVITIES if k not in ("auto", "custom")),
-}
-NUMERIC = ("travel", "duration", "prep", "buffer")
 
 
 class Conflict(ValueError):
-    """Another tab has already committed the previous revision."""
+    pass
 
 
-def read_form(args):
-    if (
-        not isinstance(args, dict)
-        or set(args)
-        - {*CHOICES, *NUMERIC, *itinerary.FORM_TIMING, "start", "end", "custom_title", "agenda"}
-        or not {"start", "end", "activity"} <= set(args)
-    ):
-        raise ValueError("请核对活动和起止时间")
-    if minutes(args["start"]) >= minutes(args["end"]):
-        raise ValueError("返回时间要晚于出发时间")
-    for key, allowed in CHOICES.items():
-        if key in args and args[key] not in allowed:
-            raise ValueError("请选择有效选项")
-    for k in NUMERIC:
-        if k in args and (type(args[k]) is not int or not int(k == "duration") <= args[k] <= 720):
-            raise ValueError("请检查活动和往返的分钟数")
-    u = deepcopy(args)
-    itinerary.check_form(u)
-    if "agenda" in u:
-        u["agenda"] = validate_agenda(u["agenda"])
-    if args["activity"] == "custom":
-        title = redact(u.get("custom_title"))
-        if not title or len(title) > 24 or interrupt(title) or any(t in title for t in "{}<>"):
-            raise ValueError("请用 1 到 24 个字填写活动名")
-        u["custom_title"] = title
-    else:
-        u.pop("custom_title", None)
-    return u
-
-
-def _expire_queries(ctx, *kinds):
-    """Keep a read-only trace, but never present stale values as live evidence."""
-    for turn in ctx["turns"]:
-        if turn["kind"] in kinds:
-            turn["outdated"] = True
-
-
-def change_settings(ctx, values, available):
-    if (
-        not isinstance(values, dict)
-        or not values
-        or set(values) - {*OPTIONS, "online", "chat_memory"}
-    ):
-        raise ValueError("无法识别的设置")
-    for key, choices in OPTIONS.items():
-        if key in values and values[key] not in choices:
-            raise ValueError("请核对设置选项")
-    if "online" in values:
-        if type(values["online"]) is not bool or (values["online"] and not available):
-            raise ValueError("本机还没有配置对话服务")
-    if "chat_memory" in values and (
-        type(values["chat_memory"]) is not bool
-        or (
-            values["chat_memory"]
-            and (not available or not values.get("online", ctx["settings"]["online"]))
-        )
-    ):
-        raise ValueError("请先开启 DeepSeek 对话，再选择是否接续闲聊")
-    if ctx["profile"] == "personal" and values.get("source") in ("clear", "rain"):
-        raise ValueError("情景天气仅供示例使用")
-    if ctx["profile"] != "personal" and values.get("source") == "live":
-        raise ValueError("请在个人空间用实际日期查询预报")
-    changed = {k for k, v in values.items() if ctx["settings"][k] != v}
-    if "city" in values and values["city"] != ctx["facts"].get("city", ctx["settings"]["city"]):
-        changed.add("city")
-    if "mode" in changed:
-        _expire_queries(ctx, "energy")
-    if changed & {"source", "city"}:
-        _expire_queries(ctx, "weather")
-    if changed - {"online", "chat_memory"}:
-        if ctx["current"] and ctx["facts"].get("agenda"):
-            ctx["superseded"] = ctx["current"]
-        ctx["current"] = None
-    if "city" in values:
-        if values["city"] != ctx["facts"].get("city", ctx["settings"]["city"]):
-            for key in ("wet_now", "pool", "pool_hours", "track_here"):
-                ctx["facts"].pop(key, None)
-            ctx.pop("observed_at", None)
-        ctx["facts"].pop("city", None)
-    if changed & {"online", "chat_memory"}:
-        chat_context.clear(ctx)
-    ctx["settings"].update(values)
+def settings(ctx, values):
+    protocol.validate(
+        values,
+        protocol.obj(
+            dict(
+                city=protocol.choice(*CITIES),
+                source=protocol.choice("clear", "rain", "off", "live"),
+            )
+        ),
+    )
+    if not values:
+        raise ValueError("设置为空")
+    allowed = ("live", "off") if ctx["profile"] == "personal" else ("clear", "rain", "off")
+    if values.get("source", ctx["settings"]["source"]) not in allowed:
+        raise ValueError("实时天气请使用个人空间，情景天气仅用于示例")
+    if any(ctx["settings"][k] != v for k, v in values.items()):
+        if (ctx.get("current") or {}).get("weather"):
+            ctx["outdated"] = ctx["current"]["id"]
+            ctx.update(current=None, feedback_card=None, preview=None)
+        ctx.update(previous=None, weather=None, pending=None, history=[])
+        ctx["settings"].update(values)
 
 
 class Service:
-    def __init__(self, root, *, assistant=None, offline=False):
-        self.offline = offline
-        self.bot = assistant or Assistant()
+    def __init__(self, root, *, assistant=None, clock=local_now):
         self.records = Records(root)
+        self.bot = assistant or Assistant()
+        self.clock = clock
         self.cache = {}
         self.lock = RLock()
-        # Empty after a restart, as are the random session revisions. No messages here.
         self.requests = {}
-
-    def _request(self, owner, space, body):
-        """Bind retries and cancellations to one browser page and one exact operation."""
-        page = body.get("page_id", "")
-        nonce = body.get("request_id")
-        cancel = body["op"] == "cancel_request"
-        if nonce is None and not page and not cancel:
-            return None
-        if (
-            not isinstance(page, str)
-            or not re.fullmatch(r"[\w-]{0,80}", page)
-            or not isinstance(nonce, str)
-            or not re.fullmatch(r"[\w-]{1,80}", nonce)
-            or cancel
-            and not page
-        ):
-            raise ValueError("请重新打开页面后操作。")
-        now = monotonic()
-        self.requests = {k: v for k, v in self.requests.items() if v[0] > now}
-        key = owner, space, page, nonce
-        known = self.requests.get(key)
-        if known and (not cancel or known[1] != body["revision"]):
-            raise Conflict("这条操作已经提交，请核对最新记录。")
-        if len(self.requests) >= 4096 and not known:
-            raise Conflict("本机请求较多，请稍后再试。")
-        self.requests[key] = (now + 120, body["revision"], cancel)
-        return key
-
-    def _cancelled(self, key):
-        return key is not None and (key not in self.requests or self.requests[key][2])
-
-    def example(self, name):
-        if not isinstance(name, str) or name not in EXAMPLES:
-            raise ValueError("找不到这个示例")
-        profile, mode, source, question = EXAMPLES[name]
-        ctx = workspace(profile)
-        if name == "reading":
-            # Deliberately near the display threshold so both outcomes can be inspected.
-            ctx["diary"][0].update(q4=3, q5=3)
-        ctx.update(example=name, remember=False)
-        ctx["settings"].update(mode=mode, source=source)
-        self.bot.send(ctx, question)
-        return ctx
+        self.busy = set()
 
     def _load(self, owner, space):
-        if space not in ("demo", "personal"):
+        if space not in ("personal", "demo"):
             raise ValueError("请选择有效空间")
-        ident = (owner, space)
-        t = monotonic()
-        for k in [k for k, (at, _) in self.cache.items() if t - at > 8 * 3600]:
-            del self.cache[k]
-        if ident not in self.cache:
+        key = owner, space
+        now = self.clock()
+        tick = monotonic()
+        for pair in list(self.cache):
+            if tick - self.cache[pair]["_access"] > 8 * 3600:
+                del self.cache[pair]
+        if key not in self.cache:
             if len(self.cache) >= 64:
-                del self.cache[min(self.cache, key=lambda k: self.cache[k][0])]
-            if space == "demo":
-                ctx = self.example("pool")
-            else:
-                ctx = workspace("personal")
-                items = self.records.preferences(owner, local_now())
-                ctx.update(preferences=items, preferences_enabled=bool(items))
+                self.cache.pop(min(self.cache, key=lambda k: self.cache[k]["_access"]))
+            if space == "personal":
+                ctx = context.workspace(day=str(now.date()))
                 saved = self.records.read(owner)
-                ctx["remember"] = bool(saved)
                 if saved:
                     ctx.update(
-                        diary=saved["diary"],
-                        feedback=saved["feedback"],
-                        entered=saved.get("entered", {}),
+                        {
+                            k: saved[k]
+                            for k in ("diary", "entered", "feedback", "origins")
+                            if k in saved
+                        }
                     )
-            ctx["revision"] = code("R")
-        else:
-            ctx = self.cache[ident][1]
-        now = local_now() if space == "personal" else None
-        if now and any(
-            not preferences.valid(item, now) for item in ctx.get("preferences", {}).values()
-        ):
-            items = self.records.preferences(owner, now)
-            preferences.remove(ctx)
-            ctx.update(preferences=items, preferences_enabled=bool(items), revision=code("R"))
-        if now and ctx["day"] != str(now.date()):
-            today = str(now.date())
-            previous = next(
-                (
-                    t["plan"]
-                    for t in ctx["turns"]
-                    if t.get("plan") and t["plan"]["id"] == ctx["current"]
-                ),
-                None,
-            )
-            for key in (
-                "superseded",
-                "observed_at",
-                "period_window",
-                "resume",
-                "resume_expired",
-                "refreshing",
-                "_observations",
-                "_consumed_state",
-                "_private_order",
-                "preference_pause",
-                "preference_pending",
-                "_depends_from",
-                "needs_review",
-            ):
-                ctx.pop(key, None)
-            if previous and previous.get("first") and previous["day"] == today:
-                # Carry the feasible gap, never the whole day containing fixed obligations.
-                agenda = previous.get("agenda") or {}
-                start = agenda.get("slot_start") or previous["start"]
-                end = agenda.get("slot_end") or clock(
-                    minutes(previous["end"]) - previous["buffer"]
+                    ctx["remember"] = True
+                ctx["preferences"] = self.records.preferences(owner, now)
+                ctx["preferences_enabled"] = bool(ctx["preferences"])
+            else:
+                ctx = context.workspace("demo")
+            self.cache[key] = ctx
+        ctx = self.cache[key]
+        ctx["_access"] = tick
+        if space == "personal":
+            if ctx["day"] != str(now.date()):
+                context.clear(ctx)
+                ctx.update(day=str(now.date()), revision=token("r"))
+            ctx["now"] = now.strftime("%H:%M")
+            prefs = {k: v for k, v in ctx["preferences"].items() if ranking.valid(v, now)}
+            if prefs != ctx["preferences"]:
+                ctx.update(
+                    preferences=prefs,
+                    preferences_enabled=bool(prefs),
+                    revision=token("r"),
+                    retry=None,
                 )
-                kind = family(previous["first"]["kind"])
-                if end > now.strftime("%H:%M") and kind != "custom":
-                    ctx["resume"] = dict(day=today, start=start, end=end, activity=kind)
-                elif end <= now.strftime("%H:%M"):
-                    ctx["resume_expired"] = True
-            limits = {k: True for k in ("skip_forecast", "skip_weather") if ctx["facts"].get(k)}
-            drafts.reset(ctx)
-            chat_context.clear(ctx)
-            ctx.update(current=None, day=today, facts=limits, turns=[], revision=code("R"))
-        if now and ctx.get("resume") and ctx["resume"]["end"] <= now.strftime("%H:%M"):
-            ctx.pop("resume")
-            ctx.update(resume_expired=True, revision=code("R"))
-        self.cache[ident] = (t, ctx)
         return ctx
 
     def _view(self, ctx, space):
-        day = day_value(ctx["day"])
-        out = deepcopy(ctx)
-        out.pop("_before_switch", None)
-        out.pop("_total_minutes", None)
-        out.pop("_reference_issue", None)
-        if not out.get("focus") and out["turns"]:
-            last = out["turns"][-1]
-            task = {
-                "listen": "listen",
-                "confirm": "feedback",
-                "plan": "plan",
-                "review": "plan",
-            }.get(last["kind"])
-            if task:
-                out["focus"] = dict(task=task, question=last["id"], plan=out["current"])
-        out["recent_count"] = len(set(out.pop("_chat_ids", ())) & {t["id"] for t in out["turns"]})
-        if space == "personal":
-            out["preference_max_age"] = max(
-                (
-                    max(0, item["expires"] - int(local_now().timestamp()))
-                    for item in ctx.get("preferences", {}).values()
-                ),
-                default=0,
-            )
-        out.update(
+        data = {
+            k: v
+            for k, v in ctx.items()
+            if k
+            not in ("history", "limits", "retry", "epoch", "_access", "previous", "refresh_args")
+        }
+        data.update(
             space=space,
-            yesterday=str(day - timedelta(days=1)),
-            tomorrow=str(day + timedelta(days=1)),
-            now="10:00" if space == "demo" else local_now().strftime("%H:%M"),
-            offline=self.offline,
-            remote_available=bool(self.bot.provider) and not self.offline,
-            cities=list(CITIES),
+            can_undo=bool(ctx["previous"]),
+            can_retry=bool(ctx["retry"]),
+            remote_available=bool(self.bot.provider),
+            history_count=len(ctx["history"]),
+            preference_max_age=max(
+                [0]
+                + [
+                    int(v["expires"] - self.clock().timestamp())
+                    for v in ctx["preferences"].values()
+                ]
+            ),
         )
-        return out
+        return deepcopy(data)
 
     def read(self, owner, space):
         with self.lock:
-            return self._view(self._load(owner, space), space)
+            ctx = self._load(owner, space)
+            other = (owner, "demo" if space == "personal" else "personal")
+            if other in self.cache:
+                previous = self.cache[other]
+                context.clear(previous)
+                previous["settings"]["online"] = False
+                previous["revision"] = token("r")
+            return self._view(ctx, space)
 
     def change(self, owner, body):
         if not isinstance(body, dict) or not isinstance(body.get("op"), str):
-            raise ValueError("请求格式不完整")
-        space = body.get("space")
+            raise ValueError("请求格式有误")
+        space, op = body.get("space"), body["op"]
+        if op not in COMMANDS or set(body) - {
+            "op",
+            "revision",
+            "space",
+            "request_id",
+            *COMMANDS[op].split(),
+        }:
+            raise ValueError("不支持的操作或参数")
+        rid = body.get("request_id")
+        if rid is not None and (
+            not isinstance(rid, str) or not re.fullmatch(r"[-_A-Za-z0-9]{12,96}", rid)
+        ):
+            raise ValueError("请求号无效")
+        digest = sha256(json.dumps(body, sort_keys=True, allow_nan=False).encode()).hexdigest()
         with self.lock:
-            old = self._load(owner, space)
-            if not isinstance(body.get("revision"), str):
-                raise Conflict("请刷新后重新操作。")
-            if body["op"] == "cancel_request":
-                key = self._request(owner, space, body)
-                return dict(cancelled=True)
-            if body["revision"] != old["revision"]:
-                raise Conflict("另一窗口已更改记录，已为你刷新。请核对后再试。")
-            request_key = self._request(owner, space, body)
-            ctx = deepcopy(old)
-        op = body["op"]
-        refresh = None
-        ctx.pop("refreshing", None)
+            original = self._load(owner, space)
+            revision = original["revision"]
+            key = owner, space, rid
+            now = monotonic()
+            self.requests = {k: v for k, v in self.requests.items() if v[2] > now}
+            if rid and key in self.requests:
+                a, b, _ = self.requests[key]
+                if a == digest and revision == b:
+                    return self._view(original, space)
+                raise Conflict("操作编号已使用")
+            if body.get("revision") != revision:
+                raise Conflict("内容已更新，请核对最新状态")
+            ctx = deepcopy(original)
+            token_key = (owner, space, revision)
+            external = (
+                op in ("chat", "retry", "arrange", "variant", "refresh")
+                or op == "save"
+                and body.get("update")
+            )
+            if external and token_key in self.busy:
+                raise Conflict("上一条请求仍在进行")
+            if external:
+                self.busy.add(token_key)
 
-        # Each write (including either consent switch, a reset or a rollover)
-        # changes the revision. Stop stale calls before *each* outbound attempt.
-        def still_authorized():
+        def authorized():
             with self.lock:
                 return (
-                    not self._cancelled(request_key)
-                    and self._load(owner, space)["revision"] == authorized_revision
+                    self.cache.get((owner, space)) is original
+                    and original["revision"] == revision
+                    and (space == "demo" or str(self.clock().date()) == ctx["day"])
                 )
 
-        authorized_revision = body["revision"]
-        if op == "preference" and space == "personal":
-            preferences.action(ctx, body, local_now())
-            ctx.pop("focus", None)
-        elif op == "chat":
-            self.bot.send(ctx, body.get("text"), still_authorized=still_authorized)
-        elif op == "resume" and body.get("confirmed") is True and ctx.get("resume"):
-            old_slot = ctx.pop("resume")
-            start = max(old_slot["start"], local_now().strftime("%H:%M"))
-            if start >= old_slot["end"] or ctx["day"] != old_slot["day"]:
-                raise ValueError("这个时段已经结束，请给一个新的时间。")
-            self.bot.arrange(
-                ctx,
-                dict(
-                    activity=old_slot["activity"], start=start, end=old_slot["end"], when="today"
-                ),
-                still_authorized=still_authorized,
-            )
-        elif op == "draft" and body.get("day") in ctx.get("drafts", {}):
-            day = body["day"]
-            if body.get("action") in ("discard", "pause"):
-                drafts.close(ctx, day, discard=body["action"] == "discard")
-            elif body.get("action") == "resume":
-                drafts.resume(ctx, day)
-            else:
-                raise ValueError("请检查草稿操作")
-        elif op == "apply_preview":
-            drafts.detach(ctx)
-            self.bot.apply_preview(
-                ctx,
-                body.get("trial_id"),
-                confirmed=body.get("confirmed"),
-                still_authorized=still_authorized,
-            )
-        elif op == "arrange":
-            drafts.detach(ctx)
-            ctx.pop("period_window", None)
-            self.bot.arrange(ctx, read_form(body.get("facts")), still_authorized=still_authorized)
-        elif op == "feedback":
-            reason = body.get("reason")
-            if not isinstance(reason, str) or reason not in FEEDBACK:
-                raise ValueError("请核对反馈原因")
-            self.bot.confirm(
-                ctx,
-                body.get("plan_id"),
-                reason,
-                confirmed=body.get("confirmed"),
-                choice=body.get("choice", "first"),
-                followup_feeling=body.get("followup_feeling"),
-                still_authorized=still_authorized,
-            )
-        elif op == "clear_chat_memory":
-            chat_context.discard(ctx)
-        elif op == "new":
-            drafts.reset(ctx)
-            chat_context.clear(ctx)
-            ctx.pop("needs_review", None)
-            ctx.update(facts={}, turns=[], current=None)
-            for key in ("superseded", "period_window", "resume", "resume_expired", "observed_at"):
-                ctx.pop(key, None)
-        elif op == "settings":
-            if (
-                self.offline
-                and isinstance(body.get("values"), dict)
-                and body["values"].get("source") == "live"
-            ):
-                raise ValueError("当前以离线模式运行，无法请求天气")
-            change_settings(ctx, body.get("values"), bool(self.bot.provider) and not self.offline)
-        elif op in ("entry", "delete_entry"):
-            row = body.get("row")
-            if op == "entry":
-                validate_diary([row])
-                d = row["day"]
-            else:
-                d = str(day_value(body.get("day")))
-            if d > ctx["day"] or d < "1900-01-01":
-                raise ValueError("只能填写今天或更早的日记")
-            if op == "entry" and d in ctx.get("paused", {}):
-                raise ValueError("这一天的对话草稿已暂停，请先继续核对或放弃草稿")
-            dates = {r["day"]: r for r in ctx["diary"]}
-            if op == "entry":
-                version = ctx.get("draft_versions", {}).get(d)
-                if body.get("draft_version") != version:
-                    raise Conflict("草稿已更新，请核对后再保存。")
-                merged = {**dates.get(d, {}), **row}
-                clear = body.get("clear", [])
-                if not isinstance(clear, list) or any(
-                    k not in ("q2", "q3", "q5", "q6_6", "q6_7") or k in row for k in clear
-                ):
-                    raise ValueError("只能明确清除未重新填写的选填项")
-                for k in clear:
-                    merged.pop(k, None)
-                changed = merged != dates.get(d)
-                dates[d] = merged
-                if changed:
-                    ctx["entered"][d] = ctx["day"]
-            elif d in dates:
-                del dates[d]
-                ctx["entered"].pop(d, None)
-            else:
-                raise ValueError("没有这一天的记录")
-            rows = [dates[k] for k in sorted(dates, reverse=True)]
-            validate_diary(rows)
-            refresh = drafts.eligible(ctx, d) if op == "entry" else None
-            if refresh:
-                ctx["refreshing"] = dict(ctx["tentative"])
-            for past in ctx["turns"]:
-                if (past.get("draft") or {}).get("day") == d and past["kind"] == "diary":
-                    past.pop("draft", None)
-                    past["reply"] = "草稿已关闭。可在日记页核对当前记录。"
-            drafts.close(ctx, d, discard=True)
-            if op == "delete_entry" or changed or refresh:
-                _expire_queries(ctx, "energy")
-                PlanEvidence.expire(ctx, d)
-            ctx.update(diary=rows)
-        elif op == "example" and space == "demo":
-            ctx = self.example(body.get("name"))
-        elif op == "remember" and space == "personal" and type(body.get("enabled")) is bool:
-            ctx["remember"] = body["enabled"]
-        elif op == "erase" and space == "personal" and body.get("confirmed") is True:
-            ctx = workspace("personal")
-            ctx.update(remember=False, preferences={}, preferences_enabled=False)
-        else:
-            raise ValueError("操作无效或尚未确认")
-        if ctx["current"]:
-            ctx.pop("resume", None)
-            ctx.pop("resume_expired", None)
-        if op in (
-            "arrange",
-            "apply_preview",
-            "feedback",
-            "resume",
-            "example",
-            "entry",
-            "delete_entry",
-        ):
-            ctx.pop("focus", None)
-        if op in ("new", "erase", "example"):
-            for transient in (
-                "_observations",
-                "_consumed_state",
-                "_private_order",
-                "preference_pause",
-                "preference_pending",
-            ):
-                ctx.pop(transient, None)
-        history = ctx["turns"]
-        ctx["turns"] = history[-60:]
-        # Pin the active plan until it is replaced, even in a long thread of
-        # read-only questions. The total memory budget remains 60 turns.
-        if ctx["current"] and len(history) > 60:
-            anchor = next(
-                (t for t in history[:-60] if (t.get("plan") or {}).get("id") == ctx["current"]),
-                None,
-            )
-            if anchor:
-                ctx["turns"][0] = anchor
-        ctx["feedback"] = ctx["feedback"][-100:]
-        if ctx["current"] and not any(
-            (t["plan"] or {}).get("id") == ctx["current"] for t in ctx["turns"]
-        ):
-            ctx["current"] = None
-        ctx["revision"] = code("R")
-        with self.lock:
-            if not still_authorized():
-                raise Conflict("处理期间记录已更新。请核对后再试。")
-            if space == "personal":
-                if op == "erase" or ctx.get("preferences", {}) != old.get("preferences", {}):
-                    self.records.save_preferences(
-                        owner, ctx["preferences"], local_now(), erase=op == "erase"
-                    )
-                if ctx["remember"] and op in ("entry", "delete_entry", "remember", "feedback"):
-                    self.records.save(owner, ctx)
-                elif not ctx["remember"] and old["remember"] and op != "erase":
-                    self.records.remove(owner)
-            # Publish the diary and consume its version before calling any tool.
-            self.cache[(owner, space)] = (monotonic(), ctx)
-            if not refresh:
-                return self._view(ctx, space)
-            snapshot = deepcopy(ctx)
-            saved_revision = ctx["revision"]
         try:
-            authorized_revision = saved_revision
-            self.bot.refresh_saved(snapshot, refresh, still_authorized)
-        except (
-            RuntimeError,
-            ValueError,
-            TypeError,
-            KeyError,
-            IndexError,
-            OSError,
-            ArithmeticError,
-            ImportError,
-        ):
-            snapshot = deepcopy(ctx)
-            from .clock import stamp
+            self._execute(ctx, op, body, authorized)
+            with self.lock:
+                if not authorized():
+                    raise Conflict("本次请求已被更新的操作取代")
+                if space == "personal":
+                    if op == "erase":
+                        self.records.save_preferences(owner, {}, self.clock(), erase=True)
+                    elif op == "preference" and ctx["preferences"] != original["preferences"]:
+                        self.records.save_preferences(owner, ctx["preferences"], self.clock())
+                    elif op == "remember" and not ctx["remember"]:
+                        self.records.remove(owner)
+                    elif op in ("save", "delete", "remember", "feedback") and ctx["remember"]:
+                        self.records.save(owner, ctx)
+                ctx.update(revision=token("r"), _access=monotonic())
+                self.cache[owner, space] = ctx
+                if rid:
+                    if len(self.requests) >= 4096:
+                        self.requests.pop(next(iter(self.requests)))
+                    self.requests[key] = (digest, ctx["revision"], monotonic() + 120)
+                return self._view(ctx, space)
+        except ValueError:
+            if not authorized():
+                raise Conflict("会话已切换，旧结果已丢弃") from None
+            raise
+        finally:
+            if external:
+                with self.lock:
+                    self.busy.discard(token_key)
 
-            snapshot["turns"].append(
-                dict(
-                    id=code("T"),
-                    at=stamp(),
-                    engine="local",
-                    trace=[],
-                    ms=0,
-                    kind="clarify",
-                    question="保存回顾后核算",
-                    reply="日记已保存，安排未更新。可以重新告诉我活动时间。",
-                    energy=None,
-                    weather=None,
-                    plan=None,
-                )
-            )
-        with self.lock:
-            current = self._load(owner, space)
-            if current["revision"] != saved_revision or current.get("refreshing") != snapshot.get(
-                "refreshing"
+    def _execute(self, ctx, op, body, authorized):
+        ctx.pop("notice", None)
+        if op != "retry":
+            ctx["retry"] = None
+        if op != "refresh":
+            ctx.pop("refresh_args", None)
+            ctx.pop("refresh_id", None)
+        if op == "consent":
+            flag = body.get("enabled")
+            if type(flag) is not bool or flag and not self.bot.provider:
+                raise ValueError("需要先配置 DeepSeek")
+            if not flag:
+                context.clear(ctx)
+            ctx["settings"]["online"] = flag
+        elif op == "new":
+            context.clear(ctx)
+        elif op == "stop":
+            ctx["notice"] = "已停止后续请求，已发往服务的内容无法撤回。"
+        elif op == "draft":
+            drafts.edit(ctx, body)
+        elif op == "save":
+            current = ctx["current"]
+            refresh = body.get("update", False)
+            if type(refresh) is not bool:
+                raise ValueError("请核对更新选项")
+            if refresh and (
+                not current
+                or current["id"] != body.get("base_id")
+                or current["facts"].get("when") != "tomorrow"
             ):
-                return self._view(current, space)
-            if self._cancelled(request_key):
-                current.pop("refreshing", None)
-                current["needs_review"] = True
-                return self._view(current, space)
-            snapshot.pop("refreshing", None)
-            snapshot.update(revision=code("R"), turns=snapshot["turns"][-60:])
-            self.cache[(owner, space)] = (monotonic(), snapshot)
-            return self._view(snapshot, space)
+                raise ValueError("关联的明日计划已变化")
+            day = drafts.save(ctx, body)
+            ctx["notice"] = "已保存到本机。" if ctx["remember"] else "已保存，仅本次会话有效。"
+            if refresh and day == ctx["day"]:
+                args = {k: v for k, v in current["facts"].items() if k in protocol.DETAILS}
+                ctx.update(refresh_id=token("x"), refresh_args=dict(day=current["day"], **args))
+                self._refresh(ctx, authorized)
+        elif op == "refresh":
+            if not ctx.get("refresh_id") or ctx["refresh_id"] != body.get("id"):
+                raise ValueError("原操作已过期")
+            self._refresh(ctx, authorized)
+        elif op == "delete":
+            day = body.get("day")
+            if body.get("confirmed") is not True or not any(r["day"] == day for r in ctx["diary"]):
+                raise ValueError("请核对要删除的日记")
+            ctx["diary"] = [r for r in ctx["diary"] if r["day"] != day]
+            ctx["origins"].pop(day, None)
+            ctx["entered"].pop(day, None)
+            context.clear(ctx)
+        elif op == "undo":
+            actions.undo(ctx, body.get("id"))
+        elif op in ("feedback", "apply"):
+            if body.get("confirmed") is not True:
+                raise ValueError("请在卡片核对后确认")
+            if op == "feedback":
+                actions.feedback(ctx, body.get("id"))
+            else:
+                actions.apply_trial(self.bot, ctx, body.get("id"), authorized)
+        elif op == "chat":
+            self.bot.send(ctx, body.get("text"), still_authorized=authorized)
+        elif op == "retry":
+            if not ctx.get("retry"):
+                raise ValueError("没有可重试的结果")
+            self.bot.send(ctx, ctx["retry"]["text"], retry=True, still_authorized=authorized)
+        elif op == "settings":
+            settings(ctx, body.get("values"))
+        elif op == "example":
+            if ctx["profile"] == "personal":
+                raise ValueError("请先进入示例空间")
+            ctx.clear()
+            ctx.update(forms.example(self.bot, body.get("name")))
+        elif op in ("arrange", "variant", "forecast", "trial", "propose"):
+            args = body.get("values")
+            if not isinstance(args, dict):
+                raise ValueError("请核对表单")
+            forms.structured(self.bot, ctx, op, args, authorized)
+        elif op == "preference":
+            ctx["notice"] = ranking.action(ctx, body, self.clock())
+        elif op == "remember":
+            if ctx["profile"] != "personal" or type(body.get("enabled")) is not bool:
+                raise ValueError("仅支持个人空间")
+            ctx["remember"] = body["enabled"]
+        elif op == "erase":
+            if ctx["profile"] != "personal" or body.get("confirmed") is not True:
+                raise ValueError("请确认要清除个人数据")
+            fresh = context.workspace(day=ctx["day"], now=ctx["now"])
+            ctx.clear()
+            ctx.update(fresh)
+
+    def _refresh(self, ctx, authorized):
+        try:
+            forms.structured(self.bot, ctx, "arrange", ctx["refresh_args"], authorized)
+        except ValueError:
+            ctx["notice"] = "日记已保存，原安排未能更新。请核对条件。"
+            return
+        ctx.pop("refresh_args", None)
+        ctx.pop("refresh_id", None)
+        ctx["notice"] = "日记已保存，已用最新资料重新核算。"

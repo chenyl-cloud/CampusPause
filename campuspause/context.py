@@ -1,0 +1,277 @@
+"""Per-conversation memory. Only allowlisted projections cross the model boundary."""
+
+import json
+from datetime import timedelta
+
+from .clock import local_now
+from .guard import NO_LOG, private_config
+from .runtime import day_value, eligibility
+from .state import token
+
+DEMO_DAY = "2026-12-24"
+HISTORY_LIMIT = 16
+CHAR_BUDGET = 14000
+
+
+def workspace(profile="personal", *, day=None, now=None):
+    demo = profile != "personal"
+    d = day_value(day or (DEMO_DAY if demo else str(local_now().date())))
+    ctx = dict(
+        day=str(d),
+        now=now or ("10:00" if demo else local_now().strftime("%H:%M")),
+        revision=token("r"),
+        epoch=token("s"),
+        profile=profile,
+        settings=dict(online=False, city="上海", source="clear" if demo else "off"),
+        remember=False,
+        diary=[],
+        entered={},
+        origins={},
+        feedback=[],
+        preferences={},
+        preferences_enabled=False,
+    )
+    if demo and profile != "empty":
+        row = dict(day=str(d - timedelta(days=1)), q4=2)
+        if profile != "partial":
+            row.update(
+                q2=3, q3=2, q5=1 if profile in ("low", "reading", "demo") else 4, q6_6=3, q6_7=2
+            )
+        ctx["diary"] = [row]
+    clear(ctx)
+    return ctx
+
+
+def clear(ctx):
+    ctx.update(
+        epoch=token("s"),
+        current=None,
+        previous=None,
+        pending=None,
+        preview=None,
+        feedback_card=None,
+        forecast=None,
+        weather=None,
+        drafts={},
+        focus_day=None,
+        turns=[],
+        history=[],
+        outdated=None,
+        retry=None,
+        limits={},
+        feedback_facts={},
+    )
+    for k in ("preference_pending", "preference_pause", "refresh_args", "refresh_id"):
+        ctx.pop(k, None)
+
+
+def dump(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def subset(data, *keys):
+    return {k: data[k] for k in keys if k in data}
+
+
+def energy_view(item):
+    if not item:
+        return None
+    return subset(
+        item,
+        "id",
+        "status",
+        "day",
+        "model",
+        "probability",
+        "threshold",
+        "observations",
+        "short_first",
+    )
+
+
+def weather_view(item):
+    if not item:
+        return None
+    value = subset(
+        item,
+        "id",
+        "ok",
+        "city",
+        "day",
+        "start",
+        "end",
+        "source",
+        "wet",
+        "expires",
+        "timezone",
+        "fetched_at",
+        "status",
+    )
+    if item.get("ok"):
+        temps = [h["temp"] for h in item["hours"]]
+        value.update(
+            temp_min=min(temps),
+            temp_max=max(temps),
+            max_rain_pct=max(h["rain"] for h in item["hours"]),
+        )
+    return value
+
+
+def plan_view(record, *, details=False):
+    if not record:
+        return None
+    p = record["plan"]
+    view = dict(
+        id=record["id"],
+        day=record["day"],
+        state=record["state"],
+        **subset(
+            p,
+            "start",
+            "end",
+            "available",
+            "buffer",
+            "reason",
+            "changed_by_model",
+            "model_changes",
+            "latest",
+            "usual",
+            "standard_order",
+            "agenda",
+        ),
+    )
+    for slot in ("first", "backup"):
+        opt = p.get(slot)
+        view[slot] = (
+            subset(
+                opt,
+                "kind",
+                "title",
+                "duration",
+                "total",
+                "return_at",
+                "travel",
+                "prep",
+                "spare",
+                "estimated",
+                "conditions",
+                "wait",
+                "activity_start",
+                "activity_end",
+                "latest_depart",
+                "latest_leave",
+            )
+            if opt
+            else None
+        )
+        if opt and details:
+            view[slot]["timeline"] = opt["timeline"]
+    if details:
+        view["excluded"] = p["excluded"][:10]
+    # Facts contain only validated plan fields. Never project earlier user text.
+    view["constraints"] = {
+        k: v
+        for k, v in record["facts"].items()
+        if not k.startswith("_") and k not in ("day_review", "mood")
+    }
+    view["forecast"] = energy_view(record.get("energy"))
+    view["weather"] = weather_view(record.get("weather"))
+    view.update(subset(record, "last_change", "forecast_used", "changed_by_forecast", "cause"))
+    return view
+
+
+def draft_view(draft):
+    return subset(
+        draft,
+        "day",
+        "version",
+        "answers",
+        "sources",
+        "suggestions",
+        "fragments",
+        "conflicts",
+        "skipped",
+        "last_user_fields",
+        "focus",
+        "state",
+        "missing",
+        "can_save",
+    )
+
+
+def snapshot(ctx):
+    limits = ctx.get("limits", {})
+    base = day_value(ctx["day"])
+    dates = [str(base + timedelta(days=i)) for i in (0, 1)]
+    active = plan_view(ctx.get("current"))
+    if active and limits.get("skip_forecast"):
+        for key in (
+            "forecast",
+            "cause",
+            "reason",
+            "changed_by_model",
+            "changed_by_forecast",
+            "last_change",
+            "model_changes",
+            "standard_order",
+        ):
+            active.pop(key, None)
+    if active and limits.get("skip_weather"):
+        active.pop("weather", None)
+    review = [draft_view(d) for d in ctx["drafts"].values() if d["state"] != "paused"]
+    return dict(
+        today=ctx["day"],
+        now=ctx["now"],
+        space="personal" if ctx["profile"] == "personal" else "demo",
+        active=active,
+        previous_id=(ctx.get("previous") or {}).get("id"),
+        outdated=ctx.get("outdated"),
+        preview=None if limits else ctx.get("preview"),
+        feedback_pending=ctx.get("feedback_card"),
+        feedback_context=ctx.get("feedback_facts"),
+        forecast_eligibility={
+            day: eligibility(
+                ctx["diary"], day, entered=ctx["entered"], enabled=not limits.get("skip_forecast")
+            )
+            for day in dates
+        },
+        forecast=None if limits.get("skip_forecast") else energy_view(ctx.get("forecast")),
+        weather_mode="off" if limits.get("skip_weather") else ctx["settings"]["source"],
+        city=ctx["settings"]["city"],
+        weather=None if limits.get("skip_weather") else weather_view(ctx.get("weather")),
+        review=[] if limits.get("skip_forecast") else review,
+        focus_day=ctx.get("focus_day"),
+        versions={day: d["version"] for day, d in ctx["drafts"].items()},
+        saved_days=[]
+        if limits.get("skip_forecast")
+        else [r["day"] for r in ctx["diary"] if abs((day_value(r["day"]) - base).days) <= 1],
+    )
+
+
+def retain(ctx, text, reply, trace):
+    if (
+        any(e["tool"] == "update_diary_draft" for e in trace)
+        or NO_LOG.search(text)
+        or private_config(text)
+    ):
+        return
+    if reply:
+        ctx["history"].append([text, reply])
+        del ctx["history"][:-HISTORY_LIMIT]
+
+
+def messages(ctx, text, system):
+    prefix = [dict(role="system", content=system)]
+    if not ctx.get("limits"):
+        for prompt, reply in ctx["history"][-HISTORY_LIMIT:]:
+            prefix.extend(
+                [dict(role="user", content=prompt), dict(role="assistant", content=reply)]
+            )
+    # Snapshot data is untrusted, at user priority. No synthesized assistant memory.
+    current = dict(role="user", content=dump(dict(state=snapshot(ctx), message=text)))
+    while (
+        len(prefix) > 1
+        and sum(len(m["content"]) for m in prefix[1:]) + len(current["content"]) > CHAR_BUDGET
+    ):
+        del prefix[1:3]
+    return prefix + [current]

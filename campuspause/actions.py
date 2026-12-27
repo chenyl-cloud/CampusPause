@@ -1,0 +1,457 @@
+"""Verified facts and reversible scheduling, shared by structured input and tool dispatch."""
+
+from copy import deepcopy
+from datetime import datetime, timedelta
+
+from . import context, guard, itinerary, planning, preview, ranking, runtime, schedule
+from .clock import local_now, minutes, stamp
+from .state import merge, resolve_day, token
+from .weather import weather
+
+
+def target(ctx, ref):
+    day = resolve_day(ctx, ref)
+    if day < ctx["day"]:
+        raise ValueError("请使用今天或明天的时段")
+    return day
+
+
+def exact_plan(ctx, ident, *, feedback_only=False):
+    old = ctx.get("current")
+    if not old or old["id"] != ident:
+        raise ValueError("计划已变化，请使用当前版本")
+    if feedback_only:
+        return old
+    preview.check_time(
+        old["facts"],
+        now=ctx["now"],
+        same_day=old["day"] == ctx["day"],
+        personal=ctx["profile"] == "personal",
+    )
+    if not valid_sky(old.get("weather")):
+        raise ValueError("原天气预报已过期，请更新")
+    return old
+
+
+def valid_sky(sky):
+    return (
+        not sky
+        or sky["source"] != "open-meteo"
+        or datetime.fromisoformat(sky["expires"]) > local_now()
+    )
+
+
+def crop_weather(sky, city, day, start, end):
+    if (
+        not sky
+        or not valid_sky(sky)
+        or sky["city"] != city
+        or sky["day"] != day
+        or sky["start"] > start
+        or sky["end"] < end
+    ):
+        return None
+    subset = [
+        h
+        for h in sky.get("hours", [])
+        if minutes(h["time"]) < minutes(end) and minutes(h["time"]) + 60 > minutes(start)
+    ]
+    wet = any(h["rain"] >= 50 or h["code"] >= 51 for h in subset) if subset else None
+    return dict(sky, hours=subset, start=start, end=end, wet=wet)
+
+
+def change_summary(old, now):
+    if not old:
+        return None
+
+    def selected(entry):
+        p = entry["plan"]
+        o = p.get("first") or {}
+        return dict(
+            window=[p["start"], p["end"]],
+            activity=o.get("kind"),
+            duration=o.get("duration"),
+            return_at=o.get("return_at"),
+            buffer=p["buffer"],
+        )
+
+    return dict(
+        before=selected(old),
+        after=selected(now),
+        cause=now["cause"],
+        previous_order_cause=old["cause"],
+    )
+
+
+def promote(ctx, record):
+    ctx["previous"] = ctx.get("current")
+    ctx.update(
+        current=record,
+        preview=None,
+        feedback_card=None,
+        outdated=None,
+        pending=None,
+        feedback_facts={},
+    )
+
+
+def undo(ctx, ident):
+    before = exact_plan(ctx, ident)
+    previous = deepcopy(ctx["previous"])
+    if not previous:
+        raise ValueError("没有可恢复的上一版")
+    exact_plan(dict(ctx, current=previous), previous["id"])
+    previous["restored_from"] = previous["id"]
+    previous["id"] = previous["plan"]["id"] = token("p")
+    previous["cause"] = "undo"
+    previous["last_change"] = change_summary(before, previous)
+    promote(ctx, previous)
+    ctx["previous"] = None
+    return dict(context.plan_view(previous, details=True), status="ok")
+
+
+def check_costs(changes, original):
+    # Do not silently replace a stated total when explicit legs disagree.
+    for total, pair in itinerary.PAIRS.items():
+        legs = changes.get("legs", {})
+        if total in changes and any(k in legs for k in pair):
+            combined = {**original.get("legs", {}), **legs}
+            if (
+                not all(k in combined for k in pair)
+                or sum(combined[k] for k in pair) != changes[total]
+            ):
+                raise ValueError("分段耗时和合计冲突，请核对")
+    if "alternative_costs" in changes:
+        check_costs(changes["alternative_costs"], original.get("alternative_costs", {}))
+
+
+def prepare(ctx, args):
+    action = args["action"]
+    original = {}
+    if action == "edit":
+        prior = exact_plan(ctx, args.get("base_id"))
+        original = deepcopy(prior["facts"])
+        day = prior["day"]
+        if "day" in args and day != target(ctx, args["day"]):
+            raise ValueError("跨日期请用 create 并重新给出时段")
+    else:
+        if args.get("base_id") or not all(k in args for k in ("day", "start", "end")):
+            raise ValueError("新排程需要日期和完整时段，不沿用旧版本")
+        day = target(ctx, args["day"])
+    changes = {
+        k: v
+        for k, v in args.items()
+        if k not in ("action", "base_id", "day", "evidence", "forecast_id", "weather_id", "clear")
+    }
+    for k in args.get("clear", []):
+        original.pop(k, None)
+        if k == "alternative":
+            original.pop("alternative_costs", None)
+        if k in ("travel", "prep"):
+            for leg in itinerary.PAIRS[k]:
+                original.get("legs", {}).pop(leg, None)
+    if "avoid" in changes:
+        merged_avoid = set(original.get("avoid", [])).union(changes["avoid"])
+        if len(merged_avoid) > 32:
+            raise ValueError("排除项过多")
+    check_costs(changes, original)
+    facts = merge(original, changes, ctx["settings"]["city"])
+    facts.update(when="today" if day == ctx["day"] else "tomorrow", city=ctx["settings"]["city"])
+    facts.pop("day_review", None)
+    facts.pop("as_of", None)
+    if (
+        not facts.get("end")
+        or not facts.get("start")
+        or minutes(facts["start"]) >= minutes(facts["end"])
+    ):
+        raise ValueError("需要同日且有先后的完整起止时间")
+    if facts.get("activity") == "custom":
+        title = facts.get("custom_title", "")
+        if (
+            not title
+            or guard.boundary(title)
+            or guard.redact(title) != title
+            or any(t in title for t in "{}<>")
+        ):
+            raise ValueError("请提供不含隐私的活动名称")
+    else:
+        facts.pop("custom_title", None)
+    if facts.get("agenda"):
+        facts["agenda"] = schedule.validate(facts["agenda"])
+        if facts["agenda"] is None:
+            facts.pop("agenda")
+    if (
+        facts.get("alternative") == facts["activity"]
+        or facts.get("no_backup")
+        and facts.get("alternative")
+    ):
+        raise ValueError("请核对主备活动与备选限制")
+    if facts.get("alternative_costs") and not facts.get("alternative"):
+        raise ValueError("请先指定备选活动")
+    if facts.get("pool_hours") and "swim" not in (facts["activity"], facts.get("alternative")):
+        raise ValueError("开放时间仅适用于泳池")
+    for item in (facts, facts.get("alternative_costs", {})):
+        itinerary.validate_costs(item, allow_partial=True)
+    question = itinerary.question(facts)
+    if question:
+        raise ValueError(question)
+    for item in (facts, facts.get("alternative_costs", {})):
+        itinerary.validate_costs(item)
+    elapsed = preview.check_time(
+        facts, now=ctx["now"], same_day=day == ctx["day"], personal=ctx["profile"] == "personal"
+    )
+    if elapsed:
+        facts["as_of"] = elapsed
+    if "wet_now" in changes:
+        facts["_observed_at"] = ctx["now"]
+    slot = schedule.window(facts, schedule.layout(facts))
+    if "wet_now" in facts and not planning.observation_applies(
+        slot, ctx["now"], facts.get("_observed_at"), day == ctx["day"]
+    ):
+        facts.pop("wet_now")
+    if facts.get("no_backup") and facts["activity"] != "auto":
+        facts["exclusive"] = True
+    return day, facts, slot
+
+
+class Actions:
+    def __init__(self, bot, ctx, turn, authorized):
+        self.bot, self.ctx, self.turn, self.authorized = bot, ctx, turn, authorized
+
+    def forecast_energy(self, target_day):
+        ctx = self.ctx
+        day = target(ctx, target_day)
+        enabled = not ctx["limits"].get("skip_forecast")
+        status = runtime.eligibility(ctx["diary"], day, entered=ctx["entered"], enabled=enabled)
+        previous = ctx.get("forecast")
+        if enabled and previous and previous["day"] == day and previous["status"] == status:
+            return dict(context.energy_view(previous), cached=True)
+        result = dict(id=token("f"), day=day, status=status)
+        if status == "ok":
+            try:
+                result.update(
+                    runtime.forecast(
+                        ctx["diary"],
+                        day,
+                        entered=ctx["entered"],
+                        folder=self.bot.folder,
+                        backend=self.bot.backend,
+                        explain=True,
+                    )
+                )
+            except (
+                ValueError,
+                OSError,
+                KeyError,
+                TypeError,
+                ImportError,
+                ArithmeticError,
+                RuntimeError,
+            ):
+                result["status"] = "unavailable"
+        if enabled:
+            ctx["forecast"] = result
+        return context.energy_view(result)
+
+    def get_weather(self, city, day, start, end):
+        ctx = self.ctx
+        day = target(ctx, day)
+        source = ctx["settings"]["source"]
+        if source == "off" or ctx["limits"].get("skip_weather"):
+            return dict(status="off", ok=False)
+        if city != ctx["settings"]["city"] or minutes(start) >= minutes(end):
+            raise ValueError("城市必须和已选城市一致，起止需有先后")
+        cached = crop_weather(ctx.get("weather"), city, day, start, end)
+        if cached and cached["ok"]:
+            return dict(context.weather_view(cached), cached=True)
+        kwargs = dict(request=self.bot.weather_request) if self.bot.weather_request else {}
+        value = weather(city, day, start, end, source, still_authorized=self.authorized, **kwargs)
+        value.update(
+            id=token("w"),
+            status="ok" if value["ok"] else "unavailable",
+            expires=(local_now() + timedelta(minutes=30 if value["ok"] else 1)).isoformat(),
+        )
+        ctx["weather"] = value
+        return context.weather_view(value)
+
+    def plan_activity(self, **args):
+        ctx = self.ctx
+        if ctx["limits"].get("no_plan"):
+            raise ValueError("本轮禁止更改计划")
+        if args["action"] == "undo":
+            if set(args) - {"action", "base_id", "evidence"}:
+                raise ValueError("撤销不接受额外变更")
+            return undo(ctx, args.get("base_id"))
+        day, facts, slot = prepare(ctx, args)
+        for k in ("skip_forecast", "skip_weather"):
+            if ctx["limits"].get(k):
+                facts[k] = True
+        status = runtime.eligibility(
+            ctx["diary"], day, entered=ctx["entered"], enabled=not facts.get("skip_forecast")
+        )
+        required = []
+        f = w = None
+        old = ctx.get("current") if args["action"] == "edit" else None
+        if status == "ok" and slot:
+            f = ctx.get("forecast")
+            if (not f or f["day"] != day) and old:
+                f = old["energy"]
+            if not f or f["day"] != day or f["status"] not in ("ok", "unavailable"):
+                required.append(dict(tool="forecast_energy", target_day=day))
+                f = None
+        elif status == "already_reviewed":
+            row = next(r for r in ctx["diary"] if r["day"] == day)
+            facts["day_review"] = "low" if row["q4"] <= 2 else "other"
+        if (
+            slot
+            and planning.needs_weather(facts)
+            and "wet_now" not in facts
+            and not facts.get("skip_weather")
+            and ctx["settings"]["source"] != "off"
+        ):
+            params = dict(city=facts["city"], day=day, start=slot["start"], end=slot["end"])
+            w = crop_weather(ctx.get("weather"), **params)
+            if not w and old:
+                w = crop_weather(old.get("weather"), **params)
+            if not w:
+                required.append(dict(tool="get_weather", **params))
+        if required:
+            return dict(status="needs_tool", required=required, changed=False)
+        for k, v in (("forecast_id", f), ("weather_id", w)):
+            if args.get(k) and (not v or args[k] != v["id"]):
+                raise ValueError("结果引用已过期或日期、时段不一致")
+        defaults = ranking.for_ranking(ctx, facts)
+        facts = {k: v for k, v in facts.items() if not k.startswith("_usual_")}
+        facts.update(defaults)
+        result = planning.plan(facts, f if f and f["status"] == "ok" else None, w)
+        ident = token("p")
+        result.update(
+            day=day, id=ident, energy_id=(f or {}).get("id"), weather_id=(w or {}).get("id")
+        )
+        changed = result["changed_by_model"]
+        cause = {
+            "preference": "user_preference",
+            "forecast": "f6_forecast" if changed else "standard",
+            "feeling": "current_feeling",
+            "diary": "saved_review",
+        }.get(result["reason"], result["reason"])
+        entry = dict(
+            id=ident,
+            day=day,
+            state="active" if result["first"] else "infeasible",
+            plan=result,
+            facts=facts,
+            energy=f,
+            weather=w,
+            forecast_status=(f or {}).get("status", status),
+            cause=cause,
+            forecast_used=bool(f and f["status"] == "ok"),
+            changed_by_forecast=changed,
+        )
+        entry["last_change"] = change_summary(ctx.get("current"), entry)
+        if result["first"]:
+            promote(ctx, entry)
+        else:
+            ctx["pending"] = entry
+        return dict(
+            context.plan_view(entry, details=True), status="ok" if result["first"] else "infeasible"
+        )
+
+    def update_diary_draft(self, **args):
+        from . import drafts
+
+        draft, issues = drafts.update(self.ctx, **args)
+        return dict(context.draft_view(draft), status="ok", ignored=issues, saved=False)
+
+    def preview_change(self, base_id, change, **params):
+        ctx = self.ctx
+        entry = exact_plan(ctx, base_id)
+        if (change in ("meeting", "deadline")) != ("minutes" in params) or (
+            change == "meeting"
+        ) != ("name" in params):
+            raise ValueError("延长会议需指定会议与分钟，提前返回需指定分钟，其他试算无需附加条件")
+        if (
+            ctx["limits"].get("skip_weather")
+            and entry["weather"]
+            or ctx["limits"].get("skip_forecast")
+            and entry["energy"]
+            and change != "baseline"
+        ):
+            raise ValueError("当前许可不允许引用原计划依据")
+        turn = dict(
+            plan=entry["plan"],
+            energy=entry["energy"] if entry["forecast_used"] else None,
+            weather=entry["weather"],
+            trace=[dict(id=base_id, params=entry["facts"])],
+            observed_at=entry["facts"].get("_observed_at"),
+        )
+        trial = preview.simulate(
+            turn,
+            dict(change=change, **params),
+            now=ctx["now"],
+            same_day=entry["day"] == ctx["day"],
+            personal=ctx["profile"] == "personal",
+        )
+        trial.update(id=token("v"), status="ok")
+        ctx["preview"] = trial
+        return trial
+
+    def propose_feedback(self, base_id, choice, reason, feeling=None, evidence=None):
+        entry = exact_plan(self.ctx, base_id, feedback_only=True)
+        item = entry["plan"][choice]
+        if not item:
+            raise ValueError("当前没有这项活动")
+        card = dict(
+            id=token("a"),
+            base_id=base_id,
+            choice=choice,
+            reason=reason,
+            activity=item["kind"],
+            title=item["title"],
+            feeling=feeling,
+            confirmed=False,
+            status="ok",
+        )
+        self.ctx["feedback_card"] = card
+        return card
+
+
+def feedback(ctx, ident):
+    f = ctx["feedback_card"]
+    if not f or f["id"] != ident:
+        raise ValueError("请核对当前反馈卡")
+    current = exact_plan(ctx, f["base_id"], feedback_only=True)
+    reason = f["reason"]
+    record = dict(
+        plan_id=current["id"], reason=reason, choice=f["choice"], activity=f["activity"], at=stamp()
+    )
+    ctx["feedback"].append(record)
+    carry = dict(activity=planning.family(f["activity"]), reason=reason)
+    if reason in ("venue", "dislike"):
+        carry["avoid"] = [carry["activity"]]
+    if f["feeling"] or reason == "tired":
+        carry["feeling"] = f["feeling"] or "tired"
+    if reason != "conflict":
+        carry.update(context.subset(current["facts"], "start", "end", "when"))
+    ctx.update(
+        feedback_facts=carry,
+        current=None,
+        previous=None,
+        feedback_card=None,
+        preview=None,
+        pending=None,
+    )
+
+
+def apply_trial(bot, ctx, ident, authorized):
+    saved = ctx.get("preview")
+    if not saved or saved["id"] != ident or not saved["can_apply"]:
+        raise ValueError("没有可以采用的时间试算")
+    base = exact_plan(ctx, saved["base_id"])
+    patch = preview.edit(base["facts"], saved["adjustment"])
+    args = context.subset(patch, "end" if saved["change"] == "deadline" else "agenda")
+    result = Actions(bot, ctx, None, authorized).plan_activity(
+        action="edit", base_id=base["id"], **args
+    )
+    if result["status"] != "ok" or not preview.same_offer(saved, ctx["current"]["plan"]):
+        raise ValueError("可用条件已有变化，请重新试算")

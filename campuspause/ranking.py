@@ -78,11 +78,7 @@ def action(ctx, body, now):
         field, value = body.get("field"), body.get("value")
         if field in VALUES and value in VALUES[field]:
             return suggest(ctx, field, value, "choice")
-    if (
-        kind == "confirm"
-        and body.get("confirmed") is True
-        and ctx.get("preference_pending")
-    ):
+    if kind == "confirm" and body.get("confirmed") is True and ctx.get("preference_pending"):
         candidate = ctx.pop("preference_pending")
         field = candidate["field"]
         item = asdict(

@@ -1,0 +1,250 @@
+"""Six capabilities. The very same schema is sent to the model and validated locally."""
+
+import json
+
+from .clock import minutes
+from .planning import ACTIVITIES, CATALOG
+from .runtime import FIELDS
+from .schedule import EVENTS, TASKS
+from .weather import CITIES
+
+
+def obj(props, *required):
+    return dict(
+        type="object", properties=props, required=list(required), additionalProperties=False
+    )
+
+
+def choice(*values):
+    return dict(type="string", enum=list(values))
+
+
+def array(item, n=12):
+    return dict(type="array", items=item, maxItems=n)
+
+
+def string(n=80):
+    return dict(type="string", minLength=1, maxLength=n)
+
+
+def integer(low=0, high=720):
+    return dict(type="integer", minimum=low, maximum=high)
+
+
+def describe(schema, help_text):
+    return dict(schema, description=help_text)
+
+
+BOOL = {"type": "boolean"}
+TIME = describe(string(5), "HH:MM，同一天24小时制")
+DAY = describe(string(10), "today / tomorrow 或对应 YYYY-MM-DD。回顾限 today / yesterday。")
+PROOF = describe(
+    string(500),
+    "本轮用户原文中的连续依据，照抄，含相关主体、否定、限定。不可引用助手、历史或工具输出。",
+)
+WINDOW = {"start": TIME, "end": TIME}
+BLOCK = obj(dict(name=choice(*EVENTS), **WINDOW), "name", "start", "end")
+TASK = obj(dict(name=choice(*TASKS), duration=integer(1), before=BOOL), "name", "duration")
+AGENDA = obj(dict(blocks=array(BLOCK, 8), task=TASK, before=BOOL, after=BOOL, prefer_before=BOOL))
+COSTS = dict(
+    travel=describe(integer(), "往返总分钟"),
+    prep=describe(integer(), "活动前后准备合计"),
+    duration=describe(integer(1), "指定不含路程的净时长。不固定时省略"),
+    legs=obj({k: integer() for k in ("outbound", "inbound", "before", "after")}),
+    shorter=describe(integer(1), "本人许可的更短时长"),
+    library=BOOL,
+    walk_choices=array(choice("long_walk", "short_walk"), 2),
+    walk_minutes=obj(dict(long_walk=integer(1), short_walk=integer(1))),
+)
+GOALS = sorted(set(ACTIVITIES + tuple(CATALOG)))
+SITES = ("校园", "操场", "图书馆")
+DETAILS = dict(
+    **WINDOW,
+    **COSTS,
+    activity=choice(*ACTIVITIES),
+    alternative=choice(*(a for a in ACTIVITIES if a not in ("auto", "custom"))),
+    alternative_costs=obj(COSTS),
+    buffer=describe(integer(), "结束前必须预留的分钟数"),
+    company=choice("any", "solo", "together"),
+    place=choice("any", "inside", "outside", "outside_only"),
+    preference=choice("auto", "short", "long"),
+    feeling=choice("unknown", "good", "tired"),
+    pool=choice("open", "closed", "unknown"),
+    pool_hours=obj(WINDOW, "start", "end"),
+    activity_site=choice(*SITES),
+    exclusive=describe(BOOL, "只能用指定活动"),
+    no_backup=BOOL,
+    custom_title=string(24),
+    avoid=array(choice(*GOALS), 24),
+    restore=array(choice(*GOALS), 24),
+    latest=choice("depart", "leave"),
+    agenda=describe(
+        AGENDA,
+        "完整替换当日固定时段和至多一个必做任务，before/after 相对固定事项，task.before 相对活动",
+    ),
+    skip_forecast=BOOL,
+    skip_weather=BOOL,
+    indoor_backup=BOOL,
+    wet_now=describe(BOOL, "仅用户明确说此刻现场下雨或无雨时用"),
+    check_visit=BOOL,
+)
+PLAN = obj(
+    dict(
+        action=choice("create", "edit", "undo"),
+        base_id=describe(string(), "更改或撤销须引用当前计划 id，创建独立新安排用 create"),
+        evidence=PROOF,
+        day=DAY,
+        **DETAILS,
+        clear=array(choice(*DETAILS)),
+        forecast_id=string(),
+        weather_id=string(),
+    ),
+    "action",
+    "evidence",
+)
+DIARY_OP = obj(
+    dict(
+        op=choice("set", "adjust", "remove", "skip", "fragment", "suggest"),
+        field=choice(*FIELDS),
+        value=integer(-1440, 1440),
+        source=choice("explicit", "suggested"),
+        scope=choice("day", "fragment"),
+        unit=choice("score", "bin", "minutes", "step"),
+        evidence=PROOF,
+    ),
+    "op",
+    "field",
+    "evidence",
+)
+DIARY = obj(
+    dict(
+        day=DAY,
+        base_version=string(),
+        operations=array(DIARY_OP),
+        focus=choice(*FIELDS, "none"),
+        state=choice("active", "paused"),
+    ),
+    "day",
+    "base_version",
+    "operations",
+)
+REASONS = dict(
+    done="顺利完成",
+    tired="太累了",
+    conflict="临时有事",
+    dislike="不喜欢",
+    venue="场地不可用",
+    other="其他原因",
+)
+TOOLS = {
+    "forecast_energy": (
+        "计算指定日期晚间身体精力偏低的概率。仅用已保存的前一天六项。资料不合格仍可排程。",
+        obj(dict(target_day=DAY), "target_day"),
+    ),
+    "get_weather": (
+        "查当前配置城市在目标时段的逐时天气。真实天气须已开启，不能猜城市或地点。",
+        obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
+    ),
+    "plan_activity": (
+        "仅在本人本轮确实委托时直接生效。create 给完整时段，edit 只传变化，undo 撤销上次改约。假设改用 preview_change。保留主备独立成本。缺依赖按 needs_tool 补调再试，已有结果自动复用。",
+        PLAN,
+    ),
+    "preview_change": (
+        "只读地试算组会延长、提前返回、下雨、疲劳、精神好、去掉预测，不能直接采用。",
+        obj(
+            dict(
+                base_id=string(),
+                change=choice("meeting", "deadline", "rain", "tired", "fresh", "baseline"),
+                minutes=integer(1),
+                name=choice(*EVENTS),
+            ),
+            "base_id",
+            "change",
+        ),
+    ),
+    "update_diary_draft": (
+        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。未保存。",
+        DIARY,
+    ),
+    "propose_feedback": (
+        "仅为当前计划主选或备选生成待确认反馈。本人确认前不写入。",
+        obj(
+            dict(
+                base_id=string(),
+                choice=choice("first", "backup"),
+                reason=choice(*REASONS),
+                evidence=PROOF,
+                feeling=choice("tired", "good"),
+            ),
+            "base_id",
+            "choice",
+            "reason",
+            "evidence",
+        ),
+    ),
+}
+SCHEMAS = [
+    dict(type="function", function=dict(name=k, description=v[0], parameters=v[1]))
+    for k, v in TOOLS.items()
+]
+
+
+def validate(value, schema, path="args"):
+    kind = schema["type"]
+    if (
+        type(value)
+        is not dict(object=dict, array=list, integer=int, string=str, boolean=bool)[kind]
+    ):
+        raise ValueError(f"{path} 类型应为 {kind}")
+    if kind == "object":
+        props = schema["properties"]
+        if not value.keys() <= props.keys():
+            raise ValueError(f"{path} 含未定义字段")
+        missing = set(schema["required"]) - value.keys()
+        if missing:
+            raise ValueError(f"{path} 缺少 " + ",".join(sorted(missing)))
+        for key, v in value.items():
+            validate(v, props[key], path + "." + key)
+    elif kind == "array":
+        if len(value) > schema["maxItems"]:
+            raise ValueError(path + " 超出数量限制")
+        for v in value:
+            validate(v, schema["items"], path + "[]")
+    elif kind == "string":
+        if (
+            ("enum" in schema and value not in schema["enum"])
+            or not value.strip()
+            or len(value) > schema.get("maxLength", 120)
+        ):
+            raise ValueError(path + " 不在允许范围")
+        value.encode("utf8")
+        if schema == TIME:
+            minutes(value)
+    elif kind == "integer" and not schema["minimum"] <= value <= schema["maximum"]:
+        raise ValueError(path + " 数值越界")
+    return value
+
+
+def unique(items):
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError("重复字段")
+    return result
+
+
+def reject_number(_):
+    raise ValueError("非法数值")
+
+
+def decode(raw):
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=reject_number)
+
+
+def arguments(name, raw):
+    if name not in TOOLS or not isinstance(raw, str) or len(raw) > 10000:
+        raise ValueError("不支持的工具或参数")
+    try:
+        data = decode(raw)
+    except (ValueError, RecursionError):
+        raise ValueError("参数须为唯一键、有限数值的 JSON 对象") from None
+    return validate(data, TOOLS[name][1])

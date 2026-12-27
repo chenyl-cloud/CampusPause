@@ -9,6 +9,7 @@ import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
 from .runtime import ROOT
+from .protocol import decode
 from .service import Conflict
 
 ASSETS = ROOT / "web"
@@ -82,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command in ("GET", "HEAD"):
             if path != "/api/state":
                 return self.respond(404, dict(error="页面不存在"))
-            space = parse_qs(query).get("space", ["demo"])[0]
+            space = parse_qs(query).get("space", ["personal"])[0]
             fresh = owner is None
             owner = owner or secrets.token_hex(24)
             view = self.server.app.read(owner, space)
@@ -105,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
         if size > 16384:
             return self.respond(413, dict(error="请求过长，请精简后再试"))
         try:
-            data = json.loads(self.rfile.read(size).decode("utf8"))
+            data = decode(self.rfile.read(size).decode("utf8"))
             json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf8")
         except (UnicodeError, ValueError, RecursionError):
             return self.respond(400, dict(error="请求格式不正确"))

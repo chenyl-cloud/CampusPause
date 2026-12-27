@@ -27,9 +27,7 @@ def invalidate(ctx, changed_day):
         if not obj:
             continue
         target = day_value(obj["day"])
-        first = target - timedelta(
-            days=29 if obj.get("energy") or key == "forecast" else 1
-        )
+        first = target - timedelta(days=29 if obj.get("energy") or key == "forecast" else 1)
         if first <= day_value(changed_day) <= target and not obj.get("facts", {}).get(
             "skip_forecast"
         ):
@@ -42,9 +40,7 @@ def invalidate(ctx, changed_day):
 def merge(facts, updates, default_city=None):
     changes = dict(updates)
     merged = facts.copy()
-    if merged.get("venue_only") and any(
-        k in changes for k in ("place", "activity", "alternative")
-    ):
+    if merged.get("venue_only") and any(k in changes for k in ("place", "activity", "alternative")):
         merged.pop("venue_only", None)
         merged.pop("place", None)
     if merged.get("place") == "inside" and not merged.get("venue_only"):
