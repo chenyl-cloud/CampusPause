@@ -269,8 +269,13 @@ def undo_change(ctx, *, undo_id=None, day=None):
         validate_diary(diary)
         ctx["diary"] = diary
         ctx["origins"][target_day] = origins
-        if target_day not in ctx["entered"]:
-            ctx["entered"][target_day] = item.get("before_entered") or ctx["day"]
+        later_day = next((s for s in stack[idx:] if s["day"] == target_day), None)
+        if later_day is not None:
+            later_day["before_entered"] = item.get("before_entered")
+        elif item.get("before_entered"):
+            ctx["entered"][target_day] = item["before_entered"]
+        elif target_day not in ctx["entered"]:
+            ctx["entered"][target_day] = ctx["day"]
     else:
         ctx["diary"] = other_rows
         ctx["origins"].pop(target_day, None)

@@ -81,7 +81,7 @@ async function run(empty) {
         await sel('[data-forecast]').waitFor();
         assert.match(await sel('[data-forecast]').innerText(),/41\.8%/);
         assert.equal(await page.locator('[data-forecast] .prob-meter').count(),1);
-        assert.match(await sel('.trail').innerText(),/更新回顾 6\/6.*F6 自动计算 41\.8%.*10 分钟/);
+        assert.match((await sel('.trail').innerText()).replace(/\s+/g,' '),/更新回顾 6\/6.*F6 自动计算 41\.8%.*10 分钟/);
         assert.match(await sel('[data-plan]').innerText(),/10 分钟/);
         assert.equal(await page.locator('.guide').count(),0);
         assert.match(await sel('.diary-bar').innerText(),/专注 2.*情绪 2/);

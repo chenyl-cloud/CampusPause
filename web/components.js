@@ -59,7 +59,10 @@ function detail(row) {
   if(s.first)result.push('首选 '+(s.first.title||'自选活动')+' · '+s.first.duration+' 分钟，'+s.first.return_at+' 返回');
   if(s.backup)result.push('备选 '+(s.backup.title||'自选活动')+' · '+s.backup.duration+' 分钟，'+s.backup.return_at+' 返回');
   if(s.probability!=null)result.push('晚间身体精力偏低概率 '+pct(s.probability)+'，参考线 '+pct(s.threshold)+(s.trigger&&triggers[s.trigger]?' · '+triggers[s.trigger]:''));
-  if(s.forecast?.status==='ok')result.push('触发 F6 自动计算 '+pct(s.forecast.probability)+'（参考线 '+pct(s.forecast.threshold)+'）');
+  if(s.forecast?.status==='ok'){
+    const prefix=row.tool==='update_diary'?'触发 F6 自动计算 ':'引用本次 F6 预测 ';
+    result.push(prefix+pct(s.forecast.probability)+'（参考线 '+pct(s.forecast.threshold)+'）');
+  }
   if(s.max_rain_pct!=null)result.push(s.temp_min+' 至 '+s.temp_max+' °C，最高降水概率 '+s.max_rain_pct+'%');
   if(s.filled_count!=null)result.push('已齐 '+s.filled_count+'/6 项'+(s.summary?' · '+s.summary:''));
   if(s.label)result.push(s.label+(s.can_apply?' · 可以确认应用':' · 仅供试算'));
@@ -268,7 +271,7 @@ export function planCard(s) {
    ${r?`<section class="panel plan" data-plan="${e(r.id)}">
     <div class="row spread"><h3>${e(when(s,r.day))}的安排</h3>${s.can_undo?btn('undo','撤销','text','undo'):'<span class="tag green">已生效</span>'}</div>
     <p class="slot">${icon('clock')} ${e(p.start)} – ${e(p.end)} · 预留 ${p.buffer||0} 分钟</p>
-    ${s.plan_forecast_stale?'<p class="stale-note">预测已更新，原计划暂未调整。如需按新状态重排，在对话里说「按这个重新帮我排」即可。</p>':''}
+    ${s.plan_forecast_stale?(s.forecast?.status==='ok'&&s.forecast.day===r.day?'<p class="stale-note">预测已更新，原计划暂未调整。如需按新状态重排，在对话里说「按这个重新帮我排」即可。</p>':'<p class="stale-note">昨天的记录尚未填齐，暂时没有新预测。原计划已按当时依据保留。</p>'):''}
     ${r.last_change?`<details open class="diff"><summary>${e(causes[r.cause]||'安排有变化')}</summary><small>之前　${version(r.last_change.before)}</small><small>现在　${version(r.last_change.after)}</small></details>`:''}
     ${activity(p.first)}${activity(p.backup,true)}
     ${p.agenda?.segments?.length?`<details><summary>整段时间线</summary>${timeline(p.agenda.segments)}</details>`:''}

@@ -511,3 +511,50 @@ class V7CoreFlow(Dialogue):
         self.assertEqual(pv2["first"]["return_at"], "17:30")
         self.assertNotIn("离馆", pv2["summary_for_reply"])
         self.assertIn("17:30 返回", pv2["summary_for_reply"])
+
+    def test_cross_day_undo_restores_entered_date_and_incomplete_note_is_accurate(self):
+        """Codex verification fixes #2 & #3: cross-day undo restores entered[day], clearing field reports no new forecast."""
+        day1 = datetime(2026, 12, 28, 20, 0, tzinfo=ZONE)
+        day2 = datetime(2026, 12, 29, 9, 0, tzinfo=ZONE)
+        clock = [day1]
+        svc = Service(self.tmp.name, assistant=self.bot, clock=lambda: clock[0])
+        st = svc.read(self.owner, "personal")
+
+        def run(op, **kw):
+            nonlocal st
+            st = svc.change(self.owner, dict(space="personal", revision=st["revision"], op=op, **kw))
+            return st
+
+        run("remember", enabled=True)
+        run("diary_save", day="today", values=dict(q4=2, q2=3, q3=2, q5=2, q6_7=2, q6_6=3))
+        # Advance to day 2 and reload from SQLite
+        clock[0] = day2
+        svc2 = Service(self.tmp.name, assistant=self.bot, clock=lambda: clock[0])
+        st = svc2.read(self.owner, "personal")
+
+        def run2(op, **kw):
+            nonlocal st
+            st = svc2.change(self.owner, dict(space="personal", revision=st["revision"], op=op, **kw))
+            return st
+
+        self.assertFalse(st["forecast"]["retrospective"])
+        run2("consent", enabled=True)
+        self.http.queue.extend([call("update_diary", day="yesterday", q5=3), "情绪改 3 分。"])
+        run2("chat", text="把昨天情绪改成 3 分")
+        uid = st["turns"][-1]["diary_change"]["id"]
+        self.assertTrue(st["forecast"]["retrospective"])
+        # Undo day-2 edit -> entered restores to 2026-12-28 and retrospective returns to False!
+        run2("diary_undo", id=uid, day="2026-12-28")
+        self.assertFalse(st["forecast"]["retrospective"])
+        self.assertAlmostEqual(st["forecast"]["probability"] * 100, 41.79, delta=0.05)
+        # Restart service and verify persisted entered date remains 2026-12-28 (retrospective=False)
+        reopened = Service(self.tmp.name, clock=lambda: day2).read(self.owner, "personal")
+        self.assertFalse(reopened["forecast"]["retrospective"])
+
+        # Fix #2: with active plan, clearing a diary field returns '暂无新预测' note (not '精力估计已更新')
+        run2("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        self.http.queue.extend([call("update_diary", day="yesterday", clear_fields=["q5"]), "已清空情绪。"])
+        run2("chat", text="清空昨天的情绪分")
+        tool_msg = json.loads(self.http.payloads[-1]["messages"][-1]["content"])
+        self.assertIn("暂无新预测", tool_msg["plan_unchanged_note"])
+        self.assertNotIn("精力估计已更新", tool_msg["plan_unchanged_note"])

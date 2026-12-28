@@ -513,9 +513,14 @@ class Actions:
             ) == "ok":
                 result["forecast"] = self.forecast_energy(check_day, trigger="auto", force=True)
         if ctx.get("current"):
-            result["plan_unchanged_note"] = (
-                "回顾与精力估计已更新，当前生效计划暂未改动；仅当用户要求重排时再调用 plan_activity(action='edit')。"
-            )
+            if (result.get("forecast") or {}).get("status") == "ok":
+                result["plan_unchanged_note"] = (
+                    "回顾与精力估计已更新，当前生效计划暂未改动；仅当用户要求重排时再调用 plan_activity(action='edit')。"
+                )
+            else:
+                result["plan_unchanged_note"] = (
+                    "回顾已更新，因六项尚未齐备当前暂无新预测；原有生效计划暂未改动。"
+                )
         return result
 
     def plan_activity(self, **args):
