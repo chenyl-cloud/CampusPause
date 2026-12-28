@@ -247,7 +247,6 @@ def plan_view(record, *, details=False):
         ),
     )
     # Latest possible return differs from the chosen activity’s actual return.
-    view["latest_return"] = p["end"]
     view["finish_by"] = finish_by(p)
     for slot in ("first", "backup"):
         opt = p.get(slot)
@@ -353,6 +352,9 @@ def snapshot(ctx):
     base = day_value(ctx["day"])
     dates = [str(base + timedelta(days=i)) for i in (0, 1)]
     active = plan_view(ctx.get("current"))
+    if active and active.get("buffer"):
+        # Clarify the deadline for follow-ups without changing the canonical plan.
+        active["latest_return"] = active["end"]
     if active and limits.get("skip_forecast"):
         for key in (
             "forecast",
