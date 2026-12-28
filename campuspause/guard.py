@@ -113,3 +113,10 @@ def refused(quote, text):
         elif m.end() <= start and not re.search(r"[。!?;,，\n]", clean[m.end() : start]):
             return True
     return False
+
+
+def unquoted(text):
+    """Mask balanced quotations for consent and factual claims; never for secrets."""
+    return re.sub(
+        r'“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|‘[^’\n]*’', lambda m: " " * len(m[0]), text
+    )

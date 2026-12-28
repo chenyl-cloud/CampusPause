@@ -85,6 +85,7 @@ def change_summary(old, now):
 
 def promote(ctx, record):
     ctx["previous"] = ctx.get("current")
+    ctx["undo_empty"] = not ctx["previous"] and record is not None
     ctx.update(
         current=record,
         preview=None,
@@ -95,19 +96,131 @@ def promote(ctx, record):
     )
 
 
-def undo(ctx, ident):
+def restored(ctx, ident):
     before = exact_plan(ctx, ident)
     previous = deepcopy(ctx["previous"])
     if not previous:
+        if ctx.get("undo_empty"):
+            return None
         raise ValueError("没有可恢复的上一版")
     exact_plan(dict(ctx, current=previous), previous["id"])
     previous["restored_from"] = previous["id"]
     previous["id"] = previous["plan"]["id"] = token("p")
     previous["cause"] = "undo"
     previous["last_change"] = change_summary(before, previous)
+    return previous
+
+
+def undo(ctx, ident):
+    previous = restored(ctx, ident)
     promote(ctx, previous)
     ctx["previous"] = None
-    return dict(context.plan_view(previous, details=True), status="ok")
+    return dict(context.plan_view(previous, details=True) or {"state": "removed"}, status="ok")
+
+
+def equivalent(before, candidate):
+    if not before or not candidate:
+        return before is candidate
+
+    def business(entry):
+        view = context.plan_view(entry, details=True)
+        for obj in (view, view.get("forecast"), view.get("weather")):
+            if obj:
+                for key in ("id", "last_change", "expires", "fetched_at"):
+                    obj.pop(key, None)
+        return view
+
+    return business(before) == business(candidate)
+
+
+class PlanTurn:
+    """A provisional plan belongs to this request, never to the undo stack."""
+
+    def __init__(self, ctx):
+        self.ctx = ctx
+        self.candidate = None
+        self.ready = False
+        self.is_undo = False
+        self.cards = {}
+        self.failed = None
+
+    def working(self, ident):
+        if self.candidate and self.candidate["id"] == ident:
+            return dict(self.ctx, current=self.candidate)
+        return self.ctx
+
+    def invalidate(self):
+        # Keep the object addressable for a repair, but no longer publishable.
+        self.ready = False
+        self.failed = None
+        self.cards.clear()
+
+    def stage(self, entry, undoing=False):
+        self.invalidate()
+        self.is_undo = undoing
+        self.candidate = entry
+        original = self.ctx["current"]
+        if entry:
+            entry["last_change"] = change_summary(original, entry)
+        self.ready = not equivalent(original, entry)
+        if not self.ready:
+            self.candidate = None
+            return dict(
+                context.plan_view(original, details=True),
+                status="ok",
+                changed=False,
+                tentative=False,
+            )
+        if entry:
+            entry["id"] = entry["plan"]["id"] = token("tmp")
+        return dict(
+            context.plan_view(entry, details=True) or {"state": "removed"},
+            status="ok",
+            tentative=True,
+            changed=True,
+        )
+
+    def withdraw(self, ident):
+        if self.candidate and ident == self.candidate["id"]:
+            self.invalidate()
+            self.candidate = None
+            return dict(
+                status="ok",
+                changed=False,
+                discarded=True,
+                active=context.plan_view(self.ctx["current"]),
+            )
+        return self.stage(restored(self.ctx, ident), undoing=True)
+
+    def publish(self, turn):
+        ctx = self.ctx
+        if self.failed:
+            ctx["pending"] = self.failed
+        if not self.ready:
+            return
+        entry = self.candidate
+        old_id = (ctx["current"] or {}).get("id")
+        temporary = (entry or {}).get("id")
+        if entry:
+            exact_plan(dict(ctx, current=entry), temporary)
+            entry["id"] = entry["plan"]["id"] = token("p")
+        promote(ctx, entry)
+        if self.is_undo:
+            ctx["previous"] = None
+        actual = (entry or {}).get("id")
+        for key, card in self.cards.items():
+            ctx[key] = dict(card, base_id=actual)
+        turn["publication"] = dict(
+            id=actual,
+            previous_id=old_id,
+            proposed_id=temporary,
+            action="undo" if self.is_undo else ("edit" if old_id else "create"),
+        )
+        for row in reversed(turn["trace"]):
+            if row["tool"] == "plan_activity" and row["ok"] and not row.get("cached"):
+                row.update(committed=True, committed_id=actual)
+                break
+        self.ready = False
 
 
 def check_costs(changes, original):
@@ -230,14 +343,19 @@ def prepare(ctx, args):
 
 
 class Actions:
-    def __init__(self, bot, ctx, turn, authorized):
+    def __init__(self, bot, ctx, turn, authorized, *, staged=False):
         self.bot, self.ctx, self.turn, self.authorized = bot, ctx, turn, authorized
         self.partial = None
+        self.plan_turn = PlanTurn(ctx) if staged else None
+        self.readable = {}
 
     def preflight(self, calls):
         """Apply restrictions before the first read, regardless of proposal order."""
         from . import protocol
 
+        # A sibling tool's output is not yet visible to the model. Never let
+        # array order opt into a prediction that it has not had a chance to read.
+        self.readable = context.subset(self.ctx, "forecast", "weather")
         for call in calls:
             fn = call["function"]
             if fn["name"] != "plan_activity":
@@ -248,7 +366,8 @@ class Actions:
                 continue  # validation will reject it without executing
             if not isinstance(args, dict):
                 continue
-            current = self.ctx.get("current") or {}
+            scope = self.plan_turn.working(args.get("base_id")) if self.plan_turn else self.ctx
+            current = scope.get("current") or {}
             prior = current.get("facts", {}) if args.get("action") == "edit" else {}
             for tool in ("forecast", "weather"):
                 key = tool + "_use"
@@ -312,12 +431,18 @@ class Actions:
         return context.weather_view(value)
 
     def plan_activity(self, **args):
-        ctx = self.ctx
+        transaction = self.plan_turn
+        ctx = transaction.working(args.get("base_id")) if transaction else self.ctx
+        if transaction:
+            transaction.invalidate()
+            ctx = dict(ctx, **self.readable)
         if ctx["limits"].get("no_plan"):
             raise ValueError("本轮禁止更改计划")
         if args["action"] == "undo":
             if set(args) - {"action", "base_id", "evidence"}:
                 raise ValueError("撤销不接受额外变更")
+            if transaction:
+                return transaction.withdraw(args.get("base_id"))
             return undo(ctx, args.get("base_id"))
         day, facts, slot = prepare(ctx, args)
 
@@ -363,7 +488,7 @@ class Actions:
         for k, v in (("forecast_id", f), ("weather_id", w)):
             if args.get(k) and (not v or args[k] != v["id"]):
                 raise ValueError("结果引用已过期或日期、时段不一致")
-        defaults = ranking.for_ranking(ctx, facts)
+        defaults = ranking.for_ranking(self.ctx, facts)
         facts = {k: v for k, v in facts.items() if not k.startswith("_usual_")}
         facts.update(defaults)
         result = planning.plan(facts, f if f and f["status"] == "ok" else None, w)
@@ -395,6 +520,12 @@ class Actions:
             changed_by_forecast=changed,
         )
         entry["last_change"] = change_summary(ctx.get("current"), entry)
+        if transaction:
+            if result["first"]:
+                return transaction.stage(entry)
+            if not transaction.candidate:
+                transaction.failed = entry
+            return dict(context.plan_view(entry, details=True), status="infeasible", changed=False)
         if result["first"]:
             promote(ctx, entry)
         else:
@@ -428,8 +559,15 @@ class Actions:
             result["retry_missing_parameters_only"] = list(self.partial.pending)
         return result
 
+    def card_scope(self, base_id):
+        if self.plan_turn and self.plan_turn.ready:
+            if not self.plan_turn.candidate or base_id != self.plan_turn.candidate["id"]:
+                raise ValueError("请核对本轮最新版本")
+            return self.plan_turn.working(base_id), self.plan_turn.cards
+        return self.ctx, self.ctx
+
     def preview_change(self, base_id, change, **params):
-        ctx = self.ctx
+        ctx, cards = self.card_scope(base_id)
         entry = exact_plan(ctx, base_id)
         if (change in ("meeting", "deadline")) != ("minutes" in params) or (
             change == "meeting"
@@ -458,11 +596,12 @@ class Actions:
             personal=ctx["profile"] == "personal",
         )
         trial.update(id=token("v"), status="ok")
-        ctx["preview"] = trial
+        cards["preview"] = trial
         return trial
 
     def propose_feedback(self, base_id, choice, reason, feeling=None, evidence=None):
-        entry = exact_plan(self.ctx, base_id, feedback_only=True)
+        ctx, cards = self.card_scope(base_id)
+        entry = exact_plan(ctx, base_id, feedback_only=True)
         item = entry["plan"][choice]
         if not item:
             raise ValueError("当前没有这项活动")
@@ -477,7 +616,7 @@ class Actions:
             confirmed=False,
             status="ok",
         )
-        self.ctx["feedback_card"] = card
+        cards["feedback_card"] = card
         return card
 
 

@@ -52,6 +52,7 @@ def clear(ctx):
         epoch=token("s"),
         current=None,
         previous=None,
+        undo_empty=False,
         pending=None,
         preview=None,
         feedback_card=None,

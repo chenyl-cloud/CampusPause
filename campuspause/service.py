@@ -140,7 +140,7 @@ class Service:
         }
         data.update(
             space=space,
-            can_undo=bool(ctx["previous"]),
+            can_undo=bool(ctx["previous"] or (ctx.get("undo_empty") and ctx["current"])),
             can_retry=bool(ctx["retry"]),
             remote_available=bool(self.bot.provider),
             history_count=len(ctx["history"]),
@@ -225,6 +225,16 @@ class Service:
                 if not authorized():
                     raise Conflict("本次请求已被更新的操作取代")
                 if space == "personal":
+                    now = self.clock()
+                    ctx["now"] = now.strftime("%H:%M")
+                    current = ctx.get("current")
+                    if current and current["id"] != (original["current"] or {}).get("id"):
+                        try:
+                            actions.exact_plan(ctx, current["id"])
+                            if any(not ranking.valid(p, now) for p in ctx["preferences"].values()):
+                                raise ValueError("偏好已过期")
+                        except ValueError as exc:
+                            raise Conflict("计划依据或时段已过期，请重新核对") from exc
                     if op == "erase":
                         self.records.save_preferences(owner, {}, self.clock(), erase=True)
                     elif op == "preference" and ctx["preferences"] != original["preferences"]:
@@ -302,6 +312,8 @@ class Service:
             context.clear(ctx)
         elif op == "undo":
             actions.undo(ctx, body.get("id"))
+            if not ctx["current"]:
+                ctx["notice"] = "已撤销，本轮之前没有安排。"
         elif op in ("feedback", "apply"):
             if body.get("confirmed") is not True:
                 raise ValueError("请在卡片核对后确认")

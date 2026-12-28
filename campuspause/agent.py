@@ -60,17 +60,24 @@ class Assistant:
                 if rx.search(safe)
             }
             turn["question"] = "" if reject else safe
+            explain_only = False
+            instruction = PROMPT
             if retry:
                 cached = ctx.get("retry")
                 if not cached:
                     raise ValueError("原结果已失效")
-                stack = cached["stack"]
+                ctx["limits"].update(cached["limits"])
+                explain_only = cached["explain"]
+                if explain_only:
+                    instruction += (
+                        "\n上次解释中断。本次只解释当前真实状态，未生效的尝试不能当作完成。"
+                    )
                 turn["question"] = cached["text"]
                 turn["retry_of"] = cached["turn"]
-            else:
-                stack = context.messages(ctx, safe, PROMPT)
+            # Rebuild rather than persisting uncommitted proposals or provider internals.
+            stack = context.messages(ctx, safe, instruction)
             ctx["retry"] = None
-            turn["context_pairs"] = (len(stack) - 2) // 2 if not retry else 0
+            turn["context_pairs"] = (len(stack) - 2) // 2
             try:
                 turn["reply"] = self.loop(
                     ctx,
@@ -78,7 +85,7 @@ class Assistant:
                     safe,
                     turn,
                     still_authorized,
-                    retry and any(m["role"] == "tool" for m in stack),
+                    explain_only,
                 )
             except RemoteError as error:
                 turn["status"] = str(error)
@@ -89,7 +96,12 @@ class Assistant:
                     "incomplete",
                     "limit",
                 ):
-                    ctx["retry"] = dict(stack=stack, text=safe, turn=turn["id"])
+                    ctx["retry"] = dict(
+                        text=safe,
+                        turn=turn.get("retry_of", turn["id"]),
+                        limits=dict(ctx["limits"]),
+                        explain=explain_only or bool(turn["trace"]),
+                    )
             if not still_authorized():
                 raise ValueError("请求已撤回")
             if not reject:
@@ -110,7 +122,7 @@ class Assistant:
 
     def loop(self, ctx, stack, text, turn, authorized, final):
         attempts = turn["requests"]
-        tools = Actions(self, ctx, turn, authorized)
+        tools = Actions(self, ctx, turn, authorized, staged=True)
         seen = {}
         successful = set()
         identifiers = set()
@@ -127,10 +139,15 @@ class Assistant:
                 ):
                     sleep(0.15)
                     continue
+                if str(exc) == "network" and authorized():
+                    tools.plan_turn.publish(turn)
                 raise
             for row in turn["trace"]:
                 row["delivered"] = True
             if "tool_calls" not in answer:
+                if not authorized():
+                    raise RemoteError("cancelled")
+                tools.plan_turn.publish(turn)
                 mismatch = facts.check(ctx, answer["content"], turn)
                 if not mismatch:
                     return answer["content"]
@@ -187,7 +204,7 @@ class Assistant:
                     args = protocol.arguments(name, c["function"]["arguments"])
                     if name in groups and counts[groups[name]] > 1:
                         raise ValueError("同一对象有多个提议，请合并或核对后再操作")
-                    key = context.dump([name, sorted(args.items())])
+                    key = context.dump([name, sorted(args.items()), ctx["limits"]])
                     if "evidence" in args:
                         guard.exact(args["evidence"], text)
                     if name in ("plan_activity", "propose_feedback") and guard.refused(
@@ -199,12 +216,23 @@ class Assistant:
                         for k, v in args.items()
                         if k not in ("evidence", "operations", "custom_title")
                     }
-                    if key in seen:
+                    reused = seen.get(key)
+                    if reused and name == "plan_activity":
+                        candidate = tools.plan_turn.candidate
+                        if not (
+                            tools.plan_turn.ready
+                            and candidate
+                            and reused.get("id") == candidate["id"]
+                        ):
+                            reused = None
+                    if reused:
                         record["cached"] = True
                         result = seen[key]
                         repeated = True
-                    elif name in successful and not (
-                        name == "update_diary_draft" and tools.partial
+                    elif (
+                        name in successful
+                        and name != "plan_activity"
+                        and not (name == "update_diary_draft" and tools.partial)
                     ):
                         raise ValueError("本轮该对象已经更新，不能重复提交")
                     else:
@@ -213,6 +241,8 @@ class Assistant:
                             result = target(text=text, **args)
                         else:
                             result = target(**args)
+                        if result.get("cached"):
+                            record["cached"] = True
                         record["executed"] = not result.get("cached", False) and result.get(
                             "status"
                         ) not in ("needs_tool", "off")
@@ -230,6 +260,8 @@ class Assistant:
                         ):
                             successful.add(name)
                 except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
+                    if name == "plan_activity":
+                        tools.plan_turn.invalidate()
                     result = dict(
                         status="invalid",
                         error=str(exc)
