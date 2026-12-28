@@ -345,6 +345,10 @@ def _rank(facts, energy, weather):
             if o["outside"]
         )
         options = [o for o in options if not o["outside"]]
+    elif weather and weather.get("source") == "off" and facts.get("wet_now") is None:
+        for o in options:
+            if o["outside"]:
+                o["conditions"] = list(o["conditions"]) + ["天气服务未开启，出发前请自行确认室外天气"]
     # A short feasible version of an explicit choice still outranks its
     # conditional replacement. Preserve the second slot for an explicit backup.
     front = []

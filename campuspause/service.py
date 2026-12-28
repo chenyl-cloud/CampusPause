@@ -122,7 +122,6 @@ class Service:
             if ctx["day"] != str(now.date()):
                 context.clear(ctx)
                 ctx.update(day=str(now.date()), revision=token("r"))
-                actions.refresh_forecast(self.bot, ctx)
             ctx["now"] = now.strftime("%H:%M")
             prefs = {k: v for k, v in ctx["preferences"].items() if ranking.valid(v, now)}
             if prefs != ctx["preferences"]:

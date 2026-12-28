@@ -273,6 +273,9 @@ def prepare(ctx, args):
         raise ValueError("clear 仅适用于 edit")
     for path in args.get("clear", []):
         remove_constraint(original, changes, path)
+    if changes.get("no_backup") is True and "alternative" not in changes:
+        original.pop("alternative", None)
+        original.pop("alternative_costs", None)
     if set(changes.get("avoid", ())) & set(changes.get("restore", ())):
         raise ValueError("avoid 和 restore 不能同时包含同一项")
     check_costs(changes, original)
@@ -509,6 +512,10 @@ class Actions:
                 allow_retrospective=True,
             ) == "ok":
                 result["forecast"] = self.forecast_energy(check_day, trigger="auto", force=True)
+        if ctx.get("current"):
+            result["plan_unchanged_note"] = (
+                "回顾与精力估计已更新，当前生效计划暂未改动；仅当用户要求重排时再调用 plan_activity(action='edit')。"
+            )
         return result
 
     def plan_activity(self, **args):
@@ -575,7 +582,12 @@ class Actions:
         defaults = ranking.for_ranking(dict(self.ctx) if transaction else self.ctx, facts)
         facts = {k: v for k, v in facts.items() if not k.startswith("_usual_")}
         facts.update(defaults)
-        result = planning.plan(facts, f if f and f["status"] == "ok" else None, w)
+        solver_weather = w
+        if solver_weather is None and (
+            ctx["settings"]["source"] == "off" or not permitted("weather")
+        ):
+            solver_weather = dict(wet=False, source="off")
+        result = planning.plan(facts, f if f and f["status"] == "ok" else None, solver_weather)
         ident = token("p")
         result.update(
             day=day,
