@@ -21,21 +21,23 @@ def resolve_day(ctx, day):
 
 
 def invalidate(ctx, changed_day):
-    """Only D and the exact Q4 reference interval may invalidate a result."""
-    for key in ("current", "previous", "forecast", "pending"):
-        obj = ctx.get(key)
-        if not obj:
-            continue
-        target = day_value(obj["day"])
-        first = target - timedelta(days=29 if obj.get("energy") or key == "forecast" else 1)
+    """Clear affected forecast cache on diary changes while preserving active plan and undo."""
+    changed = day_value(changed_day)
+    forecast = ctx.get("forecast")
+    if forecast:
+        target = day_value(forecast["day"])
+        first = target - timedelta(days=29)
+        if first <= changed <= target:
+            ctx["forecast"] = None
+    current = ctx.get("current")
+    if current:
+        target = day_value(current["day"])
+        first = target - timedelta(days=29 if current.get("energy") else 1)
         if (
-            first <= day_value(changed_day) <= target
-            and obj.get("facts", {}).get("forecast_use") != "omit_plan"
+            first <= changed <= target
+            and current.get("facts", {}).get("forecast_use") != "omit_plan"
         ):
-            if key == "current":
-                ctx["outdated"] = obj["id"]
-                ctx["previous"] = ctx["preview"] = ctx["feedback_card"] = None
-            ctx[key] = None
+            ctx["plan_forecast_stale"] = True
 
 
 def remove_constraint(facts, changes, path):

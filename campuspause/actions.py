@@ -1,59 +1,59 @@
-"""Verified facts and reversible scheduling, shared by structured input and tool dispatch."""
+"""Deterministic tool execution shared by DeepSeek tool calls and structured forms."""
 
 from copy import deepcopy
 from datetime import timedelta
 
-from . import context, guard, itinerary, planning, preview, ranking, runtime, schedule
+from . import context, drafts, guard, itinerary, planning, preview, ranking, runtime, schedule
 from .clock import local_now, minutes, stamp
 from .state import merge, remove_constraint, resolve_day, token
 from .weather import weather
 
 
-def target(ctx, ref):
-    day = resolve_day(ctx, ref)
-    if day < ctx["day"]:
-        raise ValueError("请使用今天或明天的时段")
-    return day
+def target(ctx, day):
+    d = resolve_day(ctx, day)
+    if d < ctx["day"]:
+        raise ValueError("只能安排今天或明天")
+    return d
 
 
-def exact_plan(ctx, ident, *, feedback_only=False):
-    old = ctx.get("current")
-    if not old or old["id"] != ident:
-        raise ValueError("计划已变化，请使用当前版本")
-    if feedback_only:
-        return old
-    preview.check_time(
-        old["facts"],
-        now=ctx["now"],
-        same_day=old["day"] == ctx["day"],
-        personal=ctx["profile"] == "personal",
-    )
-    if not context.valid_sky(old.get("weather")):
-        raise ValueError("原天气预报已过期，请更新")
-    return old
-
-
-def crop_weather(sky, city, day, start, end):
+def crop_weather(cached, city, day, start, end):
     if (
-        not sky
-        or not context.valid_sky(sky)
-        or sky["city"] != city
-        or sky["day"] != day
-        or sky["start"] > start
-        or sky["end"] < end
+        not cached
+        or not context.valid_sky(cached)
+        or cached["city"] != city
+        or cached["day"] != day
     ):
         return None
-    subset = [
-        h
-        for h in sky.get("hours", [])
-        if minutes(h["time"]) < minutes(end) and minutes(h["time"]) + 60 > minutes(start)
-    ]
-    wet = any(h["rain"] >= 50 or h["code"] >= 51 for h in subset) if subset else None
-    return dict(sky, hours=subset, start=start, end=end, wet=wet)
+    if not cached["ok"]:
+        return cached if cached["start"] == start and cached["end"] == end else None
+    a, b = minutes(start) // 60, (minutes(end) + 59) // 60
+    hours = [h for h in cached["hours"] if a <= int(h["time"][:2]) < b]
+    if len(hours) != b - a:
+        return None
+    wet = any(h["rain"] >= 50 or h["code"] >= 51 for h in hours)
+    return dict(cached, start=start, end=end, hours=hours, wet=wet)
+
+
+def exact_plan(ctx, ident=None, *, feedback_only=False):
+    current = ctx.get("current")
+    if not current:
+        raise ValueError("当前没有生效计划")
+    if ident and current["id"] != ident:
+        raise ValueError("计划版本已更新，请基于当前计划操作")
+    if not feedback_only:
+        if not context.valid_sky(current.get("weather")):
+            raise ValueError("天气预报已过期，请重新安排")
+        if current["day"] < ctx["day"] or (
+            current["day"] == ctx["day"]
+            and ctx["profile"] == "personal"
+            and minutes(current["plan"]["end"]) <= minutes(ctx["now"])
+        ):
+            raise ValueError("原计划时段已过，请重新安排")
+    return current
 
 
 def change_summary(old, now):
-    if not old:
+    if not old or not now:
         return None
 
     def selected(entry):
@@ -84,11 +84,12 @@ def promote(ctx, record):
         feedback_card=None,
         outdated=None,
         pending=None,
+        plan_forecast_stale=False,
         feedback_facts={},
     )
 
 
-def restored(ctx, ident):
+def restored(ctx, ident=None):
     before = exact_plan(ctx, ident)
     previous = deepcopy(ctx["previous"])
     if not previous:
@@ -103,7 +104,7 @@ def restored(ctx, ident):
     return previous
 
 
-def undo(ctx, ident):
+def undo(ctx, ident=None):
     previous = restored(ctx, ident)
     promote(ctx, previous)
     ctx["previous"] = None
@@ -118,7 +119,7 @@ def equivalent(before, candidate):
         view = context.plan_view(entry, details=True)
         for obj in (view, view.get("forecast"), view.get("weather")):
             if obj:
-                for key in ("id", "last_change", "expires", "fetched_at"):
+                for key in ("id", "last_change", "expires", "fetched_at", "summary_for_reply"):
                     obj.pop(key, None)
         return view
 
@@ -126,7 +127,7 @@ def equivalent(before, candidate):
 
 
 class PlanTurn:
-    """A provisional plan belongs to this request, never to the undo stack."""
+    """Provisional plan staged within one turn so multi-step edits produce one clean undo step."""
 
     def __init__(self, ctx):
         self.ctx = ctx
@@ -136,13 +137,20 @@ class PlanTurn:
         self.cards = {}
         self.failed = None
 
-    def working(self, ident):
-        if self.candidate and self.candidate["id"] == ident:
+    def active_id(self, ident=None):
+        if ident:
+            return ident
+        if self.ready and self.candidate:
+            return self.candidate["id"]
+        return (self.ctx.get("current") or {}).get("id")
+
+    def working(self, ident=None):
+        target_id = self.active_id(ident)
+        if self.candidate and target_id and self.candidate["id"] == target_id:
             return dict(self.ctx, current=self.candidate)
         return self.ctx
 
     def invalidate(self):
-        # Keep the object addressable for a repair, but no longer publishable.
         self.ready = False
         self.failed = None
         self.cards.clear()
@@ -170,12 +178,12 @@ class PlanTurn:
             status="ok",
             will_publish=True,
             requires_confirmation=False,
-            effect="答复时自动生效，无需另点确认。若与本人委托不符，先用本次 id 更正或撤回。",
             changed=True,
         )
 
-    def withdraw(self, ident):
-        if self.candidate and ident == self.candidate["id"]:
+    def withdraw(self, ident=None):
+        target_id = self.active_id(ident)
+        if self.candidate and target_id == self.candidate["id"]:
             self.invalidate()
             self.candidate = None
             return dict(
@@ -184,12 +192,12 @@ class PlanTurn:
                 discarded=True,
                 active=context.plan_view(self.ctx["current"]),
             )
-        previous = restored(self.ctx, ident)
+        previous = restored(self.ctx, target_id)
         if previous and any(
             self.ctx["limits"].get(flag) and previous.get(key)
             for key, flag in (("energy", "skip_forecast"), ("weather", "skip_weather"))
         ):
-            raise ValueError("上一版引用了本轮不用的依据，可以按当前许可重算")
+            raise ValueError("上一版引用了本轮不用的依据，可以按当前条件重算")
         return self.stage(previous, undoing=True)
 
     def publish(self, turn):
@@ -225,7 +233,6 @@ class PlanTurn:
 
 
 def check_costs(changes, original):
-    # Do not silently replace a stated total when explicit legs disagree.
     for total, pair in itinerary.PAIRS.items():
         legs = changes.get("legs", {})
         if total in changes and any(k in legs for k in pair):
@@ -249,11 +256,9 @@ def prepare(ctx, args):
         if "day" in args and day != target(ctx, args["day"]):
             raise ValueError("跨日期请用 create 并重新给出时段")
     else:
-        if args.get("base_id") or not all(k in args for k in ("day", "start", "end")):
-            raise ValueError("新排程需要日期和完整时段，不沿用旧版本")
+        if not all(k in args for k in ("day", "start", "end")):
+            raise ValueError("新排程需要日期和完整起止时段")
         day = target(ctx, args["day"])
-    # Old booleans did not encode a duration. Keep the old card intact, never
-    # infer a permanent preference from it when editing.
     for tool in ("forecast", "weather"):
         original.pop("skip_" + tool, None)
         if args.get(tool + "_use") == "restore":
@@ -261,16 +266,7 @@ def prepare(ctx, args):
     changes = {
         k: v
         for k, v in args.items()
-        if k
-        not in (
-            "action",
-            "base_id",
-            "day",
-            "evidence",
-            "forecast_id",
-            "weather_id",
-            "clear",
-        )
+        if k not in ("action", "base_id", "day", "clear")
         and (not k.endswith("_use") or v == "omit_plan")
     }
     if args.get("clear") and action != "edit":
@@ -343,27 +339,55 @@ def prepare(ctx, args):
     return day, facts, slot
 
 
+def refresh_forecast(bot, ctx, *, target_day=None, trigger="auto"):
+    """Compute or clear ctx['forecast'] immediately using the shared F6 path."""
+    day = target(ctx, target_day or ctx["day"])
+    if ctx.get("limits", {}).get("skip_forecast"):
+        return None
+    status = runtime.eligibility(
+        ctx["diary"], day, entered=ctx["entered"], enabled=True, allow_retrospective=True
+    )
+    if status != "ok":
+        if (ctx.get("forecast") or {}).get("day") == day:
+            ctx["forecast"] = None
+        return dict(id=token("f"), day=day, status=status, trigger=trigger)
+    result = dict(id=token("f"), day=day, status="ok", trigger=trigger)
+    try:
+        result.update(
+            runtime.forecast(
+                ctx["diary"],
+                day,
+                entered=ctx["entered"],
+                origins=ctx["origins"],
+                folder=bot.folder,
+                backend=bot.backend,
+                explain=True,
+                allow_retrospective=True,
+            )
+        )
+    except (
+        ValueError,
+        OSError,
+        KeyError,
+        TypeError,
+        ImportError,
+        ArithmeticError,
+        RuntimeError,
+    ):
+        result["status"] = "unavailable"
+    ctx["forecast"] = result
+    return result
+
+
 class Actions:
     def __init__(self, bot, ctx, turn, authorized, *, staged=False):
         self.bot, self.ctx, self.turn, self.authorized = bot, ctx, turn, authorized
-        self.partial = None
         self.plan_turn = PlanTurn(ctx) if staged else None
-        self.readable = {}
-        self.versions = {}
-        self.visible = {}
-
-    def bind(self, snapshot):
-        self.versions = dict(snapshot["versions"])
-        sent = set(snapshot["user_turn_ids"])
-        self.visible = {p["id"]: p for p in context.allowed_pairs(self.ctx) if p["id"] in sent}
 
     def preflight(self, calls):
-        """Apply restrictions before the first read, regardless of proposal order."""
+        """Apply explicit turn-level tool opt-outs before executing the batch."""
         from . import protocol
 
-        # A sibling tool's output is not yet visible to the model. Never let
-        # array order opt into a prediction that it has not had a chance to read.
-        self.readable = context.subset(self.ctx, "forecast", "weather")
         for call in calls:
             fn = call["function"]
             if fn["name"] != "plan_activity":
@@ -371,7 +395,7 @@ class Actions:
             try:
                 args = protocol.decode(fn["arguments"])
             except (ValueError, RecursionError):
-                continue  # validation will reject it without executing
+                continue
             if not isinstance(args, dict):
                 continue
             scope = self.plan_turn.working(args.get("base_id")) if self.plan_turn else self.ctx
@@ -382,15 +406,24 @@ class Actions:
                 if args.get(key, prior.get(key)) in ("omit_turn", "omit_plan"):
                     self.ctx["limits"]["skip_" + tool] = True
 
-    def forecast_energy(self, target_day):
+    def forecast_energy(self, target_day, *, trigger="model", force=False):
         ctx = self.ctx
         day = target(ctx, target_day)
         enabled = not ctx["limits"].get("skip_forecast")
-        status = runtime.eligibility(ctx["diary"], day, entered=ctx["entered"], enabled=enabled)
+        status = runtime.eligibility(
+            ctx["diary"], day, entered=ctx["entered"], enabled=enabled, allow_retrospective=True
+        )
         previous = ctx.get("forecast")
-        if enabled and previous and previous["day"] == day and previous["status"] == status:
-            return dict(context.energy_view(previous), cached=True)
-        result = dict(id=token("f"), day=day, status=status)
+        if (
+            not force
+            and enabled
+            and previous
+            and previous["day"] == day
+            and previous["status"] == status
+        ):
+            out = dict(context.energy_view(previous), cached=True, trigger="cached")
+            return out
+        result = dict(id=token("f"), day=day, status=status, trigger=trigger)
         if status == "ok":
             try:
                 result.update(
@@ -398,9 +431,11 @@ class Actions:
                         ctx["diary"],
                         day,
                         entered=ctx["entered"],
+                        origins=ctx["origins"],
                         folder=self.bot.folder,
                         backend=self.bot.backend,
                         explain=True,
+                        allow_retrospective=True,
                     )
                 )
             except (
@@ -438,16 +473,56 @@ class Actions:
         ctx["weather"] = value
         return context.weather_view(value)
 
+    def update_diary(self, **args):
+        ctx = self.ctx
+        if ctx["limits"].get("no_diary_write"):
+            return dict(status="off", changed=False, reason="本轮按你的要求不记录回顾")
+        day = args["day"]
+        inferred = args.get("inferred_fields") or []
+        clear_fields = args.get("clear_fields") or []
+        adjust = args.get("adjust") or {}
+        values = {
+            k: v
+            for k, v in args.items()
+            if k not in ("day", "inferred_fields", "clear_fields", "adjust")
+        }
+        result = drafts.apply_update(
+            ctx,
+            day,
+            values=values,
+            adjust=adjust,
+            inferred_fields=inferred,
+            clear_fields=clear_fields,
+            source="explicit",
+            record_undo=True,
+        )
+        if result["changed"] and self.turn is not None:
+            self.turn["diary_change"] = ctx.get("last_diary_change")
+        # Whenever yesterday is complete (or today was completed for tomorrow), refresh F6 immediately.
+        if not ctx["limits"].get("skip_forecast"):
+            check_day = ctx["day"]
+            if runtime.eligibility(
+                ctx["diary"],
+                check_day,
+                entered=ctx["entered"],
+                enabled=True,
+                allow_retrospective=True,
+            ) == "ok":
+                result["forecast"] = self.forecast_energy(check_day, trigger="auto", force=True)
+        return result
+
     def plan_activity(self, **args):
         transaction = self.plan_turn
+        if args["action"] in ("edit", "undo") and not args.get("base_id"):
+            args = dict(args)
+            resolved = transaction.active_id() if transaction else (self.ctx.get("current") or {}).get("id")
+            if resolved:
+                args["base_id"] = resolved
         ctx = transaction.working(args.get("base_id")) if transaction else self.ctx
         if transaction:
             transaction.invalidate()
-            ctx = dict(ctx, **self.readable)
-        if ctx["limits"].get("no_plan"):
-            raise ValueError("本轮禁止更改计划")
         if args["action"] == "undo":
-            if set(args) - {"action", "base_id", "evidence"}:
+            if set(args) - {"action", "base_id"}:
                 raise ValueError("撤销不接受额外变更")
             if transaction:
                 return transaction.withdraw(args.get("base_id"))
@@ -463,21 +538,25 @@ class Actions:
             )
 
         status = runtime.eligibility(
-            ctx["diary"], day, entered=ctx["entered"], enabled=permitted("forecast")
+            ctx["diary"],
+            day,
+            entered=ctx["entered"],
+            enabled=permitted("forecast"),
+            allow_retrospective=True,
         )
         required = []
         f = w = None
         old = ctx.get("current") if args["action"] == "edit" else None
         if status == "ok" and slot:
+            # Always use fresh ctx["forecast"]; never fall back to stale old["energy"] on edits.
             f = ctx.get("forecast")
-            if (not f or f["day"] != day) and old:
-                f = old["energy"]
             if not f or f["day"] != day or f["status"] not in ("ok", "unavailable"):
                 required.append(dict(tool="forecast_energy", target_day=day))
                 f = None
         elif status == "already_reviewed":
-            row = next(r for r in ctx["diary"] if r["day"] == day)
-            facts["day_review"] = "low" if row["q4"] <= 2 else "other"
+            row = next((r for r in ctx["diary"] if r["day"] == day and "q4" in r), None)
+            if row:
+                facts["day_review"] = "low" if row["q4"] <= 2 else "other"
         if (
             slot
             and planning.needs_weather(facts)
@@ -493,9 +572,6 @@ class Actions:
                 required.append(dict(tool="get_weather", **params))
         if required:
             return dict(status="needs_tool", required=required, changed=False)
-        for k, v in (("forecast_id", f), ("weather_id", w)):
-            if args.get(k) and (not v or args[k] != v["id"]):
-                raise ValueError("结果引用已过期或日期、时段不一致")
         defaults = ranking.for_ranking(dict(self.ctx) if transaction else self.ctx, facts)
         facts = {k: v for k, v in facts.items() if not k.startswith("_usual_")}
         facts.update(defaults)
@@ -543,55 +619,18 @@ class Actions:
             status="ok" if result["first"] else "infeasible",
         )
 
-    def update_diary_draft(self, **args):
-        from . import drafts
-
-        if self.ctx["limits"].get("no_diary"):
-            raise ValueError("本轮未授权使用回顾")
-        day = resolve_day(self.ctx, args["day"])
-        observed = self.versions.get(day, "d0")
-        if args.setdefault("base_version", observed) != observed:
-            raise ValueError("请核对当前可见的草稿版本")
-        pending = self.partial
-        if pending is not None:
-            self.partial = None
-            pending.check(self.ctx, args)
-        draft, issues = drafts.update(self.ctx, **args, repair=pending, visible=self.visible)
-        failed = {e["index"] for e in issues}
-        accepted = [op for i, op in enumerate(args["operations"]) if i not in failed]
-        for op in accepted:
-            if isinstance(op["evidence"], list):
-                for ref in op["evidence"]:
-                    if "turn_id" in ref:
-                        pair = self.visible[ref["turn_id"]]
-                        pair["fields"] = sorted(set(pair.get("fields", ())) | {op["field"]})
-        self.versions[day] = draft["version"]
-        if pending is None and issues:
-            repair = drafts.PartialUpdate(draft, args["operations"], issues)
-            if repair.pending:
-                self.partial = repair
-        result = dict(
-            context.draft_view(self.ctx, draft),
-            status="ok",
-            ignored=issues,
-            accepted_fields=[op["field"] for op in accepted],
-            changed=draft["version"] != observed,
-            saved=False,
-        )
-        if self.partial:
-            result["retry_missing_parameters_only"] = list(self.partial.pending)
-        return result
-
-    def card_scope(self, base_id):
+    def card_scope(self, base_id=None):
         if self.plan_turn and self.plan_turn.ready:
-            if not self.plan_turn.candidate or base_id != self.plan_turn.candidate["id"]:
+            target_id = self.plan_turn.active_id(base_id)
+            if not self.plan_turn.candidate or target_id != self.plan_turn.candidate["id"]:
                 raise ValueError("请核对本轮最新版本")
-            return self.plan_turn.working(base_id), self.plan_turn.cards
-        return self.ctx, self.ctx
+            return self.plan_turn.working(target_id), self.plan_turn.cards, target_id
+        target_id = base_id or (self.ctx.get("current") or {}).get("id")
+        return self.ctx, self.ctx, target_id
 
-    def preview_change(self, base_id, change, **params):
-        ctx, cards = self.card_scope(base_id)
-        entry = exact_plan(ctx, base_id)
+    def preview_change(self, change, base_id=None, **params):
+        ctx, cards, resolved = self.card_scope(base_id)
+        entry = exact_plan(ctx, resolved)
         if (change in ("meeting", "deadline")) != ("minutes" in params) or (
             change == "meeting"
         ) != ("name" in params):
@@ -608,7 +647,7 @@ class Actions:
             plan=entry["plan"],
             energy=entry["energy"] if entry["forecast_used"] else None,
             weather=entry["weather"],
-            trace=[dict(id=base_id, params=entry["facts"])],
+            trace=[dict(id=entry["id"], params=entry["facts"])],
             observed_at=entry["facts"].get("_observed_at"),
         )
         trial = preview.simulate(
@@ -624,15 +663,15 @@ class Actions:
             trial, entry, omit_forecast=ctx["limits"].get("skip_forecast", False)
         )
 
-    def propose_feedback(self, base_id, choice, reason, feeling=None, evidence=None):
-        ctx, cards = self.card_scope(base_id)
-        entry = exact_plan(ctx, base_id, feedback_only=True)
+    def propose_feedback(self, choice, reason, base_id=None, feeling=None):
+        ctx, cards, resolved = self.card_scope(base_id)
+        entry = exact_plan(ctx, resolved, feedback_only=True)
         item = entry["plan"][choice]
         if not item:
             raise ValueError("当前没有这项活动")
         card = dict(
             id=token("a"),
-            base_id=base_id,
+            base_id=entry["id"],
             choice=choice,
             reason=reason,
             activity=item["kind"],
@@ -659,7 +698,6 @@ def feedback(ctx, ident):
         at=stamp(),
     )
     ctx["feedback"].append(record)
-    # This receipt belongs only to the current session. Never rebuild it from stored records.
     carry = dict(
         confirmed=True,
         plan_id=record["plan_id"],
@@ -673,7 +711,6 @@ def feedback(ctx, ident):
         carry["feeling"] = f["feeling"] or "tired"
     if reason != "conflict":
         carry.update(context.subset(current["facts"], "start", "end", "when"))
-    # Feedback on the backup cannot close the user's primary plan or change its time.
     if f["choice"] == "backup":
         ctx.update(feedback_facts=carry, feedback_card=None)
         return
@@ -684,6 +721,7 @@ def feedback(ctx, ident):
         feedback_card=None,
         preview=None,
         pending=None,
+        plan_forecast_stale=False,
     )
 
 

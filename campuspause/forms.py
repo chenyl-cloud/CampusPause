@@ -130,7 +130,7 @@ def structured(bot, ctx, op, args, authorized):
             )
             data = dict(action="edit", **args)
         else:
-            params = dict(args, evidence="form") if op == "propose" else args
+            params = args
             protocol.validate(params, protocol.TOOLS[name][1])
             invoke(name, params)
     if op in ("arrange", "variant"):

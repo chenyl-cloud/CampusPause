@@ -64,6 +64,6 @@ def build(path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", nargs="?", default=ROOT / "dist" / "CampusPause-6.5.zip", type=Path)
+    parser.add_argument("path", nargs="?", default=ROOT / "dist" / "CampusPause-7.0.zip", type=Path)
     out = parser.parse_args().path
     print(build(out), out)

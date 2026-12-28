@@ -1,13 +1,15 @@
 import json
 from campuspause import context
 from campuspause.agent import Assistant, PROMPT
-from campuspause.remote import DeepSeek, REQUEST_LIMIT
+from campuspause.remote import COMPLETION_BUDGET, DEFAULT_THINKING, DeepSeek, REQUEST_LIMIT
 from checks.support64 import Dialogue, call, completion
 
 
 class Transport(Dialogue):
     def test_reasoning_only_inside_current_continuation_with_same_setting(self):
         marker = "EPHEMERAL_PROVIDER_FIELD"
+        self.assertEqual(DEFAULT_THINKING, "disabled")
+        self.assertEqual(COMPLETION_BUDGET, 2048)
         for switch in ("disabled", "enabled"):
             context.clear(self.ctx)
             self.bot = Assistant(provider=DeepSeek(transport=self.http, thinking=switch))
@@ -30,20 +32,33 @@ class Transport(Dialogue):
             self.assertNotIn(marker, str(self.http.payloads[-2:]))
             self.assertNotIn(marker, str(self.ctx))
             self.assertNotIn("reasoning_content", str(self.ctx))
-        self.assertLess(len(PROMPT), 630)
+        self.assertLess(len(PROMPT), 500)
         with self.assertRaises(ValueError):
             DeepSeek(transport=self.http, thinking="contextual")
 
-    def test_fixed_six_tools_and_real_single_hop(self):
+    def test_fixed_six_tools_and_clean_v7_schema(self):
         self.send("说一声好。", "好")
         payload = self.http.payloads[0]
         self.assertEqual(len(payload["tools"]), 6)
         self.assertEqual(payload["tool_choice"], "auto")
         self.assertEqual(payload["model"], "deepseek-flash")
+        self.assertEqual(payload["thinking"]["type"], "disabled")
+        self.assertEqual(payload["temperature"], 0.3)
         self.assertIn("state", json.loads(payload["messages"][-1]["content"]))
         functions = {t["function"]["name"]: t["function"] for t in payload["tools"]}
-        self.assertIn("now", functions["plan_activity"]["description"])
-        self.assertIn(
-            "委托",
-            functions["plan_activity"]["parameters"]["properties"]["evidence"]["description"],
+        self.assertEqual(
+            set(functions),
+            {
+                "forecast_energy",
+                "get_weather",
+                "plan_activity",
+                "preview_change",
+                "update_diary",
+                "propose_feedback",
+            },
         )
+        # No evidence quote policing in any tool schema.
+        for fn in functions.values():
+            self.assertNotIn("evidence", fn["parameters"]["properties"])
+        self.assertNotIn("base_id", functions["preview_change"]["parameters"]["required"])
+        self.assertNotIn("base_id", functions["propose_feedback"]["parameters"]["required"])

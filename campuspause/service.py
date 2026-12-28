@@ -3,6 +3,7 @@
 import json
 import re
 from copy import deepcopy
+from datetime import timedelta
 from hashlib import sha256
 from threading import RLock
 from time import monotonic
@@ -10,7 +11,8 @@ from time import monotonic
 from . import actions, context, drafts, forms, protocol, ranking
 from .agent import Assistant
 from .clock import local_now
-from .state import token
+from .runtime import day_value
+from .state import invalidate, token
 from .storage import Records
 from .weather import CITIES
 
@@ -21,8 +23,8 @@ COMMANDS = {
     "stop": "",
     "retry": "",
     "remember": "enabled",
-    "draft": "action field values day version",
-    "save": "confirmed day version update base_id",
+    "diary_save": "day values",
+    "diary_undo": "id day",
     "delete": "day confirmed",
     "feedback": "id confirmed",
     "apply": "id confirmed",
@@ -102,6 +104,7 @@ class Service:
                         }
                     )
                     ctx["remember"] = True
+                    actions.refresh_forecast(self.bot, ctx)
                 ctx["preferences"] = self.records.preferences(owner, now)
                 ctx["preferences_enabled"] = bool(ctx["preferences"])
             else:
@@ -119,6 +122,7 @@ class Service:
             if ctx["day"] != str(now.date()):
                 context.clear(ctx)
                 ctx.update(day=str(now.date()), revision=token("r"))
+                actions.refresh_forecast(self.bot, ctx)
             ctx["now"] = now.strftime("%H:%M")
             prefs = {k: v for k, v in ctx["preferences"].items() if ranking.valid(v, now)}
             if prefs != ctx["preferences"]:
@@ -143,10 +147,16 @@ class Service:
                 "_access",
                 "previous",
                 "refresh_args",
+                "diary_undo",
             )
         }
+        yesterday = str(day_value(ctx["day"]) - timedelta(days=1))
         data.update(
             space=space,
+            yesterday=yesterday,
+            diary_yesterday=drafts.day_summary(ctx, yesterday),
+            diary_today=drafts.day_summary(ctx, ctx["day"]),
+            can_diary_undo=bool(ctx.get("diary_undo")),
             can_undo=bool(ctx["previous"] or (ctx.get("undo_empty") and ctx["current"])),
             can_retry=bool(ctx["retry"]),
             remote_available=bool(self.bot.provider),
@@ -208,11 +218,7 @@ class Service:
                 raise Conflict("内容已更新，请核对最新状态")
             ctx = deepcopy(original)
             token_key = (owner, space, revision)
-            external = (
-                op in ("chat", "retry", "arrange", "variant", "refresh")
-                or op == "save"
-                and body.get("update")
-            )
+            external = op in ("chat", "retry", "arrange", "variant", "refresh")
             if external and token_key in self.busy:
                 raise Conflict("上一条请求仍在进行")
             if external:
@@ -243,13 +249,19 @@ class Service:
                                 raise ValueError("偏好已过期")
                         except ValueError as exc:
                             raise Conflict("计划依据或时段已过期，请重新核对") from exc
+                    diary_changed = (
+                        ctx["diary"] != original["diary"] or ctx["origins"] != original["origins"]
+                    )
                     if op == "erase":
                         self.records.save_preferences(owner, {}, self.clock(), erase=True)
                     elif op == "preference" and ctx["preferences"] != original["preferences"]:
                         self.records.save_preferences(owner, ctx["preferences"], self.clock())
                     elif op == "remember" and not ctx["remember"]:
                         self.records.remove(owner)
-                    elif op in ("save", "delete", "remember", "feedback") and ctx["remember"]:
+                    elif ctx["remember"] and (
+                        op in ("diary_save", "diary_undo", "delete", "remember", "feedback")
+                        or (op == "chat" and diary_changed and not ephemeral)
+                    ):
                         self.records.save(owner, ctx)
                 ctx.update(revision=token("r"), _access=monotonic())
                 self.cache[owner, space] = ctx
@@ -263,7 +275,9 @@ class Service:
                     )
                 view = self._view(ctx, space)
                 if ephemeral:
-                    view["turns"].append(ephemeral)
+                    if ephemeral.get("ephemeral_plan"):
+                        view["current"] = deepcopy(ephemeral["ephemeral_plan"])
+                    view["turns"].append({k: v for k, v in ephemeral.items() if k != "ephemeral_plan"})
                 return view
         except ValueError:
             if not authorized():
@@ -290,29 +304,20 @@ class Service:
             ctx["settings"]["online"] = flag
         elif op == "new":
             context.clear(ctx)
+            actions.refresh_forecast(self.bot, ctx)
         elif op == "stop":
             ctx["notice"] = "已停止后续请求，已发往服务的内容无法撤回。"
-        elif op == "draft":
-            drafts.edit(ctx, body)
-        elif op == "save":
-            current = ctx["current"]
-            refresh = body.get("update", False)
-            if type(refresh) is not bool:
-                raise ValueError("请核对更新选项")
-            if refresh and (
-                not current
-                or current["id"] != body.get("base_id")
-                or current["facts"].get("when") != "tomorrow"
-            ):
-                raise ValueError("关联的明日计划已变化")
-            day = drafts.save(ctx, body)
-            ctx["notice"] = "已保存到本机。" if ctx["remember"] else "已保存，仅本次会话有效。"
-            if refresh and day == ctx["day"]:
-                args = {k: v for k, v in current["facts"].items() if k in protocol.DETAILS}
-                if args.get("agenda"):
-                    args["agenda"] = {k: v for k, v in args["agenda"].items() if v is not None}
-                ctx.update(refresh_id=token("x"), refresh_args=dict(day=current["day"], **args))
-                self._refresh(ctx, authorized)
+        elif op == "diary_save":
+            res = drafts.form_save(ctx, body)
+            actions.refresh_forecast(self.bot, ctx)
+            if res["changed"]:
+                ctx["notice"] = (
+                    "回顾已更新并保存到本机。" if ctx["remember"] else "回顾已更新（当前会话有效）。"
+                )
+        elif op == "diary_undo":
+            drafts.undo_change(ctx, undo_id=body.get("id"), day=body.get("day"))
+            actions.refresh_forecast(self.bot, ctx)
+            ctx["notice"] = "已撤回上次状态更新。"
         elif op == "refresh":
             if not ctx.get("refresh_id") or ctx["refresh_id"] != body.get("id"):
                 raise ValueError("原操作已过期")
@@ -320,11 +325,14 @@ class Service:
         elif op == "delete":
             day = body.get("day")
             if body.get("confirmed") is not True or not any(r["day"] == day for r in ctx["diary"]):
-                raise ValueError("请核对要删除的日记")
+                raise ValueError("请核对要删除的记录")
             ctx["diary"] = [r for r in ctx["diary"] if r["day"] != day]
             ctx["origins"].pop(day, None)
             ctx["entered"].pop(day, None)
-            context.clear(ctx)
+            ctx["last_diary_change"] = None
+            invalidate(ctx, day)
+            actions.refresh_forecast(self.bot, ctx)
+            ctx["notice"] = "已删除该日回顾。"
         elif op == "undo":
             actions.undo(ctx, body.get("id"))
             if not ctx["current"]:
@@ -371,8 +379,8 @@ class Service:
         try:
             forms.structured(self.bot, ctx, "arrange", ctx["refresh_args"], authorized)
         except ValueError:
-            ctx["notice"] = "日记已保存，原安排未能更新。请核对条件。"
+            ctx["notice"] = "回顾已更新，原安排未能重算，请核对条件。"
             return
         ctx.pop("refresh_args", None)
         ctx.pop("refresh_id", None)
-        ctx["notice"] = "日记已保存，已用最新资料重新核算。"
+        ctx["notice"] = "已按最新状态重新核算安排。"

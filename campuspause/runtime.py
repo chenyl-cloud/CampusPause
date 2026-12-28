@@ -23,13 +23,18 @@ def day_value(value):
     return date.fromisoformat(value)
 
 
-def validate_diary(rows):
+def validate_diary(rows, *, require_q4=False):
     if not isinstance(rows, list) or len(rows) > 366:
         raise ValueError("请提供单人日记，最多 366 天")
     saved = {}
     for row in rows:
-        if not isinstance(row, dict) or set(row) - {"day", *FIELDS} or "q4" not in row:
-            raise ValueError("日记需要日期和身体精力，不能附带身份字段")
+        if (
+            not isinstance(row, dict)
+            or set(row) - {"day", *FIELDS}
+            or not (set(row) & set(FIELDS))
+            or (require_q4 and "q4" not in row)
+        ):
+            raise ValueError("日记需要日期和至少一项有效指标，不能附带身份字段")
         d = day_value(row.get("day"))
         if d in saved:
             raise ValueError("同一天只保留一条记录")
@@ -65,18 +70,21 @@ def load_network(mode="full", folder=MODELS):
     return model, meta["name"], manifest["threshold"]
 
 
-def eligibility(diary, day, *, entered=None, enabled=True):
+def eligibility(diary, day, *, entered=None, enabled=True, allow_retrospective=True):
     """Check dates and completeness without touching a model or leaking a score."""
     target = day_value(day)
     rows = validate_diary(diary)
     if not enabled:
         return "off"
-    if target in rows:
+    if target in rows and "q4" in rows[target]:
         return "already_reviewed"
     previous = target - timedelta(days=1)
     if not set(FIELDS) <= rows.get(previous, {}).keys():
         return "incomplete"
-    if day_value((entered or {}).get(str(previous), str(previous))) >= target:
+    if (
+        not allow_retrospective
+        and day_value((entered or {}).get(str(previous), str(previous))) >= target
+    ):
         return "replay_only"
     return "ok"
 
@@ -100,29 +108,51 @@ def forecast(
     mode="full",
     *,
     entered=None,
+    origins=None,
     folder=MODELS,
     backend="python",
     explain=False,
+    allow_retrospective=True,
 ):
-    """Forecast with records available before D. Never infer missing answers."""
-    if mode not in ("full", "off"):
+    """Forecast target day evening low physical energy using yesterday's 6 fields and prior Q4."""
+    if mode != "full" and mode != "off":
         raise ValueError("不再支持旧预测模式，请使用六项记录")
-    if eligibility(diary, day, entered=entered, enabled=mode == "full") != "ok":
+    if (
+        eligibility(
+            diary,
+            day,
+            entered=entered,
+            enabled=mode == "full",
+            allow_retrospective=allow_retrospective,
+        )
+        != "ok"
+    ):
         return None
     d = day_value(day)
-    rows = validate_diary(
-        [r for r in diary if day_value((entered or {}).get(r["day"], r["day"])) < d]
-    )
-    last = rows[d - timedelta(days=1)]
+    all_rows = validate_diary(diary)
+    previous = d - timedelta(days=1)
+    last = all_rows[previous]
     model, name, threshold = load_network(mode, folder)
     prep = model["preprocess"]
-    valid = [(d - k).days for k in rows if 2 <= (d - k).days <= 29]
-    past = [rows[d - timedelta(days=lag)]["q4"] for lag in valid]
-    week = [rows[d - timedelta(days=lag)]["q4"] for lag in valid if lag <= 8]
+    valid = [
+        (d - k).days
+        for k, row in all_rows.items()
+        if 2 <= (d - k).days <= 29
+        and "q4" in row
+        and (
+            allow_retrospective
+            or day_value((entered or {}).get(str(k), str(k))) < d
+        )
+    ]
+    past = [all_rows[d - timedelta(days=lag)]["q4"] for lag in valid]
+    week = [all_rows[d - timedelta(days=lag)]["q4"] for lag in valid if lag <= 8]
     prior = (sum(v <= 2 for v in past) + 3 * prep["rate"]) / (len(past) + 3)
     if backend not in ("python", "torch"):
         raise ValueError("未知推断后端")
     p = _portable(last, model, week, prior, len(past), backend)
+    retro = day_value((entered or {}).get(str(previous), str(previous))) >= d
+    day_origins = (origins or {}).get(str(previous), {})
+    dialogue_fields = sorted(k for k in FIELDS if day_origins.get(k) == "dialogue")
     result = dict(
         day=day,
         mode=mode,
@@ -133,6 +163,8 @@ def forecast(
         short_first=p >= threshold,
         prior=prior,
         backend=backend,
+        retrospective=retro,
+        dialogue_fields=dialogue_fields,
     )
     if explain:
         # Reuse the verified portable weights and baseline. Change only yesterday.

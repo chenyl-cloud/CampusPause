@@ -13,10 +13,9 @@ from .transport import https
 TOOL_MODEL = "deepseek-flash"
 ENDPOINT = "https://api.deepseek.com/chat/completions"
 REQUEST_LIMIT = 5
-TOOL_LIMIT = 6
-DEFAULT_THINKING = "enabled"
-# Thinking shares the completion budget with the tool arguments and visible answer.
-COMPLETION_BUDGET = 4096
+TOOL_LIMIT = 8
+DEFAULT_THINKING = "disabled"
+COMPLETION_BUDGET = 2048
 
 
 class RemoteError(Exception):
@@ -55,7 +54,7 @@ class DeepSeek:
             tool_choice="none" if final else "auto",
         )
         if self.thinking == "disabled":
-            payload["temperature"] = 0.35
+            payload["temperature"] = 0.3
         if not authorized():
             raise RemoteError("cancelled")
         if len(attempts) >= REQUEST_LIMIT:

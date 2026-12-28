@@ -1,10 +1,11 @@
-"""Per-conversation memory. Only allowlisted projections cross the model boundary."""
+"""Per-conversation memory, clean state snapshots, and human-readable tool summaries."""
 
 import json
 from datetime import datetime, timedelta
 
 from .clock import finish_by, local_now
-from .guard import private_turn, private_config
+from .drafts import day_summary
+from .guard import private_config, private_turn
 from .runtime import day_value, eligibility
 from .state import token
 
@@ -12,9 +13,7 @@ DEMO_DAY = "2026-12-24"
 HISTORY_LIMIT = 32
 CHAR_BUDGET = 14000
 PARTIAL_HISTORY = (
-    "当前仅有部分历史。回忆用户选择时，先区分问的是什么、原话实际确认了什么。"
-    "若用户可能另作一个不同选择而不与现有原话矛盾，就不能确认。"
-    "只陈述能确定的部分，缺失不等于用户从未提过。仍可从 active 核实计划。"
+    "当前仅有部分较近对话历史。若用户问到早期未在上下文中出现的细节，请诚实说明无法确认，不要编造。"
 )
 
 
@@ -64,6 +63,9 @@ def clear(ctx):
         forecast=None,
         weather=None,
         drafts={},
+        diary_undo=[],
+        last_diary_change=None,
+        plan_forecast_stale=False,
         focus_day=None,
         turns=[],
         history=[],
@@ -86,7 +88,7 @@ def subset(data, *keys):
 
 
 def result_summary(result):
-    """Project technical outcomes only. Never log quotes, suggestions or diary values."""
+    """Project technical outcomes only for logs and trace views."""
     summary = subset(
         result,
         "id",
@@ -96,13 +98,18 @@ def result_summary(result):
         "day",
         "cause",
         "model",
+        "trigger",
         "changed_by_forecast",
         "forecast_used",
-        "version",
+        "retrospective",
+        "dialogue_fields",
         "error",
         "required",
         "changed",
-        "accepted_fields",
+        "updated_fields",
+        "kept_user_fields",
+        "cleared_fields",
+        "filled_count",
         "discarded",
         "probability",
         "threshold",
@@ -115,8 +122,8 @@ def result_summary(result):
         "available_delta",
         "choice",
         "reason",
-        "saved",
         "confirmed",
+        "summary",
     )
     if "will_publish" in result:
         summary["tentative"] = result["will_publish"]
@@ -126,12 +133,6 @@ def result_summary(result):
             summary[name] = subset(option, "duration", "return_at", "total", "kind")
             if option.get("kind") != "custom":
                 summary[name]["title"] = option.get("title")
-    if "answers" in result:
-        summary.update(
-            answers_count=len(result["answers"]),
-            suggestions_count=len(result["suggestions"]),
-            ignored_count=len(result.get("ignored", [])),
-        )
     return summary
 
 
@@ -148,15 +149,28 @@ def energy_view(item, *, embedded=False):
         "threshold",
         "observations",
         "short_first",
+        "retrospective",
+        "dialogue_fields",
+        "trigger",
     )
     if value.get("status") == "ok":
-        value.update(
-            target_event="目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
-            threshold_role="只用于短版优先的排序参考，未与本人平常水平比较",
-        )
+        pct = round(value["probability"] * 100, 1)
+        thr = round(value["threshold"] * 100)
+        parts = [f"六题网络 F6 估计 {value['day']} 晚间身体精力偏低概率 {pct:.1f}%（短版参考线 {thr}%）"]
+        if value.get("short_first"):
+            parts.append("达到参考线，可优先短版")
+        else:
+            parts.append("低于参考线，保持常规版")
+        if value.get("retrospective"):
+            parts.append("含今日补填昨日记录")
+        if value.get("dialogue_fields"):
+            names = {"q3": "专注", "q5": "情绪"}
+            labels = "、".join(names.get(k, k) for k in value["dialogue_fields"])
+            parts.append(f"其中{labels}由对话估计")
+        value["summary_for_reply"] = "，".join(parts) + "。"
         if not embedded and "observations" in value:
             value["observations_role"] = (
-                "仅计目标日 D 之前 D−2 至 D−29 个人体力参照天数。D−1 的六项单独输入。"
+                "个人参照天数计目标日 D 之前 D−2 至 D−29 的体力记录，D−1 六项单独输入。"
             )
     return value
 
@@ -214,17 +228,49 @@ def weather_view(item):
     )
     if item.get("ok"):
         temps = [h["temp"] for h in item["hours"]]
+        rain = max(h["rain"] for h in item["hours"])
         value.update(
             temp_min=min(temps),
             temp_max=max(temps),
-            max_rain_pct=max(h["rain"] for h in item["hours"]),
-            rain_metric=(
-                "时段内逐小时降水预报概率的最大值，不能保证实际天气"
-                if item.get("source") == "open-meteo"
-                else "模拟情景中的最高降水概率"
+            max_rain_pct=rain,
+            summary_for_reply=(
+                f"{value['city']} {value['day']} {value['start']}–{value['end']} "
+                f"（{'Open-Meteo 实时预报' if value['source'] == 'open-meteo' else '示例情景天气'}）："
+                f"气温 {min(temps)}–{max(temps)}°C，最高降水概率 {rain}%，"
+                f"{'降水风险较高，建议室内' if value.get('wet') else '适合室外活动'}。"
             ),
         )
+    else:
+        value["summary_for_reply"] = "当前未能获取该时段天气预报，建议优先室内或出行前核实天气。"
     return value
+
+
+def _plan_summary(view):
+    buf = view.get("buffer") or 0
+    fb = view.get("finish_by") or view["end"]
+    if buf:
+        head = f"{view['day']} {view['start']}–{view['end']}（硬截止 {view['end']}，留 {buf} 分钟预留，最迟 {fb} 返回/结束活动）"
+    else:
+        head = f"{view['day']} {view['start']}–{view['end']}（最晚 {view['end']} 返回）"
+    first = view.get("first")
+    if not first:
+        issue = (view.get("agenda") or {}).get("issue") or "当前时段与约束下无法排入所选活动"
+        return f"{head}：暂时排不下（{issue}）。"
+    parts = [f"{head}。首选：{first['title']}，净时长 {first['duration']} 分钟，总耗时 {first['total']} 分钟，预计 {first['return_at']} 返回"]
+    if first.get("latest_depart"):
+        parts[-1] += f"，最晚 {first['latest_depart']} 出发"
+    if first.get("latest_leave"):
+        parts[-1] += f"，最晚 {first['latest_leave']} 离馆"
+    backup = view.get("backup")
+    if backup:
+        parts.append(f"备选：{backup['title']}，净时长 {backup['duration']} 分钟，预计 {backup['return_at']} 返回")
+    if view.get("forecast_used") and view.get("forecast"):
+        pct = round(view["forecast"]["probability"] * 100, 1)
+        if view.get("changed_by_forecast"):
+            parts.append(f"六题精力预测低精力概率 {pct:.1f}%，已优先安排短版")
+        else:
+            parts.append(f"已参考六题精力预测（{pct:.1f}%），未改变常规排序")
+    return "；".join(parts) + "。"
 
 
 def plan_view(record, *, details=False):
@@ -250,7 +296,6 @@ def plan_view(record, *, details=False):
             "agenda",
         ),
     )
-    # Latest possible return differs from the chosen activity’s actual return.
     view["finish_by"] = finish_by(p)
     for slot in ("first", "backup"):
         opt = p.get(slot)
@@ -280,7 +325,6 @@ def plan_view(record, *, details=False):
             view[slot]["timeline"] = opt["timeline"]
     if details:
         view["excluded"] = p["excluded"][:10]
-    # Facts contain only validated plan fields. Never project earlier user text.
     view["constraints"] = {
         k: v
         for k, v in record["facts"].items()
@@ -289,11 +333,28 @@ def plan_view(record, *, details=False):
     view["forecast"] = energy_view(record.get("energy"), embedded=True)
     view["weather"] = weather_view(record.get("weather"))
     view.update(subset(record, "last_change", "forecast_used", "changed_by_forecast", "cause"))
+    view["summary_for_reply"] = _plan_summary(view)
     return view
 
 
+def _preview_summary(result):
+    a, b = result["before"], result["after"]
+    btn_note = "界面提供「确认应用」按钮，需用户点击确认后才修改原计划" if result["can_apply"] else "仅供比较，界面无应用按钮，不会修改原计划"
+    before_txt = (
+        f"{a['title']} {a['duration']} 分钟（{a['return_at']} 返回）" if a.get("title") else "无法排下"
+    )
+    after_txt = (
+        f"{b['title']} {b['duration']} 分钟（{b['return_at']} 返回）" if b.get("title") else "无法排下"
+    )
+    if b.get("backup"):
+        after_txt += f"，备选 {b['backup']['title']} {b['backup']['duration']} 分钟（{b['backup']['return_at']} 返回）"
+    return (
+        f"假设试算「{result['label']}」（{btn_note}）：可用时长变化 {result['available_delta']} 分钟；"
+        f"原首选 {before_txt} → 试算后 {after_txt}。"
+    )
+
+
 def preview_view(trial, current, *, omit_forecast=False):
-    """Mirror the actual card on both the tool response and later snapshots."""
     if not trial:
         return None
 
@@ -310,9 +371,7 @@ def preview_view(trial, current, *, omit_forecast=False):
     a, b = trial["before"], trial["after"]
     result = dict(
         trial,
-        application="有应用按钮，须本人确认才改动"
-        if trial["can_apply"]
-        else "仅供比较，无应用按钮",
+        application="有应用按钮，需本人确认才改动" if trial["can_apply"] else "仅供比较，无应用按钮",
         duration_delta_min=dict(first=delta(a, b), backup=delta(a.get("backup"), b.get("backup"))),
     )
     if omit_forecast:
@@ -320,55 +379,17 @@ def preview_view(trial, current, *, omit_forecast=False):
         result.pop("forecast_id", None)
     elif current and current["id"] == trial["base_id"] and current.get("forecast_used"):
         result["forecast_changed_before"] = current["plan"]["model_changes"]
+    result["summary_for_reply"] = _preview_summary(result)
     return result
-
-
-def draft_view(ctx, draft):
-    view = subset(
-        draft,
-        "day",
-        "version",
-        "answers",
-        "sources",
-        "suggestions",
-        "fragments",
-        "conflicts",
-        "skipped",
-        "last_user_fields",
-        "focus",
-        "state",
-        "missing",
-        "can_save",
-    )
-    # Expose the consequence of saving, not a probability. No model or database access.
-    day = draft["day"]
-    if draft["can_save"] and not ctx["limits"].get("skip_forecast"):
-        target = str(day_value(day) + timedelta(days=1))
-        rows = [r for r in ctx["diary"] if r["day"] == target]
-        rows.append(dict(day=day, **draft["answers"]))
-        status = eligibility(rows, target, entered={day: ctx["day"]})
-        late = ctx["day"] >= target
-        view["if_saved_now"] = dict(
-            target_day=target,
-            eligibility=status,
-            cutoff_passed=late,
-            if_complete=status if status != "incomplete" else ("replay_only" if late else "ok"),
-        )
-        if late:
-            # Completing today’s separate review cannot rescue a missed cutoff.
-            view["if_saved_now"]["today_review_target"] = str(
-                day_value(ctx["day"]) + timedelta(days=1)
-            )
-    return view
 
 
 def snapshot(ctx):
     limits = ctx.get("limits", {})
     base = day_value(ctx["day"])
+    yesterday = str(base - timedelta(days=1))
     dates = [str(base + timedelta(days=i)) for i in (0, 1)]
     active = plan_view(ctx.get("current"))
     if active and active.get("buffer"):
-        # Clarify the deadline for follow-ups without changing the canonical plan.
         active["latest_return"] = active["end"]
     old = ctx.get("previous")
     if (
@@ -377,10 +398,7 @@ def snapshot(ctx):
         and old
         and old["day"] == active["day"]
         and not limits.get("skip_forecast")
-        and not limits.get("no_history")
     ):
-        # The stored summary only has actual return times. Project changed
-        # deadlines from the two committed plans, never from chat or a preview.
         before = old["plan"].get("first") or {}
         after = active.get("first") or {}
         changed = [
@@ -410,24 +428,13 @@ def snapshot(ctx):
             active.pop(key, None)
     if active and limits.get("skip_weather"):
         active.pop("weather", None)
-    saved = {entry["day"] for entry in ctx["diary"]}
-    review = [
-        dict(draft_view(ctx, d), editing_saved=d["day"] in saved)
-        for d in ctx["drafts"].values()
-        if d["state"] != "paused"
-    ]
-    versions = (
-        {day: d["version"] for day, d in ctx["drafts"].items()}
-        if not limits.get("no_diary")
-        else {}
-    )
-    for label, day in (("today", ctx["day"]), ("yesterday", str(base - timedelta(days=1)))):
-        versions[label] = versions.get(day, "d0")
     return dict(
         today=ctx["day"],
+        yesterday=yesterday,
         now=ctx["now"],
         space="personal" if ctx["profile"] == "personal" else "demo",
         active=active,
+        plan_forecast_stale=bool(ctx.get("plan_forecast_stale")),
         previous_id=(ctx.get("previous") or {}).get("id"),
         outdated=ctx.get("outdated"),
         preview=None
@@ -435,9 +442,15 @@ def snapshot(ctx):
         else preview_view(ctx.get("preview"), ctx.get("current")),
         feedback_pending=ctx.get("feedback_card"),
         feedback_context=ctx.get("feedback_facts"),
+        diary_yesterday=day_summary(ctx, yesterday),
+        diary_today=day_summary(ctx, ctx["day"]),
         forecast_eligibility={
             day: eligibility(
-                ctx["diary"], day, entered=ctx["entered"], enabled=not limits.get("skip_forecast")
+                ctx["diary"],
+                day,
+                entered=ctx["entered"],
+                enabled=not limits.get("skip_forecast"),
+                allow_retrospective=True,
             )
             for day in dates
         },
@@ -445,22 +458,15 @@ def snapshot(ctx):
         weather_mode="off" if limits.get("skip_weather") else ctx["settings"]["source"],
         city=ctx["settings"]["city"],
         weather=None if limits.get("skip_weather") else weather_view(ctx.get("weather")),
-        review=[] if limits.get("no_diary") else review,
-        focus_day=ctx.get("focus_day"),
-        versions=versions,
-        saved_days=[]
-        if limits.get("no_diary")
-        else [r["day"] for r in ctx["diary"] if abs((day_value(r["day"]) - base).days) <= 1],
     )
 
 
 def sources(ctx, text, reply, trace):
-    """Mark a whole pair. Derived results follow their source, not every later turn."""
+    """Track which external/model tools informed a retained turn."""
     used = {r["tool"] for r in trace if r.get("ok") or r.get("cached")}
     active = ctx.get("current") or {}
     plan = active.get("plan", {})
     material = text + "\n" + reply
-    # Read-only follow-ups can quote an existing card without running a tool.
     mentions_plan = bool(used & {"plan_activity", "preview_change", "propose_feedback"}) or any(
         value and value in material
         for value in (
@@ -503,7 +509,7 @@ def retain(ctx, text, reply, trace, ident=None):
     diary_days = {
         r["summary"]["day"]
         for r in trace
-        if r["tool"] == "update_diary_draft" and r["ok"] and "day" in r["summary"]
+        if r["tool"] == "update_diary" and r["ok"] and "day" in r["summary"]
     }
     ctx["history"].append(
         dict(
@@ -511,7 +517,7 @@ def retain(ctx, text, reply, trace, ident=None):
             epoch=ctx["epoch"],
             day=ctx["day"],
             subject_day=next(iter(diary_days), ctx["day"]),
-            fields=[k for r in trace for k in r["summary"].get("accepted_fields", ())],
+            fields=[k for r in trace for k in r["summary"].get("updated_fields", ())],
             user=text,
             assistant=reply,
             used_tools=sources(ctx, text, reply, trace),
@@ -529,15 +535,13 @@ def allowed_pairs(ctx):
         for name, flag in (
             ("forecast_energy", "skip_forecast"),
             ("get_weather", "skip_weather"),
-            ("update_diary_draft", "no_diary"),
         )
         if limits.get(flag)
     }
     return [
         r
         for r in ctx["history"]
-        if not limits.get("no_history")
-        and r["epoch"] == ctx["epoch"]
+        if r["epoch"] == ctx["epoch"]
         and r["day"] == ctx["day"]
         and not hidden.intersection(r["used_tools"])
     ]
@@ -547,15 +551,12 @@ def messages(ctx, text, system):
     expire_weather(ctx)
     state = snapshot(ctx)
     pairs = allowed_pairs(ctx)[-HISTORY_LIMIT:]
-    # Budget includes the current utterance, state and both sides of each
-    # conversation. Never truncate a negation or include a detached answer.
     total = sum(len(r["user"]) + len(r["assistant"]) for r in pairs)
     trimmed = False
     while True:
         state["history_limited"] = bool(
             ctx["history_clipped"] or len(pairs) < len(ctx["history"]) or trimmed
         )
-        state["user_turn_ids"] = [r["id"] for r in pairs]
         content = dump(dict(state=state, message=text))
         if len(content) + total <= CHAR_BUDGET:
             break
@@ -563,7 +564,6 @@ def messages(ctx, text, system):
             oldest = pairs.pop(0)
             total -= len(oldest["user"]) + len(oldest["assistant"])
         elif not trimmed:
-            # A very full preview can be omitted; preserve versioned current facts.
             state["preview"] = None
             active = state.get("active") or {}
             for key in ("model_changes", "standard_order", "last_change", "agenda"):
@@ -578,7 +578,7 @@ def messages(ctx, text, system):
 
 
 def restrict_results(messages, limits):
-    """Re-project only structured results on a late opt-out, preserving protocol ids."""
+    """Re-project structured tool results on a late opt-out within the same turn."""
     names = {}
     for m in messages:
         for call in m.get("tool_calls", []):
@@ -594,7 +594,7 @@ def restrict_results(messages, limits):
             or kind == "preview_change"
         ):
             m["content"] = dump(dict(status="off"))
-        elif kind in ("plan_activity", "update_diary_draft"):
+        elif kind in ("plan_activity", "update_diary"):
             previous = json.loads(m["content"])
             for target in (previous, previous.get("active") or {}):
                 if limits.get("skip_forecast"):
@@ -608,7 +608,6 @@ def restrict_results(messages, limits):
                         "changed_by_forecast",
                         "changed_by_model",
                         "last_change",
-                        "if_saved_now",
                     ):
                         target.pop(field, None)
                 if limits.get("skip_weather"):

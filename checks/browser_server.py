@@ -1,4 +1,4 @@
-"""Browser fixtures. Only the external language endpoint is synthetic."""
+"""Browser fixtures for V7 automated UI checks. Only the remote LLM endpoint is synthetic."""
 
 import json
 import sys
@@ -20,35 +20,52 @@ def respond(payload, timeout):
         if result.get("status") != "ok":
             return completion("这次没有改动。")
         if "answers" in result:
-            return completion("我把你说的内容放进了草稿，专注那项可以自己选。")
+            if result.get("forecast") and result["forecast"].get("status") == "ok":
+                pct = round(result["forecast"]["probability"] * 100, 1)
+                return completion(f"已更新昨天的专注和情绪，六题网络估算今晚低精力概率 {pct}%，已为你调整安排。")
+            return completion("已把你说的内容更新到回顾里，随时可以修改或撤回。")
         return completion("已更新安排。")
     data = json.loads(messages[-1]["content"])
     text = data["message"]
+    if "赶报告" in text and "读会儿书" in text:
+        return completion(
+            [
+                call(
+                    "update_diary",
+                    uid="c_diary",
+                    day="yesterday",
+                    q3=2,
+                    q5=2,
+                    inferred_fields=["q3", "q5"],
+                ),
+                call(
+                    "plan_activity",
+                    uid="c_plan",
+                    action="create",
+                    day="today",
+                    start="17:00",
+                    end="18:00",
+                    activity="read",
+                    buffer=10,
+                    no_backup=True,
+                ),
+            ]
+        )
     if text == "今天体力3分，专注很费劲":
         return completion(
             call(
-                "update_diary_draft",
+                "update_diary",
                 day="today",
-                base_version="d0",
-                operations=[
-                    dict(op="set", field="q4", value=3, evidence="体力3分"),
-                    dict(op="suggest", field="q3", value=2, evidence="专注很费劲"),
-                ],
+                q4=3,
+                q3=2,
+                inferred_fields=["q3"],
             )
         )
     if text.startswith("重发测试") and text not in failed:
         failed.add(text)
         return completion("")
     if text == "改成听歌":
-        return completion(
-            call(
-                "plan_activity",
-                action="edit",
-                base_id=data["state"]["active"]["id"],
-                activity="music",
-                evidence=text,
-            )
-        )
+        return completion(call("plan_activity", action="edit", activity="music"))
     if text == "请安排阅读":
         return completion(
             call(
@@ -59,7 +76,6 @@ def respond(payload, timeout):
                 end="18:00",
                 activity="read",
                 alternative="music",
-                evidence=text,
             )
         )
     if text == "这轮别记，听我说说就好。":

@@ -378,7 +378,7 @@ def _rank(facts, energy, weather):
     elif facts.get("day_review") in ("low", "other"):
         reason = "diary"
         short = facts["day_review"] == "low"
-    elif comparable and energy and not energy.get("retrospective") and energy.get("short_first"):
+    elif comparable and energy and energy.get("short_first"):
         reason = "forecast"
         short = True
     else:

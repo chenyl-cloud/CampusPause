@@ -1,4 +1,4 @@
-import {arrangeData,arrangeInputs,block,btn,consent,dateText,diaryCard,diaryInputs,e,evidence,examples,feedbackInputs,fields,icon,options,pick,planCard,shift,study,tick,trialInputs,turnCard,welcome} from './components.js';
+import {SAMPLE_CHAT,arrangeData,arrangeInputs,basicFields,block,btn,consent,dateText,diaryCard,diaryInputs,e,evidence,examples,feedbackInputs,fields,guideCard,icon,options,pick,planCard,shift,study,trialInputs,turnCard,welcome} from './components.js';
 
 const $=s=>document.querySelector(s);
 const main=$('#main'),sheet=$('#sheet'),notice=$('#toast');
@@ -7,8 +7,8 @@ const tabs={today:['对话','chat'],diary:['回顾','diary'],study:['模型对�
 const route=()=>Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'today';
 const personal=()=>state.space==='personal';
 const dayAttr=day=>`data-day="${e(day)}"`;
-const version=day=>({day,version:state.drafts[day]?.version||'d0'});
 const prefLabels={solo:'通常想独处',together:'通常想结伴',short:'通常选短版',long:'通常选常规版'};
+
 function toast(msg){
   if(!msg)return;
   clearTimeout(timer);
@@ -62,17 +62,17 @@ async function change(op,params={},next=''){
     const fresh=await api('/api/change',{space:state.space,revision:state.revision,op,request_id:crypto.randomUUID(),...params});
     if(id!==seq)return;
     state=fresh;
-    if(['chat','retry','new','stop','erase','consent','delete'].includes(op))typed='';
+    if(['chat','retry','new','stop','erase','consent'].includes(op))typed='';
     sheet.close();
     if(next&&route()!==next)history.replaceState(null,'','#'+next);
     render();
-    const msg=state.notice||({undo:'已恢复上一版',apply:'已应用变化',feedback:'已记录反馈',delete:'已删除',draft:'草稿已更新',erase:'个人数据已清除',settings:'设置已更新',remember:state.remember?'已开启本机保存':'已移除磁盘副本'}[op]);
+    const msg=state.notice||({undo:'已恢复上一版',apply:'已应用变化',feedback:'已记录反馈',delete:'已删除该日记录',diary_save:'回顾已更新',diary_undo:'已撤回上次修改',erase:'个人数据已清除',settings:'设置已更新',remember:state.remember?'已开启本机保存':'已移除磁盘副本'}[op]);
     toast(msg);
     const turn=state.turns.at(-1);
     $('#updates').textContent=msg||turn?.reply||'已更新';
     if(op==='chat'||op==='consent'||op==='new')$('#message')?.focus({preventScroll:true});
-    if(['arrange','example','trial','propose','variant','apply','draft'].includes(op)&&route()==='today'){
-      const selector=({draft:'[data-draft]',trial:'[data-preview]',propose:'[data-feedback]'})[op]||'[data-plan]';
+    if(['arrange','example','trial','propose','variant','apply','diary_save'].includes(op)&&route()==='today'){
+      const selector=({diary_save:'[data-diary]',trial:'[data-preview]',propose:'[data-feedback]'})[op]||'[data-plan]';
       $(selector)?.scrollIntoView({block:'nearest'});
     }
   }catch(err){
@@ -83,54 +83,53 @@ async function change(op,params={},next=''){
 }
 
 function chatPage(s){
-  const active=s.settings.online, demo=!personal(), drafts=Object.keys(s.drafts).sort().reverse();
+  const active=s.settings.online, demo=!personal();
   const hasTurns=!!s.turns.length;
-  const day=s.focus_day||s.day;
   const heading=demo?'示例空间':active?'智能对话':'个人空间';
-  return `<div class="workspace">
+  const focusDay=s.focus_day||s.yesterday;
+  return `${guideCard(s)}<div class="workspace">
     <section class="chat pane">
       <div class="chat-head row spread"><div class="row"><h2>${heading}</h2><span class="hint">${dateText(s.day)}</span></div>
-       ${hasTurns||drafts.length||s.current?btn('new','新对话','text','plus'):''}</div>
+       ${hasTurns||s.current?btn('new','新对话','text','plus'):''}</div>
       <div class="feed" tabindex="0" aria-label="对话与执行记录">
        ${demo?welcome(s)+`<div class="examples">${Object.entries(examples).map(([k,v])=>btn('example',v,k===s.example?'soft':'quiet','',`data-name="${k}"`)).join('')}</div>`:''}
-       ${!demo&&(!active||!hasTurns)?welcome(s):''}
+       ${!demo&&!hasTurns?welcome(s):''}
        ${s.turns.map(turnCard).join('')}
-       <div class="row jumps">${drafts.length?btn('viewDraft','查看回顾草稿','soft','diary'):''}${s.current?btn('viewPlan','查看当前安排','soft','calendar'):''}</div>
+       <div class="row jumps">${btn('viewDiary','查看状态卡','soft','diary')}${s.current?btn('viewPlan','查看当前安排','soft','calendar'):''}</div>
        ${s.can_retry?btn('retry','重试上一条','quiet','spin'):''}
       </div>
       <div class="compose">
-        <div class="row quick">${btn('arrange','安排空档','text','calendar')}${btn('editDiary','填写回顾','text','diary',dayAttr(day))}
-          ${demo&&!active&&s.remote_available?btn('showConsent','开始对话','soft','chat'):''}
+        <div class="row quick">${btn('arrange','安排空档','text','calendar')}${btn('quickBasic','填写昨日四项','text','diary',dayAttr(s.yesterday))}
+          ${!active&&s.remote_available?btn(demo?'showConsent':'start','开启对话','soft','chat'):''}
         </div>
         <div id="progress" role="status" hidden><span>正在处理…</span>${btn('stop','停止','quiet','stop')}</div>
-        ${active?`<form id="compose"><textarea id="message" aria-label="消息" maxlength="1000" rows="2" placeholder="跟我聊聊，或者说说想怎么安排…" required>${e(typed)}</textarea>
+        ${active?`<form id="compose"><textarea id="message" aria-label="消息" maxlength="1000" rows="2" placeholder="跟我聊聊昨天或今天，或者说说想怎么安排空档…" required>${e(typed)}</textarea>
           <button id="send" type="submit" aria-label="发送" class="primary">${icon('up')}</button></form>
-          <small>DeepSeek · 最多 32 对合格问答 · 发送前请移除个人标识</small>`:
-          `<small>${demo?'示例仅作演示，换一个示例会清空当前示例的改动。':'表单独立可用。智能对话未开启，不会向模型发送消息。'}</small>`}
+          <small>DeepSeek · 32 轮记忆 · 聊天更新的状态随时可改或撤回</small>`:
+          `<small>${demo?'示例仅作演示，切换示例会重置当前示例改动。':'开启对话后可直接自然交流；未开启时表单与状态卡仍可独立使用。'}</small>`}
       </div>
     </section>
     <aside class="side">
-      ${drafts.map(day=>diaryCard(s,day)).join('')}
       ${planCard(s)}
       ${evidence(s)}
-      ${drafts.length?'':`<section class="panel add"><div class="row spread"><h3>今天的回顾</h3>${icon('diary')}</div>
-      <p class="hint">${s.diary.some(r=>r.day===s.day)?'今天已有记录，可以继续核对。':'在对话里说说今天的状态，或直接填写。保存前都能修改。'}</p>
-      <a href="#diary" class="more">查看回顾 ${icon('arrow')}</a></section>`}
+      ${diaryCard(s,focusDay)}
     </aside>
    </div>`;
 }
+
 function diaryPage(s){
-  const old=s.diary.filter(d=>d.day<shift(s.day,-1)).sort((a,b)=>b.day.localeCompare(a.day));
+  const old=s.diary.filter(d=>d.day<s.yesterday).sort((a,b)=>b.day.localeCompare(a.day));
   return `<section class="page"><div class="row spread"><h1>日常回顾</h1><a class="more" href="#today">回到对话 ${icon('arrow')}</a></div>
-  <p class="hint">${personal()?(s.remember?'已开启本机保存。':'记录仅在本次会话保留。可在设置中开启本机保存。'):'示例空间 · 虚构记录'} 昨日补记不改变今天的计划。</p>
-  <div class="diary-grid">${diaryCard(s,s.day)}${diaryCard(s,shift(s.day,-1))}</div>
-  <section class="panel"><h3>根据已保存回顾估计</h3>
-  <p class="hint">资料不完整就跳过。预测晚间体力偏低的概率，只用于活动排序。</p>
-  <div class="row">${btn('forecast','看今天','quiet','','data-when="today"')}${btn('forecast','看明天','soft','','data-when="tomorrow"')}</div></section>
+  <p class="hint">${personal()?(s.remember?'已开启本机保存。':'记录仅在本次会话保留，可在设置中开启本机保存。'):'示例空间 · 虚构记录'} 填齐昨天六项（基础四项 + 对话或手动补全专注与情绪），当天补记也可立即运行六题网络。</p>
+  <div class="diary-grid">${diaryCard(s,s.yesterday)}${diaryCard(s,s.day)}</div>
+  <section class="panel"><h3>运行六题精力估计</h3>
+  <p class="hint">前一日六项齐备即可计算晚间身体精力偏低概率，仅用于活动常规版与短版排序参考。</p>
+  <div class="row">${btn('forecast','估算今天','soft','','data-when="today"')}${btn('forecast','估算明天','quiet','','data-when="tomorrow"')}</div></section>
   ${s.forecast?evidence({...s,weather:null}):''}
   ${old.length?`<details class="panel"><summary>更早的记录 · ${old.length}</summary>
-   ${old.map(r=>`<p>${e(r.day)} · 体力 ${r.q4} 分 ${btn('delete','删除','text danger','',dayAttr(r.day))}</p>`).join('')}</details>`:''}</section>`;
+   ${old.map(r=>`<p>${e(r.day)} · ${r.q4?'体力 '+r.q4+' 分':'已记录部分项'} ${btn('delete','删除','text danger','',dayAttr(r.day))}</p>`).join('')}</details>`:''}</section>`;
 }
+
 async function render(){
   if(!state)return;
   const page=route();
@@ -149,6 +148,7 @@ async function render(){
     if(busy)setBusy(true);
   }
 }
+
 function preferences(){
   const pending=state.preference_pending;
   const items=Object.entries(state.preferences);
@@ -158,42 +158,47 @@ function preferences(){
     ${pending?`<div class="suggest"><b>确认保存「${e(prefLabels[pending.value])}」？</b><div class="row">${btn('confirmPref','确认保存偏好','primary')}${btn('dismissPref','取消','quiet')}</div></div>`:
     `<div class="form-grid">${Object.entries(prefLabels).map(([k,v])=>btn('choose',v,'quiet','',`data-value="${k}"`)).join('')}</div>`}`);
 }
+
 function settings(){
   const s=state,mine=personal();
   modal('设置',`<h3>智能对话</h3>
-    ${s.settings.online?`<p>已开启 DeepSeek · 当前保留 ${s.history_count} 轮合格历史。</p>${btn('revoke','撤回授权','quiet','shield')}`:
+    ${s.settings.online?`<p>已开启 DeepSeek · 当前保留 ${s.history_count} 轮历史。</p>${btn('revoke','撤回授权','quiet','shield')}`:
       s.remote_available?consent():btn('setup','查看配置步骤','quiet','key')}
-    <hr><h3>天气</h3><p class="hint">${mine?'开启实时天气后，查询会向 Open-Meteo 发送所选城市的固定坐标和日期，不读取设备定位。':'情景天气只用于示例。'} 修改设置会清除依赖旧天气的计划。</p>
+    <hr><h3>天气</h3><p class="hint">${mine?'开启实时天气后，按所选城市中心向 Open-Meteo 查询逐时预报，不读取设备定位。':'情景天气只用于示例。'}</p>
     <div class="form-grid">${pick('source','来源',mine?{off:'关闭',live:'实时天气'}:{off:'关闭',clear:'晴天示例',rain:'雨天示例'},s.settings.source)}${pick('city','所在城市',options(s.cities),s.settings.city)}</div>
-    ${mine?`<hr><h3>本机数据</h3><p class="hint">默认不写入磁盘。保存仅含已确认的日记和反馈，不含聊天原文。关闭后移除磁盘副本。</p>
+    ${mine?`<hr><h3>本机数据</h3><p class="hint">默认仅当前会话保存。开启后保存回顾与反馈到本机，不含聊天原文。</p>
     <div class="row">${btn('remember',s.remember?'关闭本机保存':'开启本机保存','quiet')}${btn('prefs','跨天偏好','quiet')}${btn('erase','清除个人数据','text danger')}</div>`:''}`,'保存天气设置',v=>change('settings',{values:v}));
 }
+
 function setup(){
-  modal('配置 DeepSeek',`<ol class="steps"><li>在项目文件夹中把 <code>config.example</code> 复制为 <code>.env</code>。</li>
-    <li>用文本编辑器在 <code>DEEPSEEK_API_KEY=</code> 后填入你的密钥，保存文件。也可以通过同名环境变量配置。</li>
-    <li>重启本机服务，回到个人空间，阅读分享范围后再点“开始对话”。</li></ol>
-    <p class="hint">请勿将密钥粘贴到聊天框、截图或发给他人。DeepSeek 按使用量收费。</p>${btn('reload','已重启，重新检查','primary','spin')}`);
+  modal('配置 DeepSeek',`<ol class="steps"><li>在项目目录把 <code>config.example</code> 复制为 <code>.env</code>。</li>
+    <li>在 <code>DEEPSEEK_API_KEY=</code> 后填入密钥并保存（或设置同名环境变量）。</li>
+    <li>重启 <code>python3 run.py</code>，回到个人空间点击「开启对话」。</li></ol>
+    <p class="hint">请勿将密钥粘贴到聊天框、截图或发给他人。</p>${btn('reload','已重启，重新检查','primary','spin')}`);
 }
 
-function editDiary(day) {
-  const s=state, d=s.drafts[day], before=d?.answers||s.diary.find(r=>r.day===day)||{};
-  modal(dateText(day)+' · 核对回顾',diaryInputs(s,day),'更新草稿',v=>{
+function openDiaryModal(day,basicOnly=false) {
+  const s=state, before=s.diary.find(r=>r.day===day)||{};
+  const set=basicOnly?basicFields:fields;
+  modal(dateText(day)+(basicOnly?' · 基础四项':' · 编辑六项回顾'),diaryInputs(s,day,basicOnly),'保存并刷新预测',v=>{
     const values={};
-    for(const k of Object.keys(fields)){
+    for(const k of Object.keys(set)){
       const n=Number(v[k])||null;
-      if(n!==(before[k]||null)||d?.conflicts[k])values[k]=n;
+      if(n!==(before[k]||null))values[k]=n;
     }
     if(!Object.keys(values).length)return sheet.close();
-    return change('draft',{action:'form',...version(day),values});
+    return change('diary_save',{day,values});
   });
 }
+
 async function send(){
   const text=$('#message')?.value.trim();
   if(text&&!busy)await change('chat',{text},'today');
 }
-const clearTip='此操作将清除当前对话、计划、未保存的回顾和待确认的反馈。已保存的日记仍保留。';
+const clearTip='此操作将清除当前对话、计划和待确认反馈，已记录的回顾保留。';
+
 async function act(b) {
-  const {do:op,day,field,value,name,when}=b.dataset;
+  const {do:op,day,field,value,name,when,id}=b.dataset;
   if(op==='close')return sheet.close();
   if(op==='reload')return load(state?.space);
   if(!state||busy&&!['stop','space','new','settings','revoke','erase'].includes(op))return;
@@ -207,20 +212,26 @@ async function act(b) {
     case 'setup':return setup();
     case 'space':{
       const go=()=>{history.replaceState(null,'','#today');return load(personal()?'demo':'personal');};
-      if(s.settings.online||s.current||s.turns.length||typed||Object.keys(s.drafts).length)
-        return confirmAction('要切换空间吗？',clearTip+' 返回后要重新开启对话。','切换空间',go);
+      if(s.settings.online||s.current||s.turns.length||typed)
+        return confirmAction('要切换空间吗？',clearTip+' 返回后可重新开启对话。','切换空间',go);
       return go();
     }
-    case 'showConsent':return modal('在示例空间聊天',consent());
+    case 'showConsent':return modal('在示例空间开启对话',consent());
     case 'start':return change('consent',{enabled:true},'today');
+    case 'fillSample':{
+      typed=SAMPLE_CHAT;
+      const box=$('#message');
+      if(box){box.value=typed;box.focus();}
+      return;
+    }
     case 'new':
-      if(s.current||Object.keys(s.drafts).length||typed)return confirmAction('开始新对话？',clearTip,'开始新对话',()=>change('new'));
+      if(s.current||typed)return confirmAction('开始新对话？',clearTip,'开始新对话',()=>change('new'));
       return change('new');
-    case 'revoke':return confirmAction('撤回对话授权？',clearTip+' 已经发送的内容无法撤回。','撤回授权',()=>change('consent',{enabled:false}));
+    case 'revoke':return confirmAction('撤回对话授权？',clearTip+' 已发出的内容无法撤回。','撤回授权',()=>change('consent',{enabled:false}));
     case 'stop':case 'retry':return change(op);
     case 'example':return change(op,{name});
-    case 'erase':return confirmAction('清除个人数据？','清除对话、安排、回顾、偏好和反馈，删除本浏览器身份的本机记录。此操作无法撤销。','确认清除',()=>change('erase',{confirmed:true}));
-    case 'remember':return confirmAction(s.remember?'关闭本机保存？':'开启本机保存？',s.remember?'删除本机保存的日记和反馈，当前会话仍可使用。':'已确认的日记和反馈将保存在这台设备，本浏览器可再次读取。请勿在公用设备开启。','确认',()=>change('remember',{enabled:!s.remember}));
+    case 'erase':return confirmAction('清除个人数据？','清除对话、安排、回顾、偏好和反馈。此操作无法撤销。','确认清除',()=>change('erase',{confirmed:true}));
+    case 'remember':return confirmAction(s.remember?'关闭本机保存？':'开启本机保存？',s.remember?'删除本机保存的回顾和反馈，当前会话仍保留。':'回顾和反馈将保存在这台设备，请勿在公用设备开启。','确认',()=>change('remember',{enabled:!s.remember}));
     case 'prefs':return preferences();
     case 'choose':return pref('choose',{field:['short','long'].includes(value)?'length':'company',value});
     case 'confirmPref':return pref('confirm',{confirmed:true});
@@ -228,18 +239,15 @@ async function act(b) {
     case 'removePref':return pref('delete',{field});
     case 'disablePref':return pref('disable');
     case 'skipPref':return pref('pause');
-    case 'viewPlan':case 'viewDraft':{
-      const card=$(op==='viewPlan'?'[data-plan]':'[data-draft]');
+    case 'viewPlan':case 'viewDiary':{
+      const card=$(op==='viewPlan'?'[data-plan]':'[data-diary]');
       if(card){card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({block:'start'});}
       return;
     }
-    case 'editDiary':return editDiary(day);
-    case 'accept':case 'reject':case 'pause':case 'resume':
-      return change('draft',{action:op,...version(day),...(field?{field}:{})});
-    case 'discard':return confirmAction('丢弃这份草稿？','已保存的日记不变。','丢弃',()=>change('draft',{action:op,...version(day)}));
-    case 'save':case 'saveUpdate':
-      return change('save',{...version(day),confirmed:true,...(op==='saveUpdate'?{update:true,base_id}:{})});
-    case 'delete':return confirmAction('要删除 '+day+' 的日记吗？',clearTip,'确认删除',()=>change('delete',{day,confirmed:true}));
+    case 'quickBasic':return openDiaryModal(day||s.yesterday,true);
+    case 'editDiary':return openDiaryModal(day||s.yesterday,false);
+    case 'undoDiary':return change('diary_undo',{...(id?{id}:{}),...(day?{day}:{})});
+    case 'delete':return confirmAction('清除 '+day+' 的回顾？','将清除该日记录并刷新预测。','确认清除',()=>change('delete',{day,confirmed:true}));
     case 'forecast':return change('forecast',{values:{target_day:when}});
     case 'refresh':return change('refresh',{id:s.refresh_id});
     case 'undo':return change('undo',{id:base_id});
@@ -262,6 +270,7 @@ async function act(b) {
     });
   }
 }
+
 document.addEventListener('click',event=>{
   const b=event.target.closest('button[data-do]');
   if(b)act(b);
@@ -281,7 +290,8 @@ document.addEventListener('input',event=>{
   }
 });
 document.addEventListener('keydown',event=>{
-  if(event.target.id==='message'&&event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){
+  if(event.target.id==='message'&&event.key==='Enter'&&!event.shiftKey){
+    if(event.isComposing||event.keyCode===229)return;
     event.preventDefault();send();
   }
 });

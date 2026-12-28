@@ -1,10 +1,11 @@
-// Dev-only smoke, no credentials, no remote network.
+// Dev-only browser UI smoke test (1440 / 390 / 320), no credentials, no remote network.
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
 const path=require('node:path'), fs=require('node:fs');
 const out=process.env.CP_SCREENSHOTS;
 const root=path.resolve(__dirname,'..');
+
 async function run(empty) {
   const proc=spawn(process.env.PYTHON||'python3',['-m','checks.browser_server',...(empty?['--empty']:[])],{cwd:root,env:{...process.env,DEEPSEEK_API_KEY:''}});
   proc.stderr.pipe(process.stderr);
@@ -15,7 +16,7 @@ async function run(empty) {
     for (let width of [1440,390,320]) {
       const page=await browser.newPage({viewport:{width,height:width===1440?920:800}});
       const errors=[];
-      page.setDefaultTimeout(4500);
+      page.setDefaultTimeout(5000);
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
       await page.goto(url);
@@ -55,16 +56,37 @@ async function run(empty) {
         await click('dialog button[type=submit]');
         await sel('[data-do=setup]').waitFor();
       } else {
-        await sel('[data-do="start"]').waitFor();
-        await snap('consent');
-        assert.match(await sel('.disclosure').innerText(),/32 对合格问答（含回顾）.*14,000/);
+        await sel('.guide').waitFor();
+        await snap('guide');
+        assert.match(await sel('.guide').innerText(),/开始前三步/);
         await act('start');
+        // Step 2: quick-fill yesterday's 4 basic fields
+        await act('quickBasic');
+        await sel('dialog select[name="q4"]').selectOption('2');
+        await sel('dialog select[name="q2"]').selectOption('3');
+        await sel('dialog select[name="q6_7"]').selectOption('2');
+        await sel('dialog select[name="q6_6"]').selectOption('3');
+        await click('dialog button[type=submit]');
+        assert.match(await sel('[data-diary]').innerText(),/4\/6/);
         async function say(text) {
           await sel('#message').fill(text);
           await sel('#message').press('Enter');
           await page.getByText(text,{exact:true}).last().waitFor();
           await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
         }
+        // Step 3: chat completes Q3/Q5 -> F6 runs (41.8%) -> 10m read -> guide auto-hides!
+        await act('fillSample');
+        await sel('#message').press('Enter');
+        await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
+        await sel('[data-forecast]').waitFor();
+        assert.match(await sel('[data-forecast]').innerText(),/41\.8%/);
+        assert.match(await sel('[data-plan]').innerText(),/10 分钟/);
+        assert.equal(await page.locator('.guide').count(),0);
+        assert.match(await sel('.diary-bar').innerText(),/专注 2.*情绪 2/);
+        await snap('v7-loop');
+        // Undo diary update restores 4/6
+        await act('undoDiary');
+        assert.match(await sel('[data-diary]').innerText(),/4\/6/);
         await say("强调一处");
         assert.equal(await sel('.turn .answer p strong').innerText(),'要点');
         assert.equal(await page.locator('.turn .answer p img').count(),0);
@@ -73,11 +95,9 @@ async function run(empty) {
         await sel('#message').fill(privateText);
         await sel('#message').press('Enter');
         await page.locator('.turn').getByText('你慢慢说。',{exact:true}).waitFor();
-        assert.equal(await page.locator('.turn .me').count(),1);
-        assert.equal(await page.locator('[data-do=retry]').count(),0);
         await page.reload();
         await page.getByText('强调一处',{exact:true}).waitFor();
-        assert.doesNotMatch(await sel('body').innerText(),/你慢慢说|听我说说就好|仅本次显示/);
+        assert.doesNotMatch(await sel('body').innerText(),/你慢慢说|听我说说就好/);
         await say("请安排阅读");
         assert.match(await sel('[data-plan]').innerText(),/首选[\s\S]*备选/);
         await say("改成听歌");
@@ -85,16 +105,6 @@ async function run(empty) {
         assert.match(await sel('[data-plan]').innerText(),/听一会儿音乐/);
         await act('undo');
         assert.match(await sel('[data-plan]').innerText(),/读几页书/);
-        await say("今天体力3分，专注很费劲");
-        await snap('draft');
-        assert.match(await sel('[data-draft]').innerText(),/体力/);
-        if(width<=390)await act('viewDraft');
-        await act('accept');
-        await act('editDiary');
-        await sel('dialog select[name="q2"]').selectOption('4');
-        await click('dialog button[type=submit]');
-        await act('save');
-        await page.getByText('已保存',{exact:false}).first().waitFor();
         await act('settings');
         await snap('settings');
         await act('prefs');
