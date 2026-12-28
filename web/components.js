@@ -52,18 +52,22 @@ export function trace(t) {
   return `<details class="trace"><summary>${n?`模型 ${n} 次`:'表单操作'} · ${t.trace.length?`工具提议 ${t.trace.length} 次`:'直接回答'} · ${(t.ms/1000).toFixed(2)} 秒</summary>
     <small>${e(t.at)} · ${e(t.id)}</small>
     ${t.trace.map(row=>`<div><b>${e(labels[row.tool]||'未知工具')}</b> · ${e(status[row.status]||row.status)} · ${Math.round(row.ms)} ms
-     <small>${row.executed?'执行':'未重复执行或未执行'}${row.delivered?' · 结果已回传':''}${row.summary.source?' · '+e(row.summary.source):''}${row.summary.changed_by_forecast?' · 预测改变排序':''} ${e(row.summary.error)}</small>${detail(row)}</div>`).join('')}
+     <small>${row.committed?'已生效':row.cached?'复用':row.summary.tentative?'暂定，未发布':row.executed?'执行':'未执行'}${row.delivered?' · 结果已回传':''}${row.summary.source?' · '+e(row.summary.source):''}${row.summary.changed_by_forecast?' · 预测改变排序':''} ${e(row.summary.error)}</small>${detail(row)}</div>`).join('')}
     ${t.requests.map(r=>`<small>第 ${r.step} 次模型请求 · ${r.ok?'完成':e(errors[r.error]||r.error)} · ${Math.round(r.ms)} ms</small>`).join('')}
     ${n?`<small>随本轮提供的近期对话 ${t.context_pairs||0} 轮</small>`:''}</details>`;
 }
 export function turnCard(t) {
-  const answer=t.private?'此轮按要求不留原文。':t.reply;
+  const answer=t.reply;
   return `<article class="turn">
     ${t.question?`<p class="me">${e(t.question)}</p>`:''}
     <div class="answer">${t.engine==='deepseek'?'<img src="/icon.svg" alt="课间" width="25" height="25">':icon(t.engine==='form'?'calendar':'shield')}
       <div>${t.engine==='form'?`<b>${e(labels[t.command])}</b>`:''}${answer?`<p>${t.engine==='deepseek'?emphasis(answer):e(answer)}</p>`:''}
+        ${t.private?'<small>仅本次显示，课间不保留这轮对话。</small>':''}
         ${t.status!=='ok'?`<p class="warning">${e(errors[t.status]||'本轮未完成，请稍后再试。')}</p>`:''}${trace(t)}</div>
     </div></article>`;
+}
+export function consent() {
+  return `<div class="disclosure">${icon('shield')}<span>开始后，本轮消息、最近最多 32 对合格问答（含回顾）、当前计划、草稿和工具结果可能发给 DeepSeek 并产生费用。消息、近期问答和状态共约 14,000 字符，较早内容可能省略。明确改约可撤销，日记和反馈需你确认。可随时在设置中撤回。</span></div>${btn('start','开始对话','primary','chat')}`;
 }
 export function welcome(s) {
   const ready=s.remote_available, active=s.settings.online;
@@ -72,8 +76,7 @@ export function welcome(s) {
   return `<section class="intro"><div class="intro-mark"><img src="/icon.svg" alt="" width="54" height="54"></div>
     <h1>${ready?'开始智能对话':'给课间留一点时间'}</h1>
     <p>${ready?'你可以直接聊近况、补回顾，或告诉我想怎么安排一段空档。':'配置 DeepSeek 后就能聊天、边聊边回顾，也能直接说出想改的安排。'}</p>
-    ${ready?`<div class="disclosure">${icon('shield')}<span>开始后，当轮文字、最近最多 16 轮合格对话、当前计划与回顾草稿，以及预测概率、天气和排程依据会发给 DeepSeek，可能产生费用。明确改约立即生效，可撤销。保存日记和反馈需要你确认。随时可在设置中撤回。</span></div>
-    ${btn('start','开始对话','primary','chat')}`:
+    ${ready?consent():
     `<div class="row center">${btn('setup','查看配置步骤','primary','key')}${btn('space','体验示例','quiet','play')}</div><small>暂时不配置，也能用表单排程和填写日记。</small>`}
   </section>`;
 }

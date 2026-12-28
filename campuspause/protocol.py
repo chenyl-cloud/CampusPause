@@ -188,7 +188,18 @@ DIARY_OP = obj(
             "全天分钟必须同时用 set、unit=minutes、scope=day。单次用 fragment。",
         ),
         unit=choice("score", "bin", "minutes", "step"),
-        evidence=PROOF,
+        evidence=describe(
+            {
+                "oneOf": [
+                    PROOF,
+                    dict(
+                        array(obj(dict(turn_id=string(), quote=string(500)), "quote"), 6),
+                        minItems=1,
+                    ),
+                ]
+            },
+            "本轮本人连续原文字符串，或多条引用数组。历史本人原文需 turn_id，按历史 user 消息顺序对应 state.user_turn_ids。未标轮号只匹配本轮。不能引用代拟、转述、助手和已撤回或更正的旧值。",
+        ),
     ),
     "op",
     "field",
@@ -197,13 +208,12 @@ DIARY_OP = obj(
 DIARY = obj(
     dict(
         day=DAY,
-        base_version=string(),
+        base_version=describe(string(), "可省略，绑定本次可见版本。明确传入须匹配。"),
         operations=array(DIARY_OP),
         focus=choice(*FIELDS, "none"),
         state=choice("active", "paused"),
     ),
     "day",
-    "base_version",
     "operations",
 )
 REASONS = dict(
@@ -268,6 +278,8 @@ SCHEMAS = [
 
 
 def validate(value, schema, path="args"):
+    if "oneOf" in schema:
+        return validate(value, schema["oneOf"][int(isinstance(value, list))], path)
     kind = schema["type"]
     if (
         type(value)
@@ -289,6 +301,8 @@ def validate(value, schema, path="args"):
         for key, v in value.items():
             validate(v, props[key], path + "." + key)
     elif kind == "array":
+        if len(value) < schema.get("minItems", 0):
+            raise ValueError(path + " 至少需要一项依据")
         if len(value) > schema["maxItems"]:
             raise ValueError(path + " 超出数量限制")
         for v in value:

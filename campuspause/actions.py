@@ -1,7 +1,7 @@
 """Verified facts and reversible scheduling, shared by structured input and tool dispatch."""
 
 from copy import deepcopy
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from . import context, guard, itinerary, planning, preview, ranking, runtime, schedule
 from .clock import local_now, minutes, stamp
@@ -28,23 +28,15 @@ def exact_plan(ctx, ident, *, feedback_only=False):
         same_day=old["day"] == ctx["day"],
         personal=ctx["profile"] == "personal",
     )
-    if not valid_sky(old.get("weather")):
+    if not context.valid_sky(old.get("weather")):
         raise ValueError("原天气预报已过期，请更新")
     return old
-
-
-def valid_sky(sky):
-    return (
-        not sky
-        or sky["source"] != "open-meteo"
-        or datetime.fromisoformat(sky["expires"]) > local_now()
-    )
 
 
 def crop_weather(sky, city, day, start, end):
     if (
         not sky
-        or not valid_sky(sky)
+        or not context.valid_sky(sky)
         or sky["city"] != city
         or sky["day"] != day
         or sky["start"] > start
@@ -190,7 +182,13 @@ class PlanTurn:
                 discarded=True,
                 active=context.plan_view(self.ctx["current"]),
             )
-        return self.stage(restored(self.ctx, ident), undoing=True)
+        previous = restored(self.ctx, ident)
+        if previous and any(
+            self.ctx["limits"].get(flag) and previous.get(key)
+            for key, flag in (("energy", "skip_forecast"), ("weather", "skip_weather"))
+        ):
+            raise ValueError("上一版引用了本轮不用的依据，可以按当前许可重算")
+        return self.stage(previous, undoing=True)
 
     def publish(self, turn):
         ctx = self.ctx
@@ -205,6 +203,7 @@ class PlanTurn:
             exact_plan(dict(ctx, current=entry), temporary)
             entry["id"] = entry["plan"]["id"] = token("p")
         promote(ctx, entry)
+        ctx.pop("preference_pause", None)
         if self.is_undo:
             ctx["previous"] = None
         actual = (entry or {}).get("id")
@@ -348,6 +347,13 @@ class Actions:
         self.partial = None
         self.plan_turn = PlanTurn(ctx) if staged else None
         self.readable = {}
+        self.versions = {}
+        self.visible = {}
+
+    def bind(self, snapshot):
+        self.versions = dict(snapshot["versions"])
+        sent = set(snapshot["user_turn_ids"])
+        self.visible = {p["id"]: p for p in context.allowed_pairs(self.ctx) if p["id"] in sent}
 
     def preflight(self, calls):
         """Apply restrictions before the first read, regardless of proposal order."""
@@ -488,7 +494,7 @@ class Actions:
         for k, v in (("forecast_id", f), ("weather_id", w)):
             if args.get(k) and (not v or args[k] != v["id"]):
                 raise ValueError("结果引用已过期或日期、时段不一致")
-        defaults = ranking.for_ranking(self.ctx, facts)
+        defaults = ranking.for_ranking(dict(self.ctx) if transaction else self.ctx, facts)
         facts = {k: v for k, v in facts.items() if not k.startswith("_usual_")}
         facts.update(defaults)
         result = planning.plan(facts, f if f and f["status"] == "ok" else None, w)
@@ -538,14 +544,27 @@ class Actions:
     def update_diary_draft(self, **args):
         from . import drafts
 
+        if self.ctx["limits"].get("no_diary"):
+            raise ValueError("本轮未授权使用回顾")
+        day = resolve_day(self.ctx, args["day"])
+        observed = self.versions.get(day, "d0")
+        if args.setdefault("base_version", observed) != observed:
+            raise ValueError("请核对当前可见的草稿版本")
         pending = self.partial
         if pending is not None:
             self.partial = None
             pending.check(self.ctx, args)
-        draft, issues = drafts.update(self.ctx, **args)
-        if pending is not None:
-            pending.restore_order(draft, issues)
-        elif issues:
+        draft, issues = drafts.update(self.ctx, **args, repair=pending, visible=self.visible)
+        failed = {e["index"] for e in issues}
+        accepted = [op for i, op in enumerate(args["operations"]) if i not in failed]
+        for op in accepted:
+            if isinstance(op["evidence"], list):
+                for ref in op["evidence"]:
+                    if "turn_id" in ref:
+                        pair = self.visible[ref["turn_id"]]
+                        pair["fields"] = sorted(set(pair.get("fields", ())) | {op["field"]})
+        self.versions[day] = draft["version"]
+        if pending is None and issues:
             repair = drafts.PartialUpdate(draft, args["operations"], issues)
             if repair.pending:
                 self.partial = repair
@@ -553,6 +572,8 @@ class Actions:
             context.draft_view(self.ctx, draft),
             status="ok",
             ignored=issues,
+            accepted_fields=[op["field"] for op in accepted],
+            changed=draft["version"] != observed,
             saved=False,
         )
         if self.partial:

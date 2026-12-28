@@ -1,15 +1,15 @@
 """Per-conversation memory. Only allowlisted projections cross the model boundary."""
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from .clock import finish_by, local_now
-from .guard import NO_LOG, private_config
+from .guard import private_turn, private_config
 from .runtime import day_value, eligibility
 from .state import token
 
 DEMO_DAY = "2026-12-24"
-HISTORY_LIMIT = 16
+HISTORY_LIMIT = 32
 CHAR_BUDGET = 14000
 PARTIAL_HISTORY = (
     "当前仅有部分历史。回忆用户选择时，先区分问的是什么、原话实际确认了什么。"
@@ -27,7 +27,12 @@ def workspace(profile="personal", *, day=None, now=None):
         revision=token("r"),
         epoch=token("s"),
         profile=profile,
-        settings=dict(online=False, city="上海", source="clear" if demo else "off"),
+        settings=dict(
+            online=False,
+            history_window=HISTORY_LIMIT,
+            city="上海",
+            source="clear" if demo else "off",
+        ),
         remember=False,
         diary=[],
         entered={},
@@ -96,6 +101,10 @@ def result_summary(result):
         "version",
         "error",
         "required",
+        "changed",
+        "accepted_fields",
+        "tentative",
+        "discarded",
         "probability",
         "threshold",
         "max_rain_pct",
@@ -145,6 +154,39 @@ def energy_view(item):
             threshold_role="只用于短版优先的排序参考，未与本人平常水平比较",
         )
     return value
+
+
+def valid_sky(sky):
+    return (
+        not sky
+        or sky["source"] != "open-meteo"
+        or datetime.fromisoformat(sky["expires"]) > local_now()
+    )
+
+
+def drop_sources(ctx, tool):
+    kept = [r for r in ctx["history"] if tool not in r["used_tools"]]
+    if len(kept) != len(ctx["history"]):
+        ctx.update(history=kept, history_clipped=True)
+
+
+def expire_weather(ctx):
+    keys = [
+        k
+        for k in ("current", "previous", "pending")
+        if not valid_sky((ctx.get(k) or {}).get("weather"))
+    ]
+    if not keys and valid_sky(ctx.get("weather")):
+        return False
+    if "current" in keys:
+        ctx.update(outdated=ctx["current"]["id"], preview=None, feedback_card=None, previous=None)
+    for k in keys:
+        ctx[k] = None
+    if not valid_sky(ctx.get("weather")):
+        ctx["weather"] = None
+    drop_sources(ctx, "get_weather")
+    ctx["retry"] = None
+    return True
 
 
 def weather_view(item):
@@ -283,6 +325,7 @@ def snapshot(ctx):
     if active and limits.get("skip_forecast"):
         for key in (
             "forecast",
+            "forecast_used",
             "cause",
             "reason",
             "changed_by_model",
@@ -302,7 +345,7 @@ def snapshot(ctx):
     ]
     versions = (
         {day: d["version"] for day, d in ctx["drafts"].items()}
-        if not limits.get("skip_forecast")
+        if not limits.get("no_diary")
         else {}
     )
     for label, day in (("today", ctx["day"]), ("yesterday", str(base - timedelta(days=1)))):
@@ -329,59 +372,172 @@ def snapshot(ctx):
         weather_mode="off" if limits.get("skip_weather") else ctx["settings"]["source"],
         city=ctx["settings"]["city"],
         weather=None if limits.get("skip_weather") else weather_view(ctx.get("weather")),
-        review=[] if limits.get("skip_forecast") else review,
+        review=[] if limits.get("no_diary") else review,
         focus_day=ctx.get("focus_day"),
         versions=versions,
         saved_days=[]
-        if limits.get("skip_forecast")
+        if limits.get("no_diary")
         else [r["day"] for r in ctx["diary"] if abs((day_value(r["day"]) - base).days) <= 1],
     )
 
 
-def retain(ctx, text, reply, trace):
-    if (
-        any(e["tool"] == "update_diary_draft" for e in trace)
-        or NO_LOG.search(text)
-        or private_config(text)
+def sources(ctx, text, reply, trace):
+    """Mark a whole pair. Derived results follow their source, not every later turn."""
+    used = {r["tool"] for r in trace if r.get("ok") or r.get("cached")}
+    active = ctx.get("current") or {}
+    plan = active.get("plan", {})
+    material = text + "\n" + reply
+    # Read-only follow-ups can quote an existing card without running a tool.
+    mentions_plan = bool(used & {"plan_activity", "preview_change", "propose_feedback"}) or any(
+        value and value in material
+        for value in (
+            plan.get("start"),
+            plan.get("end"),
+            (plan.get("first") or {}).get("title"),
+            (plan.get("backup") or {}).get("title"),
+            active.get("id"),
+        )
+    )
+    for tool, key, label, facts in (
+        ("forecast_energy", "forecast", "energy", ("预测", "偏低概率", "排序线", "低精力概率")),
+        ("get_weather", "weather", "weather", ("天气", "降水", "降雨", "气温", "预报", "℃")),
     ):
+        if ctx["limits"].get("skip_" + key):
+            continue
+        results = [
+            v
+            for v in (active.get(label), ctx.get(key))
+            if v and v.get("ok", v.get("status") == "ok")
+        ]
+        if not results:
+            continue
+        markers = set(facts)
+        for v in results:
+            markers.add(v["id"])
+            if key == "forecast":
+                markers.update(f"{100 * v['probability']:.{n}f}%" for n in range(3))
+                markers.add("40%")
+            else:
+                markers.update(f"{h['rain']}%" for h in v.get("hours", []))
+        if (mentions_plan and active.get(label)) or any(s in material for s in markers):
+            used.add(tool)
+    return sorted(used)
+
+
+def retain(ctx, text, reply, trace, ident=None):
+    if not reply or private_turn(text) or private_config(text):
         return
-    if reply:
-        ctx["history"].append([text, reply])
-        if len(ctx["history"]) > HISTORY_LIMIT:
-            ctx["history_clipped"] = True
-            del ctx["history"][:-HISTORY_LIMIT]
+    diary_days = {
+        r["summary"]["day"]
+        for r in trace
+        if r["tool"] == "update_diary_draft" and r["ok"] and "day" in r["summary"]
+    }
+    ctx["history"].append(
+        dict(
+            id=ident or token("t"),
+            epoch=ctx["epoch"],
+            day=ctx["day"],
+            subject_day=next(iter(diary_days), ctx["day"]),
+            fields=[k for r in trace for k in r["summary"].get("accepted_fields", ())],
+            user=text,
+            assistant=reply,
+            used_tools=sources(ctx, text, reply, trace),
+        )
+    )
+    if len(ctx["history"]) > HISTORY_LIMIT:
+        ctx["history_clipped"] = True
+        del ctx["history"][:-HISTORY_LIMIT]
+
+
+def allowed_pairs(ctx):
+    limits = ctx["limits"]
+    hidden = {
+        name
+        for name, flag in (
+            ("forecast_energy", "skip_forecast"),
+            ("get_weather", "skip_weather"),
+            ("update_diary_draft", "no_diary"),
+        )
+        if limits.get(flag)
+    }
+    return [
+        r
+        for r in ctx["history"]
+        if not limits.get("no_history")
+        and r["epoch"] == ctx["epoch"]
+        and r["day"] == ctx["day"]
+        and not hidden.intersection(r["used_tools"])
+    ]
 
 
 def messages(ctx, text, system):
-    prefix = [dict(role="system", content=system)]
-    # A write veto does not withdraw permission to read the conversation.
-    if not ({"skip_forecast", "skip_weather"} & set(ctx.get("limits", {}))):
-        for prompt, reply in ctx["history"][-HISTORY_LIMIT:]:
-            prefix.extend(
-                [dict(role="user", content=prompt), dict(role="assistant", content=reply)]
-            )
-    # Snapshot data is untrusted, at user priority. No synthesized assistant memory.
+    expire_weather(ctx)
     state = snapshot(ctx)
-
-    # A limited window cannot support claims about earlier messages.
-    def encode(limited):
-        state["history_limited"] = limited
-        return dump(dict(state=state, message=text))
-
-    current = dict(
-        role="user",
-        content=encode(
-            bool(ctx.get("history_clipped")) or (len(prefix) - 1) // 2 < len(ctx["history"])
-        ),
-    )
-    while (
-        len(prefix) > 1
-        and sum(len(m["content"]) for m in prefix[1:]) + len(current["content"]) > CHAR_BUDGET
-    ):
-        del prefix[1:3]
-        if not state["history_limited"]:
-            current["content"] = encode(True)
-    # Only the coverage flag may select a fixed instruction. User data remains user priority.
+    pairs = allowed_pairs(ctx)[-HISTORY_LIMIT:]
+    # Budget includes the current utterance, state and both sides of each
+    # conversation. Never truncate a negation or include a detached answer.
+    total = sum(len(r["user"]) + len(r["assistant"]) for r in pairs)
+    trimmed = False
+    while True:
+        state["history_limited"] = bool(
+            ctx["history_clipped"] or len(pairs) < len(ctx["history"]) or trimmed
+        )
+        state["user_turn_ids"] = [r["id"] for r in pairs]
+        content = dump(dict(state=state, message=text))
+        if len(content) + total <= CHAR_BUDGET:
+            break
+        if pairs:
+            oldest = pairs.pop(0)
+            total -= len(oldest["user"]) + len(oldest["assistant"])
+        elif not trimmed:
+            # A very full preview can be omitted; preserve versioned current facts.
+            state["preview"] = None
+            active = state.get("active") or {}
+            for key in ("model_changes", "standard_order", "last_change", "agenda"):
+                active.pop(key, None)
+            trimmed = True
+        else:
+            raise ValueError("当前资料太长，请收起试算或缩短消息")
     if state["history_limited"]:
-        prefix[0]["content"] += "\n" + PARTIAL_HISTORY
-    return prefix + [current]
+        system += "\n" + PARTIAL_HISTORY
+    history = [dict(role=role, content=r[role]) for r in pairs for role in ("user", "assistant")]
+    return [dict(role="system", content=system), *history, dict(role="user", content=content)]
+
+
+def restrict_results(messages, limits):
+    """Re-project only structured results on a late opt-out, preserving protocol ids."""
+    names = {}
+    for m in messages:
+        for call in m.get("tool_calls", []):
+            names[call["id"]] = call["function"]["name"]
+        if m["role"] != "tool":
+            continue
+        kind = names[m["tool_call_id"]]
+        if (
+            kind == "forecast_energy"
+            and limits.get("skip_forecast")
+            or kind == "get_weather"
+            and limits.get("skip_weather")
+            or kind == "preview_change"
+        ):
+            m["content"] = dump(dict(status="off"))
+        elif kind in ("plan_activity", "update_diary_draft"):
+            previous = json.loads(m["content"])
+            for target in (previous, previous.get("active") or {}):
+                if limits.get("skip_forecast"):
+                    for field in (
+                        "forecast",
+                        "forecast_used",
+                        "cause",
+                        "reason",
+                        "model_changes",
+                        "standard_order",
+                        "changed_by_forecast",
+                        "changed_by_model",
+                        "last_change",
+                        "if_saved_now",
+                    ):
+                        target.pop(field, None)
+                if limits.get("skip_weather"):
+                    target.pop("weather", None)
+            m["content"] = dump(previous)

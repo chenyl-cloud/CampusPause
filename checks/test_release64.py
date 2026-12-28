@@ -12,7 +12,10 @@ class PublicCases(Dialogue):
         secret = "午休散步这段别记"
         self.op("chat", text=secret)
         self.assertTrue(self.view["turns"][-1]["private"])
-        self.assertNotIn("午休", json.dumps(self.view, ensure_ascii=False))
+        self.assertEqual(self.view["turns"][-1]["reply"], "午休的时候散了二十分钟步呀。")
+        retrieved = self.service.read(self.owner, "personal")
+        self.assertNotIn("午休", json.dumps(retrieved, ensure_ascii=False))
+        self.assertFalse(retrieved["turns"])
         self.http.queue.append("可以聊聊电影。")
         self.op("chat", text="换个话题")
         self.assertNotIn("午休", str(self.http.payloads[-1]["messages"]))
@@ -148,18 +151,18 @@ class PublicCases(Dialogue):
             self.assertFalse(t["trace"])
 
     def test_synthetic_reference_windows(self):
-        for i in range(18):
-            if i in (0, 2, 12, 16, 17):
+        for i in range(35):
+            if i in (0, 2, 12, 16, 17, 19, 32, 33, 34):
                 with self.subTest(length=i):
-                    self.assertEqual(len(self.ctx["history"]), min(i, 16))
+                    self.assertEqual(len(self.ctx["history"]), min(i, 32))
             msg = f"计划名第{i}版"
             self.send(msg, f"标题{i}")
-            if i in (0, 2, 12, 16, 17):
+            if i in (0, 2, 12, 16, 17, 19, 32, 33, 34):
                 turns = self.http.payloads[-1]["messages"][1:-1]
-                self.assertEqual(len(turns), min(i, 16) * 2)
+                self.assertEqual(len(turns), min(i, 32) * 2)
                 self.assertEqual(
                     [t["content"] for t in turns[::2]],
-                    [f"计划名第{j}版" for j in range(max(0, i - 16), i)],
+                    [f"计划名第{j}版" for j in range(max(0, i - 32), i)],
                 )
                 self.assertTrue(
                     all(

@@ -114,9 +114,10 @@ class Robustness(Dialogue):
             self.send(f"第{i}枚书签", f"书签编号是{i}")
         self.send("原安排还在吗？", "还在。")
         payload = self.http.payloads[-1]
-        self.assertEqual(len(payload["messages"]), 34)
-        self.assertNotIn("第33枚书签", str(payload))
-        self.assertIn("第34枚书签", str(payload))
+        self.assertEqual(len(payload["messages"]), 66)
+        self.assertNotIn("第17枚书签", str(payload))
+        for i in (18, 33, 34, 49):
+            self.assertIn(f"第{i}枚书签", str(payload))
         self.assertIn("11:00", str(payload))
         self.assertNotIn("上午十一点", str(payload))
 

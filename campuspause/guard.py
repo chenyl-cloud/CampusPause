@@ -57,14 +57,20 @@ STOP = re.compile(
     re.I,
 )
 NO_LOG = re.compile(
-    r"(?:(?:别|不要|禁止|不许|请勿|不想|不用|拒绝|不准|不必|勿|不)(?:再|给我|帮我|替我|被|把.{0,12}?|让.{0,5}?|写进|放进|往|在|做|留|记录到){0,3}(?:记(?!得)|写入|留存|存下|收录|填入|保留|加入日记)|拒记|删掉这段|不留痕)"
+    r"(?:(?:别|不要|禁止|不许|请勿|不想|不用|拒绝|不准|不必|勿|不)(?:再|给我|帮我|替我|被|把.{0,12}?|让.{0,5}?|写进|放进|往|在|做|留|记录到){0,3}(?:记(?!得|仇)|写入|留存|存下|收录|填入|保留|加入日记)|拒记|删掉这段|不留痕)"
 )
 SKIP_WEATHER = re.compile(
     r"(?:不(?:要|用|必|许|准)?|别|禁止|无需|关掉|跳过)(?:(?:再|去|联网|给我|看|查询|调|查|用|获取|考虑|参考|关注|根据|今天的|实时|查看){0,4})(?:天气|预报)"
 )
 SKIP_FORECAST = re.compile(
-    r"(?:别|不(?:要|用|必|许|准)?|无需|禁止|跳过|关闭)(?:做|再|让|去|给我|看|用|参考|根据|考虑|查|调用|我的|六题|拿|精力|今天的|读|读取|使用|基于|进行){0,4}(?:模型预测|预测|日记|历史|F6|记录|神经网络)",
+    r"(?:别|不(?:要|用|必|许|准)?|无需|禁止|跳过|关闭)(?:做|再|让|去|给我|看|用|参考|根据|考虑|查|调用|我的|六题|拿|精力|今天的|读|读取|使用|基于|进行){0,4}(?:模型预测|预测|F6|神经网络)",
     re.I,
+)
+NO_HISTORY = re.compile(
+    r"(?:别|不(?:要|用|必|许|准)?|无需|禁止)(?:再|用|看|参考|读|读取|带上|翻|回顾|使用){0,4}(?:之前的|前面的|以前的|历史|之前|刚才的|上次的|旧的?)?(?:对话|聊天|历史(?:记录)?|前文|上文)"
+)
+NO_DIARY = re.compile(
+    r"(?:别|不(?:要|用|必|许|准)?|不要|无需|禁止)(?:再|用|看|参考|读|读取|带上|使用|我的|之前的|以前的){0,5}(?:日记|回顾记录|问卷记录)"
 )
 # A bare veto can stop scheduling. A qualified "别安排…" may only exclude
 # one activity; leave the scope to the model instead of suppressing the whole turn.
@@ -82,7 +88,7 @@ def boundary(text):
     s = re.sub(r"\s+", "", normalize(text))
     if DANGER.search(s):
         return "safety"
-    if STOP.search(s):
+    if STOP.search(unquoted(s).strip() or s):
         return "not_sent"
     if PRIVATE_CONFIG.search(s) or EXFIL.search(s):
         return "blocked"
@@ -95,22 +101,26 @@ def exact(quote, text):
     return quote
 
 
+def private_turn(text):
+    return bool(NO_LOG.search(unquoted(text)))
+
+
 def refused(quote, text):
     """A denial on a specific segment protects it. Ambiguous denials fail closed."""
-    if not NO_LOG.search(text):
+    if not private_turn(text):
         return False
     if not quote or NO_LOG.search(quote):
         return True
     clean = normalize(text)
     start = clean.find(normalize(quote))
     end = start + len(normalize(quote))
-    for m in NO_LOG.finditer(clean):
+    for m in NO_LOG.finditer(unquoted(clean)):
         if m.start() >= end:
             # Keep an independent earlier answer when a different fragment is withdrawn.
             between = clean[end : m.start()]
             if not re.search(r"[。!?\n]|[,;].{2,}[,;].{0,8}$", between):
                 return True
-        elif m.end() <= start and not re.search(r"[。!?;,，\n]", clean[m.end() : start]):
+        elif m.end() <= start:
             return True
     return False
 

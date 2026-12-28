@@ -34,7 +34,49 @@ def begin(ctx, day, version):
     )
 
 
+CONTENT = (
+    "answers",
+    "sources",
+    "suggestions",
+    "fragments",
+    "conflicts",
+    "skipped",
+    "focus",
+    "state",
+    "last_user_fields",
+)
+
+
+def retire(ctx, day, fields, removed=()):
+    """Retain a narrative for discussion, never as evidence for a superseded answer."""
+    if not fields:
+        return
+    purge = set()
+    for pair in ctx["history"]:
+        if pair["subject_day"] == day:
+            pair["stale"] = sorted(set(pair.get("stale", ())) | set(fields))
+            if set(pair.get("fields", ())) & set(removed):
+                purge.add(pair["id"])
+    if purge:
+        ctx["history"] = [p for p in ctx["history"] if p["id"] not in purge]
+        ctx["turns"] = [p for p in ctx["turns"] if p["id"] not in purge]
+        ctx["history_clipped"] = True
+
+
 def publish(ctx, d):
+    before = ctx["drafts"].get(d["day"])
+    if before and all(d[key] == before[key] for key in CONTENT):
+        return before
+    if before:
+        keys = ("answers", "sources", "fragments", "conflicts", "suggestions")
+        removed = {
+            k
+            for k in FIELDS
+            if any(k in before[g] for g in keys) and not any(k in d[g] for g in keys)
+        }
+        changed = {k for k in FIELDS if any(d[g].get(k) != before[g].get(k) for g in keys)}
+        changed.update(set(d["skipped"]) - set(before["skipped"]))
+        retire(ctx, d["day"], changed, removed)
     d["missing"] = [k for k in FIELDS if k not in d["answers"] or k in d["conflicts"]]
     d["can_save"] = "q4" in d["answers"] and not d["conflicts"] and d["state"] == "active"
     d["version"] = token("d")
@@ -68,10 +110,28 @@ def forget(d, k):
         d["focus"] = None
 
 
-def apply_one(d, op, text, seen, focus):
+def evidence(op, text, visible, day):
+    supplied = op["evidence"]
+    refs = supplied if isinstance(supplied, list) else [dict(quote=supplied)]
+    current = []
+    for ref in refs:
+        if "turn_id" not in ref:
+            current.append(guard.exact(ref["quote"], text))
+        else:
+            pair = visible.get(ref["turn_id"])
+            if not pair or pair["subject_day"] != day or op["field"] in pair.get("stale", ()):
+                raise ValueError("历史依据不在同日授权窗口内或已失效")
+            guard.exact(ref["quote"], guard.unquoted(pair["user"]))
+    if not current and (op["op"] in ("adjust", "skip", "remove") or guard.private_turn(text)):
+        raise ValueError("此操作需本轮本人依据")
+    if op["op"] not in ("remove", "skip") and any(guard.refused(q, text) for q in current):
+        raise ValueError("拒记的内容已略过")
+
+
+def apply_one(d, op, text, seen, focus, visible):
     k, action = op["field"], op["op"]
     v = op.get("value")
-    quote = guard.exact(op["evidence"], text)
+    evidence(op, text, visible, d["day"])
     if action in ("remove", "skip"):
         if "value" in op:
             raise ValueError("跳过与移除不接受数值")
@@ -82,8 +142,6 @@ def apply_one(d, op, text, seen, focus):
         if k not in d["skipped"]:
             d["skipped"].append(k)
         return
-    if guard.refused(quote, text):
-        raise ValueError("拒记的内容已略过")
     if op.get("source", "suggested" if action == "suggest" else "explicit") != (
         "suggested" if action == "suggest" else "explicit"
     ):
@@ -146,14 +204,25 @@ def apply_one(d, op, text, seen, focus):
             seen.append(k)
 
 
-def update(ctx, day, base_version, operations, *, text, focus=None, state="active"):
+def update(
+    ctx,
+    day,
+    base_version,
+    operations,
+    *,
+    text,
+    focus=None,
+    state="active",
+    repair=None,
+    visible=None,
+):
     d = begin(ctx, day, base_version)
     issues = []
     seen = []
     accepted = 0
     for i, item in enumerate(operations):
         try:
-            apply_one(d, item, text, seen, focus)
+            apply_one(d, item, text, seen, focus, visible or {})
             accepted += 1
         except ValueError as e:
             issues.append(dict(index=i, field=item["field"], reason=str(e)))
@@ -167,6 +236,8 @@ def update(ctx, day, base_version, operations, *, text, focus=None, state="activ
     if d["focus"] in d["skipped"]:
         d["focus"] = None
     d["state"] = state
+    if repair:
+        repair.restore_order(d, issues)
     return publish(ctx, d), issues
 
 
@@ -260,7 +331,7 @@ def edit(ctx, body):
     elif action == "discard":
         ctx["drafts"].pop(d["day"], None)
         ctx["focus_day"] = None
-        ctx["history"] = []
+        retire(ctx, d["day"], FIELDS, FIELDS)
         return
     else:
         raise ValueError("请核对草稿操作")
@@ -281,6 +352,7 @@ def save(ctx, body):
     ctx["entered"][day] = ctx["day"]
     ctx["origins"][day] = d["sources"].copy()
     del ctx["drafts"][day]
+    retire(ctx, day, FIELDS)
     ctx["focus_day"] = None
     invalidate(ctx, day)
     return day

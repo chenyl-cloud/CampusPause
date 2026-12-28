@@ -238,7 +238,7 @@ class FieldRegression(Dialogue):
         self.assertIn("缺失", stack[0]["content"])
         self.assertNotIn("history_boundary", state)
         self.assertNotIn("原话00", str(stack))
-        self.assertEqual(len(stack), 34)
+        self.assertEqual(len(stack), 66)
         context.clear(self.ctx)
         self.assertFalse(current()[0]["history_limited"])
         context.retain(self.ctx, "早期" * 490, "好", [])

@@ -49,16 +49,22 @@ class Assistant:
             turn.update(status=blocked, engine=None)
         else:
             safe = guard.redact(text)
-            reject = bool(guard.NO_LOG.search(safe))
+            reject = guard.private_turn(safe)
+            if reject:
+                transient = context.subset(ctx, "forecast", "weather", "preview", "feedback_card")
             ctx["limits"] = {
                 k: True
                 for k, rx in (
                     ("skip_weather", guard.SKIP_WEATHER),
                     ("skip_forecast", guard.SKIP_FORECAST),
                     ("no_plan", guard.NO_PLAN),
+                    ("no_history", guard.NO_HISTORY),
+                    ("no_diary", guard.NO_DIARY),
                 )
-                if rx.search(safe)
+                if rx.search(guard.unquoted(safe))
             }
+            if ctx["limits"].get("no_diary"):
+                ctx["limits"]["skip_forecast"] = True
             turn["question"] = "" if reject else safe
             explain_only = False
             instruction = PROMPT
@@ -105,17 +111,15 @@ class Assistant:
             if not still_authorized():
                 raise ValueError("请求已撤回")
             if not reject:
-                context.retain(ctx, safe, turn["reply"], turn["trace"])
+                context.retain(ctx, safe, turn["reply"], turn["trace"], turn["id"])
             else:
-                ctx["history"] = []
-                ctx["history_clipped"] = False
-                turn.update(private=True, reply="")
-                # A call id also comes from the model and may echo the refused fragment.
-                for row in turn["trace"]:
-                    row["id"] = token("c")
-                    row["summary"].pop("error", None)
+                ctx.update(transient)
+                # One HTTP response only. Even a provider call id can echo the input.
+                turn.update(private=True, trace=[], requests=[])
             ctx["limits"] = {}
         turn["ms"] = round((perf_counter() - start) * 1000, 2)
+        if turn.get("private"):
+            return turn
         ctx["turns"].append(turn)
         del ctx["turns"][:-50]
         return turn
@@ -123,6 +127,7 @@ class Assistant:
     def loop(self, ctx, stack, text, turn, authorized, final):
         attempts = turn["requests"]
         tools = Actions(self, ctx, turn, authorized, staged=True)
+        tools.bind(protocol.decode(stack[-1]["content"])["state"])
         seen = {}
         successful = set()
         identifiers = set()
@@ -185,7 +190,17 @@ class Assistant:
                 "update_diary_draft": "diary",
             }
             counts = Counter(groups.get(c["function"]["name"]) for c in calls)
+            prior_limits = set(ctx["limits"])
             tools.preflight(calls)
+            if set(ctx["limits"]) != prior_limits:
+                # The model has just expressed a restriction. Rebuild the original
+                # context before any follow-up; the first request cannot be recalled.
+                head = context.messages(ctx, text, PROMPT)
+                offset = next(i for i, m in enumerate(stack) if "tool_calls" in m)
+                context.restrict_results(stack[offset:], ctx["limits"])
+                stack[:offset] = head
+                tools.bind(protocol.decode(head[-1]["content"])["state"])
+                turn["context_pairs"] = (len(head) - 2) // 2
             repeated = False
             for c in calls:
                 if not authorized():
@@ -275,7 +290,7 @@ class Assistant:
                     seen[signature] = result
                 if not authorized():
                     raise RemoteError("cancelled")
-                if guard.NO_LOG.search(text):
+                if guard.private_turn(text):
                     record.pop("params", None)
                 record.update(
                     status=result["status"],

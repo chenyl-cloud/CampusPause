@@ -1,4 +1,4 @@
-import {arrangeData,arrangeInputs,block,btn,dateText,diaryCard,diaryInputs,e,evidence,examples,feedbackInputs,fields,icon,options,pick,planCard,shift,study,tick,trialInputs,turnCard,welcome} from './components.js';
+import {arrangeData,arrangeInputs,block,btn,consent,dateText,diaryCard,diaryInputs,e,evidence,examples,feedbackInputs,fields,icon,options,pick,planCard,shift,study,tick,trialInputs,turnCard,welcome} from './components.js';
 
 const $=s=>document.querySelector(s);
 const main=$('#main'),sheet=$('#sheet'),notice=$('#toast');
@@ -81,9 +81,7 @@ async function change(op,params={},next=''){
     else toast(err.status?err.message:'本机服务连接中断。请检查服务后刷新，核对上次操作。');
   }finally{if(id===seq)setBusy(false);}
 }
-function consent(){
-  return `<div class="disclosure">${icon('shield')}<span>开始后，本轮消息、最近最多 16 轮合格对话、当前计划与回顾草稿、工具结果可能发送给 DeepSeek 并产生费用。明确改约直接生效，可以撤销。日记和反馈需确认保存。</span></div>${btn('start','开始对话','primary','chat')}`;
-}
+
 function chatPage(s){
   const active=s.settings.online, demo=!personal(), drafts=Object.keys(s.drafts).sort().reverse();
   const hasTurns=!!s.turns.length;
@@ -107,7 +105,7 @@ function chatPage(s){
         <div id="progress" role="status" hidden><span>正在处理…</span>${btn('stop','停止','quiet','stop')}</div>
         ${active?`<form id="compose"><textarea id="message" aria-label="消息" maxlength="1000" rows="2" placeholder="跟我聊聊，或者说说想怎么安排…" required>${e(typed)}</textarea>
           <button id="send" type="submit" aria-label="发送" class="primary">${icon('up')}</button></form>
-          <small>DeepSeek · 最多 16 轮上下文 · 发送前请移除个人标识</small>`:
+          <small>DeepSeek · 最多 32 对合格问答 · 发送前请移除个人标识</small>`:
           `<small>${demo?'示例仅作演示，换一个示例会清空当前示例的改动。':'表单独立可用。智能对话未开启，不会向模型发送消息。'}</small>`}
       </div>
     </section>

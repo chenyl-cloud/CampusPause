@@ -63,7 +63,8 @@ def settings(ctx, values):
         if (ctx.get("current") or {}).get("weather"):
             ctx["outdated"] = ctx["current"]["id"]
             ctx.update(current=None, feedback_card=None, preview=None)
-        ctx.update(previous=None, weather=None, pending=None, history=[])
+        ctx.update(previous=None, weather=None, pending=None, retry=None)
+        context.drop_sources(ctx, "get_weather")
         ctx["settings"].update(values)
 
 
@@ -107,6 +108,12 @@ class Service:
                 ctx = context.workspace("demo")
             self.cache[key] = ctx
         ctx = self.cache[key]
+        if ctx["settings"].get("history_window") != context.HISTORY_LIMIT:
+            context.clear(ctx)
+            ctx["settings"].update(online=False, history_window=context.HISTORY_LIMIT)
+            ctx["revision"] = token("r")
+        if context.expire_weather(ctx):
+            ctx["revision"] = token("r")
         ctx["_access"] = tick
         if space == "personal":
             if ctx["day"] != str(now.date()):
@@ -194,7 +201,7 @@ class Service:
             self.requests = {k: v for k, v in self.requests.items() if v[2] > now}
             if rid and key in self.requests:
                 a, b, _ = self.requests[key]
-                if a == digest and revision == b:
+                if (a == digest or a is None) and revision == b:
                     return self._view(original, space)
                 raise Conflict("操作编号已使用")
             if body.get("revision") != revision:
@@ -220,7 +227,8 @@ class Service:
                 )
 
         try:
-            self._execute(ctx, op, body, authorized)
+            result = self._execute(ctx, op, body, authorized)
+            ephemeral = result if result and result.get("private") else None
             with self.lock:
                 if not authorized():
                     raise Conflict("本次请求已被更新的操作取代")
@@ -248,8 +256,15 @@ class Service:
                 if rid:
                     if len(self.requests) >= 4096:
                         self.requests.pop(next(iter(self.requests)))
-                    self.requests[key] = (digest, ctx["revision"], monotonic() + 120)
-                return self._view(ctx, space)
+                    self.requests[key] = (
+                        None if ephemeral else digest,
+                        ctx["revision"],
+                        monotonic() + 120,
+                    )
+                view = self._view(ctx, space)
+                if ephemeral:
+                    view["turns"].append(ephemeral)
+                return view
         except ValueError:
             if not authorized():
                 raise Conflict("会话已切换，旧结果已丢弃") from None
@@ -322,7 +337,7 @@ class Service:
             else:
                 actions.apply_trial(self.bot, ctx, body.get("id"), authorized)
         elif op == "chat":
-            self.bot.send(ctx, body.get("text"), still_authorized=authorized)
+            return self.bot.send(ctx, body.get("text"), still_authorized=authorized)
         elif op == "retry":
             if not ctx.get("retry"):
                 raise ValueError("没有可重试的结果")
