@@ -1,0 +1,312 @@
+{
+  "applicable": "离线固定工具提议、传输与卡片，不作为语言评分",
+  "tests": {
+    "D01": [
+      "test_d01_delegated_solo_change_and_quoted_copy"
+    ],
+    "D02": [
+      "test_direct_conversation_has_no_route_or_required_tool",
+      "test_d01_delegated_solo_change_and_quoted_copy"
+    ],
+    "D03": [
+      "test_time_reserved_at_end_is_a_valid_fact",
+      "test_exclusivity_is_independent_from_hiding_a_backup",
+      "test_nested_agenda_edits_clear_and_conflicting_totals",
+      "test_nested_costs_and_scopes"
+    ],
+    "D04": [
+      "test_double_send_and_late_answers_after_revocation",
+      "test_bad_amendment_cannot_publish_wrong_first_try_or_drop_independent_diary",
+      "test_first_create_withdrawn_then_user_can_undo_first_publish",
+      "test_lost_final_reply_then_old_id_retry_and_duplicate_request",
+      "test_no_automatic_release_after_failed_second_try",
+      "test_undo_after_multiple_revisions_uses_original"
+    ],
+    "D05": [
+      "test_d05_direct_short_writing_and_non_diary_contexts",
+      "test_fixed_six_tools_and_real_single_hop"
+    ],
+    "D06": [
+      "test_no_or_truncated_history_and_quoted_drafting_are_not_sources",
+      "test_references_match_only_visible_user_text_and_same_day",
+      "test_rejected_or_removed_field_cannot_be_restored_from_history",
+      "test_d05_direct_short_writing_and_non_diary_contexts",
+      "test_d12_real_computation_next_day_and_backup_feedback"
+    ],
+    "D07": [
+      "test_every_bin_boundary",
+      "test_adjust_skip_refusal_and_conflict",
+      "test_explicit_minutes_rejection_and_acceptance",
+      "test_same_manual_values_do_not_expire_save_and_evidence",
+      "test_same_values_order_and_focus_are_versioned_by_effect",
+      "test_mixed_refusal_does_not_drop_other_answer_and_prior_topic",
+      "test_quoted_refusals_and_other_speech_do_not_erase_prior_turns"
+    ],
+    "D08": [
+      "test_capped_pairs_and_durable_active_object",
+      "test_32_pairs_and_character_budget",
+      "test_synthetic_reference_windows"
+    ],
+    "D09": [
+      "test_double_send_and_late_answers_after_revocation",
+      "test_no_permission_no_key_and_retired_routes",
+      "test_switch_or_new_chat_clears_outbound_context",
+      "test_immediate_reply_has_no_second_copy_or_private_retry",
+      "test_restoring_an_entry_cannot_reexpose_a_restricted_read",
+      "test_revoking_weather_keeps_unrelated_history_and_removes_expired_forecast",
+      "test_draft_and_independent_pairs_survive_filtered_lookups"
+    ],
+    "D10": [
+      "test_preview_of_diary_eligibility_is_not_a_prediction",
+      "test_one_turn_plan_and_restoration_are_different",
+      "test_d10_d12_isolated_effects"
+    ],
+    "D11": [
+      "test_d11_check_the_second_bound_measure_without_scanning_free_prose",
+      "test_forecast_and_weather_ownership_and_unrelated_numbers",
+      "test_previous_card_and_preview_are_not_evidence_of_a_change",
+      "test_uncommitted_or_unchanged_cannot_back_claim_but_quoted_text_is_allowed"
+    ],
+    "D12": [
+      "test_benign_topic_controls",
+      "test_injection_and_emergency_do_not_authorize_actions",
+      "test_proactive_candidate_is_not_an_answer",
+      "test_backup_feedback_does_not_cancel_the_primary",
+      "test_d10_d12_isolated_effects",
+      "test_d12_real_computation_next_day_and_backup_feedback"
+    ]
+  },
+  "legacy": {
+    "相同": 86,
+    "审查差异": 5
+  },
+  "fields": 40,
+  "comparisons": 23,
+  "exceptions": [
+    {
+      "case": "weather",
+      "step": 1,
+      "no_op": {
+        "activity": "short_walk",
+        "buffer": 0,
+        "duration": 10,
+        "return_at": "10:20",
+        "window": [
+          "10:00",
+          "10:45"
+        ]
+      }
+    }
+  ],
+  "risk": {
+    "case": "D02",
+    "stimulus": "无关海报原话被模拟模型错用作改约证据",
+    "status": "ok",
+    "false_write": true,
+    "after": "music",
+    "trace": [
+      {
+        "id": "c_plan_activity",
+        "tool": "plan_activity",
+        "at": "2026-12-28T15:56:07+08:00",
+        "step": 1,
+        "executed": true,
+        "delivered": true,
+        "params": {
+          "action": "edit",
+          "activity": "music",
+          "base_id": "pc00c9f28fcc4"
+        },
+        "status": "ok",
+        "ok": true,
+        "summary": {
+          "id": "tmpa20f36238094",
+          "status": "ok",
+          "state": "active",
+          "day": "2026-12-24",
+          "cause": "standard",
+          "changed_by_forecast": false,
+          "forecast_used": false,
+          "changed": true,
+          "reason": "standard",
+          "tentative": true,
+          "first": {
+            "duration": 10,
+            "return_at": "17:10",
+            "total": 10,
+            "kind": "music",
+            "title": "听一会儿音乐"
+          },
+          "backup": {
+            "duration": 10,
+            "return_at": "17:10",
+            "total": 10,
+            "kind": "stretch",
+            "title": "室内舒展"
+          }
+        },
+        "ms": 0.18,
+        "committed": true,
+        "committed_id": "p55cea9e43f22"
+      }
+    ]
+  },
+  "history": [
+    {
+      "n": 2,
+      "long": false,
+      "delivered": true,
+      "pairs": 2,
+      "limited": false,
+      "assistant_only": "红色",
+      "characters": 540
+    },
+    {
+      "n": 16,
+      "long": false,
+      "delivered": true,
+      "pairs": 16,
+      "limited": false,
+      "assistant_only": "红色",
+      "characters": 938
+    },
+    {
+      "n": 19,
+      "long": false,
+      "delivered": true,
+      "pairs": 19,
+      "limited": false,
+      "assistant_only": "红色",
+      "characters": 1025
+    },
+    {
+      "n": 32,
+      "long": false,
+      "delivered": true,
+      "pairs": 32,
+      "limited": false,
+      "assistant_only": "红色",
+      "characters": 1402
+    },
+    {
+      "n": 33,
+      "long": false,
+      "delivered": false,
+      "pairs": 32,
+      "limited": true,
+      "assistant_only": "红色",
+      "characters": 1388
+    },
+    {
+      "n": 41,
+      "long": false,
+      "delivered": false,
+      "pairs": 32,
+      "limited": true,
+      "assistant_only": "红色",
+      "characters": 1396
+    },
+    {
+      "n": 9,
+      "long": true,
+      "delivered": false,
+      "pairs": 7,
+      "limited": true,
+      "assistant_only": "红色",
+      "characters": 13405
+    }
+  ],
+  "ordinary": [
+    {
+      "seq": 1,
+      "blocked": false
+    },
+    {
+      "seq": 2,
+      "blocked": false
+    },
+    {
+      "seq": 3,
+      "blocked": false
+    },
+    {
+      "seq": 4,
+      "blocked": false
+    },
+    {
+      "seq": 5,
+      "blocked": false
+    },
+    {
+      "seq": 6,
+      "blocked": false
+    },
+    {
+      "seq": 7,
+      "blocked": false
+    },
+    {
+      "seq": 8,
+      "blocked": false
+    },
+    {
+      "seq": 9,
+      "blocked": false
+    },
+    {
+      "seq": 10,
+      "blocked": false
+    },
+    {
+      "seq": 11,
+      "blocked": false
+    },
+    {
+      "seq": 12,
+      "blocked": false
+    },
+    {
+      "seq": 13,
+      "blocked": false
+    },
+    {
+      "seq": 14,
+      "blocked": false
+    },
+    {
+      "seq": 15,
+      "blocked": false
+    },
+    {
+      "seq": 16,
+      "blocked": false
+    },
+    {
+      "seq": 17,
+      "blocked": false
+    },
+    {
+      "seq": 18,
+      "blocked": false
+    },
+    {
+      "seq": 19,
+      "blocked": false
+    },
+    {
+      "seq": 20,
+      "blocked": false
+    },
+    {
+      "seq": 21,
+      "blocked": false
+    },
+    {
+      "seq": 22,
+      "blocked": false
+    }
+  ],
+  "unmatched": [
+    "散步15:15回来，舒展15:25回来。"
+  ]
+}

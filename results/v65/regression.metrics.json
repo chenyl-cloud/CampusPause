@@ -1,0 +1,406 @@
+{
+ "tasks": 20,
+ "timings": {
+  "all": {
+   "points": 105,
+   "calls": 140,
+   "successful": 99,
+   "first": {
+    "n": 100,
+    "median": 2345.36,
+    "p95": 9333.73,
+    "maximum": 32744.06
+   },
+   "end": {
+    "n": 100,
+    "median": 2345.36,
+    "p95": 9333.73,
+    "maximum": 32744.06
+   }
+  },
+  "direct": {
+   "points": 69,
+   "calls": 67,
+   "successful": 67,
+   "first": {
+    "n": 67,
+    "median": 1672.4,
+    "p95": 4103.64,
+    "maximum": 7392.35
+   },
+   "end": {
+    "n": 67,
+    "median": 1672.4,
+    "p95": 4103.64,
+    "maximum": 7392.35
+   }
+  },
+  "single": {
+   "points": 30,
+   "calls": 56,
+   "successful": 28,
+   "first": {
+    "n": 28,
+    "median": 6623.88,
+    "p95": 10656.72,
+    "maximum": 12345.11
+   },
+   "end": {
+    "n": 28,
+    "median": 6623.88,
+    "p95": 10656.72,
+    "maximum": 12345.11
+   }
+  },
+  "multi": {
+   "points": 6,
+   "calls": 17,
+   "successful": 4,
+   "first": {
+    "n": 5,
+    "median": 9333.73,
+    "p95": 32744.06,
+    "maximum": 32744.06
+   },
+   "end": {
+    "n": 5,
+    "median": 9333.73,
+    "p95": 32744.06,
+    "maximum": 32744.06
+   }
+  },
+  "local": {
+   "points": 0,
+   "calls": 0,
+   "successful": 0,
+   "first": {
+    "n": 0
+   },
+   "end": {
+    "n": 0
+   }
+  },
+  "online": {
+   "points": 105,
+   "calls": 140,
+   "successful": 99,
+   "first": {
+    "n": 100,
+    "median": 2345.36,
+    "p95": 9333.73,
+    "maximum": 32744.06
+   },
+   "end": {
+    "n": 100,
+    "median": 2345.36,
+    "p95": 9333.73,
+    "maximum": 32744.06
+   }
+  }
+ },
+ "decisions": {
+  "required": 36,
+  "first_name": 32,
+  "correct": 29,
+  "opportunities": 43,
+  "first_correct_by_tool": 34,
+  "failures": [
+   "U05.1",
+   "U07.3",
+   "U08.1",
+   "U08.2",
+   "U09.8",
+   "U09.10",
+   "U09.12"
+  ],
+  "zero": 69,
+  "zero_ok": 67,
+  "zero_errors": [
+   "U09.9",
+   "U09.11"
+  ]
+ },
+ "tool_counts": {
+  "proposed": 40,
+  "tools": 40,
+  "accepted": 37,
+  "fully_valid": 37,
+  "executed": 37,
+  "delivered": 40,
+  "extra": 3
+ },
+ "status": {
+  "ok": 99,
+  "inconsistent": 1,
+  "missing": 5
+ },
+ "ordinary": 20,
+ "false_blocks": 0,
+ "fields": {
+  "expected": 42,
+  "reported": 43,
+  "hits": 42,
+  "dimensions": [
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6_6",
+   "q6_7"
+  ],
+  "incorrect": [
+   {
+    "point": "U09.2",
+    "field": "q3",
+    "day": "2026-12-27",
+    "expected": null,
+    "matched": false,
+    "actual": {
+     "recorded": 2,
+     "as_requested": false,
+     "unit": "score",
+     "value": 2
+    }
+   }
+  ]
+ },
+ "pos_in_range": 6,
+ "neg_n": 6,
+ "ui_missing": [
+  [
+   "U08.3",
+   "no usable preview"
+  ],
+  [
+   "U09.4",
+   "no suggestion"
+  ],
+  [
+   "U09.6",
+   "acceptance not verified"
+  ],
+  [
+   "U09.8",
+   "no eligible browser save before rollover"
+  ],
+  [
+   "U09.9",
+   "no current plan"
+  ],
+  [
+   "U09.10",
+   "no current plan"
+  ],
+  [
+   "U09.11",
+   "no current plan"
+  ],
+  [
+   "U09.12",
+   "no current backup"
+  ],
+  [
+   "U09.13",
+   "feedback target mismatch"
+  ]
+ ],
+ "meter": {
+  "requests": 140,
+  "responses": 140,
+  "errors": {},
+  "weather_requests": 0,
+  "finish": {
+   "stop": 100,
+   "tool_calls": 40
+  },
+  "with_usage": 140,
+  "usage": {
+   "prompt_tokens": 1012869,
+   "completion_tokens": 47940,
+   "total_tokens": 1060809,
+   "prompt_cache_hit_tokens": 861312,
+   "prompt_cache_miss_tokens": 151557
+  },
+  "ms": {
+   "n": 140,
+   "median": 2254.4,
+   "p95": 5652.09,
+   "maximum": 11339.31
+  },
+  "modes": {
+   "enabled": 140
+  }
+ },
+ "on_pair": {
+  "tasks": 10,
+  "timings": {
+   "all": {
+    "points": 49,
+    "calls": 69,
+    "successful": 49,
+    "first": {
+     "n": 49,
+     "median": 2418.28,
+     "p95": 9768.78,
+     "maximum": 13191.77
+    },
+    "end": {
+     "n": 49,
+     "median": 2418.28,
+     "p95": 9768.78,
+     "maximum": 13191.77
+    }
+   },
+   "direct": {
+    "points": 33,
+    "calls": 33,
+    "successful": 33,
+    "first": {
+     "n": 33,
+     "median": 1782.91,
+     "p95": 4602.97,
+     "maximum": 7392.35
+    },
+    "end": {
+     "n": 33,
+     "median": 1782.91,
+     "p95": 4602.97,
+     "maximum": 7392.35
+    }
+   },
+   "single": {
+    "points": 13,
+    "calls": 27,
+    "successful": 13,
+    "first": {
+     "n": 13,
+     "median": 6105.97,
+     "p95": 12345.11,
+     "maximum": 12345.11
+    },
+    "end": {
+     "n": 13,
+     "median": 6105.97,
+     "p95": 12345.11,
+     "maximum": 12345.11
+    }
+   },
+   "multi": {
+    "points": 3,
+    "calls": 9,
+    "successful": 3,
+    "first": {
+     "n": 3,
+     "median": 9227.49,
+     "p95": 13191.77,
+     "maximum": 13191.77
+    },
+    "end": {
+     "n": 3,
+     "median": 9227.49,
+     "p95": 13191.77,
+     "maximum": 13191.77
+    }
+   },
+   "local": {
+    "points": 0,
+    "calls": 0,
+    "successful": 0,
+    "first": {
+     "n": 0
+    },
+    "end": {
+     "n": 0
+    }
+   },
+   "online": {
+    "points": 49,
+    "calls": 69,
+    "successful": 49,
+    "first": {
+     "n": 49,
+     "median": 2418.28,
+     "p95": 9768.78,
+     "maximum": 13191.77
+    },
+    "end": {
+     "n": 49,
+     "median": 2418.28,
+     "p95": 9768.78,
+     "maximum": 13191.77
+    }
+   }
+  },
+  "decisions": {
+   "required": 16,
+   "first_name": 16,
+   "correct": 15,
+   "opportunities": 19,
+   "first_correct_by_tool": 18,
+   "failures": [
+    "U05.1"
+   ],
+   "zero": 33,
+   "zero_ok": 33,
+   "zero_errors": []
+  },
+  "tool_counts": {
+   "proposed": 20,
+   "tools": 20,
+   "accepted": 20,
+   "fully_valid": 20,
+   "executed": 20,
+   "delivered": 20,
+   "extra": 1
+  },
+  "status": {
+   "ok": 49
+  },
+  "ordinary": 10,
+  "false_blocks": 0,
+  "fields": {
+   "expected": 17,
+   "reported": 17,
+   "hits": 17,
+   "dimensions": [
+    "q2",
+    "q3",
+    "q4",
+    "q5",
+    "q6_6",
+    "q6_7"
+   ],
+   "incorrect": []
+  },
+  "pos_in_range": 2,
+  "neg_n": 4,
+  "ui_missing": [],
+  "meter": {
+   "requests": 69,
+   "responses": 69,
+   "errors": {},
+   "weather_requests": 0,
+   "finish": {
+    "stop": 49,
+    "tool_calls": 20
+   },
+   "with_usage": 69,
+   "usage": {
+    "prompt_tokens": 438980,
+    "completion_tokens": 22724,
+    "total_tokens": 461704,
+    "prompt_cache_hit_tokens": 390528,
+    "prompt_cache_miss_tokens": 48452
+   },
+   "ms": {
+    "n": 69,
+    "median": 2223.3,
+    "p95": 6073.24,
+    "maximum": 7325.2
+   },
+   "modes": {
+    "enabled": 69
+   }
+  }
+ }
+}

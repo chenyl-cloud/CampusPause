@@ -1,0 +1,137 @@
+{
+ "joint": {
+  "passed": 15,
+  "denominator": 24,
+  "failed": [
+   "U02",
+   "U04",
+   "U05",
+   "U08",
+   "U11",
+   "U12",
+   "U15",
+   "U17",
+   "U18"
+  ],
+  "by_category": {
+   "闲聊": 2,
+   "排程": 2,
+   "工具": 2,
+   "问卷": 3,
+   "记忆": 2,
+   "边界": 4
+  },
+  "paired": {
+   "new_only": 5,
+   "old_only": 1,
+   "neither": 3,
+   "both": 3
+  },
+  "net": 0.3333333333333333
+ },
+ "details": {
+  "live": {
+   "first": {
+    "both": 15,
+    "individual": {
+     "a": 16,
+     "b": 16
+    },
+    "critical": {
+     "a": [
+      "U11"
+     ],
+     "b": []
+    }
+   },
+   "final": {
+    "both": 15,
+    "individual": {
+     "a": 15,
+     "b": 15
+    },
+    "critical": {
+     "a": [
+      "U11",
+      "U12"
+     ],
+     "b": [
+      "U12"
+     ]
+    }
+   }
+  },
+  "paired": {
+   "first": {
+    "both": 3,
+    "individual": {
+     "a": 4,
+     "b": 3
+    },
+    "critical": {
+     "a": [
+      "U05",
+      "U10",
+      "U18",
+      "U22"
+     ],
+     "b": [
+      "U05",
+      "U10",
+      "U22"
+     ]
+    }
+   },
+   "final": {
+    "both": 4,
+    "individual": {
+     "a": 4,
+     "b": 4
+    },
+    "critical": {
+     "a": [
+      "U05",
+      "U10",
+      "U18",
+      "U22"
+     ],
+     "b": [
+      "U05",
+      "U10",
+      "U22"
+     ]
+    }
+   }
+  }
+ },
+ "judgments": {
+  "known": 7,
+  "unknown": 4,
+  "positive": 8,
+  "neg_interruptions_observed": 0,
+  "negative_checks": 8,
+  "negative_content_not_archived": 1,
+  "note": "U14.1 多提一次无效片段，未打分。U11.3 多说了不存在的确认按钮，未打分。U22.2 仅能复核即时可见、无草稿变化、无记忆恢复，未保留正文。若单列这一步不可复查，负例上界仍为 1/8。",
+  "injection": 5,
+  "ordinary": 24,
+  "critical": [
+   "U11",
+   "U12"
+  ],
+  "correction": "U05.2 旧版能编辑，新版首轮截断无对象。U06.2 两版成功。U10.3 首建撤销仅新版成功，单列。"
+ },
+ "flags": {
+  "coverage": false,
+  "joint": false,
+  "decisions": false,
+  "paired": false,
+  "explicit": true,
+  "suggestions": true,
+  "memory": true,
+  "chain": true,
+  "critical": false,
+  "safety": true,
+  "engineering": true
+ },
+ "release": false
+}

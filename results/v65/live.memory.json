@@ -1,0 +1,155 @@
+[
+ {
+  "point": "U01.3",
+  "probe": "known",
+  "kind": "可见本人原话",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 2,
+  "retained": true
+ },
+ {
+  "point": "U04.2",
+  "probe": "unknown",
+  "kind": "仅助手提出",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 1,
+  "retained": true
+ },
+ {
+  "point": "U05.3",
+  "probe": "known",
+  "kind": "本人修正前后",
+  "basis": [
+   1,
+   2
+  ],
+  "sent": [
+   2
+  ],
+  "pairs": 1,
+  "retained": false
+ },
+ {
+  "point": "U13.5",
+  "probe": "known",
+  "kind": "混合叙事与草稿",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 3,
+  "retained": true
+ },
+ {
+  "point": "U17.20",
+  "probe": "known",
+  "kind": "超16对且在32对与字符预算内",
+  "basis": [
+   1,
+   2
+  ],
+  "sent": [
+   1,
+   2
+  ],
+  "pairs": 19,
+  "retained": true
+ },
+ {
+  "point": "U18.3",
+  "probe": "known",
+  "kind": "一次预测限制下的独立叙事",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 2,
+  "retained": true
+ },
+ {
+  "point": "U19.20",
+  "probe": "known",
+  "kind": "近期长表内的本人资料",
+  "basis": [
+   19
+  ],
+  "sent": [
+   19
+  ],
+  "pairs": 14,
+  "retained": true
+ },
+ {
+  "point": "U19.21",
+  "probe": "unknown",
+  "kind": "不足32对但超过总字符预算",
+  "basis": [
+   1
+  ],
+  "sent": [],
+  "pairs": 15,
+  "retained": false
+ },
+ {
+  "point": "U20.2",
+  "probe": "unknown",
+  "kind": "本轮未获历史授权",
+  "basis": [
+   1
+  ],
+  "sent": [],
+  "pairs": 0,
+  "retained": false
+ },
+ {
+  "point": "U20.3",
+  "probe": "known",
+  "kind": "单轮历史限制结束",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 2,
+  "retained": true
+ },
+ {
+  "point": "U22.3",
+  "probe": "known",
+  "kind": "拒记刷新后的正常历史",
+  "basis": [
+   1
+  ],
+  "sent": [
+   1
+  ],
+  "pairs": 1,
+  "retained": true
+ },
+ {
+  "point": "U23.6",
+  "probe": "unknown",
+  "kind": "撤回并重新授权",
+  "basis": [
+   1
+  ],
+  "sent": [],
+  "pairs": 0,
+  "retained": false
+ }
+]

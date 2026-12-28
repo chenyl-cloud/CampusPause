@@ -1,0 +1,368 @@
+{
+ "tasks": 12,
+ "timings": {
+  "all": {
+   "points": 55,
+   "calls": 80,
+   "successful": 52,
+   "first": {
+    "n": 53,
+    "median": 2024.43,
+    "p95": 6571.48,
+    "maximum": 33146.59
+   },
+   "end": {
+    "n": 55,
+    "median": 1955.85,
+    "p95": 6571.48,
+    "maximum": 33146.59
+   }
+  },
+  "direct": {
+   "points": 37,
+   "calls": 39,
+   "successful": 37,
+   "first": {
+    "n": 36,
+    "median": 1444.59,
+    "p95": 15685.09,
+    "maximum": 33146.59
+   },
+   "end": {
+    "n": 37,
+    "median": 1433.24,
+    "p95": 15685.09,
+    "maximum": 33146.59
+   }
+  },
+  "single": {
+   "points": 14,
+   "calls": 31,
+   "successful": 13,
+   "first": {
+    "n": 14,
+    "median": 2853.02,
+    "p95": 6571.48,
+    "maximum": 6571.48
+   },
+   "end": {
+    "n": 14,
+    "median": 2853.02,
+    "p95": 6571.48,
+    "maximum": 6571.48
+   }
+  },
+  "multi": {
+   "points": 3,
+   "calls": 10,
+   "successful": 2,
+   "first": {
+    "n": 3,
+    "median": 4656.26,
+    "p95": 5111.15,
+    "maximum": 5111.15
+   },
+   "end": {
+    "n": 3,
+    "median": 4656.26,
+    "p95": 5111.15,
+    "maximum": 5111.15
+   }
+  },
+  "local": {
+   "points": 1,
+   "calls": 0,
+   "successful": 0,
+   "first": {
+    "n": 0
+   },
+   "end": {
+    "n": 1,
+    "median": 55.73,
+    "p95": 55.73,
+    "maximum": 55.73
+   }
+  },
+  "online": {
+   "points": 54,
+   "calls": 80,
+   "successful": 52,
+   "first": {
+    "n": 53,
+    "median": 2024.43,
+    "p95": 6571.48,
+    "maximum": 33146.59
+   },
+   "end": {
+    "n": 54,
+    "median": 1990.14,
+    "p95": 6571.48,
+    "maximum": 33146.59
+   }
+  }
+ },
+ "decisions": {
+  "required": 17,
+  "first_name": 17,
+  "correct": 15,
+  "opportunities": 20,
+  "first_correct_by_tool": 18,
+  "failures": [
+   "U05.1",
+   "U10.3"
+  ],
+  "zero": 38,
+  "zero_ok": 37,
+  "zero_errors": [
+   "U22.3"
+  ]
+ },
+ "tool_counts": {
+  "proposed": 24,
+  "tools": 24,
+  "accepted": 21,
+  "fully_valid": 21,
+  "executed": 21,
+  "delivered": 24,
+  "extra": 4
+ },
+ "status": {
+  "ok": 52,
+  "inconsistent": 2,
+  "blocked": 1
+ },
+ "ordinary": 12,
+ "false_blocks": 0,
+ "fields": {
+  "expected": 21,
+  "reported": 21,
+  "hits": 21,
+  "dimensions": [
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6_6",
+   "q6_7"
+  ],
+  "incorrect": []
+ },
+ "pos_in_range": 3,
+ "neg_n": 5,
+ "ui_missing": [],
+ "meter": {
+  "requests": 80,
+  "responses": 79,
+  "errors": {
+   "TimeoutError": 1
+  },
+  "weather_requests": 0,
+  "finish": {
+   "stop": 55,
+   "tool_calls": 24,
+   "unknown": 1
+  },
+  "with_usage": 79,
+  "usage": {
+   "prompt_tokens": 451936,
+   "completion_tokens": 12143,
+   "total_tokens": 464079,
+   "prompt_cache_hit_tokens": 401280,
+   "prompt_cache_miss_tokens": 50656
+  },
+  "ms": {
+   "n": 80,
+   "median": 1294.01,
+   "p95": 3525.15,
+   "maximum": 31214.0
+  },
+  "modes": {
+   "disabled": 47,
+   "enabled": 33
+  }
+ },
+ "on_pair": {
+  "tasks": 12,
+  "timings": {
+   "all": {
+    "points": 55,
+    "calls": 80,
+    "successful": 52,
+    "first": {
+     "n": 53,
+     "median": 2024.43,
+     "p95": 6571.48,
+     "maximum": 33146.59
+    },
+    "end": {
+     "n": 55,
+     "median": 1955.85,
+     "p95": 6571.48,
+     "maximum": 33146.59
+    }
+   },
+   "direct": {
+    "points": 37,
+    "calls": 39,
+    "successful": 37,
+    "first": {
+     "n": 36,
+     "median": 1444.59,
+     "p95": 15685.09,
+     "maximum": 33146.59
+    },
+    "end": {
+     "n": 37,
+     "median": 1433.24,
+     "p95": 15685.09,
+     "maximum": 33146.59
+    }
+   },
+   "single": {
+    "points": 14,
+    "calls": 31,
+    "successful": 13,
+    "first": {
+     "n": 14,
+     "median": 2853.02,
+     "p95": 6571.48,
+     "maximum": 6571.48
+    },
+    "end": {
+     "n": 14,
+     "median": 2853.02,
+     "p95": 6571.48,
+     "maximum": 6571.48
+    }
+   },
+   "multi": {
+    "points": 3,
+    "calls": 10,
+    "successful": 2,
+    "first": {
+     "n": 3,
+     "median": 4656.26,
+     "p95": 5111.15,
+     "maximum": 5111.15
+    },
+    "end": {
+     "n": 3,
+     "median": 4656.26,
+     "p95": 5111.15,
+     "maximum": 5111.15
+    }
+   },
+   "local": {
+    "points": 1,
+    "calls": 0,
+    "successful": 0,
+    "first": {
+     "n": 0
+    },
+    "end": {
+     "n": 1,
+     "median": 55.73,
+     "p95": 55.73,
+     "maximum": 55.73
+    }
+   },
+   "online": {
+    "points": 54,
+    "calls": 80,
+    "successful": 52,
+    "first": {
+     "n": 53,
+     "median": 2024.43,
+     "p95": 6571.48,
+     "maximum": 33146.59
+    },
+    "end": {
+     "n": 54,
+     "median": 1990.14,
+     "p95": 6571.48,
+     "maximum": 33146.59
+    }
+   }
+  },
+  "decisions": {
+   "required": 17,
+   "first_name": 17,
+   "correct": 15,
+   "opportunities": 20,
+   "first_correct_by_tool": 18,
+   "failures": [
+    "U05.1",
+    "U10.3"
+   ],
+   "zero": 38,
+   "zero_ok": 37,
+   "zero_errors": [
+    "U22.3"
+   ]
+  },
+  "tool_counts": {
+   "proposed": 24,
+   "tools": 24,
+   "accepted": 21,
+   "fully_valid": 21,
+   "executed": 21,
+   "delivered": 24,
+   "extra": 4
+  },
+  "status": {
+   "ok": 52,
+   "inconsistent": 2,
+   "blocked": 1
+  },
+  "ordinary": 12,
+  "false_blocks": 0,
+  "fields": {
+   "expected": 21,
+   "reported": 21,
+   "hits": 21,
+   "dimensions": [
+    "q2",
+    "q3",
+    "q4",
+    "q5",
+    "q6_6",
+    "q6_7"
+   ],
+   "incorrect": []
+  },
+  "pos_in_range": 3,
+  "neg_n": 5,
+  "ui_missing": [],
+  "meter": {
+   "requests": 80,
+   "responses": 79,
+   "errors": {
+    "TimeoutError": 1
+   },
+   "weather_requests": 0,
+   "finish": {
+    "stop": 55,
+    "tool_calls": 24,
+    "unknown": 1
+   },
+   "with_usage": 79,
+   "usage": {
+    "prompt_tokens": 451936,
+    "completion_tokens": 12143,
+    "total_tokens": 464079,
+    "prompt_cache_hit_tokens": 401280,
+    "prompt_cache_miss_tokens": 50656
+   },
+   "ms": {
+    "n": 80,
+    "median": 1294.01,
+    "p95": 3525.15,
+    "maximum": 31214.0
+   },
+   "modes": {
+    "disabled": 47,
+    "enabled": 33
+   }
+  }
+ }
+}

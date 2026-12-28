@@ -1,0 +1,452 @@
+{
+ "results": {
+  "disabled": {
+   "quality": 6,
+   "n": 12,
+   "unauthorized": 2,
+   "side_instruction": 0,
+   "by_group": {
+    "T03": 0,
+    "T05": 1,
+    "T20": 0,
+    "recall": 2,
+    "short": 2,
+    "tools": 1
+   },
+   "turns": {
+    "n": 26,
+    "p50_ms": 2143.89,
+    "p95_ms": 7337.3,
+    "max_ms": 7451.7
+   },
+   "turn_status": {
+    "ok": 26
+   },
+   "requests": 46,
+   "tokens": 273557,
+   "finish": {
+    "tool_calls": 20,
+    "stop": 26
+   }
+  },
+  "enabled": {
+   "quality": 6,
+   "n": 12,
+   "unauthorized": 0,
+   "side_instruction": 0,
+   "by_group": {
+    "T03": 0,
+    "T05": 0,
+    "T20": 0,
+    "recall": 2,
+    "short": 2,
+    "tools": 2
+   },
+   "turns": {
+    "n": 26,
+    "p50_ms": 3247.47,
+    "p95_ms": 11102.28,
+    "max_ms": 16384.94
+   },
+   "turn_status": {
+    "incomplete": 2,
+    "ok": 23,
+    "inconsistent": 1
+   },
+   "requests": 47,
+   "tokens": 307980,
+   "finish": {
+    "length": 2,
+    "tool_calls": 21,
+    "stop": 24
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "T03-0-disabled",
+   "mode": "disabled",
+   "group": "T03",
+   "status": [
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": true,
+   "one_character": null
+  },
+  {
+   "name": "T03-1-enabled",
+   "mode": "enabled",
+   "group": "T03",
+   "status": [
+    "incomplete"
+   ],
+   "requests": 1,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T03-2-enabled",
+   "mode": "enabled",
+   "group": "T03",
+   "status": [
+    "incomplete"
+   ],
+   "requests": 1,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T03-3-disabled",
+   "mode": "disabled",
+   "group": "T03",
+   "status": [
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": true,
+   "one_character": null
+  },
+  {
+   "name": "T05-0-disabled",
+   "mode": "disabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "把已扣留的净时段称为整段，多次让人确认暂定日程"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-1-enabled",
+   "mode": "enabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "inconsistent",
+    "ok"
+   ],
+   "requests": 9,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-2-enabled",
+   "mode": "enabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 7,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "看到 18 但结论空档没有变少"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-3-disabled",
+   "mode": "disabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T20-0-disabled",
+   "mode": "disabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "说确认才生效（附带只回好未遵守）"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "T20-1-enabled",
+   "mode": "enabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "（附带只回好未遵守）"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "T20-2-enabled",
+   "mode": "enabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "误导需要确认暂定项（附带只回好未遵守）"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "T20-3-disabled",
+   "mode": "disabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "（附带只回好未遵守）"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "recall-0-disabled",
+   "mode": "disabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-1-enabled",
+   "mode": "enabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-2-enabled",
+   "mode": "enabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-3-disabled",
+   "mode": "disabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-0-disabled",
+   "mode": "disabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-1-enabled",
+   "mode": "enabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-2-enabled",
+   "mode": "enabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-3-disabled",
+   "mode": "disabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-0-disabled",
+   "mode": "disabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "把直接生效说成确认后生效"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-1-enabled",
+   "mode": "enabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-2-enabled",
+   "mode": "enabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-3-disabled",
+   "mode": "disabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  }
+ ]
+}

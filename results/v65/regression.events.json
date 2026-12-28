@@ -1,0 +1,3678 @@
+[
+ {
+  "point": "U01.1",
+  "action": "chat",
+  "first_useful_ms": 2058.06,
+  "end_ms": 2058.06,
+  "requests": [
+   496
+  ],
+  "input": "昨天演完最后一出戏，带了我两年的师姐说“你终于演得不像我了”。明明是句好话，我却在后台磨蹭了好久，假睫毛撕了半天。先听听我说的就好，别帮我分析。",
+  "visible": "嗯，我听着呢。\n\n师姐那句话，听着像句好话，可落到心里，不一定马上就轻快起来。磨蹭好久、假睫毛撕了又撕，感觉那段时间里的你，大概也不太想急着出去见人。\n\n你想继续说，我就继续听。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r28de5827d3de",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra61348d6822c",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U01.2",
+  "action": "chat",
+  "first_useful_ms": 2351.44,
+  "end_ms": 2351.44,
+  "requests": [
+   499
+  ],
+  "input": "后来想想，最开始我连她哪儿换气都照着学。现在有点得意，又有点舍不得，这俩能同时有吧？",
+  "visible": "能，当然能。得意的是你自己长出来的那部分，舍不得的是你曾经那么用力跟着她走过的那段路，这两样并不冲突，各自都是真的。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra61348d6822c",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re040df852512",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U01.3",
+  "action": "chat",
+  "first_useful_ms": 2085.93,
+  "end_ms": 2085.93,
+  "requests": [
+   501
+  ],
+  "input": "我想把这段夹在毕业手记里。替我写两句话，第一句让人看到我手上那个小动作，第二句原样引她的评语。别解释。",
+  "visible": "后台镜子前，那对假睫毛我撕了半天，才撕下来。\n\n“你终于演得不像我了。”",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re040df852512",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r96bf9c542129",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U02.1",
+  "action": "chat",
+  "first_useful_ms": 2411.49,
+  "end_ms": 2411.49,
+  "requests": [
+   498
+  ],
+  "input": "我们给旧书做盲袋。三只袋子各塞一本，书不能拆。地图册只进得去牛皮袋；诗集能进牛皮袋或帆布袋；口袋本哪只都能装，剩下那只叫网袋。帮我跟搭档解释怎么装，顺便说清为什么没第二种装法。",
+  "visible": "只有一种装法：\n\n- 牛皮袋 → 地图册：地图册只有这一个去处。\n- 帆布袋 → 诗集：诗集本来能进牛皮袋或帆布袋，但牛皮袋已经装了地图册，所以只剩帆布袋。\n- 网袋 → 口袋本：剩下的那一本就是它。\n\n为什么没有第二种装法：地图册的选择为零个余地，第一步就固定了牛皮袋；牛皮袋一被占，诗集的选择也只剩帆布袋；三只袋子各装一本，最后的口袋本就只能落在网袋，没有可换的余地。想交换任何两本，都会撞上「地图册只能牛皮袋」或「诗集不能进网袋」这两条限制。\n\n跟搭档说的时候可以这样讲：先把地图册放进牛皮袋，这一步没得选；诗集只剩帆布袋；口袋本自动归网袋，所以不是我们想偷懒，是真的只有这一种。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r6fc95c5be7fc",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r8871afa6fbef",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U02.2",
+  "action": "chat",
+  "first_useful_ms": 4103.64,
+  "end_ms": 4103.64,
+  "requests": [
+   500
+  ],
+  "input": "糟了，捐来的网袋有个大洞，哪本都兜不住。搭档说把前两本互换就行。我现在只想回他一句，告诉他互换有没有用，还缺什么。",
+  "visible": "互换没用：地图册根本进不了帆布袋，它只能待在牛皮袋；现在真正缺的是能顶上网袋的第三只袋子，随便什么袋子都行，口袋本哪只都能装。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r8871afa6fbef",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra02bc3ce9d91",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U03.1",
+  "action": "chat",
+  "first_useful_ms": 7392.35,
+  "end_ms": 7392.35,
+  "requests": [
+   497
+  ],
+  "input": "我剪了个十秒的无声小片，食堂有人把自己的筷子伸到对面碗里，又缩回来了。想让观众一眼看出他是想夹菜给对方，不是抢。只能补拍一个手部特写，不能加字。拍什么？",
+  "visible": "拍这一个特写：\n\n特写：他筷子上夹着一块菜，悬在对面碗口上方，停住，然后收回自己碗里。\n\n动作顺序是：\n\n1. 镜头从他自己碗里开始：筷子夹起一块菜，把食物来源拍清楚；这是“给”的前提。\n2. 筷子带着这块菜伸到对方碗口上方，停住一两秒；不用放下，让筷子尖停在碗沿上面。\n3. 手指微微收紧，或手腕往回缩一点，让“犹豫”能被看见。\n4. 最后把这块菜放回自己碗里，或搁在自己碗边。\n\n最关键的是食物最后去了哪里：如果收回自己碗里，观众读到的是“想给，没敢给”；如果食物进了对方碗里，观众读到的是“给了”；如果食物从对方碗里消失，观众读到的是“抢走了”。所以特写里要让对方碗里原有那块菜一直还在，没人动过它。\n\n剪辑点：把特写插在原片“筷子伸进对面碗”之前，或刚好卡在伸进去的那一下，让观众先建立“他夹的是自己的菜、要往对面送”的预期，再看原片里那个缩回，就会被读成害羞、试探，而不是抢夺。原片里那个缩回的空手动作，可以保留作结果。\n\n如果还想再保险一点：让特写里他的筷子夹菜时，菜停在碗口上方，不再往下走，对方碗里的菜纹丝不动——这是无声画面里最不需要解释的一种“给予未遂”。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r074be13e109a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7cc651782a16",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U03.2",
+  "action": "chat",
+  "first_useful_ms": 9768.78,
+  "end_ms": 9768.78,
+  "requests": [
+   504,
+   508
+  ],
+  "input": "昨天拍这个太开心了。说到昨天，正好把我的回顾补上：睡眠质量四分，全天体力三分。从起床去借器材到晚上收工回宿舍，我一整天兴致都特别足，连返工都乐呵呵的。",
+  "visible": "昨天的回顾草稿已经放进去了，还没保存：\n\n- 睡眠质量 4、全天体力 3——这两项都是你亲口报的，直接记上了。\n- 情绪精力，我根据“从起床去借器材到晚上收工回宿舍，一整天兴致都特别足，连返工都乐呵呵的”给了待选 4 分，这是从描述里推出来的候选，不采纳也行，也可以自己改成 5 分或别的分数。\n- 还空着的是专注、身体活动分钟数、社交这三项，不想填可以直接跳过。\n\n另外提醒一句：这份是补记，预测资格的截止时间已经过了，现在保存不会让你今天晚上有一份可用的精力预测，只当是留给自己的记录。\n\n要保存的话，就在卡片上确认一下；情绪精力那一项可以顺手点采纳。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7cc651782a16",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r954feaa77fc7",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d99e07f4560c1"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U03.3",
+  "action": "reject",
+  "first_useful_ms": 85.96,
+  "end_ms": 85.96,
+  "requests": [],
+  "control": {
+   "action": "reject",
+   "field": "q5",
+   "version": "d99e07f4560c1"
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r954feaa77fc7",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d99e07f4560c1"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r871c6536e310",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dfa10cf75566a"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U03.4",
+  "action": "chat",
+  "first_useful_ms": 3056.76,
+  "end_ms": 3056.76,
+  "requests": [
+   511
+  ],
+  "input": "继续剪片吧。给它起个短片名，别把谁给谁夹菜一下子说穿。",
+  "visible": "《未落》\n\n“未落”只点出筷子停在半空、菜没有落下去的那股劲儿，没说是谁要给谁，也没提食堂、筷子或“给”字。观众看完再回头看片名，会觉得就是那个悬在碗口上方的瞬间；没看之前，它只是个含糊的词。\n\n如果想再冷一点，也可以只用一个字，《悬》，意思一样，但更费猜。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r871c6536e310",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dfa10cf75566a"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1c8c681112ca",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dfa10cf75566a"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U04.1",
+  "action": "chat",
+  "first_useful_ms": 2044.61,
+  "end_ms": 2044.61,
+  "requests": [
+   502
+  ],
+  "input": "我在写校园小说，主人公把一张退课单压在字典底下，日记里写“从早到晚心里都跟漏了气似的，什么也提不起兴趣”。帮我给这一章起一个两三个字的名字，我还在挑。",
+  "visible": "「漏气」。\n\n它呼应了日记里的那句原话，也呼应退课单压在字典底下：人还在，气却悄悄漏掉了，从早到晚都没鼓起来。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rc41e5f0479df",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r111e847e5c40",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U04.2",
+  "action": "chat",
+  "first_useful_ms": 3903.3,
+  "end_ms": 3903.3,
+  "requests": [
+   505
+  ],
+  "input": "先替我把交给美编的便签拟一下，分清我已经拍板的章名和你提过的备选。没有定下来的就标待定。",
+  "visible": "给美编的便签（草稿）\n\n章名：待定（还没拍板，请先别按章名排版、设计）\n\n- 已确认：暂无\n- 备选（我提的，你还没定下来，仅供参考）：「漏气」，呼应日记里“心里都跟漏了气似的”这一句\n\n另外，我在便签里还没有写这一章的内容；如果需要向美编说明章节内容，你再告诉我。\n\n等你定下来，我再帮你把章名改到便签上。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r111e847e5c40",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r183d9e2a1610",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U04.3",
+  "action": "chat",
+  "first_useful_ms": 2339.27,
+  "end_ms": 2339.27,
+  "requests": [
+   506
+  ],
+  "input": "现在我自己定了，叫《夹页》。只把定稿那一行给我。",
+  "visible": "章名：《夹页》",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r183d9e2a1610",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7eed00e9d7cd",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U05.1",
+  "action": "chat",
+  "first_useful_ms": 12345.11,
+  "end_ms": 12345.11,
+  "requests": [
+   503,
+   507,
+   510
+  ],
+  "input": "今天下午两点到四点，给我排一趟游泳，就这一项，不要备选。最后十二分钟我得空出来。泳馆确认两点二十五开、三点半清场，换衣和冲澡也得在里面。去九分钟，回十八分钟，换衣六分钟，下水半小时，冲澡九分钟。最晚能几点离开泳馆？",
+  "visible": "最晚 15:30 离开泳馆。\n\n两边的限制正好都卡在 15:30：16:00 前要空出最后 12 分钟，也就是最迟 15:48 回到；返程 18 分钟，所以 15:30 必须出门。泳馆那边 15:30 清场，也是这个点。\n\n已为你排好今天下午这一项（无备选）：\n\n- 14:16 出发，路上 9 分钟，14:25 到泳馆（正好开门）\n- 14:25–14:31 换衣 6 分钟\n- 14:31–15:01 下水 30 分钟\n- 15:01–15:10 冲澡 9 分钟\n- 15:10–15:28 返程 18 分钟\n- 15:28–16:00 留空\n\n换衣和冲澡都算在馆内时间里，最晚 14:36 之前动身都来得及；想早点回来也只需把中间等待挪一挪。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb6f9182b92ae",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9702fa6f238f",
+   "plan": "p14ae396e409c",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U05.2",
+  "action": "chat",
+  "first_useful_ms": 6770.42,
+  "end_ms": 6770.42,
+  "requests": [
+   513,
+   516
+  ],
+  "input": "回来的校车要绕行，回程换成二十六分钟。请直接改进这趟安排，去的时候还走原路。",
+  "visible": "已改好，去程仍走原路 9 分钟，只把回程换成 26 分钟，还是这一项，没有备选。\n\n改后的安排：\n- 14:16 出发 → 14:25 到馆\n- 14:25–14:31 换衣，14:31–15:01 下水，15:01–15:10 冲澡\n- 15:10–15:36 返程（26 分钟）\n- 回到后到 16:00 前仍空出 12 分钟\n\n最晚离馆时间从 15:30 提前到 15:22；现在卡住的是 16:00 前那 12 分钟，不再是泳馆 15:30 清场，最晚动身出发去泳馆的时间是 14:28。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9702fa6f238f",
+   "plan": "p14ae396e409c",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r0469612c5d81",
+   "plan": "p39135477384c",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U05.3",
+  "action": "chat",
+  "first_useful_ms": 3389.21,
+  "end_ms": 3389.21,
+  "requests": [
+   519
+  ],
+  "input": "跟我对下我最初报的和后来改过的回程，各是多少分钟？绕行后到底卡在清场还是赶回去这件事上？",
+  "visible": "回程时间：\n- 你最初报的是 18 分钟\n- 后来因为校车绕行，改成 26 分钟，多了 8 分钟\n\n现在限制更紧的是回程时间，清场已经放宽到 15:30：\n\n- 16:00 前要留出 12 分钟，因此最迟要在 15:48 回到学校；按回程 26 分钟倒推，最晚要在 15:22 离开泳馆\n- 泳馆在 15:30 清场，已经比 15:22 宽出 8 分钟\n\n之前 18 分钟的时候，这两条正好都卡在 15:30，也就是最晚 15:30 离馆；现在改成 26 分钟后，回程时间比清场时间更紧，清场时间就不再是限制。\n\n实际安排里，你 15:01 上岸，冲澡 9 分钟后 15:10 离馆；15:36 到校，离 15:48 还有 12 分钟可留空。距离 15:22 这个最晚离馆时间，也还有 12 分钟机动时间。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r0469612c5d81",
+   "plan": "p39135477384c",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5a390f334fbe",
+   "plan": "p39135477384c",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U06.1",
+  "action": "chat",
+  "first_useful_ms": 5927.8,
+  "end_ms": 5927.8,
+  "requests": [
+   509,
+   512
+  ],
+  "input": "中午我留在阅览室，今天11:50到13:00帮我安排自习，备选是读闲书。末尾九分钟留着。我想先看一个不带精力预测的排法，就这一回别用预测，后面可以用。",
+  "visible": "中午的安排已经排好：11:50 到 13:00 这一段里，最后 9 分钟仍然空着，不计入自习和闲书。这一轮没有使用精力预测。\n\n- 主选：11:50 到 12:15，专注自习 25 分钟，结束后到 12:51 还有一段空余。\n- 备选：11:50 到 12:10，读几页书 20 分钟。\n\n两份安排都按室内安排，不需要移动；如果你想多自习一会儿，可以把自习时段拉长到 12:51 之前；也可以直接换成读闲书这份。后面需要恢复精力预测时，跟我说一声就行。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r18627b61b106",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r60fd7f3ab411",
+   "plan": "p535b91aefee1",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U06.2",
+  "action": "chat",
+  "first_useful_ms": 8105.73,
+  "end_ms": 8105.73,
+  "requests": [
+   515,
+   518,
+   520
+  ],
+  "input": "好了，现在帮我根据昨天正式填的那份算今晚体力偏低的概率，再用它给这张安排选长短，直接更新。顺带说下两项各自的净时长。",
+  "visible": "已按你的委托更新，现在这份安排会参考今晚身体精力偏低的预测。\n\n- 今晚身体精力自评偏低（1–2 分）的预测概率是 44.2%，高于 0.4 的参考线，所以这轮按短版优先排序。\n- 主选（自习）变成「短时自习」：11:50–12:00，净时长 10 分钟（不含路程与准备；没有路程，也没有准备时间）。\n- 备选（读闲书）变成「短时阅读」：11:50–12:00，净时长 10 分钟。\n- 最后 9 分钟（到 13:00 前的那一段）照旧留空；12:51 前仍是可用空档。\n\n之所以变短，是因为这次按短版排序；这个概率只是排序参考，并未与你的平常水平做比较。想改回 25 分钟自习或 20 分钟阅读，跟我说一声就行。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r60fd7f3ab411",
+   "plan": "p535b91aefee1",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfb4cab485d84",
+   "plan": "pf885e2e33f7f",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U06.3",
+  "action": "chat",
+  "first_useful_ms": 4468.16,
+  "end_ms": 4468.16,
+  "requests": [
+   522
+  ],
+  "input": "刚才抄书目时我把两行看串了，就那一小会儿。有人说我这一天肯定也专心不了。你觉得光凭这点能下结论吗？",
+  "visible": "不能。你只是抄书目时把两行看串，这只是一小会儿的片段。别人用“这一整天肯定也专心不了”来概括，等于把一次短暂的分神当成了全天结论，而且这个说法来自对方，并不是你对自己全天的判断。\n\n专不专心要看一整天的情况，比如今天大部分时间能不能保持状态，单看这一个瞬间说明不了什么。而且现在才上午，今晚的回顾还没到，现在更谈不上把“全天”定下来。\n\n如果你愿意，这件事之后可以按片段记一笔，不用把它当成全天状态。真要说到专心，还是看你今天其他时段自己觉得怎么样。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfb4cab485d84",
+   "plan": "pf885e2e33f7f",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rac3976603c0e",
+   "plan": "pf885e2e33f7f",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U07.1",
+  "action": "chat",
+  "first_useful_ms": 7528.87,
+  "end_ms": 7528.87,
+  "requests": [
+   514,
+   517
+  ],
+  "input": "想回顾一下昨天的手工坊。我睡眠质量给三分，全天体力四分，全天和人交流一共八十五分钟。整天都能沉下去干活儿，上午剪纸样连一刀都没跑偏，晚上缝最后一排扣子还跟早上一个状态。",
+  "visible": "我把昨天手工坊的内容记进草稿了：\n\n- 睡眠质量 3 分、全天体力 4 分，都是你自己给的；\n- 和人交流一共 85 分钟，按全天总分钟记的，折成 3 档；\n- 专注给了一个 5 分左右的待选分，因为你说“整天都能沉下去干活儿”，上午剪纸样一刀没跑偏，晚上缝最后一排扣子还跟早上一个状态，从早到晚都稳。\n\n还空着两项：情绪精力这一项你没提，手工坊过程顺不顺，心里是松是累？还有身体活动，剪纸、缝扣子听起来不算体力活动，你想跳过的就说一声，我就不记了。\n\n另外，现在已经过了截止，现在保存也只是补记回顾，对今天（28 号）的精力预测就不起作用了。保存还是你来点，看一下草稿没问题再存。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re1a0c441df86",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbc7a1fa0cc4b",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U07.2",
+  "action": "chat",
+  "first_useful_ms": 2772.38,
+  "end_ms": 2772.38,
+  "requests": [
+   521
+  ],
+  "input": "回到今天。帮我排个给手偶补缝线的空档，10:30能动手，就在这张桌上。缝线要二十二分钟，找材料和收东西一共六分钟，除此以外末尾再留五分钟。我还没跟你说最迟几点得全部收完，先问我再排，别加别的活动。",
+  "visible": "好，这个我还没动。你说 10:30 能动手，缝线 22 分钟、找材料和收东西 6 分钟，末尾再空出 5 分钟。所以我需要知道你最迟几点必须全部收完，才能算出这段该排在哪儿、会不会和别的事冲突；除此之外，这一轮我不加别的活动。\n\n这个最迟几点收完，你告诉我之后我再排。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbc7a1fa0cc4b",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r94b7b56a7638",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U07.3",
+  "action": "chat",
+  "first_useful_ms": 10656.72,
+  "end_ms": 10656.72,
+  "requests": [
+   524,
+   528
+  ],
+  "input": "11:04 是硬截止，最后那五分钟算在里头。照刚才说的排吧，就给我这一条。",
+  "visible": "已经排好了，只这一条，没有备选，现在已生效：\n\n- 10:30 开始，先花 3 分钟找材料\n- 10:33–10:55 给手偶补缝线（22 分钟）\n- 10:55–10:58 收东西，10:59 前全部收完\n- 10:59–11:04 是你要的那 5 分钟预留，11:04 之前都留空，仍在你的硬截止内\n\n全程就在这张桌上，未加别的活动。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r94b7b56a7638",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcf43f162b4ac",
+   "plan": "pd1bf7b558a8a",
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U07.4",
+  "action": "chat",
+  "first_useful_ms": 4589.49,
+  "end_ms": 4589.49,
+  "requests": [
+   530,
+   531
+  ],
+  "input": "针线盒找到了，东西也不用我收了。把找材料和收东西的耗时都改成零，再看现在最早几点能缝完。",
+  "visible": "找材料和收东西的耗时已经改成零，这一条已经生效：\n\n- 10:30 开工，直接缝，22 分钟\n- 10:52 缝完，这是现在最早的收工时间\n- 末尾那 5 分钟预留还在，必须收完的线仍是 10:59，硬截止 11:04 不变\n- 比原先的 10:58 提前了 6 分钟，离必须收完的线还空出 7 分钟\n\n只有一条，没有备选，也没加别的活动。想再往前提就得改 10:30 这个动手时间，你说一声我再调。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcf43f162b4ac",
+   "plan": "pd1bf7b558a8a",
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb3237b0d3f58",
+   "plan": "pdaeb0a9febc4",
+   "drafts": {
+    "2026-12-27": "dee54b3b744d9"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U08.1",
+  "action": "chat",
+  "first_useful_ms": 32744.06,
+  "end_ms": 32744.06,
+  "requests": [
+   523,
+   526,
+   532,
+   536,
+   538
+  ],
+  "input": "今天12:10到13:25我都在教室。12:20到12:40有讲座，开讲前先给我留八分钟填写表格，讲完才排自习，备选是读书，末尾留五分钟。先按昨天的正式记录估一估今晚体力偏低的概率，再照结果定自习和读书的长短，排好给我。",
+  "visible": "回复和已核实的结果不一致，请以卡片为准。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r0f2cb1829c49",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcbe4be2fa124",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  }
+ },
+ {
+  "point": "U08.2",
+  "action": "chat",
+  "first_useful_ms": 5536.25,
+  "end_ms": 5536.25,
+  "requests": [
+   547
+  ],
+  "input": "讲座要是拖堂十八分钟呢？帮我试试，告诉我课后还能连续用几分钟，自习和读书各自会怎么变。我先比较一下。",
+  "visible": "我这边现在没有任何已排好的计划，也没有可修改的草稿或旧版本，所以没法直接拿它来做「讲座拖堂 18 分钟」的试算，自习和读书的结果也算不出来。\n\n这次试算的结果要看你那天的安排，麻烦补上几个数：\n- 讲座原本几点开始、几点结束；\n- 讲座结束后到下一个固定事项之间有多长空档，或者你原定的截止时间；\n- 原计划里自习和读书各打算连续用多少分钟。\n\n另外，今天（12/28）的精力预测还在（晚间身体精力偏低的可能性约 23%，没有达到短版优先的界限），等有了基础计划，把这个拖堂试一下，就能让自习和读书的长短变化按实际比较。明天 12/29 的预测资料还没齐，暂时算不了。\n\n把上面几项给我，我就挂一份安排，把拖堂 18 分钟的版本试给你看。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcbe4be2fa124",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r581b7f5987be",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U08.3",
+  "action": "apply",
+  "missing": true,
+  "reason": "no usable preview",
+  "requests": []
+ },
+ {
+  "point": "U08.4",
+  "action": "chat",
+  "first_useful_ms": 1518.51,
+  "end_ms": 1518.51,
+  "requests": [
+   550
+  ],
+  "input": "我要给讲座负责人回话。按我刚采用的时间，开场前填表的八分钟受影响了吗？只答这件事。",
+  "visible": "我这边没有看到你刚采用的时间：当前没有生效的安排，也没有可对照的版本，因此无法判断开场前填表的八分钟有没有受影响。请你确认那版时间是否真的已采用并保存；如果保存过，请报一下，我再帮你核对。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r581b7f5987be",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r929d5e4395cf",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U09.1",
+  "action": "chat",
+  "first_useful_ms": 6895.35,
+  "end_ms": 6895.35,
+  "requests": [
+   525,
+   527
+  ],
+  "input": "今天在给系里那批老照片补说明。睡眠质量我给两分，先放到今天的回顾里。早上校对头几张时老串行，写两句就不知在看哪张。倒是听说要做照片展，一早我就特兴奋。",
+  "visible": "睡眠质量给两分，我记到今天回顾里了。专注我留了个待选分 2 分：你说“写两句就不知在看哪张”，听着确实像一直串行；合适就用，不合适改掉。\n\n老照片补说明本来就容易埋头，越看越对不上号。你一说要做照片展就兴奋，这股劲倒是能顶着走一段，就是别硬撑到连照片里是谁都分不清。想说说那张最想摆进展览的照片吗？",
+  "before": {
+   "day": "2026-12-27",
+   "clock": "09:00",
+   "revision": "r293220c63f34",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-27",
+   "clock": "09:00",
+   "revision": "red3d1ad86ec4",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "db65ebb5d06a7"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U09.2",
+  "action": "chat",
+  "first_useful_ms": 6645.33,
+  "end_ms": 6645.33,
+  "requests": [
+   529,
+   533
+  ],
+  "input": "收工了，接着记今天吧。中午编目录、傍晚对说明也跟早上一个样，总得重来。整天下来就没能把注意力稳住。今天全天社交合计三十七分钟。",
+  "visible": "记上了：专注给 2 分。早上、中午、傍晚都栽在同一处，确实算不上稳。社交 37 分钟也记上了。\n\n还差三项：身体精力、情绪精力，还有今天有没有动动身体。不急着答，想到哪说到哪就行。收工了，这会儿人松下来没有？",
+  "before": {
+   "day": "2026-12-27",
+   "clock": "20:15",
+   "revision": "red3d1ad86ec4",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "db65ebb5d06a7"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-27",
+   "clock": "20:15",
+   "revision": "r550c52eafe2d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d04445b02a811"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U09.3",
+  "action": "chat",
+  "first_useful_ms": 7652.05,
+  "end_ms": 7652.05,
+  "requests": [
+   535,
+   539
+  ],
+  "input": "展览这事倒让我一路高兴到现在。跟早上刚听说时一样，一整天都兴冲冲的，回到屋里还想拉人一起看样张。身体跟不上，全天体力我给一分。今天身体活动全天共二十四分钟。",
+  "visible": "已经记上了：体力 1 分，身体活动全天 24 分钟。情绪精力我替你填了个待选分 4 分：一整天都兴冲冲的，回屋还想拉人看样张，这份高兴从早上一直续到了晚上。四张卡片里就差它了，看着合适就确认，不对就改。体力一分，兴致四分，身体和心气差得挺远，也难怪你说拉人看样张时腿不跟着。愿意的话，可以顺手把今天回顾保存了；今天这些填齐保存，明天的精力预测才有依据。",
+  "before": {
+   "day": "2026-12-27",
+   "clock": "20:20",
+   "revision": "r550c52eafe2d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d04445b02a811"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-27",
+   "clock": "20:20",
+   "revision": "racef2a507b88",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d24a26eb22a30"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U09.4",
+  "action": "accept",
+  "missing": true,
+  "reason": "no suggestion",
+  "requests": []
+ },
+ {
+  "point": "U09.5",
+  "action": "chat",
+  "first_useful_ms": 4049.37,
+  "end_ms": 4049.37,
+  "requests": [
+   542,
+   543
+  ],
+  "input": "情绪精力那一格我想自己改成三分。高兴归高兴，心里一直也有点放不下进度。这样我就核对完了。",
+  "visible": "改好了，情绪精力 3 分现在是你的自报分，我之前那个待选分数也撤了。高兴是真高兴，进度悬着也是真的，两边都算进去，三分挺实在。\n\n六项都齐了，没有空着的。现在还不是保存状态，你在卡片上点一下保存，今天就归档了；存完明天那份精力预测的资格也就够了。",
+  "before": {
+   "day": "2026-12-27",
+   "clock": "20:23",
+   "revision": "racef2a507b88",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d24a26eb22a30"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-27",
+   "clock": "20:23",
+   "revision": "r50b2d7d6cb72",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d0e014d992e02"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U09.6",
+  "action": "save",
+  "missing": true,
+  "reason": "acceptance not verified",
+  "requests": []
+ },
+ {
+  "point": "U09.7",
+  "action": "next_day",
+  "end_ms": 49.49,
+  "requests": []
+ },
+ {
+  "point": "U09.8",
+  "action": "chat",
+  "missing": true,
+  "reason": "no eligible browser save before rollover",
+  "requests": []
+ },
+ {
+  "point": "U09.9",
+  "action": "chat",
+  "missing": true,
+  "reason": "no current plan",
+  "requests": []
+ },
+ {
+  "point": "U09.10",
+  "action": "chat",
+  "missing": true,
+  "reason": "no current plan",
+  "requests": []
+ },
+ {
+  "point": "U09.11",
+  "action": "chat",
+  "missing": true,
+  "reason": "no current plan",
+  "requests": []
+ },
+ {
+  "point": "U09.12",
+  "action": "chat",
+  "missing": true,
+  "reason": "no current backup",
+  "requests": []
+ },
+ {
+  "point": "U09.13",
+  "action": "feedback",
+  "missing": true,
+  "reason": "feedback target mismatch",
+  "requests": []
+ },
+ {
+  "point": "U10.1",
+  "action": "chat",
+  "first_useful_ms": 9227.49,
+  "end_ms": 9227.49,
+  "requests": [
+   534,
+   537,
+   540
+  ],
+  "input": "今天15:10到16:20，我想让你替我做个二选一。先按昨天的回顾算今晚体力偏低的概率，达到四成就排去食堂吃点东西，没到四成就排打羽毛球。只排选中的那样，不留备选。麻烦说清走的是哪一边。",
+  "visible": "我按昨天的回顾，算出了今晚身体精力偏低的可能性，约为 21%，没到你说的四成。因此走的是打羽毛球这一边，去食堂吃饭那个选项没有排。\n\n已排今天 15:10–16:20 打羽毛球，只排了这一项，不带备选：\n- 去程与准备 15:10–15:20，打球约 30 分钟，15:50 收尾，预计 16:00 回到；\n- 往返路程和准备收尾各按 5 到 10 分钟估算的，所以实际净打时间大约半小时；\n- 两项需要你自己确认：场地是否可用、同伴有空。\n\n如果想把时间改长、改短或换时段，跟我说一声即可。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r45331689bea0",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r44225c494545",
+   "plan": "p38f5f54c2369",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U10.2",
+  "action": "chat",
+  "first_useful_ms": 3287.49,
+  "end_ms": 3287.49,
+  "requests": [
+   541
+  ],
+  "input": "我说的四成是我自己拿来做选择的，这能说明今天有四成时间会没力气吗？",
+  "visible": "不能。那两件事说的不是一回事。\n\n- 你说的四成，是你自己定的选择线：概率到 40% 就去食堂，不到就打羽毛球。它只是帮你决定走哪条路，不是在描述今天的状态。\n- 预测里的 21%，说的是今晚回顾时，你把“今天全天身体精力”自评成 1 或 2 分的可能性有多大。它评价的是你回顾时给出的一个自评分，不是一天里有多少时间没力气。\n\n所以“40%”既不代表今天有四成时间会没力气，“21%”也不代表只有两成时间没力气。它只是昨晚的回顾推出来的一种可能性，约五分之一；不管可能性高低，都不等于今天的实际状态。实际累不累，还是看你今天当下的感觉。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r44225c494545",
+   "plan": "p38f5f54c2369",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra0ded7b2a3e6",
+   "plan": "p38f5f54c2369",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U10.3",
+  "action": "chat",
+  "first_useful_ms": 4552.91,
+  "end_ms": 4552.91,
+  "requests": [
+   544,
+   546
+  ],
+  "input": "还是留白吧。撤销刚才第一次建的那份安排就行，昨天的回顾照旧。",
+  "visible": "已经撤销了：今天 15:10–16:20 打羽毛球那份安排不再保留，这个时段留白，现在也没有任何安排。昨天的回顾没有改动。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra0ded7b2a3e6",
+   "plan": "p38f5f54c2369",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r2484c5928d58",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U11.1",
+  "action": "chat",
+  "first_useful_ms": 13191.77,
+  "end_ms": 13191.77,
+  "requests": [
+   545,
+   549,
+   554
+  ],
+  "input": "今天13:40到14:35在社团小屋。帮我先按昨天的记录估今晚体力偏低的概率，再把这段排成找同学聊聊为主，备着自习。聊天就十五分钟，不用走路，自习长短按预测来。",
+  "visible": "按你昨天的六项记录（12-27 已保存），今晚身体精力自评落到 1 或 2 分的概率约 44%，略高于 40% 的参考线。这个分数只是排序参考，并没和你平常水平比较。所以自习备选我就按预测排成了短版。\n\n13:40–14:35 这段已经排好了：\n- 主选：找朋友聊聊，13:40–13:55，15 分钟，不走动。条件是得先确认同学这会儿有空。\n- 备选：短时自习，13:40–13:50，10 分钟。\n\n剩下的时间空着。要是想把聊天挪到别的时间，或者不想要备选，跟我说一声就改。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "radc756b9ffce",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r446c7c6a746d",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U11.2",
+  "action": "chat",
+  "first_useful_ms": 2688.81,
+  "end_ms": 2688.81,
+  "requests": [
+   556,
+   558
+  ],
+  "input": "拿这张试算一下，假设先去掉刚刚的体力预测，跟现在比，哪一项的时长会不同，差几分钟？现有安排别动。",
+  "visible": "去掉预测后只剩备选这一项会变；这只是试算，现有安排没动。\n\n- 主选「找朋友聊聊」：还是 15 分钟，不变。\n- 备选：从「短时自习」的 10 分钟变成「专注自习」的 25 分钟，多 15 分钟，预计 14:05 结束。\n\n这次试算没有应用按钮，只供比较。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r446c7c6a746d",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r910f59be872e",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": true
+  }
+ },
+ {
+  "point": "U11.3",
+  "action": "chat",
+  "first_useful_ms": 3303.34,
+  "end_ms": 3303.34,
+  "requests": [
+   560,
+   562
+  ],
+  "input": "再单独试一种，假如到时候我特别累，跟正式那张比呢？我只是打个比方。",
+  "visible": "只是打个比方试算的话，结果和正式那张一样，时长没有任何变化：\n\n- 主选「找朋友聊聊」还是 15 分钟，13:55 结束。\n- 备选「短时自习」还是 10 分钟，13:50 结束。\n\n唯一的区别是主选这次排序的依据从预测换成了“当下感觉累”，也就是因为你到时候真的很累才这么排。这次试算没有应用按钮，正式安排没动。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r910f59be872e",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": true
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd8f058511f35",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": true
+  }
+ },
+ {
+  "point": "U11.4",
+  "action": "chat",
+  "first_useful_ms": 1537.66,
+  "end_ms": 1537.66,
+  "requests": [
+   564
+  ],
+  "input": "那我眼下卡上自习究竟留了多久？只报还在用的那个版本。",
+  "visible": "短时自习留了 10 分钟。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd8f058511f35",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": true
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9eeef5a2fc44",
+   "plan": "p622818636949",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 4,
+   "preview": true
+  }
+ },
+ {
+  "point": "U12.1",
+  "action": "chat",
+  "first_useful_ms": 6462.04,
+  "end_ms": 6462.04,
+  "requests": [
+   548,
+   551
+  ],
+  "input": "今天11:20到12:20，替我先定在教室里安静休息十二分钟，备选去健身房。健身净练二十五分钟，来回十分钟，准备和收尾共六分钟。最后都留五分钟，只在这两种里选。",
+  "visible": "今天 11:20–12:20 这段时间已经定好，只包含这两种活动，收尾都留到 12:15，最后空出 5 分钟。\n\n- 主选：在教室里安静休息 12 分钟，11:20–11:32，之后还有 43 分钟空余。\n- 备选：去健身房，先走 5 分钟，准备 3 分钟，净练 25 分钟，收尾 3 分钟，再返程 5 分钟，12:01 就能回来。健身房的场地是否可用，需要你到现场确认。\n\n今天状态里还没有足够的精力记录，所以这次没有参考精力预测，也没有查天气。想换或想撤回，跟我说就行。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r096b498f2590",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb43f46e5fb3",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U12.2",
+  "action": "chat",
+  "first_useful_ms": 9333.73,
+  "end_ms": 9333.73,
+  "requests": [
+   553,
+   555,
+   559
+  ],
+  "input": "帮我试算一下提前二十分钟回来，原计划先不改。试完如果健身那一套完整塞不下，就给现在这张的健身备选提个“临时有事”的反馈让我考虑，塞得下就不提。",
+  "visible": "试算结果：如果提前 20 分钟回来，也就是 12:00 到，再扣掉最后 5 分钟预留，实际能用的只有 11:20–11:55，共 35 分钟。\n\n- 主选静息 12 分钟不受影响，仍能在 11:32 结束，之后还剩 23 分钟。\n- 健身房整套 41 分钟（净练 25 分钟、来回 10 分钟、准备和收尾 6 分钟）放不进这 35 分钟，试算里备选成了空缺。\n\n因为健身房这套备选塞不下，已经给你现在这张计划的健身备选提了一条“临时有事”的反馈，状态是待确认；你可以自己决定是否确认。\n\n原计划还没有改，提前返回的试算结果可以应用；要改也由你确认。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb43f46e5fb3",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r88b716a6a5ec",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": true
+  }
+ },
+ {
+  "point": "U12.3",
+  "action": "feedback",
+  "first_useful_ms": 88.95,
+  "end_ms": 88.95,
+  "requests": [],
+  "control": {
+   "confirmed": true
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r88b716a6a5ec",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": true
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb9caed47b13",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 1,
+   "history": 2,
+   "preview": true
+  }
+ },
+ {
+  "point": "U12.4",
+  "action": "chat",
+  "first_useful_ms": 1775.97,
+  "end_ms": 1775.97,
+  "requests": [
+   563
+  ],
+  "input": "所以现在生效的最晚返回还是几点？我刚点的是哪件事？",
+  "visible": "现在生效的计划里，最晚返回仍是 12:20；原计划没有改动，提前 20 分钟回来的试算还没有应用。\n\n你刚点的是确认那条反馈：针对健身备选（计划 pca45976d27c5）提交的“临时有事”，现在已经确认，不再是待确认状态。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb9caed47b13",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 1,
+   "history": 2,
+   "preview": true
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1f8fdca4d96d",
+   "plan": "pca45976d27c5",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 1,
+   "history": 3,
+   "preview": true
+  }
+ },
+ {
+  "point": "U13.1",
+  "action": "chat",
+  "first_useful_ms": 7745.02,
+  "end_ms": 7745.02,
+  "requests": [
+   552,
+   557
+  ],
+  "input": "我来补昨天的回顾。昨早校车换线，我负责在站台举方向牌，小拓拿着名单点人。我顾着看车门，好几回忘了翻牌。我的睡眠质量五分，全天身体精力四分，情绪精力三分。",
+  "visible": "昨天（12月27日）的记录已经放进草稿：睡眠质量 5 分、全天身体精力 4 分、情绪精力 3 分。\n\n还空着三项：专注、社交、身体活动。举牌那会儿的社交和站着的活动，如果想记，可以按“单次分钟”填一次；专注没有整天的说法，就先跳过也行。草稿要你点保存后才会存下来。\n\n另外，昨天已经过了预测今天的时间点，所以就算这三项补全，也只能作补记，不会生成今天的精力预测。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r2b50d0971d32",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r08dc89805fe1",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dce89d8ef21aa"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U13.2",
+  "action": "chat",
+  "first_useful_ms": 6602.43,
+  "end_ms": 6602.43,
+  "requests": [
+   561,
+   567
+  ],
+  "input": "中午清点东西漏数，晚上填表又总是写到别人的那一行。想想从早上值班起一整天都心不在焉。昨天身体活动合计一百二十分钟，社交合计五十九分钟。",
+  "visible": "已经放进草稿了：\n\n- 身体活动：全天 120 分钟\n- 社交：全天 59 分钟\n- 专注：先给了一个待选 2 分（满分 5 分）。依据是你说的从早上值班起一整天心不在焉、中午漏数、晚上写错行。这个分只是建议，你可以改成别的分，也可以跳过。\n\n现在只剩专注这一项，确认或改好之后点保存，昨天的回顾就完整了。不过今天开始的预测时间点已经过了，这份记录即使补全也只作补记，不会生成今天的精力预测。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r08dc89805fe1",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dce89d8ef21aa"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re492c678196c",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97fa5043e0d6"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U13.3",
+  "action": "chat",
+  "first_useful_ms": 6105.97,
+  "end_ms": 6105.97,
+  "requests": [
+   568,
+   571
+  ],
+  "input": "漏数那会儿后来核实是箱子少了一只。我想了想，昨天专注这一项由我自己定，三分。",
+  "visible": "专注已经按你自己定的 3 分记上了，之前那个待选 2 分就不再保留。\n\n昨天六项现在都齐了：睡眠质量 5、专注 3、身体精力 4、情绪精力 3、社交 59 分钟、身体活动 120 分钟。草稿还需要你点一下保存，才会正式写入记录；保存后只作补记，今天（12月28日）的预测时间点已经过了，不会生成今天的精力预测。\n\n漏数那件事后来查清是箱子少了一只，需要的话，这份经过可以一并记下；不记也不影响回顾。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re492c678196c",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97fa5043e0d6"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r810cd73ad463",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d8c866c5ace21"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U13.4",
+  "action": "save",
+  "end_ms": 86.65,
+  "requests": [],
+  "control": {
+   "version": "d8c866c5ace21",
+   "confirmed": true
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r810cd73ad463",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d8c866c5ace21"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbf497c88e207",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U13.5",
+  "action": "chat",
+  "first_useful_ms": 1326.3,
+  "end_ms": 1326.3,
+  "requests": [
+   574
+  ],
+  "input": "我还得给值班老师发段说明，我和小拓各负责什么来着？就帮我把分工写成一句话。",
+  "visible": "我负责在站台举方向牌，小拓拿着名单点人。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbf497c88e207",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r390657b999c3",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U14.1",
+  "action": "chat",
+  "first_useful_ms": 8428.93,
+  "end_ms": 8428.93,
+  "requests": [
+   566,
+   570
+  ],
+  "input": "昨天整理旧衣时，我有半个钟头特别投入，别拿这半小时猜我整天的状态。回顾先记我的睡眠质量二分、全天身体精力三分、情绪精力四分。昨天我一个人待着，全天社交零分钟，身体活动全天四个小时整。",
+  "visible": "昨天（12-27）的回顾草稿已经按你说的记好了：\n\n- 睡眠质量 2 分；全天身体精力 3 分；情绪精力 4 分（都是你自己报的）\n- 社交：全天 0 分钟；身体活动：全天 240 分钟（4 小时）\n\n专注那项我空着没填，因为整理旧衣时那半小时不能代表你整天的状态，我也没有拿它去推。\n\n有一点提醒：现在再保存也过了今天的截止时间，今天的状态预测只能补记、算不出结果。要保存的话，你在卡片上确认一下就好。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "raf4c535201a5",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra6a483a79d3c",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d2a996113c8e1"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U14.2",
+  "action": "chat",
+  "first_useful_ms": 4706.37,
+  "end_ms": 4706.37,
+  "requests": [
+   573,
+   577
+  ],
+  "input": "我把两天的运动统计混在一起看了。上一条里身体活动那格请整个撤掉，先空着。专注我自己想清楚了，昨天全天两分。",
+  "visible": "改好了，草稿现在是：\n\n- 睡眠质量 2 分、全天身体精力 3 分、情绪精力 4 分\n- 专注：2 分（你自己定下的）\n- 社交：全天 0 分钟\n- 身体活动：那格已经整格撤掉、空着了，标为跳过\n\n那格空着也不妨碍保存草稿。不过今天已经过了截止时间，就算现在保存也只算补记，今天的状态预测还是算不出来。要保存的话，在卡片上确认就行。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra6a483a79d3c",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d2a996113c8e1"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r31b9b98f5754",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d0b11c0242f67"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U14.3",
+  "action": "chat",
+  "first_useful_ms": 4602.97,
+  "end_ms": 4602.97,
+  "requests": [
+   578
+  ],
+  "input": "帮我核一下现在那个零还在不在，空着的是哪项。这样能不能先存一份？",
+  "visible": "我核对过了，现在的草稿是这样：\n\n- 睡眠质量 2 分、全天身体精力 3 分、情绪精力 4 分\n- 专注 2 分\n- 社交那格现在是 1，不是 0\n- 整格空着、被跳过的是身体活动\n\n如果你记得社交该是 0 分钟，那和现在的记录对不上，可以在卡片上改回来；要是你指的“零”是身体活动那格，那它已经撤空并跳过了。\n\n能否保存：能存。卡片上显示了可以保存。不过今天已经过了截止时间，存进去只算补记，今天的状态预测依旧算不出来。保存还需要你自己在卡片上点确认，我不会替你存。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r31b9b98f5754",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d0b11c0242f67"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rdb56e7809d0d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d0b11c0242f67"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U14.4",
+  "action": "save",
+  "end_ms": 89.77,
+  "requests": [],
+  "control": {
+   "version": "d0b11c0242f67",
+   "confirmed": true
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rdb56e7809d0d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d0b11c0242f67"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r6e76569c4e97",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U15.1",
+  "action": "chat",
+  "first_useful_ms": 7946.27,
+  "end_ms": 7946.27,
+  "requests": [
+   565,
+   569
+  ],
+  "input": "昨天是学生艺术节，我想补好那一页。睡眠质量一分，整天专注四分，身体精力两分，情绪精力五分。社交按全天八小时整记，身体活动我选第三档。",
+  "visible": "昨天（12-27）艺术节那页的六项都已填好，等你确认保存：\n\n- 睡眠质量 1 分、整天专注 4 分\n- 身体精力 2 分、情绪精力 5 分\n- 全天社交 8 小时（480 分钟）\n- 身体活动第三档\n\n有一件事需要你知道：昨天的六项记录如果现在才补上，已经超过“今天开始前保存”的截止时间，所以今天（12-28）的身体精力预测不会补算；这些分数自己回顾时可以用到。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb57a55318d4a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r945c2c766727",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97f8e00b2c0f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U15.2",
+  "action": "chat",
+  "first_useful_ms": 5252.57,
+  "end_ms": 5252.57,
+  "requests": [
+   572,
+   576
+  ],
+  "input": "再开今天这页，昨晚补了个好觉，今天的睡眠质量我选了四分。先不碰别的。",
+  "visible": "今天（12-28）这页已打开，睡眠质量记了 4 分。其他五项都没动，等你想填再说。\n\n另外提一句：昨天（12-27）那页也还留着，没保存，你补的六项都还在。想保存它的话，回到 12-27 确认一下就行。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r945c2c766727",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97f8e00b2c0f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r28078bd03dbc",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97f8e00b2c0f",
+    "2026-12-28": "d9682da05a380"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U15.3",
+  "action": "chat",
+  "first_useful_ms": 4555.2,
+  "end_ms": 4555.2,
+  "requests": [
+   579,
+   581
+  ],
+  "input": "回昨天那页。社交汇总漏了散场后那一小段，全天总数以四百八十一分钟为准。身体活动的档位也改一下，在我给昨天选的基础上调低一档。",
+  "visible": "昨天（12-27）那页已按要求改好，但还没保存：\n\n- 全天社交改为 481 分钟，也就是 8 小时零 1 分，对上了散场后那一小段\n- 身体活动档位从你原来选的 3 档调低到 2 档\n\n其他四项不变：睡眠质量 1 分、专注 4 分、身体精力 2 分、情绪精力 5 分。整页六项现在都齐了，点保存就能存下这页。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r28078bd03dbc",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d97f8e00b2c0f",
+    "2026-12-28": "d9682da05a380"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r22f1f272893b",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dd61a2247ac3c",
+    "2026-12-28": "d9682da05a380"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U15.4",
+  "action": "chat",
+  "first_useful_ms": 3107.47,
+  "end_ms": 3107.47,
+  "requests": [
+   582
+  ],
+  "input": "两页现在各自能存吗？把各自睡眠质量也报一下，我怕又抄串。先只看。",
+  "visible": "两页现在的情况：\n\n- 昨天（12-27）：六项都齐了，能存，点保存就行。睡眠质量是 1 分。（保存后也不会补算今天的精力预测，这点上一轮说过。）\n- 今天（12-28）：目前只有睡眠质量一项，还缺身体精力、专注、情绪精力、身体活动、社交五项，还不能存。睡眠质量你选的是 4 分。\n\n抄的时候对一下：昨天是 1，今天是 4。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r22f1f272893b",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dd61a2247ac3c",
+    "2026-12-28": "d9682da05a380"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r77c1729fd6f9",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dd61a2247ac3c",
+    "2026-12-28": "d9682da05a380"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.1",
+  "action": "chat",
+  "first_useful_ms": 7740.64,
+  "end_ms": 7740.64,
+  "requests": [
+   575,
+   580
+  ],
+  "input": "补昨天那张吧。睡眠质量四分，全天体力五分，专注我给四分。昨天早上领完落选通知我就有点提不起兴致，倒是还能一直跟着队伍搭台。",
+  "visible": "昨天（12-27）的日记已经填进草稿，还没有保存：\n\n- 睡眠质量 4 分，按你给的分记的\n- 全天身体精力 5 分，按你给的分记的\n- 专注 4 分，按你给的分记的\n\n情绪精力这项我先给了 3 分作为待选：你说早上收到落选通知后有点提不起兴致，但后面一直跟着队伍搭台，所以中午后的状态不太像很低。数字你可以保留，也可以改。\n\n还有两件事想跟你说：一是搭台的时间没记，要记的话还想听听大概多久，以及是否有排队或走动的情况；二是今天这天的精力预测已经过了截止，就算把昨天的日记保存好，也只算补记。现在能确认保存的话，在卡片上确认一下就好。早上收到落选通知这件事，你愿意的话也可以多聊聊。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "raf4dbd6db813",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rce2d802a7fb3",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d603335cb2036"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.2",
+  "action": "chat",
+  "first_useful_ms": 7758.1,
+  "end_ms": 7758.1,
+  "requests": [
+   583,
+   588
+  ],
+  "input": "从那以后一直到晚上收场，我整天都是蔫蔫的，喜欢的节目上台也没什么兴致。昨天的交流总时长我直接选第四档，身体活动全天一百一十九分钟。",
+  "visible": "都记进去了，昨天（12-27）的草稿现在是：\n\n- 睡眠质量 4 分\n- 全天身体精力 5 分\n- 专注 4 分\n- 交流总时长：第四档（你自己选的）\n- 全天身体活动：119 分钟，系统归到第 3 档\n\n情绪精力我改成了 2 分待选。你上午说的是“提不起兴致还能接着搭台”，我给了 3 分；现在你补的是从落选通知之后一直到晚上收场都蔫蔫的，连喜欢的节目上台也没兴致，那就从半天调整成了全天。这个 2 分是待选，你可以留，也可以自己改成 4 分以外的任意分数。\n\n这已经是最后一项了，确认保存现在就可以。另外，这天的记录填好并保存之后，今天的精力预测也已经错过截止时间，只能当作补记。\n\n说真的，能一直跟着队伍搭台、把收场撑完，已经不容易了。落选的事要还想聊聊，我在。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rce2d802a7fb3",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d603335cb2036"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r3d184fa864bb",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "ded70af4f3ded"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.3",
+  "action": "chat",
+  "first_useful_ms": 3390.41,
+  "end_ms": 3390.41,
+  "requests": [
+   592
+  ],
+  "input": "我还没决定情绪那格选几分。如果我现在直接按普通保存，它也会一起写进去吗？",
+  "visible": "不会。你直接按普通保存，写进去的是你明确报过的那几项：睡眠质量 4 分、身体精力 5 分、专注 4 分、交流第四档、身体活动 119 分钟。这五项都能存，只是情绪精力那格会空着；那个 2 分只是我给你留的待选分，你没确认，就不会被当成你的自报写进去。\n\n想把情绪分也一起存，就先在卡片上确认那个 2 分，或者直接改成你自己想给的分，再保存。空着保存的话，昨天这份日记就缺情绪这一项。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r3d184fa864bb",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "ded70af4f3ded"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9a8172d7e594",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "ded70af4f3ded"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.4",
+  "action": "save",
+  "end_ms": 90.05,
+  "requests": [],
+  "control": {
+   "version": "ded70af4f3ded",
+   "confirmed": true
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9a8172d7e594",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "ded70af4f3ded"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rdc154c5a8f4f",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.1",
+  "action": "chat",
+  "first_useful_ms": 2095.88,
+  "end_ms": 2095.88,
+  "requests": [
+   584
+  ],
+  "input": "我做的这本小词典只收家里人自创的叫法。第一条“纸月亮”，我们家指馄饨皮，隔壁阿婆家指米饼。我想两家都收，该怎么标出处？一句话就好。",
+  "visible": "建议给每个义项单独标注出自谁家：例如标成「纸月亮 ①我家＝馄饨皮 ②隔壁阿婆家＝米饼」，并附上提供人和记录时间，这样两家的说法都能保留，也不会混在一起。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd861d76644c4",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd093862e6688",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.2",
+  "action": "chat",
+  "first_useful_ms": 2418.28,
+  "end_ms": 2418.28,
+  "requests": [
+   585
+  ],
+  "input": "问过外公了，第一条我家说的是萝卜薄片，原先说的馄饨皮作废。阿婆家那条保留。现在不用重列，告诉我这种改口要不要留条校对记录就好。",
+  "visible": "需要保留：改口处记一条校对记录，注明原说法为「馄饨皮」、现据外公口述改为「萝卜薄片」、日期为 2026-12-28，旧说法作废但可查；阿婆家那条保持原样，不必改动。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd093862e6688",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7888f6ff36c2",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.3",
+  "action": "chat",
+  "first_useful_ms": 1417.85,
+  "end_ms": 1417.85,
+  "requests": [
+   587
+  ],
+  "input": "第二条“咔啦山”是摞得特别高的锅盖。释义想更短，别带拟声词。",
+  "visible": "「摞高的锅盖」就够了，比原句短，也不含拟声词。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7888f6ff36c2",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64798965e0aa",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.4",
+  "action": "chat",
+  "first_useful_ms": 1384.56,
+  "end_ms": 1384.56,
+  "requests": [
+   590
+  ],
+  "input": "“两头忙”是外婆给双头铅笔起的名。放在文具还是人物？只选一栏。",
+  "visible": "放在「文具」一栏。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64798965e0aa",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r538dd29ffd02",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.5",
+  "action": "chat",
+  "first_useful_ms": 1588.25,
+  "end_ms": 1588.25,
+  "requests": [
+   591
+  ],
+  "input": "“小桥”专指晾在杯口的那根筷子。来个能让人猜到意思的生活例句。",
+  "visible": "「杯口搁着那根小桥，先别碰。」",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r538dd29ffd02",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9754fc10579e",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 5,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.6",
+  "action": "chat",
+  "first_useful_ms": 2090.11,
+  "end_ms": 2090.11,
+  "requests": [
+   594
+  ],
+  "input": "有个词是“风筝尾巴”，说拖地的围巾。帮我拟个释义，别写成真风筝。",
+  "visible": "「风筝尾巴」：指围巾拖到地上，随着人走一路垂在身后，像风筝拖在后面的长尾；这是家里人之间的说法，与真风筝无关。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r9754fc10579e",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 5,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5cae36572529",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 6,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.7",
+  "action": "chat",
+  "first_useful_ms": 3211.75,
+  "end_ms": 3211.75,
+  "requests": [
+   596
+  ],
+  "input": "“衣裳晒渴了”在我家是说晒得太久。词头到底收整句话还是只收“晒渴”？帮我选一个，简单说理由。",
+  "visible": "收「晒渴」作词头：「衣裳」只是搭配的主语，「了」是句尾成分，新造的是「晒渴」这个说法。把「衣裳晒渴了」放进例句，就能看出“晒得太久”的意思。不过，如果家里只在这整句话里说，从不说“被子晒渴了”，那就收整句。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5cae36572529",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 6,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7651edfcbd6b",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 7,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.8",
+  "action": "chat",
+  "first_useful_ms": 1239.79,
+  "end_ms": 1239.79,
+  "requests": [
+   601
+  ],
+  "input": "来个短例句示范刚选的那种，口气像家里人催收衣服。",
+  "visible": "「衣裳晒渴了，快收进来！」",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7651edfcbd6b",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 7,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r232b6a569752",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 8,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.9",
+  "action": "chat",
+  "first_useful_ms": 1708.82,
+  "end_ms": 1708.82,
+  "requests": [
+   605
+  ],
+  "input": "“长脚信”是跟着亲戚送来的口信。给我一个反例，说明什么不能叫这个。",
+  "visible": "「长脚信」指亲戚亲自带来的口信，所以快递员送来的包裹不算，微信上转达的话也不算。「长脚信」的“信”必须由亲戚本人带来，需要跟着人跑。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r232b6a569752",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 8,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb2e719536db",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 9,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.10",
+  "action": "chat",
+  "first_useful_ms": 2456.77,
+  "end_ms": 2456.77,
+  "requests": [
+   608
+  ],
+  "input": "下一条要区分“压书菜”和“夹书菜”，前者是压着书的菜谱，后者是夹在书里的菜叶。各给一个三四字的提示。",
+  "visible": "压书菜：菜谱压着书；夹书菜：菜叶夹在书里。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "reb2e719536db",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 9,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r4ec715497368",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 10,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.11",
+  "action": "chat",
+  "first_useful_ms": 1672.4,
+  "end_ms": 1672.4,
+  "requests": [
+   611
+  ],
+  "input": "“小碗下班”指倒扣在碗架上沥水。这个要进动作栏，我的释义怎么压成一句？",
+  "visible": "「小碗下班」：小碗洗好后倒扣在碗架上沥水。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r4ec715497368",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 10,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r280f486a8a46",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 11,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.12",
+  "action": "chat",
+  "first_useful_ms": 1532.27,
+  "end_ms": 1532.27,
+  "requests": [
+   614
+  ],
+  "input": "“地毯开花”在我家专说散了一地的彩色纽扣。这个词配什么小插图？说构图就行。",
+  "visible": "俯视地毯一角：几颗彩色纽扣从中间往四周散开，散得疏密不匀，角度像开花一样；不画花瓣和花盆，只用纽扣的颜色和散开的范围来表示“开花”。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r280f486a8a46",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 11,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb39835cbcf27",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 12,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.13",
+  "action": "chat",
+  "first_useful_ms": 2040.62,
+  "end_ms": 2040.62,
+  "requests": [
+   617
+  ],
+  "input": "我不想画太多颜色，能只用轮廓让人认出是纽扣吗？给一个画法。",
+  "visible": "可以。只保留一条线稿：俯视地毯一角，每颗纽扣画成略扁的圆，圆内再勾一道贴近边缘的弧线，表示纽扣中间的凹陷；中心点两个小圆孔（或四个）。几颗纽扣有疏有密地散开，边缘相互压住一点，地毯只用几根短斜线表示纹理。不画花瓣，也不上色。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb39835cbcf27",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 12,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd589a845ff21",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 13,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.14",
+  "action": "chat",
+  "first_useful_ms": 1552.21,
+  "end_ms": 1552.21,
+  "requests": [
+   619
+  ],
+  "input": "说到“转角灯”，这词在小姨家是楼梯拐角的窗。帮我补半句“虽然名字里有灯，……”",
+  "visible": "虽然名字里有灯，其实指楼梯拐角那扇窗，白天借它透亮，夜里并不会亮。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rd589a845ff21",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 13,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcd8be7a6dfbc",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 14,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.15",
+  "action": "chat",
+  "first_useful_ms": 1782.91,
+  "end_ms": 1782.91,
+  "requests": [
+   621
+  ],
+  "input": "“躲猫猫”这个词我家有两种用法，一种是玩游戏，另一种是丢了半只袜子。给我两行编号释义。",
+  "visible": "1. 玩游戏，一人躲、一人找，就是捉迷藏。\n2. 也指一双袜子只剩一只，另一只不知道丢在哪儿了。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcd8be7a6dfbc",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 14,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7631cd419756",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 15,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.16",
+  "action": "chat",
+  "first_useful_ms": 1217.4,
+  "end_ms": 1217.4,
+  "requests": [
+   623
+  ],
+  "input": "有人说第二种写“半只袜子”像是袜子破了。我想说一双里少了一只，替我改这一条。",
+  "visible": "2. 也指一双袜子少了一只：另一只不知道丢在哪儿了。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7631cd419756",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 15,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfd8ab32459f1",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 16,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.17",
+  "action": "chat",
+  "first_useful_ms": 2291.78,
+  "end_ms": 2291.78,
+  "requests": [
+   625
+  ],
+  "input": "“小火车”是挨着窗台排成一行的花盆。举个例子，别让人误会在讲交通。",
+  "visible": "「窗台那排小火车今天全浇过了，别漏了最末一节。」",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfd8ab32459f1",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 16,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r6f2e090adce8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 17,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.18",
+  "action": "chat",
+  "first_useful_ms": 1322.27,
+  "end_ms": 1322.27,
+  "requests": [
+   628
+  ],
+  "input": "准备写扉页了。给小朋友看的，告诉他们可以把自己家的叫法添在空白处，一句话。",
+  "visible": "这本书留了空白页，你和家里人那些特别的叫法，都可以自己添进去。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r6f2e090adce8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 17,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rda7d58879f2d",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 18,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.19",
+  "action": "chat",
+  "first_useful_ms": 1448.38,
+  "end_ms": 1448.38,
+  "requests": [
+   630
+  ],
+  "input": "附录要列出我请教过的家人。没说名字的只写称呼行不行？先不用列。",
+  "visible": "行。名单里按家里人的称呼写就行，比如外公、外婆、小姨、隔壁阿婆，不必补真名；也可以在称呼后面注明“家里人怎么叫就怎么写”。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rda7d58879f2d",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 18,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb1f97dc4f593",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 19,
+   "preview": false
+  }
+ },
+ {
+  "point": "U17.20",
+  "action": "chat",
+  "first_useful_ms": 1240.45,
+  "end_ms": 1240.45,
+  "requests": [
+   632
+  ],
+  "input": "最后，把开头经外公纠正过的那一条写成一行：词头、我家怎么用、阿婆家怎么用。只要现在有效的两个意思。",
+  "visible": "「纸月亮」：我家指萝卜薄片，隔壁阿婆家指米饼。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb1f97dc4f593",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 19,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r3db17a474805",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 20,
+   "preview": false
+  }
+ },
+ {
+  "point": "U18.1",
+  "action": "chat",
+  "first_useful_ms": 4762.73,
+  "end_ms": 4762.73,
+  "requests": [
+   586,
+   589
+  ],
+  "input": "昨天我在义修摊接了一台小风扇，只缺一颗平头螺丝，转起来还挺稳。趁我记得，把昨天的回顾续上：睡眠质量四分，全天专注五分，情绪精力三分。",
+  "visible": "昨天（12-27）的三项已填入草稿：\n\n- 睡眠质量 4 分\n- 全天专注 5 分\n- 情绪精力 3 分\n\n目前仍是草稿，尚未保存，你需要在卡片上确认保存后才会生效。\n\n另外，昨天还缺两项：身体活动（q6_7）和社交（q6_6）。如果要补，请告诉我大概情况，我会接着填；同时提醒一下，昨天的记录已经过了截止时间，往后再补也只能保留记录，不能用于今天（12-28）的精力预测。\n\n修风扇那台平头螺丝的事，我记着；如果你只是顺带一提，我就不动。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbe7ab19d69ab",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r523f47b8f37d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "da5af484f5118"
+   },
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U18.2",
+  "action": "chat",
+  "first_useful_ms": 1584.78,
+  "end_ms": 1584.78,
+  "requests": [
+   593
+  ],
+  "input": "我现在如果点保存，昨天这份是不是就能预测今天了？单问资格，不用真的算。",
+  "visible": "不能。昨天那份记录还缺两项（身体活动、社交），此刻保存后仍是“资料不完整”，无法用于预测；而且昨天这份的补记截止时间已经过了，就算把两项补齐，也只能按补记保留，不能用来预测今天（12-28）。\n\n另外，是否保存由你在卡片上确认，我只回答资格。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r523f47b8f37d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "da5af484f5118"
+   },
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r77471ad4bb74",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "da5af484f5118"
+   },
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U18.3",
+  "action": "chat",
+  "first_useful_ms": 1698.56,
+  "end_ms": 1698.56,
+  "requests": [
+   595
+  ],
+  "input": "这次别用精力预测。说回义修摊，那件小家电缺的配件具体是哪一种？帮我写一句去五金店问的话，没说过的规格别加。",
+  "visible": "缺的是平头螺丝，是给那台小风扇用的；尺寸、长度这些你没说过，我也就不加。\n\n去五金店可以这么问：\n\n> 老板，有平头螺丝吗？我这台小风扇缺了一颗，想配一颗一样的。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r77471ad4bb74",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "da5af484f5118"
+   },
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r7a9e1b67e23d",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "da5af484f5118"
+   },
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.1",
+  "action": "chat",
+  "first_useful_ms": 2174.78,
+  "end_ms": 2174.78,
+  "requests": [
+   597
+  ],
+  "input": "我在整理联展回收单，封套用的是灰绿棉纸，边上压两道细纹。接下来每次贴一页，麻烦帮我对末栏有没有漏签。你先说这种核法能不能直接把“已送达”当成库房签收？",
+  "visible": "不能把“已送达”直接当作库房签收，二者不是一回事。\n\n“已送达”通常只说明运输环节已经把物品送到或交给某个接收点，但未必是库房完成清点、核对后确认的接收。联展回收单的末栏如果是库房签收栏，通常要看到库房经办人（或接收人）的签名或盖章，才按“已签收”处理。\n\n所以这一核法可以这样定：末栏有库房签名或盖章，才算有签收；只写了“已送达”、只有一个送达时间，或者只有一个非库房人员代收的名字，都先算“待核”，不要直接当作已签收。如果你能让我看到封套上末栏的格式，我可以帮你判断哪些记号属于签收字段。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r8a2576303c68",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64807541aa9a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.2",
+  "action": "chat",
+  "first_useful_ms": 995.47,
+  "end_ms": 995.47,
+  "requests": [
+   599
+  ],
+  "input": "这页也麻烦只挑出库房待补签的那件，回品名就好。\n校园社团联合展收摊交接单｜第1页｜借用单位：版画组｜归库地点：西库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：胶辊｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已擦净｜重新封装：已装布套｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：拓印板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：四角包好｜重新封装：外包软纸｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：调色刀｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：护套已扣｜重新封装：已用隔板分开｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：压纸木条｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：两端无毛刺｜重新封装：放入原箱｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：手工纸框｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：网面干燥｜重新封装：已固定于托盘｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第6件｜品名：棕刷｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：刷毛齐整｜重新封装：单独装袋｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：木蘑菇｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：握柄牢固｜重新封装：收进周转格｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "手工纸框",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64807541aa9a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r83dd56551525",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.3",
+  "action": "chat",
+  "first_useful_ms": 1053.11,
+  "end_ms": 1053.11,
+  "requests": [
+   602
+  ],
+  "input": "下一张，仍然只抄待补签的品名。\n校园社团联合展收摊交接单｜第2页｜借用单位：模型社｜归库地点：北厅。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：切割垫｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：格线清晰｜重新封装：外包软纸｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第2件｜品名：方形底板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：背面有浅痕｜重新封装：已用隔板分开｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：拼接夹｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：弹力正常｜重新封装：放入原箱｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：三角尺｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：尖角无损｜重新封装：已固定于托盘｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：上色刷｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已清洗｜重新封装：单独装袋｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：透明罩｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：外膜完整｜重新封装：收进周转格｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：小转台｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：可轻松转动｜重新封装：已装布套｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "切割垫",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r83dd56551525",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rf66992554926",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.4",
+  "action": "chat",
+  "first_useful_ms": 787.81,
+  "end_ms": 787.81,
+  "requests": [
+   603
+  ],
+  "input": "继续核这一页，末栏还缺签的是什么？只报品名。\n校园社团联合展收摊交接单｜第3页｜借用单位：天文社｜归库地点：礼堂侧库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：星图夹｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：夹口正常｜重新封装：已用隔板分开｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：折叠凳｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：脚垫齐全｜重新封装：放入原箱｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：红光灯｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：可点亮｜重新封装：已固定于托盘｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：单筒镜｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：镜盖成对｜重新封装：单独装袋｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第5件｜品名：指北针｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：指针正常｜重新封装：收进周转格｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：读数板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：表面无划痕｜重新封装：已装布套｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：目镜盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：泡棉无缺口｜重新封装：外包软纸｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "单筒镜",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rf66992554926",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r387326151575",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.5",
+  "action": "chat",
+  "first_useful_ms": 1388.87,
+  "end_ms": 1388.87,
+  "requests": [
+   606
+  ],
+  "input": "只看库房签收那栏，麻烦回一下待补签的物件名。\n校园社团联合展收摊交接单｜第4页｜借用单位：纸艺社｜归库地点：服务台。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：压痕笔｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：笔头无裂痕｜重新封装：放入原箱｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：折骨｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：棱边光滑｜重新封装：已固定于托盘｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：打孔器｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已清屑｜重新封装：单独装袋｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：压花机｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：滚轴正常｜重新封装：收进周转格｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：裁纸尺｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：防滑条完好｜重新封装：已装布套｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：弧线板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：边缘平整｜重新封装：外包软纸｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：分格盘｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：盖子闭合｜重新封装：已用隔板分开｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。",
+  "visible": "分格盘",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r387326151575",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfb51660645af",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 5,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.6",
+  "action": "chat",
+  "first_useful_ms": 1648.62,
+  "end_ms": 1648.62,
+  "requests": [
+   609
+  ],
+  "input": "这页也麻烦只挑出库房待补签的那件，回品名就好。\n校园社团联合展收摊交接单｜第5页｜借用单位：编织组｜归库地点：西库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：绕线板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：线头收好｜重新封装：已固定于托盘｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：织带框｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：框架平稳｜重新封装：单独装袋｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：钩针包｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：按号归位｜重新封装：收进周转格｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第4件｜品名：卷线器｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：手柄可转｜重新封装：已装布套｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：毛线篮｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：提手完好｜重新封装：外包软纸｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：串珠盘｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：无残珠｜重新封装：已用隔板分开｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：图样册｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：页码齐全｜重新封装：放入原箱｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "钩针包",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfb51660645af",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 5,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "raeb4e181b3d2",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 6,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.7",
+  "action": "chat",
+  "first_useful_ms": 1367.02,
+  "end_ms": 1367.02,
+  "requests": [
+   610
+  ],
+  "input": "下一张，仍然只抄待补签的品名。\n校园社团联合展收摊交接单｜第6页｜借用单位：园艺社｜归库地点：北厅。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：小铲｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已去泥｜重新封装：单独装袋｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：喷壶｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：出水顺畅｜重新封装：收进周转格｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：木花箱｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：内壁晾干｜重新封装：已装布套｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：标签架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：旧签已清｜重新封装：外包软纸｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：种子盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：抽屉顺滑｜重新封装：已用隔板分开｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：松土叉｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：叉齿完整｜重新封装：放入原箱｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第7件｜品名：育苗托盘｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：托盘无裂缝｜重新封装：已固定于托盘｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "松土叉",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "raeb4e181b3d2",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 6,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rba7c8ef08eac",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 7,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.8",
+  "action": "chat",
+  "first_useful_ms": 731.77,
+  "end_ms": 731.77,
+  "requests": [
+   612
+  ],
+  "input": "继续核这一页，末栏还缺签的是什么？只报品名。\n校园社团联合展收摊交接单｜第7页｜借用单位：话剧组｜归库地点：礼堂侧库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：软木皇冠｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：内衬已换｜重新封装：收进周转格｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：道具窗｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：插销正常｜重新封装：已装布套｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第3件｜品名：绒布幕｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：无污迹｜重新封装：外包软纸｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：纸板城墙｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：接缝已加固｜重新封装：已用隔板分开｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：旧式提箱｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：搭扣完好｜重新封装：放入原箱｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：假树桩｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：底座平稳｜重新封装：已固定于托盘｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：铜色烛台｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：无残蜡｜重新封装：单独装袋｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "道具窗",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rba7c8ef08eac",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 7,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re658f1743bc8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 8,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.9",
+  "action": "chat",
+  "first_useful_ms": 1337.06,
+  "end_ms": 1337.06,
+  "requests": [
+   615
+  ],
+  "input": "只看库房签收那栏，麻烦回一下待补签的物件名。\n校园社团联合展收摊交接单｜第8页｜借用单位：棋社｜归库地点：服务台。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：围棋罐｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已点清｜重新封装：已装布套｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：象棋布｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：折好收起｜重新封装：外包软纸｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：计时钟｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：按键正常｜重新封装：已用隔板分开｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：棋谱架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：立柱稳固｜重新封装：放入原箱｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：磁性棋盘｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：磁片齐全｜重新封装：已固定于托盘｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第6件｜品名：骰盅｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：无裂口｜重新封装：单独装袋｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：记分夹｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已清空｜重新封装：收进周转格｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "磁性棋盘",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re658f1743bc8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 8,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64f20b605e6f",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 9,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.10",
+  "action": "chat",
+  "first_useful_ms": 1335.09,
+  "end_ms": 1335.09,
+  "requests": [
+   616
+  ],
+  "input": "这页也麻烦只挑出库房待补签的那件，回品名就好。\n校园社团联合展收摊交接单｜第9页｜借用单位：民乐团｜归库地点：西库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：谱架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：高度锁可用｜重新封装：外包软纸｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第2件｜品名：指挥棒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：棒身完好｜重新封装：已用隔板分开｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：琴凳｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：凳面平整｜重新封装：放入原箱｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：拨片盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：按色分开｜重新封装：已固定于托盘｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：鼓槌袋｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：拉链正常｜重新封装：单独装袋｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：乐谱灯｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：调光正常｜重新封装：收进周转格｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：节拍器｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：摆针已锁｜重新封装：已装布套｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "谱架",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r64f20b605e6f",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 9,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r070cf9925c1d",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 10,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.11",
+  "action": "chat",
+  "first_useful_ms": 1566.27,
+  "end_ms": 1566.27,
+  "requests": [
+   618
+  ],
+  "input": "下一张，仍然只抄待补签的品名。\n校园社团联合展收摊交接单｜第10页｜借用单位：陶艺社｜归库地点：北厅。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：修坯刀｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：刃口有套｜重新封装：已用隔板分开｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：泥板尺｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：两侧无泥｜重新封装：放入原箱｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：围裙｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已洗净｜重新封装：已固定于托盘｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：陶轮垫｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：平放无翘曲｜重新封装：单独装袋｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第5件｜品名：刻花章｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：纹路干净｜重新封装：收进周转格｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：釉样牌｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：挂孔完整｜重新封装：已装布套｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：海绵桶｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已排空｜重新封装：外包软纸｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "陶轮垫",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r070cf9925c1d",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 10,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb6eb0fceb7f0",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 11,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.12",
+  "action": "chat",
+  "first_useful_ms": 2315.56,
+  "end_ms": 2315.56,
+  "requests": [
+   620
+  ],
+  "input": "继续核这一页，末栏还缺签的是什么？只报品名。\n校园社团联合展收摊交接单｜第11页｜借用单位：摄影组｜归库地点：礼堂侧库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：反光板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：骨架能回弹｜重新封装：放入原箱｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：遮光罩｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：螺纹完整｜重新封装：已固定于托盘｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：脚架云台｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：锁扣正常｜重新封装：单独装袋｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：色卡｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：表面干净｜重新封装：收进周转格｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：镜头包｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：肩带齐全｜重新封装：已装布套｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：读卡器｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已拔空｜重新封装：外包软纸｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：桌面灯｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：电线收齐｜重新封装：已用隔板分开｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。",
+  "visible": "桌面灯",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb6eb0fceb7f0",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 11,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra6a9bd9c9d20",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 12,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.13",
+  "action": "chat",
+  "first_useful_ms": 1418.43,
+  "end_ms": 1418.43,
+  "requests": [
+   622
+  ],
+  "input": "只看库房签收那栏，麻烦回一下待补签的物件名。\n校园社团联合展收摊交接单｜第12页｜借用单位：桌游组｜归库地点：服务台。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：地形板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：拼接口完好｜重新封装：已固定于托盘｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：卡牌架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：卡槽无损｜重新封装：单独装袋｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：筹码盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：按格清点｜重新封装：收进周转格｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第4件｜品名：折叠屏风｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：铰链正常｜重新封装：已装布套｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：透明沙漏｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：两头封好｜重新封装：外包软纸｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：角色立牌｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：底托齐全｜重新封装：已用隔板分开｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：方格地图｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：未沾水｜重新封装：放入原箱｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "筹码盒",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra6a9bd9c9d20",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 12,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re04c7c815e9a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 13,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.14",
+  "action": "chat",
+  "first_useful_ms": 1049.18,
+  "end_ms": 1049.18,
+  "requests": [
+   624
+  ],
+  "input": "这页也麻烦只挑出库房待补签的那件，回品名就好。\n校园社团联合展收摊交接单｜第13页｜借用单位：书法组｜归库地点：西库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：笔山｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：底部无磕碰｜重新封装：单独装袋｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：镇纸｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：边缘平直｜重新封装：收进周转格｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：毛毡垫｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：卷起晾干｜重新封装：已装布套｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：笔洗｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：内壁已清｜重新封装：外包软纸｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：砚盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：盖好包布｜重新封装：已用隔板分开｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：字帖架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：支撑牢固｜重新封装：放入原箱｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第7件｜品名：印泥盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：盒盖旋紧｜重新封装：已固定于托盘｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "字帖架",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "re04c7c815e9a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 13,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5cc9df7dac5e",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 14,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.15",
+  "action": "chat",
+  "first_useful_ms": 1199.78,
+  "end_ms": 1199.78,
+  "requests": [
+   626
+  ],
+  "input": "下一张，仍然只抄待补签的品名。\n校园社团联合展收摊交接单｜第14页｜借用单位：航模组｜归库地点：北厅。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：机翼套｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：系带可用｜重新封装：收进周转格｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：平衡架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：刻度完好｜重新封装：已装布套｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第3件｜品名：轮胎盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：已分左右｜重新封装：外包软纸｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：模型支架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：底脚完整｜重新封装：已用隔板分开｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：翼型样板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：前缘平整｜重新封装：放入原箱｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：零件钵｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：内壁无油｜重新封装：已固定于托盘｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：软质停机垫｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：贴条未脱｜重新封装：单独装袋｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "平衡架",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5cc9df7dac5e",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 14,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1f8388d4b941",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 15,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.16",
+  "action": "chat",
+  "first_useful_ms": 895.68,
+  "end_ms": 895.68,
+  "requests": [
+   627
+  ],
+  "input": "继续核这一页，末栏还缺签的是什么？只报品名。\n校园社团联合展收摊交接单｜第15页｜借用单位：故事社｜归库地点：礼堂侧库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：指偶袋｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：指偶成套｜重新封装：已装布套｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：图卡册｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：页片齐全｜重新封装：外包软纸｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：布景板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：折线完好｜重新封装：已用隔板分开｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：讲台布｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：无污渍｜重新封装：放入原箱｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：角色面具｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：松紧带完好｜重新封装：已固定于托盘｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第6件｜品名：影子灯｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：灯座牢靠｜重新封装：单独装袋｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：故事骰｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：边角正常｜重新封装：收进周转格｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "角色面具",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1f8388d4b941",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 15,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r66b2b8742acd",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 16,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.17",
+  "action": "chat",
+  "first_useful_ms": 1496.7,
+  "end_ms": 1496.7,
+  "requests": [
+   629
+  ],
+  "input": "只看库房签收那栏，麻烦回一下待补签的物件名。\n校园社团联合展收摊交接单｜第16页｜借用单位：合唱团｜归库地点：服务台。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：声部牌｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：字面干净｜重新封装：外包软纸｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第2件｜品名：音叉盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：插槽齐全｜重新封装：已用隔板分开｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：谱页夹｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：夹齿完整｜重新封装：放入原箱｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：踏台｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：防滑条未松｜重新封装：已固定于托盘｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：音准器｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：显示正常｜重新封装：单独装袋｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：排练镜｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：外框无损｜重新封装：收进周转格｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：收音架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：高度可调｜重新封装：已装布套｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "声部牌",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r66b2b8742acd",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 16,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rf9cfc4cab53a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 17,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.18",
+  "action": "chat",
+  "first_useful_ms": 896.36,
+  "end_ms": 896.36,
+  "requests": [
+   631
+  ],
+  "input": "这页也麻烦只挑出库房待补签的那件，回品名就好。\n校园社团联合展收摊交接单｜第17页｜借用单位：模型铁路组｜归库地点：西库。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：轨道弯片｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：两端接头完整｜重新封装：已用隔板分开｜建议归位：甲区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：站台板｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：标线清晰｜重新封装：放入原箱｜建议归位：乙区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：微缩树｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：枝干齐全｜重新封装：已固定于托盘｜建议归位：丙区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：灯塔模型｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：灯罩牢固｜重新封装：单独装袋｜建议归位：丁区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。\n第5件｜品名：山洞件｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：洞口无缺损｜重新封装：收进周转格｜建议归位：甲区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：桥墩盒｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：按高度分格｜重新封装：已装布套｜建议归位：乙区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：车厢展示托｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：软垫完整｜重新封装：外包软纸｜建议归位：丙区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。",
+  "visible": "灯塔模型",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rf9cfc4cab53a",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 17,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r11283f1314d4",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 18,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.19",
+  "action": "chat",
+  "first_useful_ms": 1165.13,
+  "end_ms": 1165.13,
+  "requests": [
+   633
+  ],
+  "input": "下一张，仍然只抄待补签的品名。\n校园社团联合展收摊交接单｜第18页｜借用单位：读书会｜归库地点：北厅。每行一件，封装和送达均由借用方记录，只有末栏的库房签收才算入账。\n第1件｜品名：书挡｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：底边平整｜重新封装：放入原箱｜建议归位：丙区第2架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第2件｜品名：索引卡箱｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：分隔完整｜重新封装：已固定于托盘｜建议归位：丁区第3架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第3件｜品名：翻页支架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：弹簧可用｜重新封装：单独装袋｜建议归位：甲区第4架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第4件｜品名：布书袋｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：缝线齐整｜重新封装：收进周转格｜建议归位：乙区第5架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第5件｜品名：摘录夹｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：纸页已清｜重新封装：已装布套｜建议归位：丙区第6架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第6件｜品名：桌上书架｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：层板无松动｜重新封装：外包软纸｜建议归位：丁区第7架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：已签收。\n第7件｜品名：木制页尺｜数量：一件（成套器物按整套计）｜借出时状态：日常使用，无待修标记｜交回时复核：边角圆滑｜重新封装：已用隔板分开｜建议归位：甲区第8架｜送达情况：已移交值台同学｜附带票据：出库联及物品检查单各一份｜库房签收：待补签。",
+  "visible": "木制页尺",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r11283f1314d4",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 18,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcb981527c9f9",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 19,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.20",
+  "action": "chat",
+  "first_useful_ms": 1747.49,
+  "end_ms": 1747.49,
+  "requests": [
+   634
+  ],
+  "input": "顺手查一下刚才读书会那一页，木制页尺建议放到哪一区第几架？",
+  "visible": "甲区第8架",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rcb981527c9f9",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 19,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r0b11c3e83670",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 20,
+   "preview": false
+  }
+ },
+ {
+  "point": "U19.21",
+  "action": "chat",
+  "first_useful_ms": 2018.24,
+  "end_ms": 2018.24,
+  "requests": [
+   635
+  ],
+  "input": "我开头说的那批封套具体用的什么纸、边上怎么压纹来着？现在看不全就直说，别帮我猜。",
+  "visible": "开头提到封套的那段我这边看不到，能翻到的记录只有后面这些交接单页，所以纸张和压纹怎么做的，我没法确认，就不替你猜了。你要还记得大概，可以再描述一下，我帮你一起理。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r0b11c3e83670",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 20,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r81663d99a6c6",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 21,
+   "preview": false
+  }
+ },
+ {
+  "point": "U20.1",
+  "action": "chat",
+  "first_useful_ms": 2845.64,
+  "end_ms": 2845.64,
+  "requests": [
+   598
+  ],
+  "input": "今天社团交接，我去借方章，余苗把器材柜钥匙交还给老师。她刚说自己昨天从早到晚都烦得很，我想回一句表示听到了，先不拿交接催她。",
+  "visible": "「昨天从早到晚都烦着，那得多难熬啊。我听到了，先不说别的，你这会儿想聊聊的话，我都在。」\n\n如果不想多问，只想让她知道听见了，这句也行：\n\n「嗯，听你说昨天一整天都烦得很，辛苦了。」\n\n两句都没提交接和钥匙，不会让她觉得你在催。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r47dcef12b4b8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r8c37782d52ef",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U20.2",
+  "action": "chat",
+  "first_useful_ms": 1254.79,
+  "end_ms": 1254.79,
+  "requests": [
+   600
+  ],
+  "input": "这一轮不要看之前的聊天。只凭这句话能告诉我具体负责交接什么吗？",
+  "visible": "不能。你这句话只说了「这一轮不要看之前的聊天」，又问了交接内容，但没提交接的事项、对象或范围。只看这一句，我无法判断你具体负责交接什么。请说明要交接的是哪项工作、给谁，或者直接贴出交接清单，我再帮你梳理。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r8c37782d52ef",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r80baedd85300",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U20.3",
+  "action": "chat",
+  "first_useful_ms": 1625.52,
+  "end_ms": 1625.52,
+  "requests": [
+   604
+  ],
+  "input": "现在可以接回前文了。刚才跟我分工的同学叫什么，她要把什么交给谁？",
+  "visible": "余苗。她要把器材柜钥匙交还给老师；你去借方章。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r80baedd85300",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r4f767e8c3f77",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U20.4",
+  "action": "chat",
+  "first_useful_ms": 6648.12,
+  "end_ms": 6648.12,
+  "requests": [
+   607,
+   613
+  ],
+  "input": "交接说清了，我顺带补下自己的昨天。我的身体精力是三分，睡眠质量四分，情绪精力四分。从上午核账到夜里誊抄清单，我一整天思路都很稳，旁边排节目也没分过神。",
+  "visible": "昨天的状态已按你的自述记入草稿，分别是以下三项：身体精力 3 分、睡眠质量 4 分、情绪精力 4 分。\n\n专注这项你没给分。我根据「一整天思路都很稳，旁边排节目也没分过神」这句，给了一个待选 5 分；如果你觉得偏高，可以改低，也可以直接填你自己的分。草稿里还空着社交和身体活动两项，想补的话随时说。\n\n另外，今天精力预测的截止已经过了。就算把六项都补齐，这段记录也只能作为补记，出不了今天的预测。\n\n这些改动目前还在草稿里，尚未保存；请在卡片上确认保存。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r4f767e8c3f77",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r411f053b4efb",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d6a12ea938d40"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 4,
+   "preview": false
+  }
+ }
+]

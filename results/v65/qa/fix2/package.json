@@ -1,0 +1,15 @@
+{
+  "package": "app.zip",
+  "sha256": "0ed0580e0d743a4e5ac7ad094187d7124bdb546dea9a8c1d5af32891e50a744f",
+  "files": 41,
+  "http": {
+    "index.html": 200,
+    "app.js": 200,
+    "components.js": 200,
+    "app.css": 200,
+    "icon.svg": 200
+  },
+  "stdlib_no_site": true,
+  "F6": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+  "secret_check": true
+}

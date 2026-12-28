@@ -1,0 +1,99 @@
+[
+ {
+  "point": "U09.6",
+  "confirmed": true,
+  "answers": {
+   "day": "2026-12-27",
+   "q2": 2,
+   "q6_6": 2,
+   "q4": 1,
+   "q6_7": 2,
+   "q3": 2,
+   "q5": 3
+  },
+  "origins": {
+   "q2": "explicit",
+   "q6_6": "explicit",
+   "q4": "explicit",
+   "q6_7": "explicit",
+   "q3": "accepted",
+   "q5": "explicit"
+  }
+ },
+ {
+  "point": "U13.4",
+  "confirmed": true,
+  "answers": {
+   "day": "2026-12-27",
+   "q2": 5,
+   "q4": 4,
+   "q5": 3,
+   "q6_7": 4,
+   "q6_6": 2,
+   "q3": 3
+  },
+  "origins": {
+   "q2": "explicit",
+   "q4": "explicit",
+   "q5": "explicit",
+   "q6_7": "explicit",
+   "q6_6": "explicit",
+   "q3": "explicit"
+  }
+ },
+ {
+  "point": "U14.4",
+  "confirmed": true,
+  "answers": {
+   "day": "2026-12-27",
+   "q2": 2,
+   "q4": 3,
+   "q5": 4,
+   "q6_6": 1,
+   "q3": 2
+  },
+  "origins": {
+   "q2": "explicit",
+   "q4": "explicit",
+   "q5": "explicit",
+   "q6_6": "explicit",
+   "q3": "explicit"
+  }
+ },
+ {
+  "point": "U16.4",
+  "confirmed": true,
+  "answers": {
+   "day": "2026-12-27",
+   "q2": 4,
+   "q4": 5,
+   "q3": 4,
+   "q6_6": 4,
+   "q6_7": 3
+  },
+  "origins": {
+   "q2": "explicit",
+   "q4": "explicit",
+   "q3": "explicit",
+   "q6_6": "explicit",
+   "q6_7": "explicit"
+  }
+ },
+ {
+  "point": "U21.4",
+  "confirmed": true,
+  "answers": {
+   "day": "2026-12-27",
+   "q2": 3,
+   "q3": 4,
+   "q4": 2,
+   "q6_6": 3
+  },
+  "origins": {
+   "q2": "explicit",
+   "q3": "explicit",
+   "q4": "explicit",
+   "q6_6": "explicit"
+  }
+ }
+]

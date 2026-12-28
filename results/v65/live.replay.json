@@ -1,0 +1,45 @@
+{
+ "facts": {
+  "start": "10:40",
+  "end": "11:50",
+  "activity": "study",
+  "alternative": "cycle",
+  "preference": "auto",
+  "indoor_backup": true,
+  "activity_site": "图书馆",
+  "when": "today",
+  "city": "上海"
+ },
+ "sky": {
+  "city": "上海",
+  "day": "2026-12-28",
+  "start": "10:40",
+  "end": "11:50",
+  "timezone": "Asia/Shanghai",
+  "source": "open-meteo",
+  "fetched_at": "2026-12-28T15:27:07+08:00",
+  "attempts": 1,
+  "discarded": false,
+  "hours": [
+   {
+    "time": "10:00",
+    "until": "11:00",
+    "temp": 4.7,
+    "rain": 0,
+    "code": 0
+   },
+   {
+    "time": "11:00",
+    "until": "12:00",
+    "temp": 6.5,
+    "rain": 0,
+    "code": 0
+   }
+  ],
+  "wet": false,
+  "ok": true,
+  "id": "wd1c3250d2ddf",
+  "status": "ok",
+  "expires": "2026-12-28T15:57:09.850321+08:00"
+ }
+}

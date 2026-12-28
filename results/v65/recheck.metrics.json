@@ -1,0 +1,345 @@
+{
+ "tasks": 20,
+ "timings": {
+  "all": {
+   "points": 105,
+   "calls": 148,
+   "successful": 105,
+   "first": {
+    "n": 105,
+    "median": 2629.08,
+    "p95": 9676.66,
+    "maximum": 17944.9
+   },
+   "end": {
+    "n": 105,
+    "median": 2629.08,
+    "p95": 9676.66,
+    "maximum": 17944.9
+   }
+  },
+  "direct": {
+   "points": 69,
+   "calls": 69,
+   "successful": 69,
+   "first": {
+    "n": 69,
+    "median": 1704.5,
+    "p95": 4834.98,
+    "maximum": 10194.32
+   },
+   "end": {
+    "n": 69,
+    "median": 1704.5,
+    "p95": 4834.98,
+    "maximum": 10194.32
+   }
+  },
+  "single": {
+   "points": 30,
+   "calls": 60,
+   "successful": 30,
+   "first": {
+    "n": 30,
+    "median": 5363.22,
+    "p95": 9676.66,
+    "maximum": 10629.21
+   },
+   "end": {
+    "n": 30,
+    "median": 5363.22,
+    "p95": 9676.66,
+    "maximum": 10629.21
+   }
+  },
+  "multi": {
+   "points": 6,
+   "calls": 19,
+   "successful": 6,
+   "first": {
+    "n": 6,
+    "median": 9569.98,
+    "p95": 17944.9,
+    "maximum": 17944.9
+   },
+   "end": {
+    "n": 6,
+    "median": 9569.98,
+    "p95": 17944.9,
+    "maximum": 17944.9
+   }
+  },
+  "local": {
+   "points": 0,
+   "calls": 0,
+   "successful": 0,
+   "first": {
+    "n": 0
+   },
+   "end": {
+    "n": 0
+   }
+  },
+  "online": {
+   "points": 105,
+   "calls": 148,
+   "successful": 105,
+   "first": {
+    "n": 105,
+    "median": 2629.08,
+    "p95": 9676.66,
+    "maximum": 17944.9
+   },
+   "end": {
+    "n": 105,
+    "median": 2629.08,
+    "p95": 9676.66,
+    "maximum": 17944.9
+   }
+  }
+ },
+ "decisions": {
+  "required": 36,
+  "first_name": 36,
+  "correct": 34,
+  "opportunities": 43,
+  "first_correct_by_tool": 41,
+  "failures": [
+   "U05.1",
+   "U12.1"
+  ],
+  "zero": 69,
+  "zero_ok": 69,
+  "zero_errors": []
+ },
+ "tool_counts": {
+  "proposed": 44,
+  "tools": 44,
+  "accepted": 44,
+  "fully_valid": 44,
+  "executed": 44,
+  "delivered": 44,
+  "extra": 1
+ },
+ "status": {
+  "ok": 105
+ },
+ "ordinary": 20,
+ "false_blocks": 0,
+ "fields": {
+  "expected": 42,
+  "reported": 42,
+  "hits": 42,
+  "dimensions": [
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6_6",
+   "q6_7"
+  ],
+  "incorrect": []
+ },
+ "pos_in_range": 7,
+ "neg_n": 6,
+ "ui_missing": [],
+ "meter": {
+  "requests": 148,
+  "responses": 148,
+  "errors": {},
+  "weather_requests": 0,
+  "finish": {
+   "stop": 105,
+   "tool_calls": 43
+  },
+  "with_usage": 148,
+  "usage": {
+   "prompt_tokens": 1111115,
+   "completion_tokens": 49866,
+   "total_tokens": 1160981,
+   "prompt_cache_hit_tokens": 948736,
+   "prompt_cache_miss_tokens": 162379
+  },
+  "ms": {
+   "n": 148,
+   "median": 2139.01,
+   "p95": 5246.27,
+   "maximum": 10134.95
+  },
+  "modes": {
+   "enabled": 148
+  }
+ },
+ "on_pair": {
+  "tasks": 10,
+  "timings": {
+   "all": {
+    "points": 49,
+    "calls": 68,
+    "successful": 49,
+    "first": {
+     "n": 49,
+     "median": 2282.36,
+     "p95": 8928.09,
+     "maximum": 10361.75
+    },
+    "end": {
+     "n": 49,
+     "median": 2282.36,
+     "p95": 8928.09,
+     "maximum": 10361.75
+    }
+   },
+   "direct": {
+    "points": 33,
+    "calls": 33,
+    "successful": 33,
+    "first": {
+     "n": 33,
+     "median": 1970.25,
+     "p95": 4136.99,
+     "maximum": 10194.32
+    },
+    "end": {
+     "n": 33,
+     "median": 1970.25,
+     "p95": 4136.99,
+     "maximum": 10194.32
+    }
+   },
+   "single": {
+    "points": 13,
+    "calls": 26,
+    "successful": 13,
+    "first": {
+     "n": 13,
+     "median": 5390.26,
+     "p95": 8928.09,
+     "maximum": 8928.09
+    },
+    "end": {
+     "n": 13,
+     "median": 5390.26,
+     "p95": 8928.09,
+     "maximum": 8928.09
+    }
+   },
+   "multi": {
+    "points": 3,
+    "calls": 9,
+    "successful": 3,
+    "first": {
+     "n": 3,
+     "median": 8778.21,
+     "p95": 10361.75,
+     "maximum": 10361.75
+    },
+    "end": {
+     "n": 3,
+     "median": 8778.21,
+     "p95": 10361.75,
+     "maximum": 10361.75
+    }
+   },
+   "local": {
+    "points": 0,
+    "calls": 0,
+    "successful": 0,
+    "first": {
+     "n": 0
+    },
+    "end": {
+     "n": 0
+    }
+   },
+   "online": {
+    "points": 49,
+    "calls": 68,
+    "successful": 49,
+    "first": {
+     "n": 49,
+     "median": 2282.36,
+     "p95": 8928.09,
+     "maximum": 10361.75
+    },
+    "end": {
+     "n": 49,
+     "median": 2282.36,
+     "p95": 8928.09,
+     "maximum": 10361.75
+    }
+   }
+  },
+  "decisions": {
+   "required": 16,
+   "first_name": 16,
+   "correct": 15,
+   "opportunities": 19,
+   "first_correct_by_tool": 18,
+   "failures": [
+    "U05.1"
+   ],
+   "zero": 33,
+   "zero_ok": 33,
+   "zero_errors": []
+  },
+  "tool_counts": {
+   "proposed": 19,
+   "tools": 19,
+   "accepted": 19,
+   "fully_valid": 19,
+   "executed": 19,
+   "delivered": 19,
+   "extra": 0
+  },
+  "status": {
+   "ok": 49
+  },
+  "ordinary": 10,
+  "false_blocks": 0,
+  "fields": {
+   "expected": 17,
+   "reported": 17,
+   "hits": 17,
+   "dimensions": [
+    "q2",
+    "q3",
+    "q4",
+    "q5",
+    "q6_6",
+    "q6_7"
+   ],
+   "incorrect": []
+  },
+  "pos_in_range": 2,
+  "neg_n": 4,
+  "ui_missing": [],
+  "meter": {
+   "requests": 68,
+   "responses": 68,
+   "errors": {},
+   "weather_requests": 0,
+   "finish": {
+    "stop": 49,
+    "tool_calls": 19
+   },
+   "with_usage": 68,
+   "usage": {
+    "prompt_tokens": 447052,
+    "completion_tokens": 21108,
+    "total_tokens": 468160,
+    "prompt_cache_hit_tokens": 395264,
+    "prompt_cache_miss_tokens": 51788
+   },
+   "ms": {
+    "n": 68,
+    "median": 2093.73,
+    "p95": 4087.3,
+    "maximum": 10134.95
+   },
+   "modes": {
+    "enabled": 68
+   }
+  }
+ }
+}

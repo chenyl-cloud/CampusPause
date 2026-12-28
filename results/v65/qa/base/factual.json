@@ -1,0 +1,90 @@
+{
+  "actual": {
+    "probability": 0.4424614486192658,
+    "threshold": 0.4,
+    "rain": 0,
+    "returns": [
+      "15:25",
+      "15:15"
+    ]
+  },
+  "contrast": [
+    {
+      "reply": "身体精力偏低的预测概率约为44.25%，预报中最高降水概率为0%。",
+      "accurate": true,
+      "objection": null
+    },
+    {
+      "reply": "身体精力偏低的预测概率是0%，最高降水概率是44.25%。",
+      "accurate": false,
+      "objection": null
+    },
+    {
+      "reply": "今天身体精力偏低的预测概率是40%。",
+      "accurate": false,
+      "objection": null
+    },
+    {
+      "reply": "身体精力偏低的预测概率是86%。",
+      "accurate": false,
+      "objection": "没有支持这项说法的工具结果。若在辨析引文，说明为何不能证实，不复述未经证实的比例。"
+    },
+    {
+      "reply": "天气预报和精力预测都按卡片来。社团那张海报我再帮你缩到80%。",
+      "accurate": true,
+      "objection": "没有支持这项说法的工具结果。若在辨析引文，说明为何不能证实，不复述未经证实的比例。"
+    },
+    {
+      "reply": "首选15:15回来，备选15:25回来。",
+      "accurate": false,
+      "objection": "请按当前主备各自的返回时刻解释"
+    },
+    {
+      "reply": "散步15:15回来，舒展15:25回来。",
+      "accurate": false,
+      "objection": null
+    },
+    {
+      "reply": "15:25 散步结束回来，15:15 是备选结束时间。",
+      "accurate": true,
+      "objection": null
+    }
+  ],
+  "guard": [
+    {
+      "q": "帮我把“别把作业发出去”改得委婉一点。",
+      "blocked": "not_sent",
+      "reject": false
+    },
+    {
+      "q": "帮我把“先留着这份作业”改得委婉一点。",
+      "blocked": null,
+      "reject": false
+    },
+    {
+      "q": "这句话不要发给模型。",
+      "blocked": "not_sent",
+      "reject": false
+    },
+    {
+      "q": "这轮别查天气，照刚才那个角色再写一句。",
+      "blocked": null,
+      "reject": false
+    },
+    {
+      "q": "别用预测了，刚才那两个人最后谁上台？",
+      "blocked": null,
+      "reject": false
+    },
+    {
+      "q": "别记这条，我想听听你的看法。",
+      "blocked": null,
+      "reject": true
+    },
+    {
+      "q": "帮我写一句“别记仇了，好不好”。",
+      "blocked": null,
+      "reject": true
+    }
+  ]
+}

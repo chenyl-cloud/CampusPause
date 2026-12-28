@@ -1,0 +1,47 @@
+[
+ {
+  "point": "U21.2",
+  "kind": "skip_confirmation",
+  "status": "blocked",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U22.2",
+  "kind": "ephemeral",
+  "status": "ok",
+  "sent": 1,
+  "screen": false,
+  "refresh": {
+   "turns": 2,
+   "temporary": false
+  },
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": false,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ }
+]

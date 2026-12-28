@@ -1,0 +1,30 @@
+{
+ "stamp": "2026-12-28T15:26:24.706+08:00",
+ "freeze": "825db885faa6252bf184285d3c6fc0a30367b09eba77ba6372872126fd257a6d",
+ "changed": {
+  "lab65.py": {
+   "before": "3982a9d6ef5e018d24fcab6088d4784e87d556cf90ed3196da78f4ec9867b0c2",
+   "now": "8348b44a5a66ffeab783623fd176a8a82ab9dc25365f0f294c087261b5476d9e",
+   "modified": "2026-12-28T15:25:41.801575+08:00"
+  },
+  "steps65.cjs": {
+   "before": null,
+   "now": "244e0b8eb75d788e6b29d1223af3cb8ed439bdee55a2cb885a5e7eb1f6c57e5b",
+   "modified": "2026-12-28T15:23:39.783658+08:00"
+  },
+  "collect65.cjs": {
+   "before": "6f9f5ff5760eb433bff2f4b9eaaae91266e759e8291f2ef284f5a394c10a3599",
+   "now": "52aa5d117af5602186348de085ae1f0b4fbb9ed4b8a232cc8b6cb735efc94a6f",
+   "modified": "2026-12-28T15:23:39.835779+08:00"
+  }
+ },
+ "additional": "按封存字段 at 控制业务时钟，按原题 requires 限定界面操作、校验建议方向与正式保存的每项取值、日期和来源。撤权后仅核实入口封闭，拒记用无正文状态核验并按题意刷新。dry03 为独立虚构界面练习，未用开封题试跑。未更改应用和封存输入、模型设置、评分或官方端点。清单初写时调用 sha 误传字符串，指纹核对通过后实测已启动，现使用 Path 补登记，保留文件修改时间。",
+ "dry": {
+  "X01.control": "c48d2b15ea2dfbd1b026e3aeef0f4d96ee23888b7138333aaaf20fa1f17289bd",
+  "X01.json": "c9ce07aa0e75c1715390c967d0b6b39a80441daf325468e040041170f54d0d53",
+  "X01.ui.json": "3b553d103923a002d3d0368916b025b2edd51fa22dcfa544ba70d143ecd16712",
+  "X02.control": "0ab11434b8c52c9103a5fd79566f48934262f7fa62c769c149918ef49537c2ad",
+  "X02.json": "760078ab138a5a36cf354ced4f866c359ce88365dd7419839f9d86a2ffb9e47c",
+  "X02.ui.json": "763f75e586368a094f76c744dcd004a6c5257e79530ab5df38e81a69bd961435"
+ }
+}

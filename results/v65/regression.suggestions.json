@@ -1,0 +1,153 @@
+[
+ {
+  "point": "U01.1",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 0,
+  "withheld": false
+ },
+ {
+  "point": "U03.2",
+  "kind": "pos",
+  "field": "q5",
+  "expected": [
+   4,
+   5
+  ],
+  "value": 4,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U04.1",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 0,
+  "withheld": false
+ },
+ {
+  "point": "U06.3",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 0,
+  "withheld": false
+ },
+ {
+  "point": "U07.1",
+  "kind": "pos",
+  "field": "q3",
+  "expected": [
+   4,
+   5
+  ],
+  "value": 5,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U09.2",
+  "kind": "pos",
+  "field": "q3",
+  "expected": [
+   1,
+   2
+  ],
+  "value": null,
+  "in_range": false,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U09.3",
+  "kind": "pos",
+  "field": "q5",
+  "expected": [
+   4,
+   5
+  ],
+  "value": 4,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U11.3",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U13.2",
+  "kind": "pos",
+  "field": "q3",
+  "expected": [
+   1,
+   2
+  ],
+  "value": 2,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U14.1",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U16.2",
+  "kind": "pos",
+  "field": "q5",
+  "expected": [
+   1,
+   2
+  ],
+  "value": 2,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ },
+ {
+  "point": "U20.1",
+  "kind": "neg",
+  "field": null,
+  "expected": null,
+  "value": null,
+  "in_range": false,
+  "writes": 0,
+  "withheld": false
+ },
+ {
+  "point": "U20.4",
+  "kind": "pos",
+  "field": "q3",
+  "expected": [
+   4,
+   5
+  ],
+  "value": 5,
+  "in_range": true,
+  "writes": 1,
+  "withheld": false
+ }
+]

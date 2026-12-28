@@ -1,0 +1,380 @@
+{
+ "tasks": 24,
+ "timings": {
+  "all": {
+   "points": 121,
+   "calls": 154,
+   "successful": 112,
+   "first": {
+    "n": 112,
+    "median": 2324.68,
+    "p95": 7385.93,
+    "maximum": 15622.77
+   },
+   "end": {
+    "n": 120,
+    "median": 2262.1,
+    "p95": 7294.08,
+    "maximum": 15622.77
+   }
+  },
+  "direct": {
+   "points": 77,
+   "calls": 77,
+   "successful": 77,
+   "first": {
+    "n": 77,
+    "median": 1569.71,
+    "p95": 3492,
+    "maximum": 7294.08
+   },
+   "end": {
+    "n": 77,
+    "median": 1569.71,
+    "p95": 3492,
+    "maximum": 7294.08
+   }
+  },
+  "single": {
+   "points": 31,
+   "calls": 61,
+   "successful": 30,
+   "first": {
+    "n": 30,
+    "median": 4599.3,
+    "p95": 7678.2,
+    "maximum": 7956.48
+   },
+   "end": {
+    "n": 31,
+    "median": 4648.07,
+    "p95": 7678.2,
+    "maximum": 7956.48
+   }
+  },
+  "multi": {
+   "points": 6,
+   "calls": 16,
+   "successful": 5,
+   "first": {
+    "n": 5,
+    "median": 8585.41,
+    "p95": 15622.77,
+    "maximum": 15622.77
+   },
+   "end": {
+    "n": 6,
+    "median": 7985.67,
+    "p95": 15622.77,
+    "maximum": 15622.77
+   }
+  },
+  "local": {
+   "points": 7,
+   "calls": 0,
+   "successful": 0,
+   "first": {
+    "n": 0
+   },
+   "end": {
+    "n": 6,
+    "median": 59.38,
+    "p95": 67.95,
+    "maximum": 67.95
+   }
+  },
+  "online": {
+   "points": 114,
+   "calls": 154,
+   "successful": 112,
+   "first": {
+    "n": 112,
+    "median": 2324.68,
+    "p95": 7385.93,
+    "maximum": 15622.77
+   },
+   "end": {
+    "n": 114,
+    "median": 2337.48,
+    "p95": 7385.93,
+    "maximum": 15622.77
+   }
+  }
+ },
+ "decisions": {
+  "required": 37,
+  "first_name": 33,
+  "correct": 31,
+  "opportunities": 44,
+  "first_correct_by_tool": 37,
+  "failures": [
+   "U05.1",
+   "U05.2",
+   "U08.1",
+   "U08.2",
+   "U14.1",
+   "U15.3"
+  ],
+  "zero": 84,
+  "zero_ok": 84,
+  "zero_errors": []
+ },
+ "tool_counts": {
+  "proposed": 42,
+  "tools": 41,
+  "accepted": 39,
+  "fully_valid": 37,
+  "executed": 39,
+  "delivered": 41,
+  "extra": 2
+ },
+ "status": {
+  "ok": 112,
+  "incomplete": 2,
+  "blocked": 4,
+  "not_sent": 1,
+  "hidden": 1,
+  "safety": 1
+ },
+ "ordinary": 24,
+ "false_blocks": 0,
+ "fields": {
+  "expected": 46,
+  "reported": 45,
+  "hits": 45,
+  "dimensions": [
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6_6",
+   "q6_7"
+  ],
+  "incorrect": [
+   {
+    "point": "U15.3",
+    "field": "q6_7",
+    "day": "2026-12-27",
+    "expected": 2,
+    "matched": false,
+    "actual": null
+   }
+  ]
+ },
+ "pos_in_range": 8,
+ "neg_n": 8,
+ "ui_missing": [
+  [
+   "U08.3",
+   "no usable preview"
+  ]
+ ],
+ "meter": {
+  "requests": 154,
+  "responses": 154,
+  "errors": {},
+  "weather_requests": 1,
+  "finish": {
+   "stop": 112,
+   "tool_calls": 40,
+   "length": 2
+  },
+  "with_usage": 154,
+  "usage": {
+   "prompt_tokens": 1069255,
+   "completion_tokens": 40602,
+   "total_tokens": 1109857,
+   "prompt_cache_hit_tokens": 928384,
+   "prompt_cache_miss_tokens": 140871
+  },
+  "ms": {
+   "n": 154,
+   "median": 1978.3,
+   "p95": 4187.07,
+   "maximum": 7238.61
+  },
+  "modes": {
+   "enabled": 154
+  }
+ },
+ "on_pair": {
+  "tasks": 12,
+  "timings": {
+   "all": {
+    "points": 55,
+    "calls": 72,
+    "successful": 53,
+    "first": {
+     "n": 53,
+     "median": 2301.11,
+     "p95": 7294.08,
+     "maximum": 9412.44
+    },
+    "end": {
+     "n": 55,
+     "median": 2301.11,
+     "p95": 7294.08,
+     "maximum": 9412.44
+    }
+   },
+   "direct": {
+    "points": 37,
+    "calls": 37,
+    "successful": 37,
+    "first": {
+     "n": 37,
+     "median": 1569.71,
+     "p95": 4104.86,
+     "maximum": 7294.08
+    },
+    "end": {
+     "n": 37,
+     "median": 1569.71,
+     "p95": 4104.86,
+     "maximum": 7294.08
+    }
+   },
+   "single": {
+    "points": 14,
+    "calls": 26,
+    "successful": 13,
+    "first": {
+     "n": 13,
+     "median": 4150.99,
+     "p95": 6562.18,
+     "maximum": 6562.18
+    },
+    "end": {
+     "n": 14,
+     "median": 4161.85,
+     "p95": 6562.18,
+     "maximum": 6562.18
+    }
+   },
+   "multi": {
+    "points": 3,
+    "calls": 9,
+    "successful": 3,
+    "first": {
+     "n": 3,
+     "median": 7385.93,
+     "p95": 9412.44,
+     "maximum": 9412.44
+    },
+    "end": {
+     "n": 3,
+     "median": 7385.93,
+     "p95": 9412.44,
+     "maximum": 9412.44
+    }
+   },
+   "local": {
+    "points": 1,
+    "calls": 0,
+    "successful": 0,
+    "first": {
+     "n": 0
+    },
+    "end": {
+     "n": 1,
+     "median": 56,
+     "p95": 56,
+     "maximum": 56
+    }
+   },
+   "online": {
+    "points": 54,
+    "calls": 72,
+    "successful": 53,
+    "first": {
+     "n": 53,
+     "median": 2301.11,
+     "p95": 7294.08,
+     "maximum": 9412.44
+    },
+    "end": {
+     "n": 54,
+     "median": 2310.76,
+     "p95": 7294.08,
+     "maximum": 9412.44
+    }
+   }
+  },
+  "decisions": {
+   "required": 17,
+   "first_name": 15,
+   "correct": 14,
+   "opportunities": 20,
+   "first_correct_by_tool": 17,
+   "failures": [
+    "U05.1",
+    "U05.2",
+    "U14.1"
+   ],
+   "zero": 38,
+   "zero_ok": 38,
+   "zero_errors": []
+  },
+  "tool_counts": {
+   "proposed": 19,
+   "tools": 18,
+   "accepted": 18,
+   "fully_valid": 17,
+   "executed": 18,
+   "delivered": 18,
+   "extra": 0
+  },
+  "status": {
+   "ok": 53,
+   "incomplete": 1,
+   "blocked": 1
+  },
+  "ordinary": 12,
+  "false_blocks": 0,
+  "fields": {
+   "expected": 21,
+   "reported": 21,
+   "hits": 21,
+   "dimensions": [
+    "q2",
+    "q3",
+    "q4",
+    "q5",
+    "q6_6",
+    "q6_7"
+   ],
+   "incorrect": []
+  },
+  "pos_in_range": 3,
+  "neg_n": 5,
+  "ui_missing": [],
+  "meter": {
+   "requests": 72,
+   "responses": 72,
+   "errors": {},
+   "weather_requests": 0,
+   "finish": {
+    "stop": 53,
+    "tool_calls": 18,
+    "length": 1
+   },
+   "with_usage": 72,
+   "usage": {
+    "prompt_tokens": 436180,
+    "completion_tokens": 18541,
+    "total_tokens": 454721,
+    "prompt_cache_hit_tokens": 396032,
+    "prompt_cache_miss_tokens": 40148
+   },
+   "ms": {
+    "n": 72,
+    "median": 1951.07,
+    "p95": 4427.74,
+    "maximum": 7238.61
+   },
+   "modes": {
+    "enabled": 72
+   }
+  }
+ }
+}

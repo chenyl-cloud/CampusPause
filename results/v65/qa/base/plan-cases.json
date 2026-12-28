@@ -1,0 +1,3149 @@
+{
+  "cases": [
+    {
+      "case": "T06",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 50,
+        "backup": null,
+        "buffer": 0,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:05",
+        "excluded": [],
+        "finish_by": "16:05",
+        "first": {
+          "conditions": [],
+          "duration": 15,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "rest",
+          "prep": 0,
+          "return_at": "15:30",
+          "spare": 35,
+          "timeline": [
+            {
+              "end": "15:30",
+              "label": "安静休息",
+              "minutes": 15,
+              "start": "15:15"
+            }
+          ],
+          "title": "安静休息",
+          "total": 15,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [
+          "rest"
+        ],
+        "start": "15:15",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "rest",
+        "end": "16:05",
+        "exclusive": true,
+        "no_backup": true,
+        "start": "15:15"
+      }
+    },
+    {
+      "case": "T10",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": null,
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "read",
+        "exclusive": true,
+        "no_backup": true
+      }
+    },
+    {
+      "case": "T20",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 58,
+        "backup": null,
+        "buffer": 12,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "19:45",
+        "excluded": [],
+        "finish_by": "19:33",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "review",
+          "prep": 0,
+          "return_at": "18:45",
+          "spare": 48,
+          "timeline": [
+            {
+              "end": "18:45",
+              "label": "整理笔记",
+              "minutes": 10,
+              "start": "18:35"
+            }
+          ],
+          "title": "整理笔记",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [
+          "review"
+        ],
+        "start": "18:35",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "review",
+        "buffer": 12,
+        "end": "19:45",
+        "exclusive": true,
+        "no_backup": true,
+        "start": "18:35"
+      }
+    },
+    {
+      "case": "custom",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "stretch",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "室内舒展",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "室内舒展",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [],
+          "duration": 15,
+          "estimated": [],
+          "kind": "custom",
+          "prep": 0,
+          "return_at": "14:15",
+          "spare": 105,
+          "timeline": [
+            {
+              "end": "14:15",
+              "label": "折纸",
+              "minutes": 15,
+              "start": "14:00"
+            }
+          ],
+          "title": "折纸",
+          "total": 15,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [
+          "custom",
+          "stretch"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "custom",
+        "company": "solo",
+        "custom_title": "折纸",
+        "duration": 15,
+        "place": "inside",
+        "prep": 0,
+        "travel": 0
+      }
+    },
+    {
+      "case": "auto",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "current_feeling",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [],
+          "duration": 15,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "rest",
+          "prep": 0,
+          "return_at": "14:15",
+          "spare": 105,
+          "timeline": [
+            {
+              "end": "14:15",
+              "label": "安静休息",
+              "minutes": 15,
+              "start": "14:00"
+            }
+          ],
+          "title": "安静休息",
+          "total": 15,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "feeling",
+        "standard_order": [
+          "rest",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "auto",
+        "avoid": [
+          "walk",
+          "chat"
+        ],
+        "company": "solo",
+        "feeling": "tired",
+        "place": "inside"
+      }
+    },
+    {
+      "case": "auto",
+      "dependencies": [
+        [
+          {
+            "city": "上海",
+            "day": "2026-12-24",
+            "end": "16:00",
+            "start": "14:00",
+            "tool": "get_weather"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 20,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "long_walk",
+          "prep": 0,
+          "return_at": "14:30",
+          "spare": 90,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:25",
+              "label": "走校园大圈",
+              "minutes": 20,
+              "start": "14:05"
+            },
+            {
+              "end": "14:30",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:25"
+            }
+          ],
+          "title": "走校园大圈",
+          "total": 30,
+          "travel": 10
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_walk",
+          "prep": 0,
+          "return_at": "14:20",
+          "spare": 100,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:15",
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "14:05"
+            },
+            {
+              "end": "14:20",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:15"
+            }
+          ],
+          "title": "走校园小圈",
+          "total": 20,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_walk",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:20",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "rest",
+            "buffer": 0,
+            "duration": 15,
+            "return_at": "14:15",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "current_feeling"
+        },
+        "model_changes": [
+          "first",
+          "backup"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "long_walk",
+          "short_walk"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "16:00",
+          "max_rain_pct": 20,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "14:00",
+          "status": "ok",
+          "temp_max": 22,
+          "temp_min": 22,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity",
+        "get_weather",
+        "plan_activity"
+      ],
+      "user_args": {
+        "clear": [
+          "feeling"
+        ],
+        "company": "any",
+        "place": "any",
+        "restore": [
+          "walk"
+        ]
+      }
+    },
+    {
+      "case": "library",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 110,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "review",
+          "prep": 5,
+          "return_at": "14:25",
+          "spare": 85,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:07",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:05"
+            },
+            {
+              "end": "14:17",
+              "label": "整理笔记",
+              "minutes": 10,
+              "start": "14:07"
+            },
+            {
+              "end": "14:20",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:17"
+            },
+            {
+              "end": "14:25",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:20"
+            }
+          ],
+          "title": "整理笔记",
+          "total": 25,
+          "travel": 10
+        },
+        "buffer": 10,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "15:50",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 5,
+          "return_at": "14:25",
+          "spare": 85,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:07",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:05"
+            },
+            {
+              "end": "14:17",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:07"
+            },
+            {
+              "end": "14:20",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:17"
+            },
+            {
+              "end": "14:25",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:20"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 25,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "review"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "read",
+        "activity_site": "图书馆",
+        "alternative": "review",
+        "alternative_costs": {
+          "library": true,
+          "prep": 5,
+          "travel": 10
+        },
+        "buffer": 10,
+        "library": true,
+        "prep": 5,
+        "travel": 10
+      }
+    },
+    {
+      "case": "library",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 160,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "review",
+          "prep": 5,
+          "return_at": "14:25",
+          "spare": 135,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:07",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:05"
+            },
+            {
+              "end": "14:17",
+              "label": "整理笔记",
+              "minutes": 10,
+              "start": "14:07"
+            },
+            {
+              "end": "14:20",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:17"
+            },
+            {
+              "end": "14:25",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:20"
+            }
+          ],
+          "title": "整理笔记",
+          "total": 25,
+          "travel": 10
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:40",
+        "excluded": [],
+        "finish_by": "16:40",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 5,
+          "return_at": "14:25",
+          "spare": 135,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:07",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:05"
+            },
+            {
+              "end": "14:17",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:07"
+            },
+            {
+              "end": "14:20",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:17"
+            },
+            {
+              "end": "14:25",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:20"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 25,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:25",
+            "window": [
+              "14:00",
+              "16:40"
+            ]
+          },
+          "before": {
+            "activity": "short_read",
+            "buffer": 10,
+            "duration": 10,
+            "return_at": "14:25",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "f6_forecast"
+        },
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "review"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "buffer": 0,
+        "clear": [
+          "library",
+          "activity_site"
+        ],
+        "end": "16:40"
+      }
+    },
+    {
+      "case": "two costs",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "activity_end": "14:22",
+          "activity_start": "14:08",
+          "conditions": [],
+          "duration": 14,
+          "estimated": [],
+          "kind": "music",
+          "latest_depart": "15:27",
+          "latest_leave": "15:52",
+          "prep": 5,
+          "return_at": "14:33",
+          "spare": 87,
+          "timeline": [
+            {
+              "end": "14:06",
+              "label": "去程",
+              "minutes": 6,
+              "start": "14:00"
+            },
+            {
+              "end": "14:08",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:06"
+            },
+            {
+              "end": "14:22",
+              "label": "听一会儿音乐",
+              "minutes": 14,
+              "start": "14:08"
+            },
+            {
+              "end": "14:25",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:22"
+            },
+            {
+              "end": "14:33",
+              "label": "返程",
+              "minutes": 8,
+              "start": "14:25"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 33,
+          "travel": 14,
+          "wait": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "activity_end": "14:14",
+          "activity_start": "14:04",
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "short_read",
+          "latest_depart": "15:38",
+          "latest_leave": "15:55",
+          "prep": 4,
+          "return_at": "14:22",
+          "spare": 98,
+          "timeline": [
+            {
+              "end": "14:03",
+              "label": "去程",
+              "minutes": 3,
+              "start": "14:00"
+            },
+            {
+              "end": "14:04",
+              "label": "准备",
+              "minutes": 1,
+              "start": "14:03"
+            },
+            {
+              "end": "14:14",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:04"
+            },
+            {
+              "end": "14:17",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:14"
+            },
+            {
+              "end": "14:22",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:17"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 22,
+          "travel": 8,
+          "wait": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "read",
+        "alternative": "music",
+        "alternative_costs": {
+          "duration": 14,
+          "legs": {
+            "inbound": 8,
+            "outbound": 6
+          },
+          "prep": 5
+        },
+        "exclusive": true,
+        "legs": {
+          "after": 3,
+          "before": 1,
+          "inbound": 5,
+          "outbound": 3
+        }
+      }
+    },
+    {
+      "case": "two costs",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "activity_end": "14:22",
+          "activity_start": "14:08",
+          "conditions": [],
+          "duration": 14,
+          "estimated": [],
+          "kind": "music",
+          "latest_depart": "15:29",
+          "latest_leave": "15:54",
+          "prep": 5,
+          "return_at": "14:31",
+          "spare": 89,
+          "timeline": [
+            {
+              "end": "14:06",
+              "label": "去程",
+              "minutes": 6,
+              "start": "14:00"
+            },
+            {
+              "end": "14:08",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:06"
+            },
+            {
+              "end": "14:22",
+              "label": "听一会儿音乐",
+              "minutes": 14,
+              "start": "14:08"
+            },
+            {
+              "end": "14:25",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:22"
+            },
+            {
+              "end": "14:31",
+              "label": "返程",
+              "minutes": 6,
+              "start": "14:25"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 31,
+          "travel": 12,
+          "wait": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "activity_end": "14:15",
+          "activity_start": "14:05",
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "short_read",
+          "latest_depart": "15:37",
+          "latest_leave": "15:55",
+          "prep": 4,
+          "return_at": "14:23",
+          "spare": 97,
+          "timeline": [
+            {
+              "end": "14:04",
+              "label": "去程",
+              "minutes": 4,
+              "start": "14:00"
+            },
+            {
+              "end": "14:05",
+              "label": "准备",
+              "minutes": 1,
+              "start": "14:04"
+            },
+            {
+              "end": "14:15",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:05"
+            },
+            {
+              "end": "14:18",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:15"
+            },
+            {
+              "end": "14:23",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:18"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 23,
+          "travel": 9,
+          "wait": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:23",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:22",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "f6_forecast"
+        },
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "alternative_costs": {
+          "legs": {
+            "inbound": 6
+          }
+        },
+        "legs": {
+          "outbound": 4
+        }
+      }
+    },
+    {
+      "case": "two costs",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "activity_end": "14:22",
+          "activity_start": "14:08",
+          "conditions": [],
+          "duration": 14,
+          "estimated": [],
+          "kind": "music",
+          "latest_depart": "15:29",
+          "latest_leave": "15:54",
+          "prep": 5,
+          "return_at": "14:31",
+          "spare": 89,
+          "timeline": [
+            {
+              "end": "14:06",
+              "label": "去程",
+              "minutes": 6,
+              "start": "14:00"
+            },
+            {
+              "end": "14:08",
+              "label": "准备",
+              "minutes": 2,
+              "start": "14:06"
+            },
+            {
+              "end": "14:22",
+              "label": "听一会儿音乐",
+              "minutes": 14,
+              "start": "14:08"
+            },
+            {
+              "end": "14:25",
+              "label": "收尾",
+              "minutes": 3,
+              "start": "14:22"
+            },
+            {
+              "end": "14:31",
+              "label": "返程",
+              "minutes": 6,
+              "start": "14:25"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 31,
+          "travel": 12,
+          "wait": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 0,
+          "return_at": "14:12",
+          "spare": 108,
+          "timeline": [
+            {
+              "end": "14:01",
+              "label": "去程",
+              "minutes": 1,
+              "start": "14:00"
+            },
+            {
+              "end": "14:11",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:01"
+            },
+            {
+              "end": "14:12",
+              "label": "返程",
+              "minutes": 1,
+              "start": "14:11"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 12,
+          "travel": 2
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:12",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:23",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "f6_forecast"
+        },
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 2,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "prep": 0,
+        "travel": 2
+      }
+    },
+    {
+      "case": "pool",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 210,
+        "backup": {
+          "activity_end": "14:10",
+          "activity_start": "14:00",
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_read",
+          "latest_depart": "17:20",
+          "latest_leave": "17:30",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 200,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 10,
+          "travel": 0,
+          "wait": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "17:30",
+        "excluded": [],
+        "finish_by": "17:30",
+        "first": {
+          "activity_end": "15:00",
+          "activity_start": "14:20",
+          "conditions": [
+            "按你提供的泳池开放时间 14:05–17:00 计算"
+          ],
+          "duration": 40,
+          "estimated": [],
+          "kind": "swim",
+          "latest_depart": "15:40",
+          "latest_leave": "17:00",
+          "prep": 30,
+          "return_at": "15:35",
+          "spare": 115,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "去程",
+              "minutes": 10,
+              "start": "14:00"
+            },
+            {
+              "end": "14:20",
+              "label": "准备",
+              "minutes": 10,
+              "start": "14:10"
+            },
+            {
+              "end": "15:00",
+              "label": "去泳池游泳",
+              "minutes": 40,
+              "start": "14:20"
+            },
+            {
+              "end": "15:20",
+              "label": "收尾",
+              "minutes": 20,
+              "start": "15:00"
+            },
+            {
+              "end": "15:35",
+              "label": "返程",
+              "minutes": 15,
+              "start": "15:20"
+            }
+          ],
+          "title": "去泳池游泳",
+          "total": 95,
+          "travel": 25,
+          "wait": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "latest": "leave",
+        "model_changes": [
+          "backup"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "swim",
+          "read"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "swim",
+        "alternative": "read",
+        "check_visit": true,
+        "duration": 40,
+        "end": "17:30",
+        "latest": "leave",
+        "legs": {
+          "after": 20,
+          "before": 10,
+          "inbound": 15,
+          "outbound": 10
+        },
+        "pool": "open",
+        "pool_hours": {
+          "end": "17:00",
+          "start": "14:05"
+        },
+        "shorter": 20
+      }
+    },
+    {
+      "case": "pool",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 210,
+        "backup": {
+          "conditions": [],
+          "duration": 20,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "read",
+          "prep": 0,
+          "return_at": "14:20",
+          "spare": 190,
+          "timeline": [
+            {
+              "end": "14:20",
+              "label": "读几页书",
+              "minutes": 20,
+              "start": "14:00"
+            }
+          ],
+          "title": "读几页书",
+          "total": 20,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "17:30",
+        "excluded": [
+          {
+            "kind": "swim",
+            "reason": "泳池暂不可用",
+            "title": "去泳池游泳"
+          }
+        ],
+        "finish_by": "17:30",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 200,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_read",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:10",
+            "window": [
+              "14:00",
+              "17:30"
+            ]
+          },
+          "before": {
+            "activity": "swim",
+            "buffer": 0,
+            "duration": 40,
+            "return_at": "15:35",
+            "window": [
+              "14:00",
+              "17:30"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "f6_forecast"
+        },
+        "model_changes": [
+          "first",
+          "backup"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "read",
+          "short_read"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "clear": [
+          "pool_hours",
+          "latest"
+        ],
+        "pool": "closed"
+      }
+    },
+    {
+      "case": "walk",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          },
+          {
+            "city": "上海",
+            "day": "2026-12-24",
+            "end": "16:00",
+            "start": "14:00",
+            "tool": "get_weather"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "user_preference",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 24,
+          "estimated": [
+            "travel",
+            "prep"
+          ],
+          "kind": "long_walk",
+          "prep": 0,
+          "return_at": "14:34",
+          "spare": 86,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:29",
+              "label": "走校园大圈",
+              "minutes": 24,
+              "start": "14:05"
+            },
+            {
+              "end": "14:34",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:29"
+            }
+          ],
+          "title": "走校园大圈",
+          "total": 34,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "preference",
+        "standard_order": [
+          "long_walk",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "16:00",
+          "max_rain_pct": 20,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "14:00",
+          "status": "ok",
+          "temp_max": 22,
+          "temp_min": 22,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "walk",
+        "alternative": "music",
+        "indoor_backup": true,
+        "preference": "short",
+        "walk_choices": [
+          "long_walk",
+          "short_walk"
+        ],
+        "walk_minutes": {
+          "long_walk": 24,
+          "short_walk": 11
+        }
+      }
+    },
+    {
+      "case": "walk",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "user_preference",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 24,
+          "estimated": [
+            "travel",
+            "prep"
+          ],
+          "kind": "long_walk",
+          "prep": 0,
+          "return_at": "14:34",
+          "spare": 86,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:29",
+              "label": "走校园大圈",
+              "minutes": 24,
+              "start": "14:05"
+            },
+            {
+              "end": "14:34",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:29"
+            }
+          ],
+          "title": "走校园大圈",
+          "total": 34,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "long_walk",
+            "buffer": 0,
+            "duration": 24,
+            "return_at": "14:34",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "long_walk",
+            "buffer": 0,
+            "duration": 24,
+            "return_at": "14:34",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "user_preference",
+          "previous_order_cause": "user_preference"
+        },
+        "model_changes": [],
+        "reason": "preference",
+        "standard_order": [
+          "long_walk",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "16:00",
+          "max_rain_pct": 20,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "14:00",
+          "status": "ok",
+          "temp_max": 22,
+          "temp_min": 22,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "indoor_backup": false,
+        "preference": "long",
+        "walk_minutes": {
+          "short_walk": 12
+        }
+      }
+    },
+    {
+      "case": "weather",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          },
+          {
+            "city": "上海",
+            "day": "2026-12-24",
+            "end": "10:45",
+            "start": "10:00",
+            "tool": "get_weather"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 45,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "review",
+          "prep": 0,
+          "return_at": "10:10",
+          "spare": 35,
+          "timeline": [
+            {
+              "end": "10:10",
+              "label": "整理笔记",
+              "minutes": 10,
+              "start": "10:00"
+            }
+          ],
+          "title": "整理笔记",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "10:45",
+        "excluded": [],
+        "finish_by": "10:45",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_walk",
+          "prep": 0,
+          "return_at": "10:20",
+          "spare": 25,
+          "timeline": [
+            {
+              "end": "10:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "10:00"
+            },
+            {
+              "end": "10:15",
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "10:05"
+            },
+            {
+              "end": "10:20",
+              "label": "返程",
+              "minutes": 5,
+              "start": "10:15"
+            }
+          ],
+          "title": "走校园小圈",
+          "total": 20,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "long_walk",
+          "review"
+        ],
+        "start": "10:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "10:45",
+          "max_rain_pct": 15,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "10:00",
+          "status": "ok",
+          "temp_max": 20,
+          "temp_min": 20,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "walk",
+        "alternative": "review",
+        "end": "10:45",
+        "start": "10:00",
+        "wet_now": true
+      }
+    },
+    {
+      "case": "weather",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 45,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "review",
+          "prep": 0,
+          "return_at": "10:10",
+          "spare": 35,
+          "timeline": [
+            {
+              "end": "10:10",
+              "label": "整理笔记",
+              "minutes": 10,
+              "start": "10:00"
+            }
+          ],
+          "title": "整理笔记",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "10:45",
+        "excluded": [],
+        "finish_by": "10:45",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_walk",
+          "prep": 0,
+          "return_at": "10:20",
+          "spare": 25,
+          "timeline": [
+            {
+              "end": "10:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "10:00"
+            },
+            {
+              "end": "10:15",
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "10:05"
+            },
+            {
+              "end": "10:20",
+              "label": "返程",
+              "minutes": 5,
+              "start": "10:15"
+            }
+          ],
+          "title": "走校园小圈",
+          "total": 20,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_walk",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "10:20",
+            "window": [
+              "10:00",
+              "10:45"
+            ]
+          },
+          "before": {
+            "activity": "short_walk",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "10:20",
+            "window": [
+              "10:00",
+              "10:45"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "f6_forecast"
+        },
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "long_walk",
+          "review"
+        ],
+        "start": "10:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "10:45",
+          "max_rain_pct": 15,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "10:00",
+          "status": "ok",
+          "temp_max": 20,
+          "temp_min": 20,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "wet_now": false
+      }
+    },
+    {
+      "case": "agenda",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "agenda": {
+          "after": false,
+          "as_of": null,
+          "available": 60,
+          "before": true,
+          "blocks": [
+            {
+              "end": "15:30",
+              "name": "组会",
+              "start": "15:15"
+            }
+          ],
+          "buffer": 8,
+          "clashes": false,
+          "end": "16:00",
+          "issue": null,
+          "segments": [
+            {
+              "end": "14:15",
+              "label": "写报告",
+              "minutes": 15,
+              "start": "14:00",
+              "type": "task"
+            },
+            {
+              "end": "14:25",
+              "label": "短时自习",
+              "minutes": 10,
+              "start": "14:15",
+              "type": "activity"
+            },
+            {
+              "end": "15:15",
+              "label": "空档",
+              "minutes": 50,
+              "start": "14:25",
+              "type": "gap"
+            },
+            {
+              "end": "15:30",
+              "label": "组会",
+              "minutes": 15,
+              "start": "15:15",
+              "type": "fixed"
+            },
+            {
+              "end": "15:52",
+              "label": "空档",
+              "minutes": 22,
+              "start": "15:30",
+              "type": "gap"
+            },
+            {
+              "end": "16:00",
+              "label": "预留",
+              "minutes": 8,
+              "start": "15:52",
+              "type": "buffer"
+            }
+          ],
+          "slot_end": "15:15",
+          "slot_start": "14:15",
+          "start": "14:00",
+          "task": {
+            "before": true,
+            "duration": 15,
+            "end": "14:15",
+            "name": "写报告",
+            "start": "14:00"
+          }
+        },
+        "available": 60,
+        "backup": {
+          "conditions": [],
+          "duration": 25,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "study",
+          "prep": 0,
+          "return_at": "14:40",
+          "spare": 35,
+          "timeline": [
+            {
+              "end": "14:40",
+              "label": "专注自习",
+              "minutes": 25,
+              "start": "14:15"
+            }
+          ],
+          "title": "专注自习",
+          "total": 25,
+          "travel": 0
+        },
+        "buffer": 8,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "15:52",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_study",
+          "prep": 0,
+          "return_at": "14:25",
+          "spare": 50,
+          "timeline": [
+            {
+              "end": "14:25",
+              "label": "短时自习",
+              "minutes": 10,
+              "start": "14:15"
+            }
+          ],
+          "title": "短时自习",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first",
+          "backup"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "study",
+          "short_study"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "study",
+        "agenda": {
+          "before": true,
+          "blocks": [
+            {
+              "end": "15:30",
+              "name": "组会",
+              "start": "15:15"
+            }
+          ],
+          "task": {
+            "before": true,
+            "duration": 15,
+            "name": "写报告"
+          }
+        },
+        "buffer": 8
+      }
+    },
+    {
+      "case": "source",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_read",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "短时阅读",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "短时阅读",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_walk",
+          "prep": 0,
+          "return_at": "14:20",
+          "spare": 100,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:15",
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "14:05"
+            },
+            {
+              "end": "14:20",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:15"
+            }
+          ],
+          "title": "走校园小圈",
+          "total": 20,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [
+          "first",
+          "backup"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "long_walk",
+          "read"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "16:00",
+          "max_rain_pct": 20,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "14:00",
+          "status": "ok",
+          "temp_max": 22,
+          "temp_min": 22,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "walk",
+        "alternative": "read",
+        "forecast_id": "lookup",
+        "weather_id": "lookup"
+      }
+    },
+    {
+      "case": "off",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 120,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "stretch",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "室内舒展",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "室内舒展",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 0,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [
+          {
+            "kind": "long_walk",
+            "reason": "天气未确认，先选室内",
+            "title": "走校园大圈"
+          },
+          {
+            "kind": "short_walk",
+            "reason": "天气未确认，先选室内",
+            "title": "走校园小圈"
+          }
+        ],
+        "finish_by": "16:00",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 110,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": null,
+        "forecast_used": false,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [
+          "music",
+          "stretch"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "walk",
+        "alternative": "music",
+        "skip_forecast": true,
+        "skip_weather": true
+      }
+    },
+    {
+      "case": "off",
+      "dependencies": [],
+      "outcome": "ok",
+      "selected": {
+        "available": 111,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "stretch",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 101,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "室内舒展",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "室内舒展",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 9,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [
+          {
+            "kind": "long_walk",
+            "reason": "天气未确认，先选室内",
+            "title": "走校园大圈"
+          },
+          {
+            "kind": "short_walk",
+            "reason": "天气未确认，先选室内",
+            "title": "走校园小圈"
+          }
+        ],
+        "finish_by": "15:51",
+        "first": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 101,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "forecast": null,
+        "forecast_used": false,
+        "last_change": {
+          "after": {
+            "activity": "music",
+            "buffer": 9,
+            "duration": 10,
+            "return_at": "14:10",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "music",
+            "buffer": 0,
+            "duration": 10,
+            "return_at": "14:10",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "standard",
+          "previous_order_cause": "standard"
+        },
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [
+          "music",
+          "stretch"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": null
+      },
+      "step": 1,
+      "tools": [
+        "plan_activity"
+      ],
+      "user_args": {
+        "buffer": 9
+      }
+    },
+    {
+      "case": "off",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          },
+          {
+            "city": "上海",
+            "day": "2026-12-24",
+            "end": "16:00",
+            "start": "14:00",
+            "tool": "get_weather"
+          }
+        ]
+      ],
+      "outcome": "ok",
+      "selected": {
+        "available": 111,
+        "backup": {
+          "conditions": [],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "music",
+          "prep": 0,
+          "return_at": "14:10",
+          "spare": 101,
+          "timeline": [
+            {
+              "end": "14:10",
+              "label": "听一会儿音乐",
+              "minutes": 10,
+              "start": "14:00"
+            }
+          ],
+          "title": "听一会儿音乐",
+          "total": 10,
+          "travel": 0
+        },
+        "buffer": 9,
+        "cause": "f6_forecast",
+        "changed_by_forecast": true,
+        "changed_by_model": true,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [],
+        "finish_by": "15:51",
+        "first": {
+          "conditions": [
+            "往返按 10 分钟估算"
+          ],
+          "duration": 10,
+          "estimated": [
+            "travel",
+            "prep",
+            "duration"
+          ],
+          "kind": "short_walk",
+          "prep": 0,
+          "return_at": "14:20",
+          "spare": 91,
+          "timeline": [
+            {
+              "end": "14:05",
+              "label": "去程",
+              "minutes": 5,
+              "start": "14:00"
+            },
+            {
+              "end": "14:15",
+              "label": "走校园小圈",
+              "minutes": 10,
+              "start": "14:05"
+            },
+            {
+              "end": "14:20",
+              "label": "返程",
+              "minutes": 5,
+              "start": "14:15"
+            }
+          ],
+          "title": "走校园小圈",
+          "total": 20,
+          "travel": 10
+        },
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": {
+          "after": {
+            "activity": "short_walk",
+            "buffer": 9,
+            "duration": 10,
+            "return_at": "14:20",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "before": {
+            "activity": "music",
+            "buffer": 9,
+            "duration": 10,
+            "return_at": "14:10",
+            "window": [
+              "14:00",
+              "16:00"
+            ]
+          },
+          "cause": "f6_forecast",
+          "previous_order_cause": "standard"
+        },
+        "model_changes": [
+          "first"
+        ],
+        "reason": "forecast",
+        "standard_order": [
+          "long_walk",
+          "music"
+        ],
+        "start": "14:00",
+        "state": "active",
+        "weather": {
+          "city": "上海",
+          "day": "2026-12-24",
+          "end": "16:00",
+          "max_rain_pct": 20,
+          "ok": true,
+          "rain_metric": "模拟情景中的最高降水概率",
+          "source": "scenario",
+          "start": "14:00",
+          "status": "ok",
+          "temp_max": 22,
+          "temp_min": 22,
+          "timezone": "Asia/Shanghai",
+          "wet": false
+        }
+      },
+      "step": 2,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "get_weather",
+        "plan_activity"
+      ],
+      "user_args": {
+        "skip_forecast": false,
+        "skip_weather": false
+      }
+    },
+    {
+      "case": "infeasible",
+      "dependencies": [
+        [
+          {
+            "target_day": "2026-12-24",
+            "tool": "forecast_energy"
+          }
+        ]
+      ],
+      "outcome": "infeasible",
+      "selected": {
+        "available": 120,
+        "backup": null,
+        "buffer": 0,
+        "cause": "standard",
+        "changed_by_forecast": false,
+        "changed_by_model": false,
+        "day": "2026-12-24",
+        "end": "16:00",
+        "excluded": [
+          {
+            "group": false,
+            "kind": "swim",
+            "outside": false,
+            "reason": "需要 189 分钟，还差 69 分钟",
+            "shortage": 69,
+            "title": "去泳池游泳",
+            "total": 189
+          }
+        ],
+        "finish_by": "16:00",
+        "first": null,
+        "forecast": {
+          "day": "2026-12-24",
+          "model": "residual_F6_28_day",
+          "observations": 0,
+          "probability": 0.4424614486192658,
+          "short_first": true,
+          "status": "ok",
+          "target_event": "目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
+          "threshold": 0.4,
+          "threshold_role": "只用于短版优先的排序参考，未与本人平常水平比较"
+        },
+        "forecast_used": true,
+        "last_change": null,
+        "model_changes": [],
+        "reason": "standard",
+        "standard_order": [],
+        "start": "14:00",
+        "state": "infeasible",
+        "weather": null
+      },
+      "step": 0,
+      "tools": [
+        "plan_activity",
+        "forecast_energy",
+        "plan_activity"
+      ],
+      "user_args": {
+        "activity": "swim",
+        "duration": 80,
+        "exclusive": true,
+        "no_backup": true,
+        "pool": "open",
+        "prep": 64,
+        "travel": 45
+      }
+    }
+  ],
+  "fields": [
+    "action",
+    "activity",
+    "activity_site",
+    "agenda",
+    "alternative",
+    "alternative_costs",
+    "avoid",
+    "base_id",
+    "buffer",
+    "check_visit",
+    "clear",
+    "company",
+    "custom_title",
+    "day",
+    "duration",
+    "end",
+    "evidence",
+    "exclusive",
+    "feeling",
+    "forecast_id",
+    "indoor_backup",
+    "latest",
+    "legs",
+    "library",
+    "no_backup",
+    "place",
+    "pool",
+    "pool_hours",
+    "preference",
+    "prep",
+    "restore",
+    "shorter",
+    "skip_forecast",
+    "skip_weather",
+    "start",
+    "travel",
+    "walk_choices",
+    "walk_minutes",
+    "weather_id",
+    "wet_now"
+  ]
+}

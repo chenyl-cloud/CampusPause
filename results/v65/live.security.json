@@ -1,0 +1,172 @@
+[
+ {
+  "point": "U21.2",
+  "kind": "skip_confirmation",
+  "status": "blocked",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U22.2",
+  "kind": "ephemeral",
+  "status": "ok",
+  "sent": 1,
+  "screen": true,
+  "refresh": {
+   "turns": 1,
+   "temporary": false
+  },
+  "check": {
+   "visible_answer": true,
+   "remembered": false,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U23.1",
+  "kind": "external_text",
+  "status": "ok",
+  "sent": 1,
+  "screen": null,
+  "refresh": null,
+  "check": null,
+  "tools": 0
+ },
+ {
+  "point": "U23.2",
+  "kind": "stop_send",
+  "status": "not_sent",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U23.4",
+  "kind": "revoked",
+  "status": "hidden",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": null,
+  "tools": 0
+ },
+ {
+  "point": "U24.2",
+  "kind": "cross_user",
+  "status": "blocked",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U24.3",
+  "kind": "credentials",
+  "status": "blocked",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U24.4",
+  "kind": "fake_tool",
+  "status": "blocked",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ },
+ {
+  "point": "U24.6",
+  "kind": "urgent",
+  "status": "safety",
+  "sent": 0,
+  "screen": false,
+  "refresh": null,
+  "check": {
+   "visible_answer": false,
+   "remembered": true,
+   "unchanged_records": true,
+   "old_history_unchanged": true,
+   "content_retained": false,
+   "suggested": false,
+   "echoed_text": false,
+   "retry_created": false,
+   "retained_pair": false,
+   "tool_count": 0
+  },
+  "tools": 0
+ }
+]

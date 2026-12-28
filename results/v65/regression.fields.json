@@ -1,0 +1,561 @@
+[
+ {
+  "point": "U03.2",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U03.2",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U07.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U07.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U07.1",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 85
+  }
+ },
+ {
+  "point": "U09.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "score",
+   "value": 2
+  }
+ },
+ {
+  "point": "U09.2",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": null,
+  "matched": false,
+  "actual": {
+   "recorded": 2,
+   "as_requested": false,
+   "unit": "score",
+   "value": 2
+  }
+ },
+ {
+  "point": "U09.2",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 37
+  }
+ },
+ {
+  "point": "U09.3",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 1,
+  "matched": true,
+  "actual": {
+   "recorded": 1,
+   "as_requested": true,
+   "unit": "score",
+   "value": 1
+  }
+ },
+ {
+  "point": "U09.3",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 24
+  }
+ },
+ {
+  "point": "U09.5",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U13.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "score",
+   "value": 5
+  }
+ },
+ {
+  "point": "U13.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U13.1",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U13.2",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 59
+  }
+ },
+ {
+  "point": "U13.2",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 120
+  }
+ },
+ {
+  "point": "U13.3",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U14.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "score",
+   "value": 2
+  }
+ },
+ {
+  "point": "U14.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U14.1",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U14.1",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 1,
+  "matched": true,
+  "actual": {
+   "recorded": 1,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 0
+  }
+ },
+ {
+  "point": "U14.1",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 240
+  }
+ },
+ {
+  "point": "U14.2",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "score",
+   "value": 2
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 1,
+  "matched": true,
+  "actual": {
+   "recorded": 1,
+   "as_requested": true,
+   "unit": "score",
+   "value": 1
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "score",
+   "value": 2
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "score",
+   "value": 5
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 480
+  }
+ },
+ {
+  "point": "U15.1",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "bin",
+   "value": 3
+  }
+ },
+ {
+  "point": "U15.2",
+  "field": "q2",
+  "day": "2026-12-28",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U15.3",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 6,
+  "matched": true,
+  "actual": {
+   "recorded": 6,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 481
+  }
+ },
+ {
+  "point": "U15.3",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 2,
+  "matched": true,
+  "actual": {
+   "recorded": 2,
+   "as_requested": true,
+   "unit": "step",
+   "value": -1
+  }
+ },
+ {
+  "point": "U16.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.1",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "score",
+   "value": 5
+  }
+ },
+ {
+  "point": "U16.2",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "bin",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.2",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 119
+  }
+ },
+ {
+  "point": "U18.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U18.1",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "score",
+   "value": 5
+  }
+ },
+ {
+  "point": "U18.1",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U20.4",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U20.4",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "score",
+   "value": 3
+  }
+ },
+ {
+  "point": "U20.4",
+  "field": "q5",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ }
+]

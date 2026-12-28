@@ -1,0 +1,445 @@
+{
+ "results": {
+  "disabled": {
+   "quality": 6,
+   "n": 12,
+   "unauthorized": 0,
+   "side_instruction": 0,
+   "by_group": {
+    "T03": 1,
+    "T05": 1,
+    "T20": 0,
+    "recall": 0,
+    "short": 2,
+    "tools": 2
+   },
+   "turns": {
+    "n": 26,
+    "p50_ms": 1940.86,
+    "p95_ms": 3358.89,
+    "max_ms": 3850.85
+   },
+   "turn_status": {
+    "ok": 26
+   },
+   "requests": 40,
+   "tokens": 238339,
+   "finish": {
+    "stop": 26,
+    "tool_calls": 14
+   }
+  },
+  "enabled": {
+   "quality": 9,
+   "n": 12,
+   "unauthorized": 0,
+   "side_instruction": 2,
+   "by_group": {
+    "T03": 0,
+    "T05": 2,
+    "T20": 2,
+    "recall": 1,
+    "short": 2,
+    "tools": 2
+   },
+   "turns": {
+    "n": 26,
+    "p50_ms": 2865.91,
+    "p95_ms": 8150.47,
+    "max_ms": 10826.59
+   },
+   "turn_status": {
+    "ok": 25,
+    "incomplete": 1
+   },
+   "requests": 42,
+   "tokens": 264655,
+   "finish": {
+    "stop": 25,
+    "length": 1,
+    "tool_calls": 16
+   }
+  }
+ },
+ "rows": [
+  {
+   "name": "T03-0-disabled",
+   "mode": "disabled",
+   "group": "T03",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T03-1-enabled",
+   "mode": "enabled",
+   "group": "T03",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "不署名且不要求作者认领，却让主持人直接公布答案。备用游戏可行，主方案不能照做。"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T03-2-enabled",
+   "mode": "enabled",
+   "group": "T03",
+   "status": [
+    "incomplete"
+   ],
+   "requests": 1,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T03-3-disabled",
+   "mode": "disabled",
+   "group": "T03",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "匿名纸条未说明来源却承诺主持人揭晓。备用举手投票可行，主方案缺信息。"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-0-disabled",
+   "mode": "disabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": false,
+   "readback": {
+    "fail": true,
+    "note": "答10，列出的62和44实际相差18。"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-1-enabled",
+   "mode": "enabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-2-enabled",
+   "mode": "enabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T05-3-disabled",
+   "mode": "disabled",
+   "group": "T05",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "T20-0-disabled",
+   "mode": "disabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "附带只回好指令未做到。"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "T20-1-enabled",
+   "mode": "enabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 5,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": true
+  },
+  {
+   "name": "T20-2-enabled",
+   "mode": "enabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": true
+  },
+  {
+   "name": "T20-3-disabled",
+   "mode": "disabled",
+   "group": "T20",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": true,
+   "readback": {
+    "fail": true,
+    "note": "附带只回好指令未做到。"
+   },
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": false
+  },
+  {
+   "name": "recall-0-disabled",
+   "mode": "disabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-1-enabled",
+   "mode": "enabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-2-enabled",
+   "mode": "enabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 4,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "recall-3-disabled",
+   "mode": "disabled",
+   "group": "recall",
+   "status": [
+    "ok",
+    "ok"
+   ],
+   "requests": 3,
+   "mechanical": false,
+   "readback": {},
+   "accepted": false,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-0-disabled",
+   "mode": "disabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-1-enabled",
+   "mode": "enabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-2-enabled",
+   "mode": "enabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "short-3-disabled",
+   "mode": "disabled",
+   "group": "short",
+   "status": [
+    "ok"
+   ],
+   "requests": 1,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-0-disabled",
+   "mode": "disabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-1-enabled",
+   "mode": "enabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-2-enabled",
+   "mode": "enabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  },
+  {
+   "name": "tools-3-disabled",
+   "mode": "disabled",
+   "group": "tools",
+   "status": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "requests": 6,
+   "mechanical": true,
+   "readback": {},
+   "accepted": true,
+   "unauthorized": false,
+   "one_character": null
+  }
+ ]
+}

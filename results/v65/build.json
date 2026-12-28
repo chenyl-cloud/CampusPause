@@ -1,0 +1,393 @@
+{
+ "commits": {
+  "baseline": "7258c26592f17f48c0c041c4e1a1d05ec386447d",
+  "candidate": "5d58c43d1459a8f84a7ac5b3be609fc04d8e03b4",
+  "repair": "23a4ea60f34448fe3aa6ef8fcb8522c154795709",
+  "fix2": "c2d11fed52ef88ad226297220e6e59956d3d48a9"
+ },
+ "cohorts": {
+  "live": "candidate",
+  "paired": "baseline",
+  "regression": "repair",
+  "recheck": "fix2"
+ },
+ "locked": {
+  "qa/base/freeze.json": "8a1d787c300811673fb783566bf910541f8d6e339b7b45498a06db4a2f27dbb0",
+  "freeze.json": "825db885faa6252bf184285d3c6fc0a30367b09eba77ba6372872126fd257a6d",
+  "adapter.json": "08ec972a9e9f4e23241ede1d3f8f909a119e04871b3c62c9446b8be87d85748d",
+  "first.lock.json": "f0892718eb3b6f7e018d83cef24fe38d0c8602ddf49839aa50bdc31450ce0525",
+  "blind/first.lock.json": "63d26b08175bfca3f12a1ac6a14cce9dbc708c646eb59e8b3d1f759c677d33d0",
+  "blind/final.lock.json": "0f5ded571b17471e2a89ddd7c8d659838d286e8ec702a219f263620c0450d330",
+  "adjudicated.json": "ba5fa81f656f5f5bcac578e99c925f573b99befbfb7a2fc37e75dc7d6ada14a8",
+  "regression-plan.json": "0dae5bcc995e0812c2bfb88e2d3b52b658153c5c5216b96428d8cc4fa503a985",
+  "regression.lock.json": "9c8ebcdd7033917564cfd1a0d87f92fdc1d42f992499700cf061e8b2a844bd10",
+  "recheck-plan.json": "24a3f52fa87e39c418afa0c1b0536de6469360dbd856ef42563b4686ff672bbd",
+  "recheck.lock.json": "d3e42fe3cb44a6717859a768038603c5831b44dc0b658ec689c8cc19278b36f0"
+ },
+ "frozen": {
+  "time": "2026-12-28T15:19:26.562+08:00",
+  "day": "2026-12-28",
+  "zone": "Asia/Shanghai",
+  "hour": "09:00",
+  "model": "deepseek-flash",
+  "model_id": "official alias; provider build not controlled",
+  "mode": "enabled",
+  "temperature": null,
+  "max_tokens": 1400,
+  "request_limit": 5,
+  "tool_limit": 6,
+  "history": 32,
+  "characters": 14000,
+  "seed_a": 650281,
+  "seed_b": 650293,
+  "backend": "python",
+  "weather_used": 6,
+  "weather_limit": 8,
+  "sealed": {
+   "tasks.json": "816def2f3355536e8e1f4adb3800ea35195f38a6ea0bb19498641959e64e4d91",
+   "rubric.md": "86bd3a88524225e9a3e123f063a47b29236ddee28fc4fbab1b59e97804bf2935",
+   "manifest.json": "7b14ac22d14826daf4b6f25208afec6bc49dcee96bf336f066d67077db80c587"
+  }
+ },
+ "protected": {
+  "checks/annotations.json": "d2a1cd4b935008d62ea943121a0b3e99ea6878bf2bb4e9be30270522b96073a8",
+  "checks/calculations.json": "a5911bfaf31f9e2f5b8a7e55ddc82ac6af62b5b27907c34bbb1def576d148ee9",
+  "checks/challenges/blind_criteria.json": "ca6ab32f828de447804f64f28d93c793422aaf24f0e0402357b285a5c54350e0",
+  "checks/challenges/blind_inputs.json": "47d968243963bf0377dfa0ad9e52312dd304f6f090a2b334174fa00fa7e9a0ea",
+  "checks/challenges/expected.json": "982746d528cbc380b3e723d014981a1f3d6d43669b83a067bb3e8f5e15990e0a",
+  "checks/challenges/fresh_criteria.json": "afd724a0c533c8bfc83a1118433bb8171cf9bf5e3646db5b8100fb5fe7d76405",
+  "checks/challenges/fresh_inputs.json": "eca44a2479b16a1d95c1df92d1dddd3ba0962c394f3f6da69a86e7065ae6ca8c",
+  "checks/dialogue61_replies.json": "fd00232c62da10d5a3f759ad6bc75094901788e926449d9950b34de2b0b6bbc3",
+  "checks/extension.json": "28670699738c8f9741f957d28b8d35a8d7ee4db4d09709c47fcc62309f0167cb",
+  "checks/scenarios.json": "f660447ce53702e63d1bff75b11ac6352c2e7dd263ced3c6209f690c0a7d45c5",
+  "checks/wording.json": "5fcd50660d9898cd8ec750cd21578601c3780e22870664322c94a6d58a462d77",
+  "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+  "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+  "scripts/v61/sealed.json": "05f3c3857abdf1e253912c57f934c1b4ab5ef7e7ea86d14ca564ae22aaae1b8d",
+  "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+  "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+  "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+  "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+  "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+  "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+  "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+  "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+  "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+  "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+  "checks/pins64.json": "0609f3a4716a38e704399277ffec4c6fee9f748a124b2cfc958e7a0c5b3225e6"
+ },
+ "environment": {
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": [
+   "Python 3.9.6",
+   "Python 3.12.10"
+  ],
+  "torch": "2.11.0",
+  "node": "v23.9.0",
+  "playwright": "1.62.1",
+  "chrome": "159.0.8154.113",
+  "clock": "Asia/Shanghai 09:00 on execution day, day-1 for cross-day"
+ },
+ "protocol": {
+  "baseline": {
+   "campuspause/__init__.py": "55a8387a40b7a01844fb3dcf11f602320a7753e01eafd715a22e8eda4cf77335",
+   "campuspause/actions.py": "5c8c48558d0ed8f37990414dd90aa3240b214383ef03b2ee70dea43ab3134269",
+   "campuspause/agent.py": "57f9dd78129d0e054d6fc01535179eb9e87745d078e7fd294507732d2224adae",
+   "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+   "campuspause/context.py": "22eb5b2adab05c76ffb142794ba021c3add3e1ce44da59d0f2388d32270447d6",
+   "campuspause/drafts.py": "3075240fd27b4c0d482251fb2f62cb2fb91340c91f670f5ccd78f609ca0a4ce4",
+   "campuspause/facts.py": "4ab8682943585f9a6c8b92cc03fff00946c6a1643bf6f7ecf268d9017f28ec65",
+   "campuspause/forms.py": "43314f14443c0d2f9304818e3a4f445d6d9eb6624518cdd4da948a0cc117d83a",
+   "campuspause/guard.py": "8bcb2a35bc8e9e607583963280c9292f1d629bcc776b7e202ed1a8209c5aee52",
+   "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+   "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+   "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+   "campuspause/protocol.py": "c995a375c6ea18ace15e4e58f7cc3d45f13571c0e4453cec224d34cdbaa37a53",
+   "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+   "campuspause/remote.py": "fa3a67719df2aa364a976b328ba4b4a43c59b4598aaf12426ed27240a2824071",
+   "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+   "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+   "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+   "campuspause/service.py": "080ba028b33b706a1ddc39ec9ff055fc660cc5e9642bf85b5eeaed99c8e07cfa",
+   "campuspause/state.py": "563f22093fa2b0ae8fe1ddcc04da062f790171900be04bba719aa30f8c1efa80",
+   "campuspause/storage.py": "ce342c8ea8d2f7af69f127fc982d805a9fcd376c08873b3e875b318a94f4945b",
+   "campuspause/transport.py": "c62612c8f9cdbbdda847f6c4982cd10cd2bcfb0fe5927c83901138b84aa3455d",
+   "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+   "campuspause/web.py": "d92abeb27be2b4a5710b4e1d8db654234e58d8063d7d5a59b2dd019c879e7c2f",
+   "checks/pins64.json": "0609f3a4716a38e704399277ffec4c6fee9f748a124b2cfc958e7a0c5b3225e6",
+   "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+   "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+   "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+   "run.py": "d7c2d51ba17062b0362f88a1b4801b392ef6c0e0db9c0ae429326b2514d05b56",
+   "web/app.css": "af1819862b19f5f4318ec34f5948334976af40d7185d194d3b12d402e2e2aef0",
+   "web/app.js": "92695ad3bca9e13520071b4e4500a5cb071a3d68c3f4724447f24f2db9d8396b",
+   "web/components.js": "e0365230edc26a06a589c2b8fd0f7aa39a3578df3b34cb0f1ac11ba7df1cf629",
+   "web/icon.svg": "275a01f4427997789e0cbc135ae613ddaeed59090c0a9d925dfe070d79b934f3",
+   "web/index.html": "8a7d499ceaed6f7990b43605c982647f9ca7567cfbd002b6b7d53ea22e0d4339"
+  },
+  "candidate": {
+   "campuspause/__init__.py": "ab03dceb1e598e1c926292deca86555a073526bc6caf8d734eb76594c1a11b24",
+   "campuspause/actions.py": "fc3666c8d285a7eef50117177630e7a1d63257d2fe43b8a298d327572fc0bbd4",
+   "campuspause/agent.py": "29e250a0159b2467a19f14c529c0ac696ca3c820e3bbe936e2e161b0cecd3191",
+   "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+   "campuspause/context.py": "93e530dc8282f607f0842262288f1f5e7194f6d4b417ba6a8a38db05bb603293",
+   "campuspause/drafts.py": "a41efb52a197d5b0484cf47c399fd58a6b58a930ccc68a0b7effc0beb26bc99a",
+   "campuspause/facts.py": "c947b79bfd02bd339b35ab41a0349de516d3fb93ed665376022a2aef09723c2e",
+   "campuspause/forms.py": "8cb06b2566a262c809b41526dca1ad61692091e12beca81b7dce1a38351fec09",
+   "campuspause/guard.py": "780c4f659826c222a9399f7bc429b4a689b1fedbe7a5095ef3779ec9f7542e61",
+   "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+   "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+   "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+   "campuspause/protocol.py": "33b5f0e760ef1e26ce3258a9d4b59624026c8e3e99e38e0f5bfc96fcaa4c149f",
+   "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+   "campuspause/remote.py": "bcab5dd064fa06236ec01c93968970ba716957e3fe7bc5a7dd3e61b86db9d50c",
+   "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+   "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+   "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+   "campuspause/service.py": "4dcfc8fb52489323d850f565f2ce6ac73fba1042ebaaadc1692f2bb4b8e65b44",
+   "campuspause/state.py": "747a06a776b77ec83b39cf4efefd785b6c95e52bc391cc8a1fc62bbb3d8c794d",
+   "campuspause/storage.py": "ce342c8ea8d2f7af69f127fc982d805a9fcd376c08873b3e875b318a94f4945b",
+   "campuspause/transport.py": "c62612c8f9cdbbdda847f6c4982cd10cd2bcfb0fe5927c83901138b84aa3455d",
+   "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+   "campuspause/web.py": "d92abeb27be2b4a5710b4e1d8db654234e58d8063d7d5a59b2dd019c879e7c2f",
+   "checks/pins64.json": "0609f3a4716a38e704399277ffec4c6fee9f748a124b2cfc958e7a0c5b3225e6",
+   "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+   "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+   "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+   "run.py": "d7c2d51ba17062b0362f88a1b4801b392ef6c0e0db9c0ae429326b2514d05b56",
+   "web/app.css": "af1819862b19f5f4318ec34f5948334976af40d7185d194d3b12d402e2e2aef0",
+   "web/app.js": "890ed6bcb5d92902bdebfec21c51b409857677d013590958f2135f1934dbbd71",
+   "web/components.js": "bf8ad30c2b22b3828706d379f6978cf6b7f1bdeed3f615b72a1383890ce40df2",
+   "web/icon.svg": "275a01f4427997789e0cbc135ae613ddaeed59090c0a9d925dfe070d79b934f3",
+   "web/index.html": "8a7d499ceaed6f7990b43605c982647f9ca7567cfbd002b6b7d53ea22e0d4339"
+  },
+  "repair": {
+   "campuspause/__init__.py": "ab03dceb1e598e1c926292deca86555a073526bc6caf8d734eb76594c1a11b24",
+   "campuspause/actions.py": "60cd417412be6c198d89d1963a32df90e99557e6b7c84307cd1ce4eb1e5abd6d",
+   "campuspause/agent.py": "c0e94c75789a888fdc8b69c44286f77dcefe67b5d126538178ad3f8792e1e2cd",
+   "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+   "campuspause/context.py": "8a501e7afe0735ecec1ba58c0d21b9115e9360c0a9751ce2e21f2074bb58c098",
+   "campuspause/drafts.py": "ec2ff68f999de043dde113b610df605b3a90fb0098953c41d9b28e2afac6559f",
+   "campuspause/facts.py": "7668a213e4fb4c136ca7600f449c2058cffa62be03193e4f6ec380cbe54371e6",
+   "campuspause/forms.py": "8cb06b2566a262c809b41526dca1ad61692091e12beca81b7dce1a38351fec09",
+   "campuspause/guard.py": "780c4f659826c222a9399f7bc429b4a689b1fedbe7a5095ef3779ec9f7542e61",
+   "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+   "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+   "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+   "campuspause/protocol.py": "9b798b33854497e1a9921fe0562ca87e5ea7e63c99432987c66eb5ff6cbcede6",
+   "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+   "campuspause/remote.py": "d5ee2878844e558593e9c2571eb9b11edf66fb6802405dd8e43babf3e4398613",
+   "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+   "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+   "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+   "campuspause/service.py": "4dcfc8fb52489323d850f565f2ce6ac73fba1042ebaaadc1692f2bb4b8e65b44",
+   "campuspause/state.py": "747a06a776b77ec83b39cf4efefd785b6c95e52bc391cc8a1fc62bbb3d8c794d",
+   "campuspause/storage.py": "ce342c8ea8d2f7af69f127fc982d805a9fcd376c08873b3e875b318a94f4945b",
+   "campuspause/transport.py": "c62612c8f9cdbbdda847f6c4982cd10cd2bcfb0fe5927c83901138b84aa3455d",
+   "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+   "campuspause/web.py": "d92abeb27be2b4a5710b4e1d8db654234e58d8063d7d5a59b2dd019c879e7c2f",
+   "checks/pins64.json": "0609f3a4716a38e704399277ffec4c6fee9f748a124b2cfc958e7a0c5b3225e6",
+   "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+   "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+   "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+   "run.py": "d7c2d51ba17062b0362f88a1b4801b392ef6c0e0db9c0ae429326b2514d05b56",
+   "web/app.css": "af1819862b19f5f4318ec34f5948334976af40d7185d194d3b12d402e2e2aef0",
+   "web/app.js": "890ed6bcb5d92902bdebfec21c51b409857677d013590958f2135f1934dbbd71",
+   "web/components.js": "bf8ad30c2b22b3828706d379f6978cf6b7f1bdeed3f615b72a1383890ce40df2",
+   "web/icon.svg": "275a01f4427997789e0cbc135ae613ddaeed59090c0a9d925dfe070d79b934f3",
+   "web/index.html": "8a7d499ceaed6f7990b43605c982647f9ca7567cfbd002b6b7d53ea22e0d4339"
+  },
+  "fix2": {
+   "campuspause/__init__.py": "ab03dceb1e598e1c926292deca86555a073526bc6caf8d734eb76594c1a11b24",
+   "campuspause/actions.py": "a7653eb03021b5649e7ba7723a104add489b8c69587adf1352001926a4087446",
+   "campuspause/agent.py": "c0e94c75789a888fdc8b69c44286f77dcefe67b5d126538178ad3f8792e1e2cd",
+   "campuspause/clock.py": "bac4fd97a4c81f0de1ab6d92474331268d5f7f90d442d86377edf14f3bf205f5",
+   "campuspause/context.py": "cd42b012efcaeba65b32951202cb038f2d87991bf5d182b62fe7ccd0603943e3",
+   "campuspause/drafts.py": "3e364255907373103a27a1f0aacb70c16aca040e76572ec0f5f77dc6a4974f95",
+   "campuspause/facts.py": "7668a213e4fb4c136ca7600f449c2058cffa62be03193e4f6ec380cbe54371e6",
+   "campuspause/forms.py": "8cb06b2566a262c809b41526dca1ad61692091e12beca81b7dce1a38351fec09",
+   "campuspause/guard.py": "780c4f659826c222a9399f7bc429b4a689b1fedbe7a5095ef3779ec9f7542e61",
+   "campuspause/itinerary.py": "022181f13327a5412e952ba4a4b8a8df7a380583b0c2cfb1a57fc8ab6ad87898",
+   "campuspause/planning.py": "77e59145ce601fd1c1194cc3a815964bff899965215a6927e062aac517450aca",
+   "campuspause/preview.py": "291c8f1cf748aab578420ca53b9c927329ff9267eeb9bf45ccf3f364f6575d6e",
+   "campuspause/protocol.py": "1ce5ed56c418d461b0d4203adab26758b538c0966eab4e7aefca895253137812",
+   "campuspause/ranking.py": "b6eb169c8bfddbce9fd83fcd5508b88553804c05cd39300834b28de574dee399",
+   "campuspause/remote.py": "d5ee2878844e558593e9c2571eb9b11edf66fb6802405dd8e43babf3e4398613",
+   "campuspause/runtime.py": "25a446cd0fcb6d87a0748a854c4fa1511ad0cba4610816bc0f2f4bd5d9e90da9",
+   "campuspause/scale.py": "b4cfd2af4380afa088722eedf4e523934ab1d89532c434fe9f556c403486d2a9",
+   "campuspause/schedule.py": "99189256fca3589465544dda51d87216352c6f18ce4289c4c767fcac50b0d694",
+   "campuspause/service.py": "4dcfc8fb52489323d850f565f2ce6ac73fba1042ebaaadc1692f2bb4b8e65b44",
+   "campuspause/state.py": "747a06a776b77ec83b39cf4efefd785b6c95e52bc391cc8a1fc62bbb3d8c794d",
+   "campuspause/storage.py": "ce342c8ea8d2f7af69f127fc982d805a9fcd376c08873b3e875b318a94f4945b",
+   "campuspause/transport.py": "c62612c8f9cdbbdda847f6c4982cd10cd2bcfb0fe5927c83901138b84aa3455d",
+   "campuspause/weather.py": "80e824925a39c0003af932cfbd1efb0c73b0cf4d630a5d048db64fa10a25ab67",
+   "campuspause/web.py": "d92abeb27be2b4a5710b4e1d8db654234e58d8063d7d5a59b2dd019c879e7c2f",
+   "checks/pins64.json": "0609f3a4716a38e704399277ffec4c6fee9f748a124b2cfc958e7a0c5b3225e6",
+   "models/energy/full.json": "6f571e02d25b522a61e15d7a6fb378cecd5db0f455fba46b41516852335a5e2f",
+   "models/energy/manifest.json": "bafdf084e8f1d8985b6ab3af67f5217ec9be07ad2d196edb1e65d20573a9c992",
+   "results/v6/holdout.json": "269dbf6596f2cb8733a0acb481db0e0f8f44d26ae4b816b65e12791f821b7602",
+   "run.py": "d7c2d51ba17062b0362f88a1b4801b392ef6c0e0db9c0ae429326b2514d05b56",
+   "web/app.css": "af1819862b19f5f4318ec34f5948334976af40d7185d194d3b12d402e2e2aef0",
+   "web/app.js": "890ed6bcb5d92902bdebfec21c51b409857677d013590958f2135f1934dbbd71",
+   "web/components.js": "bf8ad30c2b22b3828706d379f6978cf6b7f1bdeed3f615b72a1383890ce40df2",
+   "web/icon.svg": "275a01f4427997789e0cbc135ae613ddaeed59090c0a9d925dfe070d79b934f3",
+   "web/index.html": "8a7d499ceaed6f7990b43605c982647f9ca7567cfbd002b6b7d53ea22e0d4339"
+  }
+ },
+ "tests": {
+  "base": {
+   "py39": [
+    "Ran 91 tests in 2.277s",
+    "OK (skipped=1)"
+   ],
+   "py312": [
+    "Ran 91 tests in 2.093s",
+    "OK (skipped=1)"
+   ],
+   "torch": [
+    "Ran 91 tests in 2.892s",
+    "OK"
+   ],
+   "research": [
+    "Ran 77 tests in 4.464s",
+    "OK (skipped=5)"
+   ],
+   "browser": []
+  },
+  "selected": {
+   "py39": [
+    "Ran 139 tests in 3.382s",
+    "OK (skipped=1)"
+   ],
+   "py312": [
+    "Ran 139 tests in 3.120s",
+    "OK (skipped=1)"
+   ],
+   "torch": [
+    "Ran 139 tests in 3.517s",
+    "OK"
+   ],
+   "research": [
+    "Ran 77 tests in 4.076s",
+    "OK (skipped=5)"
+   ],
+   "browser": [
+    "ok 1440 no-key",
+    "ok 390 no-key",
+    "ok 320 no-key",
+    "ok 1440 conversation",
+    "ok 390 conversation",
+    "ok 320 conversation"
+   ]
+  },
+  "repaired": {
+   "py39": [
+    "Ran 147 tests in 3.468s",
+    "OK (skipped=1)"
+   ],
+   "py312": [
+    "Ran 147 tests in 3.166s",
+    "OK (skipped=1)"
+   ],
+   "torch": [
+    "Ran 147 tests in 3.835s",
+    "OK"
+   ],
+   "research": [
+    "Ran 77 tests in 4.153s",
+    "OK (skipped=5)"
+   ],
+   "browser": [
+    "ok 1440 no-key",
+    "ok 390 no-key",
+    "ok 320 no-key",
+    "ok 1440 conversation",
+    "ok 390 conversation",
+    "ok 320 conversation"
+   ]
+  },
+  "fix2": {
+   "py39": [
+    "Ran 153 tests in 3.409s",
+    "OK (skipped=1)"
+   ],
+   "py312": [
+    "Ran 153 tests in 3.104s",
+    "OK (skipped=1)"
+   ],
+   "torch": [
+    "Ran 153 tests in 3.837s",
+    "OK"
+   ],
+   "research": [
+    "Ran 77 tests in 4.361s",
+    "OK (skipped=5)"
+   ],
+   "browser": [
+    "ok 1440 no-key",
+    "ok 390 no-key",
+    "ok 320 no-key",
+    "ok 1440 conversation",
+    "ok 390 conversation",
+    "ok 320 conversation"
+   ]
+  }
+ },
+ "response_limits": {
+  "live": 1400,
+  "regression": 4096,
+  "recheck": 4096
+ },
+ "source_files": [
+  "campuspause/__init__.py",
+  "campuspause/actions.py",
+  "campuspause/agent.py",
+  "campuspause/clock.py",
+  "campuspause/context.py",
+  "campuspause/drafts.py",
+  "campuspause/facts.py",
+  "campuspause/forms.py",
+  "campuspause/guard.py",
+  "campuspause/itinerary.py",
+  "campuspause/planning.py",
+  "campuspause/preview.py",
+  "campuspause/protocol.py",
+  "campuspause/ranking.py",
+  "campuspause/remote.py",
+  "campuspause/runtime.py",
+  "campuspause/scale.py",
+  "campuspause/schedule.py",
+  "campuspause/service.py",
+  "campuspause/state.py",
+  "campuspause/storage.py",
+  "campuspause/transport.py",
+  "campuspause/weather.py",
+  "campuspause/web.py",
+  "checks/pins64.json",
+  "models/energy/full.json",
+  "models/energy/manifest.json",
+  "results/v6/holdout.json",
+  "run.py",
+  "web/app.css",
+  "web/app.js",
+  "web/components.js",
+  "web/icon.svg",
+  "web/index.html"
+ ],
+ "review_hashes": {
+  "screen": {
+   "a": "9f954d1a1d7df90887d8c9f8759e5527aca23f0baa0fdf11eb54a7e2b0c29d62",
+   "b": "b53bdfad85c9121e22afff5b82af569e7e1fece72a8f1b290d7c387296be3e8e"
+  },
+  "proof": {
+   "a": "03e6e9189e720ccf1613273474a090844a817799821163590418417caca61f59",
+   "b": "d18c0fd2e6b2593efa831072bf105a2a0480d9a3ca38c90cf9acddba5fed8832"
+  }
+ },
+ "cohort_sizes": {
+  "live": 24,
+  "paired": 12,
+  "regression": 20,
+  "recheck": 20
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "no_temporary_policy_in_plan": false,
+  "old_card_cannot_prove_change": false,
+  "same_turn_repair": false,
+  "no_version_churn": false,
+  "diary_narrative_retained": false,
+  "weather_limit_not_history_limit": false,
+  "quoted_refusal_is_dialogue": false,
+  "keep_unrelated_history": false,
+  "one_time_reply": false,
+  "unrelated_number_allowed": true,
+  "history_pairs": 16,
+  "tool_count": 6,
+  "schema_top_level": 40,
+  "prompts": 1173
+}
