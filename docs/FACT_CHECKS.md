@@ -1,6 +1,6 @@
 # V2 回复事实抽检
 
-此页保留 V2 抽检，当前版本见 [V6 验证记录](V6验证.md)和 [V6 联网回放](../examples/online_v6.json)。下文的「新版」指 V2。
+此页保留 V2 抽检，当前版本见 [V7 封版验收](VALIDATION.md)和 [V7 数值抽检](../results/v7/README.md)。下文的「新版」指 V2。
 
 [系统验证](VALIDATION.md) · [新版联网记录](../examples/online_v2.json) · [新版离线记录](../examples/offline_v2.json) · [原题](../checks/scenarios.json) · [扩展题](../checks/extension.json)
 
