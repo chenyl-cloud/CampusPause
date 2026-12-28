@@ -194,7 +194,10 @@ DIARY_OP = obj(
             choice("day", "fragment"),
             "全天分钟必须同时用 set、unit=minutes、scope=day。单次用 fragment。",
         ),
-        unit=choice("score", "bin", "minutes", "step"),
+        unit=describe(
+            choice("score", "bin", "minutes", "step"),
+            "adjust 用 step，value 为相对旧值加减的档数或分数。set 用 score、bin 或全天 minutes。",
+        ),
         evidence=describe(
             {
                 "oneOf": [
@@ -241,11 +244,11 @@ TOOLS = {
         obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
     ),
     "plan_activity": (
-        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；will_publish 表示回复即生效，无需用户确认，可用最新 id 当轮再改。主备独立，finish_by=end−buffer，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
+        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；will_publish 表示回复即生效，无需用户确认，可用最新 id 当轮再改。主备独立，end 是最晚返回，finish_by 是扣预留的活动边界，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
         PLAN,
     ),
     "preview_change": (
-        "只读地试算组会延长、提前返回、下雨、疲劳、精神好、去掉预测，不能直接采用。",
+        "试算组会延长、提前返回、下雨、疲劳、精神好、去掉预测，不改正式计划。duration_delta_min 分主备给出净时长差，缺一侧为 null。只有 can_apply=true 的时间试算有应用按钮。",
         obj(
             dict(
                 base_id=string(),
@@ -258,11 +261,11 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "依原话顺序一次提交多项。q2 睡眠质量、q3 专注、q4 身体精力、q5 情绪精力均 1–5 分，越高越好。q6_6 社交、q6_7 身体活动，全天总分钟用 minutes+day，本人选档用 bin 1–6，单次用 fragment，重叠不相加。set 仅明确自报；suggest 仅据全天描述给 q3/q5 待选分，说明理由；adjust 相对档差；remove 清除；skip 跳过。指代看 last_user_fields 和 focus。矛盾待核时 set 并用 focus 指该项，明确改口直接 set。retry_missing_parameters_only 仅补缺项。if_saved_now 是此刻保存后的资格，不代表实际预测。",
+        "依原话顺序一次提交多项。q2 睡眠质量、q3 专注、q4 身体精力、q5 情绪精力均 1–5 分，越高越好。q6_6 社交、q6_7 身体活动，全天总分钟用 minutes+day，本人选档用 bin 1–6，fragment 只收这两项的单次分钟，重叠不相加。set 仅明确自报；suggest 仅据全天描述给 q3/q5 待选分，说明理由；adjust 相对档差，如减一级填 -1；remove 清除；skip 跳过。指代看 last_user_fields 和 focus。矛盾待核时 set 并用 focus 指该项，明确改口直接 set。retry_missing_parameters_only 仅补缺项。if_saved_now 是此刻保存后的预测资格。缺项和超时可同时成立，cutoff_passed 为真时即使补全也不能预测目标日，跳过不算补全。",
         DIARY,
     ),
     "propose_feedback": (
-        "仅为当前计划主选或备选生成待确认反馈。本人确认前不写入。",
+        "仅为当前计划主选或备选生成待确认反馈。feedback_pending 待本人确认，feedback_context 是本人已确认的反馈，别重复提交。",
         obj(
             dict(
                 base_id=string(),

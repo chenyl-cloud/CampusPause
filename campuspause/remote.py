@@ -15,6 +15,8 @@ ENDPOINT = "https://api.deepseek.com/chat/completions"
 REQUEST_LIMIT = 5
 TOOL_LIMIT = 6
 DEFAULT_THINKING = "enabled"
+# Thinking shares the completion budget with the tool arguments and visible answer.
+COMPLETION_BUDGET = 4096
 
 
 class RemoteError(Exception):
@@ -47,7 +49,7 @@ class DeepSeek:
         payload = dict(
             model=TOOL_MODEL,
             thinking=dict(type=self.thinking),
-            max_tokens=1400,
+            max_tokens=COMPLETION_BUDGET,
             messages=list(messages),
             tools=SCHEMAS,
             tool_choice="none" if final else "auto",

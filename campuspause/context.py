@@ -247,6 +247,7 @@ def plan_view(record, *, details=False):
         ),
     )
     # Latest possible return differs from the chosen activity’s actual return.
+    view["latest_return"] = p["end"]
     view["finish_by"] = finish_by(p)
     for slot in ("first", "backup"):
         opt = p.get(slot)
@@ -288,6 +289,31 @@ def plan_view(record, *, details=False):
     return view
 
 
+def preview_view(trial):
+    """Mirror the actual card on both the tool response and later snapshots."""
+    if not trial:
+        return None
+
+    def delta(before, after):
+        if (
+            before
+            and after
+            and before.get("duration") is not None
+            and after.get("duration") is not None
+        ):
+            return after["duration"] - before["duration"]
+        return None
+
+    a, b = trial["before"], trial["after"]
+    return dict(
+        trial,
+        application="有应用按钮，须本人确认才改动"
+        if trial["can_apply"]
+        else "仅供比较，无应用按钮",
+        duration_delta_min=dict(first=delta(a, b), backup=delta(a.get("backup"), b.get("backup"))),
+    )
+
+
 def draft_view(ctx, draft):
     view = subset(
         draft,
@@ -311,9 +337,13 @@ def draft_view(ctx, draft):
         target = str(day_value(day) + timedelta(days=1))
         rows = [r for r in ctx["diary"] if r["day"] == target]
         rows.append(dict(day=day, **draft["answers"]))
+        status = eligibility(rows, target, entered={day: ctx["day"]})
+        late = ctx["day"] >= target
         view["if_saved_now"] = dict(
             target_day=target,
-            eligibility=eligibility(rows, target, entered={day: ctx["day"]}),
+            eligibility=status,
+            cutoff_passed=late,
+            if_complete=status if status != "incomplete" else ("replay_only" if late else "ok"),
         )
     return view
 
@@ -360,7 +390,7 @@ def snapshot(ctx):
         outdated=ctx.get("outdated"),
         preview=None
         if ("skip_forecast" in limits or "skip_weather" in limits)
-        else ctx.get("preview"),
+        else preview_view(ctx.get("preview")),
         feedback_pending=ctx.get("feedback_card"),
         feedback_context=ctx.get("feedback_facts"),
         forecast_eligibility={

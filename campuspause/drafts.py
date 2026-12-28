@@ -179,9 +179,9 @@ def apply_one(d, op, text, seen, focus, visible):
             or k not in d["answers"]
             or k in d["conflicts"]
             or not v
-            or op.get("unit", "step") != "step"
+            or op.get("unit", "step") not in ("step", "bin" if k in BINS else "score")
         ):
-            raise ValueError("相对调整需要一个明确旧值和非零档差")
+            raise ValueError("相对调整需有明确旧值，unit=step，value 为带方向的非零档差")
         v = d["answers"][k] + v
     elif k in BINS:
         if op.get("unit") == "minutes" and op.get("scope") == "day":

@@ -121,7 +121,17 @@ def check(ctx, reply, turn):
     if issue := result_claim(ctx, text, receipt):
         return issue
     current = ctx.get("current")
-    if not current or ctx.get("preview"):
+    if not current:
+        return None
+    # A hypothetical trial never replaces a deadline explicitly labelled as current.
+    if not ctx.get("preview") or text.startswith(("现在", "当前")):
+        deadline = re.match(
+            r"(?:现在的?|当前的?)?\s*最晚返回(?:时间|时刻)?\s*(?:是|为|[:：])?\s*(\d{1,2})[:：](\d{2})(?!\d)",
+            text,
+        )
+        if deadline and f"{int(deadline[1]):02d}:{deadline[2]}" != current["plan"]["end"]:
+            return "最晚返回时间取当前 end，finish_by 只是扣除预留后的活动边界"
+    if ctx.get("preview"):
         return None
     if not text.startswith(("如果", "假如", "之前", "原来")):
         if issue := bound_return_error(current["plan"], text):
@@ -133,10 +143,4 @@ def check(ctx, reply, turn):
             and f"{int(estimate[1]):02d}:{estimate[2]}" != current["plan"]["first"]["return_at"]
         ):
             return "按主选实际返回时间核对"
-    deadline = re.match(
-        r"(?:现在的?|当前的?)?\s*最晚返回(?:时间|时刻)?\s*(?:是|为|[:：])?\s*(\d{1,2})[:：](\d{2})(?!\d)",
-        text,
-    )
-    if deadline and f"{int(deadline[1]):02d}:{deadline[2]}" != current["plan"]["end"]:
-        return "最晚返回时间取当前 end，finish_by 只是扣除预留后的活动边界"
     return None

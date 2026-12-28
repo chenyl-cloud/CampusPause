@@ -620,7 +620,7 @@ class Actions:
         )
         trial.update(id=token("v"), status="ok")
         cards["preview"] = trial
-        return trial
+        return context.preview_view(trial)
 
     def propose_feedback(self, base_id, choice, reason, feeling=None, evidence=None):
         ctx, cards = self.card_scope(base_id)
@@ -657,7 +657,14 @@ def feedback(ctx, ident):
         at=stamp(),
     )
     ctx["feedback"].append(record)
-    carry = dict(activity=planning.family(f["activity"]), reason=reason)
+    # This receipt belongs only to the current session. Never rebuild it from stored records.
+    carry = dict(
+        confirmed=True,
+        plan_id=record["plan_id"],
+        choice=record["choice"],
+        activity=planning.family(f["activity"]),
+        reason=reason,
+    )
     if reason in ("venue", "dislike"):
         carry["avoid"] = [carry["activity"]]
     if f["feeling"] or reason == "tired":
