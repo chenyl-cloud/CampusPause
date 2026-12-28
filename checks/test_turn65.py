@@ -48,7 +48,9 @@ class Transaction(Dialogue):
         def amend(payload):
             self.assertEqual(self.ctx["current"], original)
             preview = json.loads(payload["messages"][-1]["content"])
-            self.assertTrue(preview["tentative"])
+            self.assertNotIn("tentative", preview)
+            self.assertTrue(preview["will_publish"])
+            self.assertIs(preview["requires_confirmation"], False)
             return patch_latest("p2", activity="read", preference="long")(payload)
 
         with patch.object(actions, "promote", wraps=actions.promote) as publish:
@@ -59,6 +61,7 @@ class Transaction(Dialogue):
         self.assertEqual(p["last_change"]["before"]["duration"], 10)
         self.assertEqual(self.ctx["previous"], original)
         self.assertEqual(t["publication"]["id"], p["id"])
+        self.assertTrue(t["trace"][0]["summary"]["tentative"])
         self.assertFalse(t["trace"][0].get("committed"))
         self.assertTrue(t["trace"][1]["committed"])
         self.send("撤销", call(P, action="undo", base_id=p["id"], evidence="撤销"), "恢复了。")

@@ -103,7 +103,6 @@ def result_summary(result):
         "required",
         "changed",
         "accepted_fields",
-        "tentative",
         "discarded",
         "probability",
         "threshold",
@@ -119,6 +118,8 @@ def result_summary(result):
         "saved",
         "confirmed",
     )
+    if "will_publish" in result:
+        summary["tentative"] = result["will_publish"]
     for name in ("first", "backup"):
         option = result.get(name)
         if option:

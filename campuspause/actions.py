@@ -161,14 +161,16 @@ class PlanTurn:
                 context.plan_view(original, details=True),
                 status="ok",
                 changed=False,
-                tentative=False,
+                will_publish=False,
             )
         if entry:
             entry["id"] = entry["plan"]["id"] = token("tmp")
         return dict(
             context.plan_view(entry, details=True) or {"state": "removed"},
             status="ok",
-            tentative=True,
+            will_publish=True,
+            requires_confirmation=False,
+            effect="答复时自动生效，无需另点确认。若与本人委托不符，先用本次 id 更正或撤回。",
             changed=True,
         )
 

@@ -113,6 +113,10 @@ GROUPS = {
 
 def conversation_fields():
     fields = DETAILS.copy()
+    fields["end"] = describe(
+        TIME, "HH:MM。本人给出的原始截止时刻，包含预留。不减 buffer，扣减交给工具。"
+    )
+    fields["buffer"] = describe(integer(), "在 end 前须空出的分钟数。编辑不变时省略。")
     for group, keys in GROUPS.items():
         fields[group] = obj({k: fields.pop(k) for k in keys})
     # An edit can supply a single leaf. The composed result is checked as a unit.
@@ -237,7 +241,7 @@ TOOLS = {
         obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
     ),
     "plan_activity": (
-        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；tentative 表示轮末自动生效，可用最新 id 当轮再改。主备独立，finish_by 扣预留一次，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
+        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；will_publish 表示回复即生效，无需用户确认，可用最新 id 当轮再改。主备独立，finish_by=end−buffer，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
         PLAN,
     ),
     "preview_change": (
