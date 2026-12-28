@@ -558,3 +558,62 @@ class V7CoreFlow(Dialogue):
         tool_msg = json.loads(self.http.payloads[-1]["messages"][-1]["content"])
         self.assertIn("暂无新预测", tool_msg["plan_unchanged_note"])
         self.assertNotIn("精力估计已更新", tool_msg["plan_unchanged_note"])
+
+    def test_guard_redact_keeps_ordinary_chat_and_still_hides_real_pii(self):
+        """Codex 586561a audit #1: narrow redact rules never eat ordinary daily phrases, still hide real PII."""
+        benign = [
+            "室友发微信说组会提前到17:40了，帮我改一下。",
+            "刚跟同学在微信上吵了一架，先听我说。",
+            "我想给妈妈打电话聊十分钟。",
+            "我叫个同学一起去图书馆。",
+            "宿舍2个人都在写作业。",
+            "校园卡密码忘了，下午去补办。",
+            "图书馆地址在哪？",
+        ]
+        for text in benign:
+            with self.subTest(benign=text):
+                out = guard.redact(text)
+                self.assertEqual(out, text)
+                self.assertNotIn("〔已隐藏〕", out)
+
+        sensitive = [
+            ("手机号13812345678", "13812345678"),
+            ("微信号：alice_2026", "alice_2026"),
+            ("微信号是alice_2026", "alice_2026"),
+            ("姓名：王小明", "王小明"),
+            ("我名叫张小明", "张小明"),
+            ("邮箱 test@campus.edu.cn", "test@campus.edu.cn"),
+            ("学号 2023123456", "2023123456"),
+            ("我住在东区3号楼402室", "402"),
+            ("宿舍502", "502"),
+        ]
+        for text, secret in sensitive:
+            with self.subTest(sensitive=text):
+                out = guard.redact(text)
+                self.assertNotIn(secret, out)
+                self.assertIn("〔已隐藏〕", out)
+
+    def test_already_reviewed_today_does_not_claim_yesterday_incomplete(self):
+        """Codex 586561a audit #2: filling today's q4 after planning does not misreport yesterday incomplete."""
+        self.op("consent", enabled=True)
+        self.op("diary_save", day="yesterday", values=dict(q4=2, q2=3, q3=2, q5=2, q6_7=2, q6_6=3))
+        self.op("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        self.assertFalse(self.view["plan_forecast_stale"])
+
+        # Now user reviews today's physical energy via chat (yesterday is still 6/6!)
+        self.http.queue.extend(
+            [
+                call("update_diary", day="today", q4=4, q2=4, q3=4, q5=4, q6_7=2, q6_6=3),
+                "今天状态记好了。",
+            ]
+        )
+        self.op("chat", text="今天体力4分睡眠4分专注4分情绪4分运动半小时社交一个半小时")
+        self.assertFalse(self.view["plan_forecast_stale"])
+        tool_msg = json.loads(self.http.payloads[-1]["messages"][-1]["content"])
+        self.assertIn("今天已有本人体力自评", tool_msg["plan_unchanged_note"])
+        self.assertNotIn("尚未齐备", tool_msg["plan_unchanged_note"])
+
+        # Legacy dead keys/commands are cleanly retired
+        self.assertNotIn("drafts", self.ctx)
+        with self.assertRaises(ValueError):
+            self.op("refresh", id="legacy")

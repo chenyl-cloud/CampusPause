@@ -90,6 +90,7 @@ async function run(empty) {
         await act('undoDiary');
         assert.match(await sel('[data-diary]').innerText(),/4\/6/);
         await say("强调一处");
+        assert.equal(await page.locator('details.guide.compact').count(),1);
         const emTurn=page.locator('.turn').filter({hasText:'强调一处'}).last();
         assert.equal(await emTurn.locator('.answer p strong').innerText(),'要点');
         assert.equal(await emTurn.locator('.answer p img').count(),0);

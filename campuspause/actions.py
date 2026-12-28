@@ -502,24 +502,30 @@ class Actions:
         if result["changed"] and self.turn is not None:
             self.turn["diary_change"] = ctx.get("last_diary_change")
         # Whenever yesterday is complete (or today was completed for tomorrow), refresh F6 immediately.
+        elig = None
         if not ctx["limits"].get("skip_forecast"):
             check_day = ctx["day"]
-            if runtime.eligibility(
+            elig = runtime.eligibility(
                 ctx["diary"],
                 check_day,
                 entered=ctx["entered"],
                 enabled=True,
                 allow_retrospective=True,
-            ) == "ok":
+            )
+            if elig == "ok":
                 result["forecast"] = self.forecast_energy(check_day, trigger="auto", force=True)
         if ctx.get("current"):
             if (result.get("forecast") or {}).get("status") == "ok":
                 result["plan_unchanged_note"] = (
                     "回顾与精力估计已更新，当前生效计划暂未改动；仅当用户要求重排时再调用 plan_activity(action='edit')。"
                 )
+            elif elig == "already_reviewed":
+                result["plan_unchanged_note"] = (
+                    "回顾已更新；今天已有本人体力自评，无需重复预测，当前生效计划暂未改动。"
+                )
             else:
                 result["plan_unchanged_note"] = (
-                    "回顾已更新，因六项尚未齐备当前暂无新预测；原有生效计划暂未改动。"
+                    "回顾已更新，因前一日六项尚未齐备当前暂无新预测；原有生效计划暂未改动。"
                 )
         return result
 

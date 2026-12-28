@@ -7,14 +7,16 @@ REPLACE = [
     r"(?:https?://|www\.)[^\s，。；]+",
     r"[\w.+-]+@[\w.-]+\.[a-zA-Z]+",
     r"(?i)(?:sk-|gh[pousr]_|github_pat_|bearer\s+)[\w./=+-]{5,}",
-    r"(?i)(?:电话|学号|工号|微信号?|邮箱|姓名|密码(?!学)|身份证号?|住址|地址|门牌|真实姓名|密钥|api[_ -]?key|口令|token)\s*[:=：是为]?\s*[^\s,，。；;]+",
+    # Require explicit assignment separators so ordinary chat like "发微信说..." or "打电话聊..." is never redacted.
+    r"(?i)(?:电话|手机|学号|工号|微信号?|邮箱|真实姓名|姓名|密码(?!学)|身份证号?|住址|地址|门牌|密钥|api[_ -]?key|口令|token)\s*[:=：]\s*[^\s,，。；;]+",
+    r"(?i)(?:学号|工号|微信号|身份证号?|密码(?!学)|密钥|api[_ -]?key|口令|token)\s*(?:是为|是|为)\s*[A-Za-z0-9_.+-]{4,}",
     r"(?<!\d)(?:\+?86[- ]?)?1[3-9]\d(?:[- ]?\d){8}(?!\d)",
     r"\d{6,}[Xx]?",
-    r"(?:我叫|我名叫)[\u4e00-\u9fff]{2,4}",
-    # Hide explicit residence room numbers while keeping ordinary classroom numbers like "302室".
-    r"(?:宿舍|寝室|房号|楼栋|我住在?)(?:楼|号码?|在)?\s*(?:为|是|[:=])?\s*"
+    r"我名叫[\u4e00-\u9fff]{2,4}",
+    # Hide explicit residence room numbers while keeping ordinary classroom numbers like "302室" and phrases like "宿舍2个人".
+    r"(?:宿舍|寝室|房号|楼栋|我住在?)(?:楼|号码?|在)?\s*(?:为|是|[:=：])?\s*"
     r"(?:[东西南北中]区)?\s*(?:(?:[A-Za-z]?[0-9一二三四五六七八九十]{1,4}|[A-Za-z])\s*(?:号楼|栋|幢|楼|单元|座|层)\s*){0,3}"
-    r"(?:[A-Za-z]?\s*[-#]?\s*\d{1,5}[-A-Za-z\d]*)\s*(?:室|号房|号|寝)?(?!\d|\s*(?:点|时|:|分|刻|(?:个\s*(?:半\s*)?)?小\s*时))",
+    r"(?:[A-Za-z]?\s*[-#]?\s*(?:\d{3,5}|\d{1,5}(?=\s*(?:室|号房|号|寝)))[-A-Za-z\d]*)\s*(?:室|号房|号|寝)?(?!\d|\s*(?:点|时|:|分|刻|(?:个\s*(?:半\s*)?)?小\s*时))",
     r"(?:\d+号楼|\d+栋|\d+幢)\s*[A-Za-z]?\d{2,5}\s*(?:室|号|寝)?",
 ]
 

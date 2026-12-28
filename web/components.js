@@ -172,13 +172,17 @@ export function guideCard(s) {
       action:step3||!step1?'':btn('fillSample','填入示例话术','quiet','chat'),
     },
   ];
-  return `<section class="panel guide" aria-label="开始前三步">
-    <div class="row spread"><h2>开始前三步</h2><span class="tag">${steps.filter(x=>x.done).length}/3 已完成</span></div>
-    <ol class="guide-steps">${steps.map(item=>`<li class="${item.done?'done':''}">
+  const doneCount=steps.filter(x=>x.done).length;
+  const body=`<ol class="guide-steps">${steps.map(item=>`<li class="${item.done?'done':''}">
       <div class="guide-text"><b>${item.done?icon('check'):''}${e(item.title)}</b><small>${item.done?'已完成':e(item.hint)}</small></div>
       ${item.action}
     </li>`).join('')}</ol>
-    ${!step1&&s.remote_available?'<details class="more-info"><summary>隐私与授权说明</summary><small>发送本轮消息、最多 32 对历史对话（约 14,000 字符）、当前状态及获准用于对话的跨天偏好给 DeepSeek；敏感标识自动过滤，随时可在设置撤回。</small></details>':''}
+    ${!step1&&s.remote_available?'<details class="more-info"><summary>隐私与授权说明</summary><small>发送本轮消息、最多 32 对历史对话（约 14,000 字符）、当前状态及获准用于对话的跨天偏好给 DeepSeek；敏感标识自动过滤，随时可在设置撤回。跨夜保留记录可在设置中开启本机保存。</small></details>':''}`;
+  if(step1&&s.turns?.length){
+    return `<details class="panel guide compact" aria-label="开始前三步"><summary class="guide-summary"><span><b>开始前三步</b> · ${doneCount}/3 已完成</span><small>点击展开补填昨日记录</small></summary>${body}</details>`;
+  }
+  return `<section class="panel guide" aria-label="开始前三步">
+    <div class="row spread"><h2>开始前三步</h2><span class="tag">${doneCount}/3 已完成</span></div>${body}
   </section>`;
 }
 
@@ -271,14 +275,14 @@ export function planCard(s) {
    ${r?`<section class="panel plan" data-plan="${e(r.id)}">
     <div class="row spread"><h3>${e(when(s,r.day))}的安排</h3>${s.can_undo?btn('undo','撤销','text','undo'):'<span class="tag green">已生效</span>'}</div>
     <p class="slot">${icon('clock')} ${e(p.start)} – ${e(p.end)} · 预留 ${p.buffer||0} 分钟</p>
-    ${s.plan_forecast_stale?(s.forecast?.status==='ok'&&s.forecast.day===r.day?'<p class="stale-note">预测已更新，原计划暂未调整。如需按新状态重排，在对话里说「按这个重新帮我排」即可。</p>':'<p class="stale-note">昨天的记录尚未填齐，暂时没有新预测。原计划已按当时依据保留。</p>'):''}
+    ${s.plan_forecast_stale?(s.forecast?.status==='ok'&&s.forecast.day===r.day?'<p class="stale-note">预测已更新，原计划暂未调整。如需按新状态重排，在对话里说「按这个重新帮我排」即可。</p>':r.day===s.day&&s.diary_today?.answers?.q4?'<p class="stale-note">今天已有本人体力自评，不再重复预测；原计划已按当时依据保留。</p>':'<p class="stale-note">昨天的记录尚未填齐，暂时没有新预测。原计划已按当时依据保留。</p>'):''}
     ${r.last_change?`<details open class="diff"><summary>${e(causes[r.cause]||'安排有变化')}</summary><small>之前　${version(r.last_change.before)}</small><small>现在　${version(r.last_change.after)}</small></details>`:''}
     ${activity(p.first)}${activity(p.backup,true)}
     ${p.agenda?.segments?.length?`<details><summary>整段时间线</summary>${timeline(p.agenda.segments)}</details>`:''}
     ${p.excluded?.length?`<details><summary>未选的活动</summary>${p.excluded.map(x=>`<small>${e(x.title)} · ${e(x.reason)}</small>`).join('')}</details>`:''}
     <p class="hint">${e(causes[r.cause]||'根据时段和要求安排')}${r.forecast_used&&!r.changed_by_forecast?'，精力预测未改变常规排序':''}。</p>
     <div class="row"><div class="seg">${btn('short','短版','quiet')}${btn('long','常规版','quiet')}</div>${btn('trial','试算','soft')}${btn('propose','反馈','quiet')}</div>
-   </section>`:!b&&!s.ephemeral_plan?`<section class="panel add"><div class="row spread"><h3>当前安排</h3>${icon('calendar')}</div><p class="hint">${s.outdated?'原计划的天气依据已过期，请重新安排。':'还没有安排。在对话里说说空档和想做的事，或用表单直接排。'}</p>${btn('arrange','用表单安排','quiet','plus')}${s.refresh_id?btn('refresh','重试更新','soft','spin'):''}</section>`:''}
+   </section>`:!b&&!s.ephemeral_plan?`<section class="panel add"><div class="row spread"><h3>当前安排</h3>${icon('calendar')}</div><p class="hint">${s.outdated?'原计划的天气依据已过期，请重新安排。':'还没有安排。在对话里说说空档和想做的事，或用表单直接排。'}</p>${btn('arrange','用表单安排','quiet','plus')}</section>`:''}
     ${v?`<section class="panel" data-preview><span class="tag">试算 · 未采用</span><h3>${e(v.label)}</h3><p>原来　${previewLine(v.before)}</p><p>假设　${previewLine(v.after)}</p><small>可用时长变化 ${e(v.available_delta)} 分钟。${e(v.note)}</small>${v.can_apply?btn('apply','确认应用这个变化','primary','check'):''}</section>`:''}
     ${f?`<section class="panel" data-feedback><h3>要记录这次反馈吗？</h3><p>${f.choice==='backup'?'备选':'首选'} · ${e(f.title)} · ${e(reasons[f.reason])}</p>${btn('feedback','确认记录反馈','primary','check')}</section>`:''}`;
 }

@@ -63,7 +63,6 @@ def clear(ctx):
         feedback_card=None,
         forecast=None,
         weather=None,
-        drafts={},
         diary_undo=[],
         last_diary_change=None,
         plan_forecast_stale=False,
@@ -76,7 +75,7 @@ def clear(ctx):
         limits={},
         feedback_facts={},
     )
-    for k in ("preference_pending", "preference_pause", "refresh_args", "refresh_id"):
+    for k in ("preference_pending", "preference_pause"):
         ctx.pop(k, None)
 
 

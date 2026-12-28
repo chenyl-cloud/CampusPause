@@ -168,7 +168,6 @@ def apply_update(
             ctx["diary"] = other_rows
             ctx["origins"].pop(day, None)
             ctx["entered"].pop(day, None)
-        ctx["drafts"].pop(day, None)
         ctx["focus_day"] = day
         invalidate(ctx, day)
         summary_text = _describe_change(ctx, day, updated, dialogue_written, cleared)

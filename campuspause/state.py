@@ -34,7 +34,7 @@ def invalidate(ctx, changed_day):
         target = day_value(current["day"])
         first = target - timedelta(days=29 if current.get("energy") else 1)
         if (
-            first <= changed <= target
+            first <= changed < target
             and current.get("facts", {}).get("forecast_use") != "omit_plan"
         ):
             ctx["plan_forecast_stale"] = True

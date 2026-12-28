@@ -38,7 +38,6 @@ COMMANDS = {
     "propose": "values",
     "settings": "values",
     "erase": "confirmed",
-    "refresh": "id",
 }
 
 
@@ -145,7 +144,6 @@ class Service:
                 "epoch",
                 "_access",
                 "previous",
-                "refresh_args",
                 "diary_undo",
             )
         }
@@ -217,7 +215,7 @@ class Service:
                 raise Conflict("内容已更新，请核对最新状态")
             ctx = deepcopy(original)
             token_key = (owner, space, revision)
-            external = op in ("chat", "retry", "arrange", "variant", "refresh")
+            external = op in ("chat", "retry", "arrange", "variant")
             if external and token_key in self.busy:
                 raise Conflict("上一条请求仍在进行")
             if external:
@@ -291,9 +289,6 @@ class Service:
         ctx.pop("notice", None)
         if op != "retry":
             ctx["retry"] = None
-        if op != "refresh":
-            ctx.pop("refresh_args", None)
-            ctx.pop("refresh_id", None)
         if op == "consent":
             flag = body.get("enabled")
             if type(flag) is not bool or flag and not self.bot.provider:
@@ -317,10 +312,6 @@ class Service:
             drafts.undo_change(ctx, undo_id=body.get("id"), day=body.get("day"))
             actions.refresh_forecast(self.bot, ctx)
             ctx["notice"] = "已撤回上次状态更新。"
-        elif op == "refresh":
-            if not ctx.get("refresh_id") or ctx["refresh_id"] != body.get("id"):
-                raise ValueError("原操作已过期")
-            self._refresh(ctx, authorized)
         elif op == "delete":
             day = body.get("day")
             if body.get("confirmed") is not True or not any(r["day"] == day for r in ctx["diary"]):
@@ -373,13 +364,3 @@ class Service:
             fresh = context.workspace(day=ctx["day"], now=ctx["now"])
             ctx.clear()
             ctx.update(fresh)
-
-    def _refresh(self, ctx, authorized):
-        try:
-            forms.structured(self.bot, ctx, "arrange", ctx["refresh_args"], authorized)
-        except ValueError:
-            ctx["notice"] = "回顾已更新，原安排未能重算，请核对条件。"
-            return
-        ctx.pop("refresh_args", None)
-        ctx.pop("refresh_id", None)
-        ctx["notice"] = "已按最新状态重新核算安排。"

@@ -253,7 +253,6 @@ async function act(b) {
     case 'undoDiary':return change('diary_undo',{...(id?{id}:{}),...(day?{day}:{})});
     case 'delete':return confirmAction('清除 '+day+' 的回顾？','将清除该日记录并刷新预测。','确认清除',()=>change('delete',{day,confirmed:true}));
     case 'forecast':return change('forecast',{values:{target_day:when}});
-    case 'refresh':return change('refresh',{id:s.refresh_id});
     case 'undo':return change('undo',{id:base_id});
     case 'apply':return change('apply',{confirmed:true,id:s.preview.id});
     case 'feedback':return change('feedback',{confirmed:true,id:s.feedback_card.id});
