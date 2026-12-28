@@ -135,7 +135,7 @@ def result_summary(result):
     return summary
 
 
-def energy_view(item):
+def energy_view(item, *, embedded=False):
     if not item:
         return None
     value = subset(
@@ -153,8 +153,11 @@ def energy_view(item):
         value.update(
             target_event="目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
             threshold_role="只用于短版优先的排序参考，未与本人平常水平比较",
-            observations_role="仅计目标日 D 之前 D−2 至 D−29 个人体力参照天数。D−1 的六项单独输入。",
         )
+        if not embedded and "observations" in value:
+            value["observations_role"] = (
+                "仅计目标日 D 之前 D−2 至 D−29 个人体力参照天数。D−1 的六项单独输入。"
+            )
     return value
 
 
@@ -283,7 +286,7 @@ def plan_view(record, *, details=False):
         for k, v in record["facts"].items()
         if not k.startswith("_") and k not in ("day_review", "mood")
     }
-    view["forecast"] = energy_view(record.get("energy"))
+    view["forecast"] = energy_view(record.get("energy"), embedded=True)
     view["weather"] = weather_view(record.get("weather"))
     view.update(subset(record, "last_change", "forecast_used", "changed_by_forecast", "cause"))
     return view

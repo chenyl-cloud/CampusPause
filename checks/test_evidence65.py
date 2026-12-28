@@ -72,6 +72,27 @@ class Readback(Dialogue):
         self.assertIn("D−2", energy["observations_role"])
         self.assertIn("D−29", energy["observations_role"])
         self.assertNotIn("observations_role", self.ctx["forecast"])
+        text = "给我安排十点到十一点看书。"
+        self.send(
+            text,
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                start="10:00",
+                end="11:00",
+                activity="read",
+                evidence=text,
+            ),
+            "阅读已安排。",
+        )
+        embedded = self.last()["forecast"]
+        self.assertEqual(embedded["id"], energy["id"])
+        self.assertNotIn("observations_role", embedded)
+        self.send("数据的观察数是什么意思？", "指个人历史中的参照天数。")
+        self.assertEqual(
+            self.last()["state"]["forecast"]["observations_role"], energy["observations_role"]
+        )
         self.send("这次不用精力预测", "可以。")
         self.assertIsNone(self.last()["state"]["forecast"])
         self.assertNotIn("observations_role", self.http.payloads[-1]["messages"][-1]["content"])
