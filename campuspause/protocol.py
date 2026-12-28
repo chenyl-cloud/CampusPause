@@ -226,15 +226,15 @@ REASONS = dict(
 )
 TOOLS = {
     "forecast_energy": (
-        "计算指定日期晚间身体精力偏低的概率。仅用已保存的前一天六项。资料不合格仍可排程。",
+        "自建 F6 计算目标日晚间身体精力自评 1 或 2 的概率。forecast_eligibility 为 ok 且无可复用结果才查。须在当日开始前已保存前一天六项。incomplete 缺资料，replay_only 补记已过截止，already_reviewed 目标日已回顾，off 禁用。不可用仍能排程。",
         obj(dict(target_day=DAY), "target_day"),
     ),
     "get_weather": (
-        "查当前配置城市在目标时段的逐时天气。真实天气须已开启，不能猜城市或地点。",
+        "查已设置城市及完整时段的逐时天气。weather_mode 为 off 不查；scenario 是情景演示，open-meteo 是实查预报。max_rain_pct 指逐小时最大降水概率，非必然实况。",
         obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
     ),
     "plan_activity": (
-        "仅在本人本轮确实委托时直接生效。create 给完整时段，edit 只传变化，undo 撤销上次改约。假设改用 preview_change。保留主备独立成本。缺依赖按 needs_tool 补调再试，已有结果自动复用。",
+        "仅本人委托时使用。create 含日期和完整空档，edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；tentative 表示轮末自动生效，可用最新 id 当轮再改。主备独立，finish_by 扣预留一次，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
         PLAN,
     ),
     "preview_change": (
@@ -251,7 +251,7 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "本人本轮的回顾或当天状态。依原话顺序，set 明确量表分/全天总分钟或本人档位，adjust 有符号步长，fragment 单次分钟，suggest 专注或情绪建议，remove 清除，skip 跳过。你准备追问哪一项可用 focus 标明。与原回答有冲突且需要追问时，set 新值并用 focus 指向同项，保留两值待核。明确改口直接 set。只要求保存或查看时直接指向原卡，不调用此工具。返回 retry_missing_parameters_only 时，引用新版本只补这些项缺少的参数，不重提已接受项。",
+        "依原话顺序一次提交多项。q2 睡眠质量、q3 专注、q4 身体精力、q5 情绪精力均 1–5 分，越高越好。q6_6 社交、q6_7 身体活动，全天总分钟用 minutes+day，本人选档用 bin 1–6，单次用 fragment，重叠不相加。set 仅明确自报；suggest 仅据全天描述给 q3/q5 待选分，说明理由；adjust 相对档差；remove 清除；skip 跳过。指代看 last_user_fields 和 focus。矛盾待核时 set 并用 focus 指该项，明确改口直接 set。retry_missing_parameters_only 仅补缺项。if_saved_now 是此刻保存后的资格，不代表实际预测。",
         DIARY,
     ),
     "propose_feedback": (

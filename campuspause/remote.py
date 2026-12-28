@@ -14,6 +14,7 @@ TOOL_MODEL = "deepseek-flash"
 ENDPOINT = "https://api.deepseek.com/chat/completions"
 REQUEST_LIMIT = 5
 TOOL_LIMIT = 6
+DEFAULT_THINKING = "disabled"
 
 
 class RemoteError(Exception):
@@ -21,7 +22,10 @@ class RemoteError(Exception):
 
 
 class DeepSeek:
-    def __init__(self, *, key=None, transport=None, reserve=None):
+    def __init__(self, *, key=None, transport=None, reserve=None, thinking=DEFAULT_THINKING):
+        if thinking not in ("enabled", "disabled"):
+            raise ValueError("不支持的推理设置")
+        self.thinking = thinking
         if not key and transport is None:
             raise ValueError("尚未配置 DeepSeek")
         self._key = key
@@ -40,23 +44,16 @@ class DeepSeek:
             return decode(reply.read(256_000))
 
     def complete(self, messages, attempts, *, final=False, authorized):
-        # Spend reasoning on resolving prior dialogue, without classifying the
-        # user's text or adding a preliminary request. Tool continuations use
-        # only their observable arguments and results, never private reasoning.
-        contextual = (
-            not final
-            and any(m["role"] == "assistant" for m in messages)
-            and not any(m["role"] == "tool" for m in messages)
-        )
         payload = dict(
             model=TOOL_MODEL,
-            thinking=dict(type="enabled" if contextual else "disabled"),
-            temperature=0.35,
+            thinking=dict(type=self.thinking),
             max_tokens=1400,
             messages=list(messages),
             tools=SCHEMAS,
             tool_choice="none" if final else "auto",
         )
+        if self.thinking == "disabled":
+            payload["temperature"] = 0.35
         if not authorized():
             raise RemoteError("cancelled")
         if len(attempts) >= REQUEST_LIMIT:
@@ -100,6 +97,11 @@ class DeepSeek:
             if calls:
                 if final:
                     raise RemoteError("limit")
+                # Forward required opaque provider state only within this tool loop.
+                # No stack is used for retries, persisted histories or diagnostics.
+                opaque = msg.get("reasoning_content")
+                if self.thinking == "enabled" and isinstance(opaque, str):
+                    clean["reasoning_content"] = opaque
                 clean["tool_calls"] = []
                 seen = set()
                 for c in calls:

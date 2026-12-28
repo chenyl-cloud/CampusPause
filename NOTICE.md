@@ -16,4 +16,4 @@ V6 还在开发组用 [Fitbit Sleep Summary](https://github.com/HAI-lab-UVA/Huma
 
 [Weather by Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。[历史天气样例](examples/weather.json)和 [V6 次日预报](examples/weather_v6.json)按上海城市中心、东八区日期与指定时段提取小时值，组合气温、降水概率与天气代码，并生成室内备选标记。晴雨情景使用本地生成的数值。接入真实服务前请查看[接口定义](https://open-meteo.com/en/docs)和[使用条款](https://open-meteo.com/en/terms)。
 
-联网对话样例由项目的虚构场景通过 [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion/) 生成，历史样例按当时版本的校验和表达规则产生。V6.4 由模型读取真实工具结果并组织回答。仓库不附服务凭据。
+联网对话样例由项目的虚构场景通过 [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion/) 生成，历史样例按当时版本的校验和表达规则产生。V6.4 起由模型读取真实工具结果并组织回答。仓库不附服务凭据。

@@ -58,9 +58,12 @@ def respond(payload, timeout):
                 start="17:00",
                 end="18:00",
                 activity="read",
+                alternative="music",
                 evidence=text,
             )
         )
+    if text == "这轮别记，听我说说就好。":
+        return completion("你慢慢说。")
     if text == "强调一处":
         return completion("**要点** <img src=x onerror=alert(1)>")
     return completion("你好，今天过得怎样？")

@@ -14,9 +14,10 @@ def bound_return_error(plan, text):
 
     Do not infer an activity or an intent, or constrain unrelated prose.
     """
-    for m in re.finditer(r"(首选|主选|主方案|备选|备份方案)([^。！？\n；;]{0,72})", text):
-        part = re.split(r"首选|主选|主方案|备选|备份方案", m[2])[0]
-        expected = plan.get("backup" if m[1].startswith("备") else "first")
+    parts = re.split(r"(首选|主选|主方案|备选|备份方案)", text)
+    for label, clause in zip(parts[1::2], parts[2::2]):
+        part = re.split(r"[。！？\n；;]", clause[:72], maxsplit=1)[0]
+        expected = plan.get("backup" if label.startswith("备") else "first")
         clock = re.search(r"(?<!\d)([0-2]?\d)[:：](\d\d)\s*(?:前后|左右)?(?:回到|返回|回来)", part)
         if clock and (not expected or f"{int(clock[1]):02d}:{clock[2]}" != expected["return_at"]):
             return "请按当前主备各自的返回时刻解释"

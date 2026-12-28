@@ -57,6 +57,7 @@ async function run(empty) {
       } else {
         await sel('[data-do="start"]').waitFor();
         await snap('consent');
+        assert.match(await sel('.disclosure').innerText(),/32 对合格问答（含回顾）.*14,000/);
         await act('start');
         async function say(text) {
           await sel('#message').fill(text);
@@ -68,7 +69,17 @@ async function run(empty) {
         assert.equal(await sel('.turn .answer p strong').innerText(),'要点');
         assert.equal(await page.locator('.turn .answer p img').count(),0);
         assert.match(await sel('.turn .answer p').innerText(),/<img src=x/);
+        const privateText='这轮别记，听我说说就好。';
+        await sel('#message').fill(privateText);
+        await sel('#message').press('Enter');
+        await page.locator('.turn').getByText('你慢慢说。',{exact:true}).waitFor();
+        assert.equal(await page.locator('.turn .me').count(),1);
+        assert.equal(await page.locator('[data-do=retry]').count(),0);
+        await page.reload();
+        await page.getByText('强调一处',{exact:true}).waitFor();
+        assert.doesNotMatch(await sel('body').innerText(),/你慢慢说|听我说说就好|仅本次显示/);
         await say("请安排阅读");
+        assert.match(await sel('[data-plan]').innerText(),/首选[\s\S]*备选/);
         await say("改成听歌");
         await snap('plan');
         assert.match(await sel('[data-plan]').innerText(),/听一会儿音乐/);
@@ -76,6 +87,7 @@ async function run(empty) {
         assert.match(await sel('[data-plan]').innerText(),/读几页书/);
         await say("今天体力3分，专注很费劲");
         await snap('draft');
+        assert.match(await sel('[data-draft]').innerText(),/体力/);
         if(width<=390)await act('viewDraft');
         await act('accept');
         await act('editDiary');
@@ -94,6 +106,7 @@ async function run(empty) {
         await act('new');
         if(await sel('dialog').isVisible())await click('dialog button[type=submit]');
         assert.equal(await page.locator('[data-plan]').count(),0);
+        assert.equal(await page.locator('.turn').count(),0);
         await say('重发测试'+width);
         await act('retry');
         await page.getByText('你好，今天过得怎样？',{exact:true}).first().waitFor();

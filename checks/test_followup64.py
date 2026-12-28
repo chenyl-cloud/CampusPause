@@ -3,6 +3,7 @@
 import json
 
 from campuspause import context, protocol
+from campuspause.remote import DEFAULT_THINKING
 from checks.support64 import Dialogue, call
 
 
@@ -252,7 +253,7 @@ class FieldRegression(Dialogue):
 
     def test_contextual_reasoning_is_one_request_and_never_becomes_memory_or_a_tool(self):
         self.send("我下午想读几页。", "可以。")
-        self.assertEqual(self.http.payloads[0]["thinking"]["type"], "disabled")
+        self.assertEqual(self.http.payloads[0]["thinking"]["type"], DEFAULT_THINKING)
         text = "就按刚才的活动，下午两点到三点帮我排一下。"
         request = call(
             "plan_activity",
@@ -263,7 +264,7 @@ class FieldRegression(Dialogue):
             action="create",
             evidence=text,
         )
-        # The adapter forwards only the official assistant answer/tool fields.
+        # A fixed mode may carry the opaque field within this continuation only.
         opaque = "PRIVATE_PROTOCOL_SENTINEL"
         reply = dict(
             choices=[
@@ -282,17 +283,18 @@ class FieldRegression(Dialogue):
         self.assertEqual(t["status"], "ok")
         self.assertEqual(len(self.http.payloads), 3)
         self.assertEqual(
-            [v["thinking"]["type"] for v in self.http.payloads], ["disabled", "enabled", "disabled"]
+            [v["thinking"]["type"] for v in self.http.payloads], [DEFAULT_THINKING] * 3
         )
         self.assertEqual(len(t["trace"]), 1)
-        self.assertNotIn(opaque, str(self.http.payloads))
+        self.assertNotIn(opaque, str(self.http.payloads[:-1]))
+        self.assertEqual(opaque in str(self.http.payloads[-1]), DEFAULT_THINKING == "enabled")
         self.assertNotIn(opaque, str(self.ctx))
         self.send("还在吗？", "还在。")
-        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], "enabled")
+        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], DEFAULT_THINKING)
         self.assertNotIn(opaque, str(self.http.payloads[-1]))
         context.clear(self.ctx)
         self.send("另一件事。", "说吧。")
-        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], "disabled")
+        self.assertEqual(self.http.payloads[-1]["thinking"]["type"], DEFAULT_THINKING)
 
     def test_trial_carries_both_options_and_reserved_time_without_a_write(self):
         text = "今天下午两点十分到三点四十自习，备选阅读，留一刻钟收尾。"

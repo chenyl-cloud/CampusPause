@@ -55,7 +55,7 @@ def build(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w") as out:
         for name, b in sorted(assets.items()):
-            info = zipfile.ZipInfo("CampusPause/" + name, (2026, 12, 27, 0, 0, 0))
+            info = zipfile.ZipInfo("CampusPause/" + name, (2026, 12, 28, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (0o100755 if name == "start.command" else 0o100644) << 16
             out.writestr(info, b, compress_type=zipfile.ZIP_DEFLATED)
@@ -64,6 +64,6 @@ def build(path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", nargs="?", default=ROOT / "dist" / "CampusPause-6.4.zip", type=Path)
+    parser.add_argument("path", nargs="?", default=ROOT / "dist" / "CampusPause-6.5.zip", type=Path)
     out = parser.parse_args().path
     print(build(out), out)
