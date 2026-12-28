@@ -7,9 +7,11 @@ REPLACE = [
     r"(?:https?://|www\.)[^\s，。；]+",
     r"[\w.+-]+@[\w.-]+\.[a-zA-Z]+",
     r"(?i)(?:sk-|gh[pousr]_|github_pat_|bearer\s+)[\w./=+-]{5,}",
-    # Require explicit assignment separators so ordinary chat like "发微信说..." or "打电话聊..." is never redacted.
-    r"(?i)(?:电话|手机|学号|工号|微信号?|邮箱|真实姓名|姓名|密码(?!学)|身份证号?|住址|地址|门牌|密钥|api[_ -]?key|口令|token)\s*[:=：]\s*[^\s,，。；;]+",
-    r"(?i)(?:学号|工号|微信号|身份证号?|密码(?!学)|密钥|api[_ -]?key|口令|token)\s*(?:是为|是|为)\s*[A-Za-z0-9_.+-]{4,}",
+    # Match explicit account/credential/phone values only; never eat Chinese reported speech like "发来微信：组会提前到17:40了".
+    r"(?i)(?:真实姓名|姓名|住址|门牌)\s*[:=：]\s*[^\s,，。；;]+",
+    r"(?i)(?:电话|手机)\s*(?:[:=：]|是为|是|为|\s)\s*\+?\d[\d\s-]{5,}\d",
+    r"(?i)(?:微信号|学号|工号|身份证号?|密码(?!学)|密钥|api[_ -]?key|口令|token)\s*(?:[:=：]|是为|是|为|\s)\s*[A-Za-z0-9_./=+-]{4,}",
+    r"(?i)微信\s*[:=：]\s*[A-Za-z0-9_.-]{4,}",
     r"(?<!\d)(?:\+?86[- ]?)?1[3-9]\d(?:[- ]?\d){8}(?!\d)",
     r"\d{6,}[Xx]?",
     r"我名叫[\u4e00-\u9fff]{2,4}",

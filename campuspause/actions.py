@@ -523,9 +523,13 @@ class Actions:
                 result["plan_unchanged_note"] = (
                     "回顾已更新；今天已有本人体力自评，无需重复预测，当前生效计划暂未改动。"
                 )
-            else:
+            elif elig == "incomplete":
                 result["plan_unchanged_note"] = (
                     "回顾已更新，因前一日六项尚未齐备当前暂无新预测；原有生效计划暂未改动。"
+                )
+            else:
+                result["plan_unchanged_note"] = (
+                    "回顾已更新，本次未生成新预测；原有生效计划暂未改动。"
                 )
         return result
 

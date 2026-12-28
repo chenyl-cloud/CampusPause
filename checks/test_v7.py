@@ -563,8 +563,10 @@ class V7CoreFlow(Dialogue):
         """Codex 586561a audit #1: narrow redact rules never eat ordinary daily phrases, still hide real PII."""
         benign = [
             "室友发微信说组会提前到17:40了，帮我改一下。",
+            "室友发来微信：组会提前到17:40了，帮我改一下。",
             "刚跟同学在微信上吵了一架，先听我说。",
             "我想给妈妈打电话聊十分钟。",
+            "电话：先别过来了，我马上回去。",
             "我叫个同学一起去图书馆。",
             "宿舍2个人都在写作业。",
             "校园卡密码忘了，下午去补办。",
@@ -573,12 +575,15 @@ class V7CoreFlow(Dialogue):
         for text in benign:
             with self.subTest(benign=text):
                 out = guard.redact(text)
-                self.assertEqual(out, text)
+                self.assertEqual(out, text.replace("：", ":"))
                 self.assertNotIn("〔已隐藏〕", out)
 
         sensitive = [
             ("手机号13812345678", "13812345678"),
+            ("电话：021-65432100", "65432100"),
+            ("微信号 testuser_2026", "testuser_2026"),
             ("微信号：alice_2026", "alice_2026"),
+            ("微信：alice_2026", "alice_2026"),
             ("微信号是alice_2026", "alice_2026"),
             ("姓名：王小明", "王小明"),
             ("我名叫张小明", "张小明"),
@@ -617,3 +622,22 @@ class V7CoreFlow(Dialogue):
         self.assertNotIn("drafts", self.ctx)
         with self.assertRaises(ValueError):
             self.op("refresh", id="legacy")
+
+    def test_skip_forecast_same_batch_update_diary_does_not_claim_incomplete(self):
+        """Codex 969496c audit #3: omitting forecast in same batch does not falsely claim yesterday incomplete."""
+        self.op("consent", enabled=True)
+        self.op("diary_save", day="yesterday", values=dict(q4=2, q2=3, q3=2, q5=2, q6_7=2, q6_6=3))
+        self.op("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        self.http.queue.extend(
+            [
+                [
+                    call("update_diary", uid="u_skip", day="yesterday", q5=3),
+                    call("plan_activity", uid="p_skip", action="edit", activity="walk", forecast_use="omit_turn"),
+                ],
+                "已把昨天情绪改为 3 分，并按你要求不用预测改成散步。",
+            ]
+        )
+        self.op("chat", text="把昨天情绪改成 3 分，这轮不用预测，帮我改去散步。")
+        diary_tool_msg = json.loads(self.http.payloads[-1]["messages"][-2]["content"])
+        self.assertIn("本次未生成新预测", diary_tool_msg["plan_unchanged_note"])
+        self.assertNotIn("尚未齐备", diary_tool_msg["plan_unchanged_note"])

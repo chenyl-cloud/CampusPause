@@ -79,6 +79,8 @@ async function run(empty) {
         await sel('#message').press('Enter');
         await page.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
         await sel('[data-forecast]').waitFor();
+        const turnRect=await page.locator('.turn').last().evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,vh:innerHeight};});
+        assert(turnRect.bottom>0&&turnRect.top<turnRect.vh,'first reply scrolled out of viewport '+JSON.stringify(turnRect));
         assert.match(await sel('[data-forecast]').innerText(),/41\.8%/);
         assert.equal(await page.locator('[data-forecast] .prob-meter').count(),1);
         assert.match((await sel('.trail').innerText()).replace(/\s+/g,' '),/更新回顾 6\/6.*F6 自动计算 41\.8%.*10 分钟/);

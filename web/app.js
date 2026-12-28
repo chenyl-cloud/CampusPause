@@ -134,6 +134,8 @@ function diaryPage(s){
 async function render(){
   if(!state)return;
   const page=route();
+  const hadExpandedGuide=page==='today'&&!!$('section.panel.guide');
+  const prevChatTop=hadExpandedGuide?$('.chat')?.getBoundingClientRect().top:null;
   $('#nav').innerHTML=Object.entries(tabs).map(([k,[label,glyph]])=>`<a href="#${k}" ${k===page?'aria-current="page"':''}>${icon(glyph)}${label}</a>`).join('');
   $('#tools').innerHTML=btn('space',personal()?'体验示例':'回到个人','quiet',personal()?'play':'undo')+btn('settings','设置','text','settings');
   if(page==='study'){
@@ -144,8 +146,16 @@ async function render(){
     }catch{if(route()===page)main.innerHTML='<p class="loading">终评汇总暂时不可用。</p>';}
   }else{
     main.innerHTML=page==='diary'?diaryPage(state):chatPage(state);
+    if(hadExpandedGuide&&!$('section.panel.guide')&&prevChatTop!=null){
+      const nextChatTop=$('.chat')?.getBoundingClientRect().top;
+      if(nextChatTop!=null&&nextChatTop<prevChatTop)window.scrollBy(0,nextChatTop-prevChatTop);
+    }
     const feed=$('.feed');
     if(feed&&state.turns.length)feed.scrollTop=feed.scrollHeight;
+    if(hadExpandedGuide&&!$('section.panel.guide')&&state.turns.length){
+      const lastTurn=feed?.querySelector('.turn:last-of-type');
+      if(lastTurn&&lastTurn.getBoundingClientRect().top<0)lastTurn.scrollIntoView({block:'nearest'});
+    }
     if(busy)setBusy(true);
   }
 }
