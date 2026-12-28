@@ -8,7 +8,11 @@ from .clock import stamp
 from .state import token
 
 EXAMPLES = {
-    "reading": ("low", "clear", dict(activity="read", start="17:00", end="18:00", buffer=10)),
+    "reading": (
+        "low",
+        "clear",
+        dict(activity="read", start="17:00", end="18:00", buffer=10),
+    ),
     "walk": ("low", "clear", dict(activity="walk", start="17:00", end="18:00")),
     "study": (
         "steady",
@@ -58,7 +62,18 @@ EXAMPLES = {
     ),
 }
 
-FORM = protocol.obj(dict(day=protocol.DAY, **protocol.DETAILS), "activity", "day", "start", "end")
+FORM = protocol.obj(
+    dict(
+        day=protocol.DAY,
+        skip_weather=protocol.BOOL,
+        skip_forecast=protocol.BOOL,
+        **protocol.DETAILS,
+    ),
+    "activity",
+    "day",
+    "start",
+    "end",
+)
 
 
 def structured(bot, ctx, op, args, authorized):
@@ -91,6 +106,9 @@ def structured(bot, ctx, op, args, authorized):
     if op == "arrange":
         protocol.validate(args, FORM)
         data = dict(action="create", **args)
+        for name in ("forecast", "weather"):
+            if data.pop("skip_" + name, False):
+                data[name + "_use"] = "omit_turn"
     else:
         name = {
             "forecast": "forecast_energy",
@@ -102,7 +120,10 @@ def structured(bot, ctx, op, args, authorized):
             protocol.validate(
                 args,
                 protocol.obj(
-                    dict(base_id=protocol.string(), preference=protocol.choice("short", "long")),
+                    dict(
+                        base_id=protocol.string(),
+                        preference=protocol.choice("short", "long"),
+                    ),
                     "base_id",
                     "preference",
                 ),

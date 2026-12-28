@@ -28,13 +28,42 @@ def invalidate(ctx, changed_day):
             continue
         target = day_value(obj["day"])
         first = target - timedelta(days=29 if obj.get("energy") or key == "forecast" else 1)
-        if first <= day_value(changed_day) <= target and not obj.get("facts", {}).get(
-            "skip_forecast"
+        if (
+            first <= day_value(changed_day) <= target
+            and obj.get("facts", {}).get("forecast_use") != "omit_plan"
         ):
             if key == "current":
                 ctx["outdated"] = obj["id"]
                 ctx["previous"] = ctx["preview"] = ctx["feedback_card"] = None
             ctx[key] = None
+
+
+def remove_constraint(facts, changes, path):
+    """Clear only a validated constraint. Totals and dependent costs stay consistent."""
+    head, dot, rest = path.partition(".")
+    if dot:
+        child = facts.get(head)
+        # Validate even when the old object does not exist.
+        remove_constraint(child if isinstance(child, dict) else {}, changes.get(head, {}), rest)
+        if not child:
+            facts.pop(head, None)
+        return
+    if head in changes:
+        raise ValueError(f"clear 与赋值冲突，不能同时设置和移除 {head}")
+    facts.pop(head, None)
+    if head == "alternative":
+        facts.pop("alternative_costs", None)
+    if head in itinerary.PAIRS:
+        for leg in itinerary.PAIRS[head]:
+            facts.get("legs", {}).pop(leg, None)
+
+
+def overlay(old, patch):
+    """Partial object edits preserve siblings. A supplied list replaces the list."""
+    merged = dict(old or {})
+    for key, value in patch.items():
+        merged[key] = overlay(merged.get(key), value) if isinstance(value, dict) else value
+    return merged
 
 
 def merge(facts, updates, default_city=None):
@@ -74,13 +103,9 @@ def merge(facts, updates, default_city=None):
             "preference",
             "custom_title",
             "activity_site",
-            "no_backup",
             "alternative",
-            "exclusive",
         ):
             merged.pop(key, None)
-    if changes.get("exclusive") and "alternative" not in changes:
-        merged.pop("alternative", None)
     if "activity" in changes or "exclusive" in changes or "preference" in changes:
         merged.pop("only_walk", None)
     if not merged.get("alternative") or changes.get(
@@ -102,10 +127,11 @@ def merge(facts, updates, default_city=None):
     merged.pop("avoid_at", None)
     if any(excluded.values()):
         merged["avoid_at"] = {k: sorted(v) for k, v in excluded.items() if v}
-    avoid = set(merged.get("avoid", []))
+    for key in ("agenda", "pool_hours"):
+        if key in changes:
+            changes[key] = overlay(merged.get(key), changes[key])
+    avoid = set(changes.pop("avoid", merged.get("avoid", [])))
     avoid.difference_update(changes.pop("restore", ()))
-    # A fresh rejection wins over an earlier mention in the same utterance.
-    avoid.update(changes.pop("avoid", []))
     if avoid:
         merged["avoid"] = sorted(avoid)
     else:

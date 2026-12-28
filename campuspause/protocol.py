@@ -11,7 +11,10 @@ from .weather import CITIES
 
 def obj(props, *required):
     return dict(
-        type="object", properties=props, required=list(required), additionalProperties=False
+        type="object",
+        properties=props,
+        required=list(required),
+        additionalProperties=False,
     )
 
 
@@ -79,13 +82,14 @@ DETAILS = dict(
         "只有本人明确选择短版或常规版才传 short 或 long。委托系统选长短用 auto，让求解器根据实际结果排序。",
     ),
     feeling=describe(
-        choice("unknown", "good", "tired"), "当下的本人自述。预测、假如和备选条件均不算体感。"
+        choice("unknown", "good", "tired"),
+        "当下的本人自述。预测、假如和备选条件均不算体感。",
     ),
     pool=choice("open", "closed", "unknown"),
     pool_hours=obj(WINDOW, "start", "end"),
     activity_site=choice(*SITES),
     exclusive=describe(BOOL, "只能用指定活动"),
-    no_backup=BOOL,
+    no_backup=describe(BOOL, "不展示备选。只准指定活动时另设 exclusive。"),
     custom_title=string(24),
     avoid=array(choice(*GOALS), 24),
     restore=array(choice(*GOALS), 24),
@@ -95,20 +99,75 @@ DETAILS = dict(
         "仅另有不可挪动的占用或额外必做任务时填写。blocks 为占用，空档起止不填入 blocks。"
         "所选活动就在 activity，不重复当作 task。before/after 相对固定事项，task.before 相对活动。",
     ),
-    skip_forecast=BOOL,
-    skip_weather=BOOL,
+    forecast_use=choice("omit_turn", "omit_plan", "restore"),
+    weather_use=choice("omit_turn", "omit_plan", "restore"),
     indoor_backup=BOOL,
     wet_now=describe(BOOL, "仅用户明确说此刻现场下雨或无雨时用"),
     check_visit=BOOL,
 )
+GROUPS = {
+    "route": ("legs", "walk_choices", "walk_minutes", "latest"),
+    "venue": ("library", "pool", "pool_hours", "activity_site", "check_visit"),
+}
+
+
+def conversation_fields():
+    fields = DETAILS.copy()
+    for group, keys in GROUPS.items():
+        fields[group] = obj({k: fields.pop(k) for k in keys})
+    # An edit can supply a single leaf. The composed result is checked as a unit.
+    fields["venue"]["properties"]["pool_hours"] = obj(WINDOW)
+    fields["agenda"] = dict(
+        DETAILS["agenda"],
+        properties=dict(AGENDA["properties"], task=obj(TASK["properties"])),
+    )
+    for k in ("forecast_use", "weather_use"):
+        fields[k] = describe(
+            fields[k],
+            "仅据本人原话。本轮不用 / 这份计划不用 / 恢复。缺资料或无需要省略。",
+        )
+    return fields
+
+
+def paths(fields, prefix=""):
+    for name, value in fields.items():
+        key = prefix + name
+        if key in ("restore", "weather_use", "forecast_use"):
+            continue  # commands are not stored constraints
+        yield key
+        if value["type"] == "object":
+            yield from paths(value["properties"], key + ".")
+
+
+def flatten_plan(data):
+    """Validated chat arguments and the form share one solver vocabulary."""
+    args = dict(data)
+    for group in GROUPS:
+        args.update(args.pop(group, {}))
+    if "clear" in args:
+        normalized = []
+        for path in args["clear"]:
+            group, dot, rest = path.partition(".")
+            if group in GROUPS:
+                normalized.extend([rest] if dot else GROUPS[group])
+            else:
+                normalized.append(path)
+        args["clear"] = normalized
+    return args
+
+
+CHAT_FIELDS = conversation_fields()
 PLAN = obj(
     dict(
         action=choice("create", "edit", "undo"),
-        base_id=describe(string(), "更改或撤销须引用当前计划 id，创建独立新安排用 create"),
+        base_id=describe(string(), "编辑或撤销引用最新计划 id（含本轮暂定）；独立安排用 create"),
         evidence=PROOF,
         day=DAY,
-        **DETAILS,
-        clear=array(choice(*DETAILS)),
+        **CHAT_FIELDS,
+        clear=describe(
+            array(string()),
+            "仅编辑时删除原有约束，用参数路径如 route.legs 或 agenda.task。",
+        ),
         forecast_id=string(),
         weather_id=string(),
     ),
@@ -240,12 +299,17 @@ def validate(value, schema, path="args"):
             or not value.strip()
             or len(value) > schema.get("maxLength", 120)
         ):
-            raise ValueError(path + " 不在允许范围")
+            if "enum" in schema:
+                raise ValueError(f"{path} 需从下列值选择一个：" + "、".join(schema["enum"]))
+            raise ValueError(f"{path} 需要 1 到 {schema.get('maxLength', 120)} 字")
         value.encode("utf8")
         if schema == TIME:
-            minutes(value)
+            try:
+                minutes(value)
+            except ValueError:
+                raise ValueError(f"{path} 请使用同一天的 HH:MM") from None
     elif kind == "integer" and not schema["minimum"] <= value <= schema["maximum"]:
-        raise ValueError(path + " 数值越界")
+        raise ValueError(f"{path} 需要 {schema['minimum']} 到 {schema['maximum']} 的整数")
     return value
 
 
@@ -271,4 +335,11 @@ def arguments(name, raw):
         data = decode(raw)
     except (ValueError, RecursionError):
         raise ValueError("参数须为唯一键、有限数值的 JSON 对象") from None
-    return validate(data, TOOLS[name][1])
+    validate(data, TOOLS[name][1])
+    if name == "plan_activity":
+        if set(data.get("clear", ())) - set(paths(CHAT_FIELDS)):
+            raise ValueError(
+                "args.clear 仅接受已有可选约束路径。恢复预测或天气用对应的 use=restore"
+            )
+        return flatten_plan(data)
+    return data

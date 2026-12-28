@@ -128,7 +128,15 @@ class Service:
             k: v
             for k, v in ctx.items()
             if k
-            not in ("history", "limits", "retry", "epoch", "_access", "previous", "refresh_args")
+            not in (
+                "history",
+                "limits",
+                "retry",
+                "epoch",
+                "_access",
+                "previous",
+                "refresh_args",
+            )
         }
         data.update(
             space=space,
@@ -276,6 +284,8 @@ class Service:
             ctx["notice"] = "已保存到本机。" if ctx["remember"] else "已保存，仅本次会话有效。"
             if refresh and day == ctx["day"]:
                 args = {k: v for k, v in current["facts"].items() if k in protocol.DETAILS}
+                if args.get("agenda"):
+                    args["agenda"] = {k: v for k, v in args["agenda"].items() if v is not None}
                 ctx.update(refresh_id=token("x"), refresh_args=dict(day=current["day"], **args))
                 self._refresh(ctx, authorized)
         elif op == "refresh":

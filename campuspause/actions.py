@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from . import context, guard, itinerary, planning, preview, ranking, runtime, schedule
 from .clock import local_now, minutes, stamp
-from .state import merge, resolve_day, token
+from .state import merge, remove_constraint, resolve_day, token
 from .weather import weather
 
 
@@ -138,22 +138,33 @@ def prepare(ctx, args):
         if args.get("base_id") or not all(k in args for k in ("day", "start", "end")):
             raise ValueError("新排程需要日期和完整时段，不沿用旧版本")
         day = target(ctx, args["day"])
+    # Old booleans did not encode a duration. Keep the old card intact, never
+    # infer a permanent preference from it when editing.
+    for tool in ("forecast", "weather"):
+        original.pop("skip_" + tool, None)
+        if args.get(tool + "_use") == "restore":
+            original.pop(tool + "_use", None)
     changes = {
         k: v
         for k, v in args.items()
-        if k not in ("action", "base_id", "day", "evidence", "forecast_id", "weather_id", "clear")
+        if k
+        not in (
+            "action",
+            "base_id",
+            "day",
+            "evidence",
+            "forecast_id",
+            "weather_id",
+            "clear",
+        )
+        and (not k.endswith("_use") or v == "omit_plan")
     }
-    for k in args.get("clear", []):
-        original.pop(k, None)
-        if k == "alternative":
-            original.pop("alternative_costs", None)
-        if k in ("travel", "prep"):
-            for leg in itinerary.PAIRS[k]:
-                original.get("legs", {}).pop(leg, None)
-    if "avoid" in changes:
-        merged_avoid = set(original.get("avoid", [])).union(changes["avoid"])
-        if len(merged_avoid) > 32:
-            raise ValueError("排除项过多")
+    if args.get("clear") and action != "edit":
+        raise ValueError("clear 仅适用于 edit")
+    for path in args.get("clear", []):
+        remove_constraint(original, changes, path)
+    if set(changes.get("avoid", ())) & set(changes.get("restore", ())):
+        raise ValueError("avoid 和 restore 不能同时包含同一项")
     check_costs(changes, original)
     facts = merge(original, changes, ctx["settings"]["city"])
     facts.update(when="today" if day == ctx["day"] else "tomorrow", city=ctx["settings"]["city"])
@@ -188,7 +199,10 @@ def prepare(ctx, args):
         raise ValueError("请核对主备活动与备选限制")
     if facts.get("alternative_costs") and not facts.get("alternative"):
         raise ValueError("请先指定备选活动")
-    if facts.get("pool_hours") and "swim" not in (facts["activity"], facts.get("alternative")):
+    if facts.get("pool_hours") and "swim" not in (
+        facts["activity"],
+        facts.get("alternative"),
+    ):
         raise ValueError("开放时间仅适用于泳池")
     for item in (facts, facts.get("alternative_costs", {})):
         itinerary.validate_costs(item, allow_partial=True)
@@ -198,7 +212,10 @@ def prepare(ctx, args):
     for item in (facts, facts.get("alternative_costs", {})):
         itinerary.validate_costs(item)
     elapsed = preview.check_time(
-        facts, now=ctx["now"], same_day=day == ctx["day"], personal=ctx["profile"] == "personal"
+        facts,
+        now=ctx["now"],
+        same_day=day == ctx["day"],
+        personal=ctx["profile"] == "personal",
     )
     if elapsed:
         facts["as_of"] = elapsed
@@ -209,8 +226,6 @@ def prepare(ctx, args):
         slot, ctx["now"], facts.get("_observed_at"), day == ctx["day"]
     ):
         facts.pop("wet_now")
-    if facts.get("no_backup") and facts["activity"] != "auto":
-        facts["exclusive"] = True
     return day, facts, slot
 
 
@@ -218,6 +233,27 @@ class Actions:
     def __init__(self, bot, ctx, turn, authorized):
         self.bot, self.ctx, self.turn, self.authorized = bot, ctx, turn, authorized
         self.partial = None
+
+    def preflight(self, calls):
+        """Apply restrictions before the first read, regardless of proposal order."""
+        from . import protocol
+
+        for call in calls:
+            fn = call["function"]
+            if fn["name"] != "plan_activity":
+                continue
+            try:
+                args = protocol.decode(fn["arguments"])
+            except (ValueError, RecursionError):
+                continue  # validation will reject it without executing
+            if not isinstance(args, dict):
+                continue
+            current = self.ctx.get("current") or {}
+            prior = current.get("facts", {}) if args.get("action") == "edit" else {}
+            for tool in ("forecast", "weather"):
+                key = tool + "_use"
+                if args.get(key, prior.get(key)) in ("omit_turn", "omit_plan"):
+                    self.ctx["limits"]["skip_" + tool] = True
 
     def forecast_energy(self, target_day):
         ctx = self.ctx
@@ -284,11 +320,17 @@ class Actions:
                 raise ValueError("撤销不接受额外变更")
             return undo(ctx, args.get("base_id"))
         day, facts, slot = prepare(ctx, args)
-        for k in ("skip_forecast", "skip_weather"):
-            if ctx["limits"].get(k):
-                facts[k] = True
+
+        def permitted(tool):
+            key = tool + "_use"
+            return not (
+                ctx["limits"].get("skip_" + tool)
+                or args.get(key) == "omit_turn"
+                or facts.get(key) == "omit_plan"
+            )
+
         status = runtime.eligibility(
-            ctx["diary"], day, entered=ctx["entered"], enabled=not facts.get("skip_forecast")
+            ctx["diary"], day, entered=ctx["entered"], enabled=permitted("forecast")
         )
         required = []
         f = w = None
@@ -307,7 +349,7 @@ class Actions:
             slot
             and planning.needs_weather(facts)
             and "wet_now" not in facts
-            and not facts.get("skip_weather")
+            and permitted("weather")
             and ctx["settings"]["source"] != "off"
         ):
             params = dict(city=facts["city"], day=day, start=slot["start"], end=slot["end"])
@@ -327,7 +369,10 @@ class Actions:
         result = planning.plan(facts, f if f and f["status"] == "ok" else None, w)
         ident = token("p")
         result.update(
-            day=day, id=ident, energy_id=(f or {}).get("id"), weather_id=(w or {}).get("id")
+            day=day,
+            id=ident,
+            energy_id=(f or {}).get("id"),
+            weather_id=(w or {}).get("id"),
         )
         changed = result["changed_by_model"]
         cause = {
@@ -355,7 +400,8 @@ class Actions:
         else:
             ctx["pending"] = entry
         return dict(
-            context.plan_view(entry, details=True), status="ok" if result["first"] else "infeasible"
+            context.plan_view(entry, details=True),
+            status="ok" if result["first"] else "infeasible",
         )
 
     def update_diary_draft(self, **args):
@@ -372,7 +418,12 @@ class Actions:
             repair = drafts.PartialUpdate(draft, args["operations"], issues)
             if repair.pending:
                 self.partial = repair
-        result = dict(context.draft_view(self.ctx, draft), status="ok", ignored=issues, saved=False)
+        result = dict(
+            context.draft_view(self.ctx, draft),
+            status="ok",
+            ignored=issues,
+            saved=False,
+        )
         if self.partial:
             result["retry_missing_parameters_only"] = list(self.partial.pending)
         return result
@@ -437,7 +488,11 @@ def feedback(ctx, ident):
     current = exact_plan(ctx, f["base_id"], feedback_only=True)
     reason = f["reason"]
     record = dict(
-        plan_id=current["id"], reason=reason, choice=f["choice"], activity=f["activity"], at=stamp()
+        plan_id=current["id"],
+        reason=reason,
+        choice=f["choice"],
+        activity=f["activity"],
+        at=stamp(),
     )
     ctx["feedback"].append(record)
     carry = dict(activity=planning.family(f["activity"]), reason=reason)

@@ -168,6 +168,7 @@ class Assistant:
                 "update_diary_draft": "diary",
             }
             counts = Counter(groups.get(c["function"]["name"]) for c in calls)
+            tools.preflight(calls)
             repeated = False
             for c in calls:
                 if not authorized():
