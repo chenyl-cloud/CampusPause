@@ -14,7 +14,7 @@ TOOL_MODEL = "deepseek-flash"
 ENDPOINT = "https://api.deepseek.com/chat/completions"
 REQUEST_LIMIT = 5
 TOOL_LIMIT = 6
-DEFAULT_THINKING = "disabled"
+DEFAULT_THINKING = "enabled"
 
 
 class RemoteError(Exception):
