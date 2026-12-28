@@ -153,6 +153,7 @@ def energy_view(item):
         value.update(
             target_event="目标日晚间回顾时，全天身体精力自评为 1 或 2 分（满分 5 分）",
             threshold_role="只用于短版优先的排序参考，未与本人平常水平比较",
+            observations_role="仅计目标日 D 之前 D−2 至 D−29 个人体力参照天数。D−1 的六项单独输入。",
         )
     return value
 
@@ -350,6 +351,11 @@ def draft_view(ctx, draft):
             cutoff_passed=late,
             if_complete=status if status != "incomplete" else ("replay_only" if late else "ok"),
         )
+        if late:
+            # Completing today’s separate review cannot rescue a missed cutoff.
+            view["if_saved_now"]["today_review_target"] = str(
+                day_value(ctx["day"]) + timedelta(days=1)
+            )
     return view
 
 
@@ -361,6 +367,31 @@ def snapshot(ctx):
     if active and active.get("buffer"):
         # Clarify the deadline for follow-ups without changing the canonical plan.
         active["latest_return"] = active["end"]
+    old = ctx.get("previous")
+    if (
+        active
+        and active.get("last_change")
+        and old
+        and old["day"] == active["day"]
+        and not limits.get("skip_forecast")
+        and not limits.get("no_history")
+    ):
+        # The stored summary only has actual return times. Project changed
+        # deadlines from the two committed plans, never from chat or a preview.
+        before = old["plan"].get("first") or {}
+        after = active.get("first") or {}
+        changed = [
+            key
+            for key in ("latest_depart", "latest_leave")
+            if key in before and key in after and before[key] != after[key]
+        ]
+        if changed:
+            delta = active["last_change"]
+            active["last_change"] = dict(
+                delta,
+                before=dict(delta["before"], **subset(before, *changed)),
+                after=dict(delta["after"], **subset(after, *changed)),
+            )
     if active and limits.get("skip_forecast"):
         for key in (
             "forecast",
