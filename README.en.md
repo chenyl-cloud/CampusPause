@@ -2,7 +2,7 @@
 
 A Chinese-language assistant for a student's spare time. It combines a conversation, a daily self-report and a reversible plan with independent time costs for the primary and alternative activities.
 
-**Development build.** Check times and draft values on the cards. The assistant may misremember earlier choices in a long exchange.
+**Development build.** The frozen candidate met the full task criteria in 15 of 24 independent scenarios, below the team's target of 22. Later fixes were tested on previously seen cases. Check the plan card, available buttons and draft values before relying on a response.
 
 ## Start on your computer
 

@@ -1,6 +1,6 @@
 # 课间 CampusPause · V6.5
 
-**研发验证版，暂未放行。** V6.5 聚焦跨轮回顾、同一轮改错与有限授权下的上下文接续。V6.4 的 17/24 只对应[历史验收](docs/V6.4验收.md)。
+**研发验证版，未放行。** V6.5 冻结首测两位评审共同认可 15/24，低于团队的 22/24 目标。12 段同题中，V6.5 完成 8 段、V6.4 完成 4 段。修复后回归单列，见[验收报告](docs/V6.5验收.md)与[逐项证据](results/v65/README.md)。
 
 学生可以聊近况、核对一天的状态，或把一段空档排成带备选的活动计划。DeepSeek 负责听懂和表达，六个工具负责读取、计算与暂存。计划可以撤销，日记和反馈确认后才保存。
 
@@ -46,7 +46,7 @@ py -3 -X utf8 run.py
 ```sh
 python3 -m unittest discover -s checks -v
 python3 -m scripts.package64
-python3 -m scripts.verify64
+python3 -m scripts.verify65
 ```
 
-第二条命令按[显式清单](scripts/package64.py)生成 `dist/CampusPause-6.5.zip`。解压后可直接运行，配置文件、测试记录、训练材料不会被带入。可选 PyTorch 路径见[运行说明](docs/USAGE.md)。离线检查使用虚构回复验证工程行为，第三条命令在本机复核 V6.4 历史实发与盲评统计，不再调用模型。
+第二条命令按[显式清单](scripts/package64.py)生成 `dist/CampusPause-6.5.zip`。解压后可直接运行，配置文件、测试记录、训练材料不会被带入。可选 PyTorch 路径见[运行说明](docs/USAGE.md)。离线检查使用虚构回复验证工程行为，第三条命令复算 V6.5 首测、两轮回归与跨日预测，全程离线。历史 V6.4 的复核入口保留为 `python3 -m scripts.verify64`。

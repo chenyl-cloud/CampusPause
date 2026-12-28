@@ -1,0 +1,45 @@
+{
+ "at": "2026-12-28T16:09:39.011+08:00",
+ "ids": [
+  "U05",
+  "U10",
+  "U16"
+ ],
+ "commit": "f91da22ccf1d39a537dd5b97d8700d5ad6167d44",
+ "context_delta": {
+  "campuspause/context.py": "4eb55a9184e439f56f29dbbf26941cfeedd61e587aad28f0457e0c9ec5e7009e"
+ },
+ "scope": [
+  "U05 复核新旧最迟出发与离馆时刻是否主动说错",
+  "U10 观察天数是否误作模型样本量",
+  "U16 补填当日与次日资格是否说反"
+ ],
+ "rule": "同样的三段各一遍。若未提及算未观察，不用省略冒充掌握。按实际输入和回答核对，不扩展首测、前两次回归或放行条件。",
+ "plan": "ea751fa68b5091420956ecc8a9bbed97471f28f528feb0a700379a37fb5331d7",
+ "offline": {
+  "py39": [
+   "Ran 156 tests in 3.455s",
+   "OK (skipped=1)"
+  ],
+  "py312": [
+   "Ran 156 tests in 3.132s",
+   "OK (skipped=1)"
+  ],
+  "torch": [
+   "Ran 156 tests in 3.849s",
+   "OK"
+  ],
+  "research": [
+   "Ran 77 tests in 4.089s",
+   "OK (skipped=5)"
+  ],
+  "browser": [
+   "ok 1440 no-key",
+   "ok 390 no-key",
+   "ok 320 no-key",
+   "ok 1440 conversation",
+   "ok 390 conversation",
+   "ok 320 conversation"
+  ]
+ }
+}

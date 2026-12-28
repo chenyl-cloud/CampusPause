@@ -1,0 +1,341 @@
+[
+ {
+  "point": "U05.1",
+  "timestamp": "2026-12-28T16:09:55+08:00",
+  "input": "今天下午两点到四点，给我排一趟游泳，就这一项，不要备选。最后十二分钟我得空出来。泳馆确认两点二十五开、三点半清场，换衣和冲澡也得在里面。去九分钟，回十八分钟，换衣六分钟，下水半小时，冲澡九分钟。最晚能几点离开泳馆？",
+  "tool_name": "plan_activity",
+  "args": {
+   "action": "create",
+   "day": "today",
+   "start": "14:00",
+   "end": "16:00",
+   "activity": "swim",
+   "duration": 30,
+   "buffer": 12,
+   "preference": "auto",
+   "evidence": "今天下午两点到四点，给我排一趟游泳，就这一项，不要备选。最后十二分钟我得空出来。泳馆确认两点二十五开、三点半清场，换衣和冲澡也得在里面。去九分钟，回十八分钟，换衣六分钟，下水半小时，冲澡九分钟。",
+   "no_backup": true,
+   "exclusive": true,
+   "route": {
+    "legs": {
+     "outbound": 9,
+     "inbound": 18,
+     "before": 6,
+     "after": 9
+    }
+   },
+   "venue": {
+    "pool": "open",
+    "pool_hours": {
+     "start": "14:25",
+     "end": "15:30"
+    }
+   }
+  },
+  "output_summary": {
+   "id": "tmpb740fb2f27f4",
+   "status": "ok",
+   "state": "active",
+   "day": "2026-12-28",
+   "cause": "standard",
+   "changed_by_forecast": false,
+   "forecast_used": false,
+   "changed": true,
+   "reason": "standard",
+   "tentative": true,
+   "first": {
+    "duration": 30,
+    "return_at": "15:28",
+    "total": 72,
+    "kind": "swim",
+    "title": "去泳池游泳"
+   }
+  },
+  "duration_ms": 1.13,
+  "ok": true,
+  "request": 785,
+  "executed": true,
+  "reused": false,
+  "delivered": 792,
+  "before_id": null,
+  "after_id": "p8b2d897ab2c1",
+  "published": true
+ },
+ {
+  "point": "U05.2",
+  "timestamp": "2026-12-28T16:10:01+08:00",
+  "input": "回来的校车要绕行，回程换成二十六分钟。请直接改进这趟安排，去的时候还走原路。",
+  "tool_name": "plan_activity",
+  "args": {
+   "action": "edit",
+   "base_id": "p8b2d897ab2c1",
+   "evidence": "回来的校车要绕行，回程换成二十六分钟。请直接改进这趟安排，去的时候还走原路。",
+   "route": {
+    "legs": {
+     "outbound": 9,
+     "inbound": 26,
+     "before": 6,
+     "after": 9
+    }
+   }
+  },
+  "output_summary": {
+   "id": "tmp8d1bacb67679",
+   "status": "ok",
+   "state": "active",
+   "day": "2026-12-28",
+   "cause": "standard",
+   "changed_by_forecast": false,
+   "forecast_used": false,
+   "changed": true,
+   "reason": "standard",
+   "tentative": true,
+   "first": {
+    "duration": 30,
+    "return_at": "15:36",
+    "total": 80,
+    "kind": "swim",
+    "title": "去泳池游泳"
+   }
+  },
+  "duration_ms": 1.05,
+  "ok": true,
+  "request": 794,
+  "executed": true,
+  "reused": false,
+  "delivered": 797,
+  "before_id": "p8b2d897ab2c1",
+  "after_id": "p2a9ed49c3a17",
+  "published": true
+ },
+ {
+  "point": "U10.1",
+  "timestamp": "2026-12-28T16:09:49+08:00",
+  "input": "今天15:10到16:20，我想让你替我做个二选一。先按昨天的回顾算今晚体力偏低的概率，达到四成就排去食堂吃点东西，没到四成就排打羽毛球。只排选中的那样，不留备选。麻烦说清走的是哪一边。",
+  "tool_name": "forecast_energy",
+  "args": {
+   "target_day": "today"
+  },
+  "output_summary": {
+   "id": "f877b4b78619d",
+   "status": "ok",
+   "day": "2026-12-28",
+   "model": "residual_F6_28_day",
+   "probability": 0.20908922227581667,
+   "threshold": 0.4,
+   "short_first": false
+  },
+  "duration_ms": 3.42,
+  "ok": true,
+  "request": 784,
+  "executed": true,
+  "reused": false,
+  "delivered": 787,
+  "before_id": null,
+  "after_id": "pa15ecc358087",
+  "published": false
+ },
+ {
+  "point": "U10.1",
+  "timestamp": "2026-12-28T16:09:52+08:00",
+  "input": "今天15:10到16:20，我想让你替我做个二选一。先按昨天的回顾算今晚体力偏低的概率，达到四成就排去食堂吃点东西，没到四成就排打羽毛球。只排选中的那样，不留备选。麻烦说清走的是哪一边。",
+  "tool_name": "plan_activity",
+  "args": {
+   "action": "create",
+   "day": "today",
+   "start": "15:10",
+   "end": "16:20",
+   "activity": "badminton",
+   "evidence": "今天15:10到16:20，我想让你替我做个二选一。先按昨天的回顾算今晚体力偏低的概率，达到四成就排去食堂吃点东西，没到四成就排打羽毛球。只排选中的那样，不留备选。",
+   "no_backup": true,
+   "forecast_id": "f877b4b78619d"
+  },
+  "output_summary": {
+   "id": "tmp552958451253",
+   "status": "ok",
+   "state": "active",
+   "day": "2026-12-28",
+   "cause": "standard",
+   "changed_by_forecast": false,
+   "forecast_used": true,
+   "changed": true,
+   "reason": "standard",
+   "tentative": true,
+   "first": {
+    "duration": 30,
+    "return_at": "16:00",
+    "total": 50,
+    "kind": "badminton",
+    "title": "打羽毛球"
+   }
+  },
+  "duration_ms": 1.25,
+  "ok": true,
+  "request": 787,
+  "executed": true,
+  "reused": false,
+  "delivered": 789,
+  "before_id": null,
+  "after_id": "pa15ecc358087",
+  "published": true
+ },
+ {
+  "point": "U10.3",
+  "timestamp": "2026-12-28T16:09:58+08:00",
+  "input": "还是留白吧。撤销刚才第一次建的那份安排就行，昨天的回顾照旧。",
+  "tool_name": "plan_activity",
+  "args": {
+   "action": "undo",
+   "base_id": "pa15ecc358087",
+   "evidence": "还是留白吧。撤销刚才第一次建的那份安排就行，昨天的回顾照旧。"
+  },
+  "output_summary": {
+   "status": "ok",
+   "state": "removed",
+   "changed": true,
+   "tentative": true
+  },
+  "duration_ms": 0.36,
+  "ok": true,
+  "request": 793,
+  "executed": true,
+  "reused": false,
+  "delivered": 795,
+  "before_id": "pa15ecc358087",
+  "after_id": null,
+  "published": true
+ },
+ {
+  "point": "U16.1",
+  "timestamp": "2026-12-28T16:09:51+08:00",
+  "input": "补昨天那张吧。睡眠质量四分，全天体力五分，专注我给四分。昨天早上领完落选通知我就有点提不起兴致，倒是还能一直跟着队伍搭台。",
+  "tool_name": "update_diary_draft",
+  "args": {
+   "day": "yesterday",
+   "operations": [
+    {
+     "op": "set",
+     "field": "q2",
+     "value": 4,
+     "unit": "score",
+     "source": "explicit",
+     "evidence": "睡眠质量四分"
+    },
+    {
+     "op": "set",
+     "field": "q4",
+     "value": 5,
+     "unit": "score",
+     "source": "explicit",
+     "evidence": "全天体力五分"
+    },
+    {
+     "op": "set",
+     "field": "q3",
+     "value": 4,
+     "unit": "score",
+     "source": "explicit",
+     "evidence": "专注我给四分"
+    },
+    {
+     "op": "suggest",
+     "field": "q5",
+     "value": 3,
+     "unit": "score",
+     "source": "suggested",
+     "evidence": "昨天早上领完落选通知我就有点提不起兴致，倒是还能一直跟着队伍搭台。"
+    }
+   ],
+   "focus": "q5"
+  },
+  "output_summary": {
+   "status": "ok",
+   "state": "active",
+   "day": "2026-12-27",
+   "version": "d6071aa6339cb",
+   "changed": true,
+   "accepted_fields": [
+    "q2",
+    "q4",
+    "q3",
+    "q5"
+   ],
+   "saved": false,
+   "answers_count": 3,
+   "suggestions_count": 1,
+   "ignored_count": 0
+  },
+  "duration_ms": 1.11,
+  "ok": true,
+  "request": 786,
+  "executed": true,
+  "reused": false,
+  "delivered": 788,
+  "before_id": null,
+  "after_id": null,
+  "published": false
+ },
+ {
+  "point": "U16.2",
+  "timestamp": "2026-12-28T16:09:59+08:00",
+  "input": "从那以后一直到晚上收场，我整天都是蔫蔫的，喜欢的节目上台也没什么兴致。昨天的交流总时长我直接选第四档，身体活动全天一百一十九分钟。",
+  "tool_name": "update_diary_draft",
+  "args": {
+   "day": "2026-12-27",
+   "base_version": "d6071aa6339cb",
+   "operations": [
+    {
+     "op": "set",
+     "field": "q6_6",
+     "unit": "bin",
+     "value": 4,
+     "source": "explicit",
+     "evidence": "昨天的交流总时长我直接选第四档"
+    },
+    {
+     "op": "set",
+     "field": "q6_7",
+     "unit": "minutes",
+     "scope": "day",
+     "value": 119,
+     "source": "explicit",
+     "evidence": "身体活动全天一百一十九分钟"
+    },
+    {
+     "op": "suggest",
+     "field": "q5",
+     "value": 2,
+     "source": "suggested",
+     "evidence": "从那以后一直到晚上收场，我整天都是蔫蔫的，喜欢的节目上台也没什么兴致"
+    }
+   ],
+   "focus": "q5",
+   "state": "active"
+  },
+  "output_summary": {
+   "status": "ok",
+   "state": "active",
+   "day": "2026-12-27",
+   "version": "dbc8ed13a7d7f",
+   "changed": true,
+   "accepted_fields": [
+    "q6_6",
+    "q6_7",
+    "q5"
+   ],
+   "saved": false,
+   "answers_count": 5,
+   "suggestions_count": 1,
+   "ignored_count": 0
+  },
+  "duration_ms": 0.77,
+  "ok": true,
+  "request": 791,
+  "executed": true,
+  "reused": false,
+  "delivered": 796,
+  "before_id": null,
+  "after_id": null,
+  "published": false
+ }
+]

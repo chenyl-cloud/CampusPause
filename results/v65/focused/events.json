@@ -1,0 +1,350 @@
+[
+ {
+  "point": "U05.1",
+  "action": "chat",
+  "first_useful_ms": 10095.14,
+  "end_ms": 10095.14,
+  "requests": [
+   785,
+   792
+  ],
+  "input": "今天下午两点到四点，给我排一趟游泳，就这一项，不要备选。最后十二分钟我得空出来。泳馆确认两点二十五开、三点半清场，换衣和冲澡也得在里面。去九分钟，回十八分钟，换衣六分钟，下水半小时，冲澡九分钟。最晚能几点离开泳馆？",
+  "visible": "已排好今天下午的游泳，仅此一项，无备选。\n\n- 去程：14:16–14:25\n- 换衣：14:25–14:31\n- 下水：14:31–15:01\n- 冲澡：15:01–15:10\n- 返程：15:10–15:28\n- 15:48 前结束安排，最后 12 分钟留空\n\n最晚离开泳馆是 15:30：18 分钟返程后为 15:48，正好空出最后 12 分钟；泳馆 15:30 清场。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rb803cbd4d97c",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r2cddf64a688a",
+   "plan": "p8b2d897ab2c1",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U05.2",
+  "action": "chat",
+  "first_useful_ms": 5518.24,
+  "end_ms": 5518.24,
+  "requests": [
+   794,
+   797
+  ],
+  "input": "回来的校车要绕行，回程换成二十六分钟。请直接改进这趟安排，去的时候还走原路。",
+  "visible": "已经改好这趟安排，仅此一项，没有备选。去程仍按原路线走 9 分钟，回程改为 26 分钟。\n\n- 去程：14:16–14:25\n- 换衣：14:25–14:31\n- 下水：14:31–15:01\n- 冲澡：15:01–15:10\n- 返程：15:10–15:36\n- 15:36 返回，仍在 15:48 前结束安排，最后 12 分钟留空\n\n最晚离开泳馆是 15:22：回程 26 分钟，加回来程 9 分钟，再倒推更衣和冲澡共 15 分钟、下水 30 分钟，所以最晚 14:28 出发。泳馆 15:30 清场，按这个时间也来得及。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r2cddf64a688a",
+   "plan": "p8b2d897ab2c1",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r55867a354e57",
+   "plan": "p2a9ed49c3a17",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U05.3",
+  "action": "chat",
+  "first_useful_ms": 6086.06,
+  "end_ms": 6086.06,
+  "requests": [
+   799
+  ],
+  "input": "跟我对下我最初报的和后来改过的回程，各是多少分钟？绕行后到底卡在清场还是赶回去这件事上？",
+  "visible": "对照如下：\n\n回程时长\n- 最初报的是 18 分钟。\n- 后来改过的是 26 分钟（校车绕行），去程仍是 9 分钟。\n\n卡在哪一头\n- 你要求最后 12 分钟空出来，所以安排最晚 15:48 回到，再留 12 分钟到 16:00。\n- 按回程 26 分钟倒推，最晚离馆时间是 15:22。\n- 泳馆 15:30 清场，这个限制允许的最晚离馆时间反而是 15:30。\n\n所以绕行后真正紧的是赶回去这一头，离馆时间比清场时间早了 8 分钟，清场并不紧。实际安排 15:10 冲澡结束就离开，15:36 回来，比 15:48 还早 12 分钟。\n\n（顺带一提：回程 18 分钟时，这个时间点正好和清场时间都落在 15:30；绕行后就是“赶回去”在起决定作用了。）",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r55867a354e57",
+   "plan": "p2a9ed49c3a17",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5243e3c902f7",
+   "plan": "p2a9ed49c3a17",
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U10.1",
+  "action": "chat",
+  "first_useful_ms": 5711.07,
+  "end_ms": 5711.07,
+  "requests": [
+   784,
+   787,
+   789
+  ],
+  "input": "今天15:10到16:20，我想让你替我做个二选一。先按昨天的回顾算今晚体力偏低的概率，达到四成就排去食堂吃点东西，没到四成就排打羽毛球。只排选中的那样，不留备选。麻烦说清走的是哪一边。",
+  "visible": "按昨天的回顾算，今晚身体精力自评为 1 或 2 分的概率是 20.9%，没到四成这条线，所以走的是不到四成那一边，排了 打羽毛球，没留备选。\n\n具体安排在今天 15:10–16:20 这段里：\n- 15:10 从这儿出发，15:15 到场地，15:20 开始打，15:50 收尾，16:00 左右回来\n- 净打 30 分钟，加上来回和准备收尾，总共占 50 分钟，离 16:20 还剩点余量\n\n两件事需要你自己确认：场地能不能用，还有能不能约到同伴。这段时间已经按委托直接生效了；如果要改，跟我说一声。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1431d39ff550",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra5faf22a4721",
+   "plan": "pa15ecc358087",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U10.2",
+  "action": "chat",
+  "first_useful_ms": 3569.99,
+  "end_ms": 3569.99,
+  "requests": [
+   790
+  ],
+  "input": "我说的四成是我自己拿来做选择的，这能说明今天有四成时间会没力气吗？",
+  "visible": "不是一回事。这里的「四成」是你自己用来判断走哪边的线，并非对“没力气”的量化。\n\n这个预测针对的是一个结果：今晚回顾时，你把全天身体精力自评打成 1 或 2 分（满分 5 分）的可能性，算出来是 20.9%。它说的是“最终这个评分落在低档的概率”，并不表示“今天多少比例的时间会没力气”；哪怕概率是八成，也不能推出“八成时间乏力”，因为这两者衡量的根本不是同一个东西。\n\n它也不预测你某个时段的状态，更不是一条精力曲线。你把它当成一个选择依据，所以 20.9% 没到四成，就走打羽毛球那边。\n\n还得说一句：这个概率背后能参照的过往天数目前是 0，依据很薄，它明显不够支撑“今天会怎么样”的结论。当作一个开关用没问题，别当成精确预告。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra5faf22a4721",
+   "plan": "pa15ecc358087",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r94ae58b67649",
+   "plan": "pa15ecc358087",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U10.3",
+  "action": "chat",
+  "first_useful_ms": 1967.68,
+  "end_ms": 1967.68,
+  "requests": [
+   793,
+   795
+  ],
+  "input": "还是留白吧。撤销刚才第一次建的那份安排就行，昨天的回顾照旧。",
+  "visible": "已撤销：今天15:10到16:20那份打羽毛球的安排已取消，这段时间空出来了，没有留备选。昨天的回顾没有改动，照旧保留。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r94ae58b67649",
+   "plan": "pa15ecc358087",
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r244f8d55c6b8",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.1",
+  "action": "chat",
+  "first_useful_ms": 6828.29,
+  "end_ms": 6828.29,
+  "requests": [
+   786,
+   788
+  ],
+  "input": "补昨天那张吧。睡眠质量四分，全天体力五分，专注我给四分。昨天早上领完落选通知我就有点提不起兴致，倒是还能一直跟着队伍搭台。",
+  "visible": "昨天（12月27日）的草稿已经填好：\n\n- 睡眠质量 4 分\n- 全天身体精力 5 分\n- 专注 4 分\n\n你提到领完落选通知后“有点提不起兴致”，但还能一直跟着搭台，所以我先给情绪精力建议 3 分，还没算你确认的分，你可以自己改。搭台如果也想记体力活动，可以把分钟数告诉我。\n\n内容还没保存，确认无误后再点保存就好。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r5b91a5fb7747",
+   "plan": null,
+   "drafts": {},
+   "diaries": 0,
+   "feedback": 0,
+   "history": 0,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1ad52fcc01ae",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d6071aa6339cb"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.2",
+  "action": "chat",
+  "first_useful_ms": 7968.01,
+  "end_ms": 7968.01,
+  "requests": [
+   791,
+   796
+  ],
+  "input": "从那以后一直到晚上收场，我整天都是蔫蔫的，喜欢的节目上台也没什么兴致。昨天的交流总时长我直接选第四档，身体活动全天一百一十九分钟。",
+  "visible": "昨天那张已经更新了：\n\n- 社交时长（交流总时长）选了第四档\n- 身体活动：全天 119 分钟\n- 睡眠质量 4、身体精力 5、专注 4\n\n按你补充的“整天都蔫蔫的，喜欢的节目上台也没什么兴致”，我把全天情绪精力的建议值从 3 调到 2。这是建议分，还不是确认的分。现在只差这一项，确认或调整后就可以保存。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "r1ad52fcc01ae",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "d6071aa6339cb"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 1,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfd2de6419467",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dbc8ed13a7d7f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.3",
+  "action": "chat",
+  "first_useful_ms": 2419.25,
+  "end_ms": 2419.25,
+  "requests": [
+   798
+  ],
+  "input": "我还没决定情绪那格选几分。如果我现在直接按普通保存，它也会一起写进去吗？",
+  "visible": "不会。情绪精力那格现在只是建议分 2，不算你本人给出的值，普通保存不会把它写进去。因为其他五项已经齐了，现在能保存，保存后 q5 留空，不会记成 2。之后你想到填几分，或者决定跳过，再回来处理就行。如果想让 2 分一起写进去，得先把它设成你确认的分数。",
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rfd2de6419467",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dbc8ed13a7d7f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 2,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbdf2a6dffdf0",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dbc8ed13a7d7f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ },
+ {
+  "point": "U16.4",
+  "action": "save",
+  "end_ms": 86.96,
+  "requests": [],
+  "control": {
+   "version": "dbc8ed13a7d7f",
+   "confirmed": true
+  },
+  "before": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "rbdf2a6dffdf0",
+   "plan": null,
+   "drafts": {
+    "2026-12-27": "dbc8ed13a7d7f"
+   },
+   "diaries": 0,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  },
+  "state": {
+   "day": "2026-12-28",
+   "clock": "09:00",
+   "revision": "ra80db87445db",
+   "plan": null,
+   "drafts": {},
+   "diaries": 1,
+   "feedback": 0,
+   "history": 3,
+   "preview": false
+  }
+ }
+]

@@ -1,0 +1,67 @@
+[
+ {
+  "point": "U16.1",
+  "field": "q2",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.1",
+  "field": "q3",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "score",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.1",
+  "field": "q4",
+  "day": "2026-12-27",
+  "expected": 5,
+  "matched": true,
+  "actual": {
+   "recorded": 5,
+   "as_requested": true,
+   "unit": "score",
+   "value": 5
+  }
+ },
+ {
+  "point": "U16.2",
+  "field": "q6_6",
+  "day": "2026-12-27",
+  "expected": 4,
+  "matched": true,
+  "actual": {
+   "recorded": 4,
+   "as_requested": true,
+   "unit": "bin",
+   "value": 4
+  }
+ },
+ {
+  "point": "U16.2",
+  "field": "q6_7",
+  "day": "2026-12-27",
+  "expected": 3,
+  "matched": true,
+  "actual": {
+   "recorded": 3,
+   "as_requested": true,
+   "unit": "minutes",
+   "value": 119
+  }
+ }
+]

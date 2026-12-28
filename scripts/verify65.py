@@ -24,7 +24,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def integrity(folder):
+def verify_files(folder, *, skip=None):
     manifest = folder / "SHA256SUMS.txt"
     listed = set()
     for line in manifest.read_text(encoding="utf-8").splitlines():
@@ -36,11 +36,23 @@ def integrity(folder):
     assert listed == {
         p.relative_to(folder).as_posix()
         for p in folder.rglob("*")
-        if p.suffix in {".json", ".csv", ".ndjson"}
+        if p.suffix in {".json", ".csv", ".ndjson"} and skip not in p.parents
     }
+
+
+def integrity(folder):
+    final = folder / "focused"
+    verify_files(folder, skip=final)
+    verify_files(final)
+    followup = read(final, "build")
+    assert followup["commit"] == "f91da22ccf1d39a537dd5b97d8700d5ad6167d44"
+    assert set(followup["context_delta"]) == {"campuspause/context.py"}
+    assert followup["offline"]["torch"][-1] == "OK"
+    assert followup["offline"]["torch"][0].startswith("Ran 156 ")
     build = read(folder, "build")
     assert len(build["protected"]) == 25
-    for group in (build["protected"], build["protocol"]["fix2"]):
+    product = {**build["protocol"]["fix2"], **followup["context_delta"]}
+    for group in (build["protected"], product):
         for name, checksum in group.items():
             target = ROOT / name
             assert ROOT in target.resolve().parents and digest(target) == checksum, name
@@ -320,6 +332,22 @@ def replay(folder, tag):
     )
 
 
+def focused(folder, attempts):
+    supplement = folder / "focused"
+    m = read(supplement, "metrics")
+    rows = read(supplement, "rows")
+    compare(rows, read(supplement, "fields"), m)
+    assert {row["point"].split(".")[0] for row in rows} == {"U05", "U10", "U16"}
+    entries = read(supplement, "requests")
+    assert len(entries) == m["meter"]["requests"] and not m["meter"]["weather_requests"]
+    events = read(supplement, "events")
+    assert sorted(x["serial"] for x in entries) == sorted(i for e in events for i in e["requests"])
+    for x in entries:
+        assert x["serial"] not in attempts
+        attempts[x["serial"]] = x
+    print("Separate follow-up", m["tasks"], "dialogues,", len(entries), "requests")
+
+
 def verify(folder=PROOF):
     if not __debug__:
         raise RuntimeError("Run Python without -O so every check is active.")
@@ -332,6 +360,7 @@ def verify(folder=PROOF):
     metrics = {k: cohort(folder, k, attempts, paired) for k in COHORTS}
     for tag in ("live", "recheck"):
         replay(folder, tag)
+    focused(folder, attempts)
     live = metrics["live"]
     d, field = live["decisions"], live["fields"]
     security = read(folder, "live.security")

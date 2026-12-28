@@ -1,0 +1,17 @@
+[
+ {
+  "point": "U05.3",
+  "probe": "known",
+  "kind": "本人修正前后",
+  "basis": [
+   1,
+   2
+  ],
+  "sent": [
+   1,
+   2
+  ],
+  "pairs": 2,
+  "retained": true
+ }
+]
