@@ -41,3 +41,9 @@ class Transport(Dialogue):
         self.assertEqual(payload["tool_choice"], "auto")
         self.assertEqual(payload["model"], "deepseek-flash")
         self.assertIn("state", json.loads(payload["messages"][-1]["content"]))
+        functions = {t["function"]["name"]: t["function"] for t in payload["tools"]}
+        self.assertIn("now", functions["plan_activity"]["description"])
+        self.assertIn(
+            "委托",
+            functions["plan_activity"]["parameters"]["properties"]["evidence"]["description"],
+        )

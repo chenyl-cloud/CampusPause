@@ -161,7 +161,10 @@ PLAN = obj(
     dict(
         action=choice("create", "edit", "undo"),
         base_id=describe(string(), "编辑或撤销引用最新计划 id（含本轮暂定）；独立安排用 create"),
-        evidence=PROOF,
+        evidence=describe(
+            string(500),
+            "照抄本轮本人委托或修订日程的连续原话，含主体、否定和限定。提到活动、引文或作品不构成委托。",
+        ),
         day=DAY,
         **CHAT_FIELDS,
         clear=describe(
@@ -234,7 +237,7 @@ TOOLS = {
         obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
     ),
     "plan_activity": (
-        "仅本人委托时使用。create 含日期和完整空档，edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；tentative 表示轮末自动生效，可用最新 id 当轮再改。主备独立，finish_by 扣预留一次，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
+        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；tentative 表示轮末自动生效，可用最新 id 当轮再改。主备独立，finish_by 扣预留一次，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
         PLAN,
     ),
     "preview_change": (
