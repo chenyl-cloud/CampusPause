@@ -173,12 +173,20 @@ def apply_update(
         invalidate(ctx, day)
         summary_text = _describe_change(ctx, day, updated, dialogue_written, cleared)
         if record_undo:
+            touched = list(dict.fromkeys([*updated.keys(), *cleared]))
+            before_vals = {k: (before_row.get(k) if before_row else None) for k in touched}
+            before_origs = {k: before_origins.get(k) for k in touched}
+            after_vals = {k: answers.get(k) for k in touched}
+            after_origs = {k: origins.get(k) for k in touched}
             undo_id = token("u")
             entry = dict(
                 id=undo_id,
                 day=day,
-                before_row=before_row,
-                before_origins=before_origins,
+                touched=touched,
+                before_vals=before_vals,
+                before_origs=before_origs,
+                after_vals=after_vals,
+                after_origs=after_origs,
                 before_entered=before_entered,
                 updated=updated,
                 dialogue_fields=dialogue_written,
@@ -225,16 +233,44 @@ def undo_change(ctx, *, undo_id=None, day=None):
         raise ValueError("没有可撤回的回顾修改")
     item = stack.pop(idx)
     target_day = item["day"]
-    other_rows = [r for r in ctx["diary"] if r["day"] != target_day]
-    if item["before_row"]:
-        ctx["diary"] = sorted(
-            other_rows + [deepcopy(item["before_row"])], key=lambda r: r["day"], reverse=True
+    current_row = deepcopy(row_for(ctx, target_day)) or {}
+    answers = {k: current_row[k] for k in FIELDS if k in current_row}
+    origins = deepcopy(ctx["origins"].get(target_day, {}))
+
+    for k in item.get("touched", ()):
+        # If a later undo entry overwrote this field, keep the newer value and chain our prior value to it.
+        later = next(
+            (s for s in stack[idx:] if s["day"] == target_day and k in s.get("touched", ())),
+            None,
         )
-        ctx["origins"][target_day] = deepcopy(item["before_origins"])
-        if item["before_entered"]:
-            ctx["entered"][target_day] = item["before_entered"]
+        if later is not None:
+            later["before_vals"][k] = item["before_vals"][k]
+            later["before_origs"][k] = item["before_origs"][k]
+            continue
+        # Only revert if the field still reflects what this change wrote (value & origin).
+        if answers.get(k) != item["after_vals"].get(k) or origins.get(k) != item["after_origs"].get(k):
+            continue
+        prev_v = item["before_vals"].get(k)
+        prev_o = item["before_origs"].get(k)
+        if prev_v is None:
+            answers.pop(k, None)
+            origins.pop(k, None)
         else:
-            ctx["entered"].pop(target_day, None)
+            answers[k] = prev_v
+            if prev_o is not None:
+                origins[k] = prev_o
+            else:
+                origins.pop(k, None)
+
+    other_rows = [r for r in ctx["diary"] if r["day"] != target_day]
+    if answers:
+        new_row = dict(day=target_day, **answers)
+        diary = sorted(other_rows + [new_row], key=lambda r: r["day"], reverse=True)
+        validate_diary(diary)
+        ctx["diary"] = diary
+        ctx["origins"][target_day] = origins
+        if target_day not in ctx["entered"]:
+            ctx["entered"][target_day] = item.get("before_entered") or ctx["day"]
     else:
         ctx["diary"] = other_rows
         ctx["origins"].pop(target_day, None)

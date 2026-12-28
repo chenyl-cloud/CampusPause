@@ -1,4 +1,4 @@
-"""Explicit per-item consent for two finite local ranking preferences."""
+"""Explicit per-item consent for two finite cross-day preferences (local-only or chat-visible)."""
 
 import re
 import secrets
@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import timedelta
 
 VALUES = {"company": ("solo", "together"), "length": ("short", "long")}
+SCOPES = ("ranking", "chat")
 LABELS = {
     "solo": "通常想独处",
     "together": "通常想结伴",
@@ -32,7 +33,7 @@ def valid(item, now):
         pref = UserPreference(**item)
         return (
             pref.space == "personal"
-            and pref.scope == "ranking"
+            and pref.scope in SCOPES
             and pref.value in VALUES[pref.field]
             and pref.source in ("chat", "choice")
             and re.fullmatch("[0-9a-f]{16}", pref.version)
@@ -74,16 +75,33 @@ def action(ctx, body, now):
     if kind == "dismiss":
         ctx.pop("preference_pending", None)
         return "这项偏好没有保存。"
+    if kind == "scope" and body.get("field") in entries and body.get("scope") in SCOPES:
+        field = body["field"]
+        updated = dict(entries[field], scope=body["scope"])
+        if valid(updated, now):
+            entries[field] = updated
+            return (
+                "已允许 DeepSeek 在对话中参考这项偏好。"
+                if body["scope"] == "chat"
+                else "已改为仅用于本机排序。"
+            )
     if kind == "choose":
         field, value = body.get("field"), body.get("value")
-        if field in VALUES and value in VALUES[field]:
-            return suggest(ctx, field, value, "choice")
+        scope = body.get("scope", "ranking")
+        if field in VALUES and value in VALUES[field] and scope in SCOPES:
+            return suggest(ctx, field, value, "choice", scope=scope)
     if kind == "confirm" and body.get("confirmed") is True and ctx.get("preference_pending"):
         candidate = ctx.pop("preference_pending")
+        scope = body.get("scope", candidate.get("scope", "ranking"))
+        if scope not in SCOPES:
+            raise ValueError("偏好用途无效。")
         field = candidate["field"]
         item = asdict(
             UserPreference(
-                **candidate,
+                field=field,
+                value=candidate["value"],
+                source=candidate["source"],
+                scope=scope,
                 version=secrets.token_hex(8),
                 created=int(now.timestamp()),
                 expires=int((now + TTL).timestamp()),
@@ -92,13 +110,33 @@ def action(ctx, body, now):
         if valid(item, now):
             ctx["preferences_enabled"] = True
             entries[field] = item
-            return "已经记在这台设备上，30 天内用于安排时的本机排序。随时可以删除。"
+            return (
+                "已保存 30 天：用于本机排序，并允许 DeepSeek 在对话中参考。随时可删改。"
+                if scope == "chat"
+                else "已经记在这台设备上，30 天内用于安排时的本机排序。随时可以删除。"
+            )
     raise ValueError("偏好或确认已经变化，请重新核对。")
 
 
-def suggest(ctx, field, value, source):
-    ctx["preference_pending"] = dict(field=field, value=value, source=source)
+def suggest(ctx, field, value, source, *, scope="ranking"):
+    ctx["preference_pending"] = dict(field=field, value=value, source=source, scope=scope)
     return "要把这个选择留给下次吗？只在这台设备上保留 30 天，随时可删改。"
+
+
+def for_chat(ctx):
+    """Read-only projection of chat-authorized preferences. Never consumes preference_pause."""
+    if (
+        ctx.get("profile") != "personal"
+        or not ctx.get("preferences_enabled")
+        or ctx.get("preference_pause")
+    ):
+        return {}
+    entries = ctx.get("preferences") or {}
+    return {
+        field: dict(value=item["value"], label=LABELS[item["value"]])
+        for field, item in entries.items()
+        if item.get("scope") == "chat" and item.get("value") in LABELS
+    }
 
 
 def for_ranking(ctx, facts):

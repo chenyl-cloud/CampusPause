@@ -34,7 +34,24 @@ const labels={forecast:'六项预测',forecast_energy:'精力预测',get_weather
 const errors={off:'该项未启用',auth:'密钥未通过验证，请检查服务端配置。',balance:'服务余额不足。',rate:'请求过于频繁，请稍后再试。',network:'暂时连不上 DeepSeek，已完成的操作仍显示在卡片上。',empty:'服务没有返回内容。',malformed:'服务返回的格式无法处理。',incomplete:'回答未能完整生成。',request:'模型服务未接受本次请求。',limit:'本轮已达到调用上限。',inconsistent:'回复出现格式异常，请重试或以卡片为准。',safety:'已暂停发送和排程。如有紧急身体不适或危险，请立即联系身边可信任的人或寻求专业医疗与紧急帮助。',not_sent:'按你的要求，这条消息没有发送。',blocked:'这条消息没有发送。请移除凭据或受限请求后再试。'};
 const status={ok:'已完成',needs_tool:'需前置结果',invalid:'未执行',infeasible:'无法排下',unavailable:'暂不可用',off:'已关闭',incomplete:'前一天六项未齐',already_reviewed:'目标日已有体力回顾'};
 const triggers={model:'智能体主动调用',auto:'补齐后自动计算',cached:'复用已有结果'};
-export const SAMPLE_CHAT='昨天赶报告，一页得来回看好几遍，心情也一直很低落。今天下午五点到六点想读会儿书，给我留十分钟。';
+
+function beijingClock() {
+  try {
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    return {day:`${parts.year}-${parts.month}-${parts.day}`,hm:`${parts.hour==='24'?'00':parts.hour}:${parts.minute}`};
+  } catch {return null;}
+}
+
+export function sampleChat(s) {
+  let now=s?.now||'10:00';
+  if(s?.space==='personal'){
+    const bj=beijingClock();
+    if(bj&&bj.day===s.day)now=bj.hm;
+  }
+  if(now<'16:30')return '昨天赶报告，一页得来回看好几遍，心情也一直很低落。今天下午五点到六点想读会儿书，给我留十分钟。';
+  if(now<'20:30')return '昨天赶报告，一页得来回看好几遍，心情也一直很低落。今天晚上九点到十点想读会儿书，给我留十分钟。';
+  return '昨天赶报告，一页得来回看好几遍，心情也一直很低落。帮我看看今天晚间的低精力估计是多少，主要受哪一项影响？';
+}
 
 function detail(row) {
   const s=row.summary||{};
@@ -42,6 +59,7 @@ function detail(row) {
   if(s.first)result.push('首选 '+(s.first.title||'自选活动')+' · '+s.first.duration+' 分钟，'+s.first.return_at+' 返回');
   if(s.backup)result.push('备选 '+(s.backup.title||'自选活动')+' · '+s.backup.duration+' 分钟，'+s.backup.return_at+' 返回');
   if(s.probability!=null)result.push('晚间身体精力偏低概率 '+pct(s.probability)+'，参考线 '+pct(s.threshold)+(s.trigger&&triggers[s.trigger]?' · '+triggers[s.trigger]:''));
+  if(s.forecast?.status==='ok')result.push('触发 F6 自动计算 '+pct(s.forecast.probability)+'（参考线 '+pct(s.forecast.threshold)+'）');
   if(s.max_rain_pct!=null)result.push(s.temp_min+' 至 '+s.temp_max+' °C，最高降水概率 '+s.max_rain_pct+'%');
   if(s.filled_count!=null)result.push('已齐 '+s.filled_count+'/6 项'+(s.summary?' · '+s.summary:''));
   if(s.label)result.push(s.label+(s.can_apply?' · 可以确认应用':' · 仅供试算'));
@@ -52,11 +70,48 @@ function detail(row) {
   return result.map(x=>'<small>'+e(x)+'</small>').join('');
 }
 
+function trailSteps(t) {
+  if(!t.trace?.length||t.private)return [];
+  const steps=[];
+  for(const row of t.trace){
+    const s=row.summary||{};
+    if(row.tool==='update_diary'&&row.ok){
+      steps.push(`更新回顾 ${s.filled_count ?? '?'}/6`);
+      if(s.forecast?.status==='ok')steps.push(`F6 自动计算 ${pct(s.forecast.probability)}`);
+    }else if(row.tool==='forecast_energy'&&row.ok&&s.probability!=null){
+      steps.push(`${row.cached?'复用 F6':'调用 F6'} ${pct(s.probability)}`);
+    }else if(row.tool==='get_weather'){
+      if(row.ok&&s.temp_min!=null){
+        const temp=s.temp_min===s.temp_max?`${s.temp_min}°C`:`${s.temp_min}–${s.temp_max}°C`;
+        steps.push(`${row.cached?'复用天气':s.source==='open-meteo'?'实时天气':'情景天气'} ${temp}`);
+      }else if(row.status==='unavailable'){
+        steps.push('天气暂不可用');
+      }
+    }else if(row.tool==='plan_activity'){
+      if(row.committed||(row.ok&&!s.tentative)){
+        if(s.first)steps.push(`${s.first.title||'安排'} ${s.first.duration} 分钟`);
+        else if(s.state==='removed')steps.push('撤销安排');
+      }else if(row.status==='infeasible'){
+        steps.push('时段冲突');
+      }
+    }else if(row.tool==='preview_change'&&row.ok&&s.label){
+      steps.push(`试算 · ${s.label}`);
+    }else if(row.tool==='propose_feedback'&&row.ok){
+      steps.push('生成反馈卡');
+    }
+  }
+  return steps;
+}
+
 export function trace(t) {
   if(!t.trace.length&&!t.requests.length)return '';
   const n=t.requests.length;
-  return `<details class="trace"><summary>${n?`模型 ${n} 次`:'表单操作'} · ${t.trace.length?`工具调用 ${t.trace.length} 次`:'直接回答'} · ${(t.ms/1000).toFixed(2)} 秒</summary>
-    <small>${e(t.at)} · ${e(t.id)}</small>
+  const steps=trailSteps(t);
+  const summaryHtml=steps.length
+    ?`<span class="trail">${steps.map(x=>`<span class="step">${e(x)}</span>`).join('<span class="sep" aria-hidden="true">→</span>')}</span><span class="meta-time">${(t.ms/1000).toFixed(2)} 秒</span>`
+    :`${n?`模型 ${n} 次`:'表单操作'} · ${t.trace.length?`工具调用 ${t.trace.length} 次`:'直接回答'} · ${(t.ms/1000).toFixed(2)} 秒`;
+  return `<details class="trace"><summary>${summaryHtml}</summary>
+    <small>${e(t.at)} · ${e(t.id)} · 模型 ${n} 次 · 工具调用 ${t.trace.length} 次</small>
     ${t.trace.map(row=>`<div><b>${e(labels[row.tool]||row.tool)}</b> · ${e(status[row.status]||row.status)} · ${Math.round(row.ms)} ms
      <small>${row.committed?'已生效':row.cached?'复用':row.summary?.tentative?'暂定':row.executed?'执行':'未执行'}${row.delivered?' · 结果已回传':''}${row.summary?.source?' · '+e(row.summary.source):''}${row.summary?.changed_by_forecast?' · 预测改变排序':''} ${e(row.summary?.error)}</small>${detail(row)}</div>`).join('')}
     ${t.requests.map(r=>`<small>第 ${r.step} 次模型请求 · ${r.ok?'完成':e(errors[r.error]||r.error)} · ${Math.round(r.ms)} ms</small>`).join('')}
@@ -84,7 +139,7 @@ export function turnCard(t) {
 export function consent() {
   return `<p class="hint">开启后会将对话发给 DeepSeek，可能产生费用。聊天可更新回顾，你随时能改或撤回。</p>
     <div class="row">${btn('start','开启对话','primary','chat')}</div>
-    <details class="more-info"><summary>查看数据范围与说明</summary><small>开启后发送本轮消息、最近最多 32 对对话（约 14,000 字符）、当前计划与工具结果。可随时在设置中撤回授权。</small></details>`;
+    <details class="more-info"><summary>查看数据范围与说明</summary><small>开启后发送本轮消息、最近最多 32 对对话（约 14,000 字符）、当前计划与工具结果；若你在跨天偏好中选择允许对话参考，也会附带所选偏好。可随时在设置中撤回授权。</small></details>`;
 }
 
 export function guideCard(s) {
@@ -120,7 +175,7 @@ export function guideCard(s) {
       <div class="guide-text"><b>${item.done?icon('check'):''}${e(item.title)}</b><small>${item.done?'已完成':e(item.hint)}</small></div>
       ${item.action}
     </li>`).join('')}</ol>
-    ${!step1&&s.remote_available?'<details class="more-info"><summary>隐私与授权说明</summary><small>发送本轮消息、最多 32 对历史对话（约 14,000 字符）及当前状态给 DeepSeek；敏感标识自动过滤，随时可在设置撤回。</small></details>':''}
+    ${!step1&&s.remote_available?'<details class="more-info"><summary>隐私与授权说明</summary><small>发送本轮消息、最多 32 对历史对话（约 14,000 字符）、当前状态及获准用于对话的跨天偏好给 DeepSeek；敏感标识自动过滤，随时可在设置撤回。</small></details>':''}
   </section>`;
 }
 
@@ -160,6 +215,27 @@ export function diaryCard(s,day) {
   </section>`;
 }
 
+export function energyChart(s) {
+  const days=Array.from({length:14},(_,i)=>shift(s.day,i-13));
+  const byDay=Object.fromEntries((s.diary||[]).map(r=>[r.day,r]));
+  const filled=days.filter(d=>byDay[d]?.q4).length;
+  return `<section class="panel chart-panel" aria-label="近 14 天身体精力趋势">
+    <div class="row spread"><h3>近 14 天身体精力</h3><span class="hint">1–5 分 · 已记 ${filled} 天</span></div>
+    ${filled?`<div class="energy-bars">${days.map(d=>{
+      const q4=byDay[d]?.q4;
+      const pctH=q4?q4*20:0;
+      const cls=q4?(q4<=2?'bar-fill low':'bar-fill'):'bar-fill empty';
+      return `<div class="bar-col" title="${e(d)} ${q4?q4+' 分':'未填'}">
+        <span class="bar-val">${q4||'–'}</span>
+        <div class="bar-track"><span class="${cls}" style="height:${pctH}%"></span></div>
+        <span class="bar-day">${e(d.slice(8))}</span>
+      </div>`;
+    }).join('')}</div>
+    <small>橙色为 1–2 分（偏低），蓝色为 3–5 分，空白为未填身体精力。仅展示实填记录，不插值。</small>`
+    :'<p class="hint">还没有身体精力记录。填完昨天或今天的基础四项后，这里会显示近 14 天的趋势变化。</p>'}
+  </section>`;
+}
+
 const causes={user_preference:'按你的时长选择',current_feeling:'优先参考此刻感受',saved_review:'参考今日回顾',f6_forecast:'六题精力预测优先了短版',standard:'按常规顺序',undo:'已恢复上一版'};
 const reasons={done:'顺利完成',tired:'太累了',conflict:'临时有事',dislike:'不喜欢',venue:'场地不可用',other:'其他原因'};
 const timeline=lines=>`<ol class="lines">${(lines||[]).map(x=>`<li><time>${e(x.start)} – ${e(x.end)}</time> ${e(x.label)}</li>`).join('')}</ol>`;
@@ -172,24 +248,44 @@ function activity(x,secondary=false) {
     ${x.estimated?.length?'<small>未指定的用时为估算，可按实际情况调整。</small>':''}</details></div>`;
 }
 const version=v=>`${e(v.window.join('–'))} · ${e(v.duration??'—')} 分钟 · ${e(v.return_at??'—')} 返回`;
-const previewLine=v=>v.title?`${e(v.title)} · ${v.duration} 分钟 · ${e(v.return_at)} 返回${v.backup?`，备选 ${e(v.backup.title)} · ${e(v.backup.return_at)} 返回`:''}<br>截止 ${e(v.end)}${v.buffer?`，预留 ${e(v.buffer)} 分钟，${e(v.finish_by)} 前结束活动`:''}`:'这次条件下无法排入活动';
+const previewLine=v=>v.title?`${e(v.title)} · ${v.duration} 分钟 · ${v.return_at} 返回${v.backup?`，备选 ${e(v.backup.title)} · ${e(v.backup.return_at)} 返回`:''}<br>截止 ${e(v.end)}${v.buffer?`，预留 ${e(v.buffer)} 分钟，${e(v.finish_by)} 前结束活动`:''}`:'这次条件下无法排入活动';
+
+export function ephemeralPlanCard(s) {
+  const ep=s.ephemeral_plan;
+  if(!ep?.plan)return '';
+  const p=ep.plan;
+  return `<section class="panel plan ephemeral" data-ephemeral-plan>
+    <div class="row spread"><h3>${e(when(s,ep.day))}的临时建议</h3><span class="tag">仅本次建议 · 刷新不保留</span></div>
+    <p class="slot">${icon('clock')} ${e(p.start)} – ${e(p.end)} · 预留 ${p.buffer||0} 分钟</p>
+    ${activity(p.first)}${activity(p.backup,true)}
+    <small>按拒记要求，这条建议不保存也不影响原有正式计划。</small>
+  </section>`;
+}
 
 export function planCard(s) {
   const r=s.current,p=r?.plan,v=s.preview,f=s.feedback_card,b=s.pending?.plan;
-  return `${b?`<section class="panel"><h3>这个时段排不下</h3><p class="hint">${e(b.start)} – ${e(b.end)} · ${e(b.agenda?.issue||b.excluded?.[0]?.reason||'请检查时段和所需时间')}。${r?'原计划仍保留。':''}</p>${btn('arrange','更改条件','quiet','edit')}</section>`:''}
+  return `${ephemeralPlanCard(s)}${b?`<section class="panel"><h3>这个时段排不下</h3><p class="hint">${e(b.start)} – ${e(b.end)} · ${e(b.agenda?.issue||b.excluded?.[0]?.reason||'请检查时段和所需时间')}。${r?'原计划仍保留。':''}</p>${btn('arrange','更改条件','quiet','edit')}</section>`:''}
    ${r?`<section class="panel plan" data-plan="${e(r.id)}">
     <div class="row spread"><h3>${e(when(s,r.day))}的安排</h3>${s.can_undo?btn('undo','撤销','text','undo'):'<span class="tag green">已生效</span>'}</div>
     <p class="slot">${icon('clock')} ${e(p.start)} – ${e(p.end)} · 预留 ${p.buffer||0} 分钟</p>
-    ${s.plan_forecast_stale?'<p class="stale-note">昨日状态已更新，如需按最新预测重排，可在对话里说「按这个重新帮我排」。</p>':''}
+    ${s.plan_forecast_stale?'<p class="stale-note">预测已更新，原计划暂未调整。如需按新状态重排，在对话里说「按这个重新帮我排」即可。</p>':''}
     ${r.last_change?`<details open class="diff"><summary>${e(causes[r.cause]||'安排有变化')}</summary><small>之前　${version(r.last_change.before)}</small><small>现在　${version(r.last_change.after)}</small></details>`:''}
     ${activity(p.first)}${activity(p.backup,true)}
     ${p.agenda?.segments?.length?`<details><summary>整段时间线</summary>${timeline(p.agenda.segments)}</details>`:''}
     ${p.excluded?.length?`<details><summary>未选的活动</summary>${p.excluded.map(x=>`<small>${e(x.title)} · ${e(x.reason)}</small>`).join('')}</details>`:''}
     <p class="hint">${e(causes[r.cause]||'根据时段和要求安排')}${r.forecast_used&&!r.changed_by_forecast?'，精力预测未改变常规排序':''}。</p>
     <div class="row"><div class="seg">${btn('short','短版','quiet')}${btn('long','常规版','quiet')}</div>${btn('trial','试算','soft')}${btn('propose','反馈','quiet')}</div>
-   </section>`:!b?`<section class="panel add"><div class="row spread"><h3>当前安排</h3>${icon('calendar')}</div><p class="hint">${s.outdated?'原计划的天气依据已过期，请重新安排。':'还没有安排。在对话里说说空档和想做的事，或用表单直接排。'}</p>${btn('arrange','用表单安排','quiet','plus')}${s.refresh_id?btn('refresh','重试更新','soft','spin'):''}</section>`:''}
+   </section>`:!b&&!s.ephemeral_plan?`<section class="panel add"><div class="row spread"><h3>当前安排</h3>${icon('calendar')}</div><p class="hint">${s.outdated?'原计划的天气依据已过期，请重新安排。':'还没有安排。在对话里说说空档和想做的事，或用表单直接排。'}</p>${btn('arrange','用表单安排','quiet','plus')}${s.refresh_id?btn('refresh','重试更新','soft','spin'):''}</section>`:''}
     ${v?`<section class="panel" data-preview><span class="tag">试算 · 未采用</span><h3>${e(v.label)}</h3><p>原来　${previewLine(v.before)}</p><p>假设　${previewLine(v.after)}</p><small>可用时长变化 ${e(v.available_delta)} 分钟。${e(v.note)}</small>${v.can_apply?btn('apply','确认应用这个变化','primary','check'):''}</section>`:''}
     ${f?`<section class="panel" data-feedback><h3>要记录这次反馈吗？</h3><p>${f.choice==='backup'?'备选':'首选'} · ${e(f.title)} · ${e(reasons[f.reason])}</p>${btn('feedback','确认记录反馈','primary','check')}</section>`:''}`;
+}
+
+function sensCell(val,p0,thr) {
+  if(val==null)return '<span class="muted">—</span>';
+  const diff=(val-p0)*100;
+  const cross=(val>=thr)!==(p0>=thr);
+  const sign=diff>=0?'+':'';
+  return `${pct(val)} <span class="delta ${diff<0?'down':'up'}">${sign}${diff.toFixed(2)}pp${cross?' · 跨线':''}</span>`;
 }
 
 export function evidence(s){
@@ -198,12 +294,28 @@ export function evidence(s){
   const tags=[];
   if(f?.retrospective)tags.push('今日补记');
   if(f?.dialogue_fields?.length)tags.push('含对话估计');
+  let relation='，仅用于排序参考';
+  if(a){
+    const matched=s.current&&s.current.day===f.day&&!s.plan_forecast_stale&&s.current.energy?.id===f.id;
+    if(matched){
+      relation=s.current.changed_by_forecast?'，本次已优先短版':(s.current.forecast_used?'，已参考，未改变本次排序':'，仅用于排序参考');
+    }else if(s.current&&s.current.day===f.day&&s.plan_forecast_stale){
+      relation='，预测已更新，原计划暂未调整';
+    }
+  }
+  const probPct=a?Math.min(100,Math.max(0,f.probability*100)):0;
+  const thrPct=a?Math.min(100,Math.max(0,f.threshold*100)):40;
   return `${f?`<section class="panel" data-forecast><div class="row spread"><h3>晚间体力偏低估计</h3><span class="tag">${e(f.day)}</span></div>
     ${a?`<div class="figure">${pct(f.probability)}</div>
-    <p class="hint">六题网络 F6 · ${f.short_first?'达到':'低于'} ${pct(f.threshold)} 短版参考线${s.current?.day===f.day?(s.current.changed_by_forecast?'，本次已优先短版':'，未改变本次安排'):'，仅用于排序参考'}。</p>
+    <div class="prob-meter" role="img" aria-label="低精力估计 ${pct(f.probability)}，参考线 ${pct(f.threshold)}">
+      <div class="prob-fill ${f.short_first?'high':''}" style="width:${probPct.toFixed(1)}%"></div>
+      <div class="prob-mark" style="left:${thrPct.toFixed(1)}%" title="短版参考线 ${pct(f.threshold)}"></div>
+    </div>
+    <div class="row spread prob-scale"><small>0%</small><small>参考线 ${pct(f.threshold)}</small><small>100%</small></div>
+    <p class="hint">六题网络 F6 · ${f.short_first?'达到':'低于'} ${pct(f.threshold)} 短版参考线${relation}。</p>
     ${tags.length?`<div class="row">${tags.map(t=>`<span class="pill">${e(t)}</span>`).join('')}</div>`:''}
-    <details><summary>模型依据与单项敏感度</summary><small>输入：前一日六项 + 较早 ${f.observations} 天个人体力参照。固定其他项不变，单项变动一档时的预测变化如下：</small>
-    ${Object.entries(f.sensitivity||{}).map(([k,v])=>`<small>${fields[k]}　↓ ${v.lower==null?'—':pct(v.lower)}　 ↑ ${v.higher==null?'—':pct(v.higher)}</small>`).join('')}</details>`:
+    <details><summary>模型依据与单项敏感度</summary><small>输入：前一日六项 + 较早 ${f.observations} 天个人体力参照。固定其他项不变，单项变动一档时的预测变化如下（反映模型敏感度，非因果）：</small>
+    ${Object.entries(f.sensitivity||{}).map(([k,v])=>`<small class="sens-row"><b>${fields[k]}</b>${f.inputs?.[k]?` (${e(scale(k,f.inputs[k]))})`:''}　↓ ${sensCell(v.lower,f.probability,f.threshold)}　｜　↑ ${sensCell(v.higher,f.probability,f.threshold)}</small>`).join('')}</details>`:
     `<p class="hint">${e(status[f.status]||'资料尚未齐备')}，暂未运行预测，仍可直接安排活动。</p>`}</section>`:''}
     ${w?`<section class="panel"><div class="row spread"><h3>${e(w.city)}天气</h3><span class="tag">${w.source==='scenario'?'情景示例':w.ok?'Open-Meteo':'未获取'}</span></div>
     <p class="hint">${e(w.day)} · ${e(w.start)} – ${e(w.end)}</p>${w.ok?(w.hours||[]).map(x=>`<small>${e(x.time)}　${e(x.temp)} °C　降雨概率 ${e(x.rain)}%</small>`).join(''):'<small>未获取该时段天气，出发前请自行核实。</small>'}</section>`:''}`;

@@ -4,9 +4,10 @@ import json
 from datetime import datetime, timedelta
 
 from .clock import finish_by, local_now
-from .drafts import day_summary
+from .drafts import FIELD_LABELS, day_summary
 from .guard import private_config, private_turn
-from .runtime import day_value, eligibility
+from .ranking import for_chat
+from .runtime import BINS, day_value, eligibility
 from .state import token
 
 DEMO_DAY = "2026-12-24"
@@ -127,6 +128,16 @@ def result_summary(result):
     )
     if "will_publish" in result:
         summary["tentative"] = result["will_publish"]
+    if isinstance(result.get("forecast"), dict):
+        summary["forecast"] = subset(
+            result["forecast"],
+            "day",
+            "status",
+            "trigger",
+            "probability",
+            "threshold",
+            "short_first",
+        )
     for name in ("first", "backup"):
         option = result.get(name)
         if option:
@@ -134,6 +145,43 @@ def result_summary(result):
             if option.get("kind") != "custom":
                 summary[name]["title"] = option.get("title")
     return summary
+
+
+def _top_drivers(item):
+    """Select 1–2 informative single-feature sensitivity examples from this forecast's own inputs."""
+    sens = item.get("sensitivity")
+    inputs = item.get("inputs")
+    if not sens or not inputs or item.get("status") != "ok":
+        return []
+    p0 = item["probability"]
+    thr = item["threshold"]
+    candidates = []
+    for k, dirs in sens.items():
+        if k not in inputs:
+            continue
+        base_val = inputs[k]
+        unit = "档" if k in BINS else "分"
+        best_for_field = None
+        for direction, new_p in dirs.items():
+            trial_val = base_val + (-1 if direction == "lower" else 1)
+            diff = new_p - p0
+            crosses = (new_p >= thr) != (p0 >= thr)
+            rank = (int(crosses), abs(diff))
+            entry = dict(
+                field=k,
+                label=FIELD_LABELS.get(k, k),
+                from_value=f"第 {base_val} {unit}" if unit == "档" else f"{base_val} {unit}",
+                to_value=f"第 {trial_val} {unit}" if unit == "档" else f"{trial_val} {unit}",
+                new_probability=round(new_p, 4),
+                delta_pp=round(diff * 100, 2),
+                crosses_threshold=crosses,
+            )
+            if best_for_field is None or rank > best_for_field[0]:
+                best_for_field = (rank, entry)
+        if best_for_field is not None:
+            candidates.append(best_for_field)
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return [entry for _, entry in candidates[:2]]
 
 
 def energy_view(item, *, embedded=False):
@@ -167,6 +215,19 @@ def energy_view(item, *, embedded=False):
             names = {"q3": "专注", "q5": "情绪"}
             labels = "、".join(names.get(k, k) for k in value["dialogue_fields"])
             parts.append(f"其中{labels}由对话估计")
+        drivers = _top_drivers(item)
+        if drivers and not embedded:
+            value["top_drivers"] = drivers
+            notes = []
+            for d in drivers:
+                sign = "+" if d["delta_pp"] >= 0 else ""
+                cross = "（跨过参考线）" if d["crosses_threshold"] else ""
+                notes.append(
+                    f"单将昨日{d['label']}从 {d['from_value']} 调至 {d['to_value']}，估计变为 {d['new_probability']*100:.1f}%（{sign}{d['delta_pp']:.2f} 个百分点{cross}）"
+                )
+            parts.append("单项试算仅反映模型敏感度（非因果）：" + "；".join(notes))
+        if not embedded:
+            parts.append("排程时若用户未明说长短偏好，请保持 preference=auto 由排程器按预测自动排序")
         value["summary_for_reply"] = "，".join(parts) + "。"
         if not embedded and "observations" in value:
             value["observations_role"] = (
@@ -259,7 +320,7 @@ def _plan_summary(view):
     parts = [f"{head}。首选：{first['title']}，净时长 {first['duration']} 分钟，总耗时 {first['total']} 分钟，预计 {first['return_at']} 返回"]
     if first.get("latest_depart"):
         parts[-1] += f"，最晚 {first['latest_depart']} 出发"
-    if first.get("latest_leave"):
+    if first.get("latest_leave") and first.get("kind") == "swim":
         parts[-1] += f"，最晚 {first['latest_leave']} 离馆"
     backup = view.get("backup")
     if backup:
@@ -458,6 +519,14 @@ def snapshot(ctx):
         weather_mode="off" if limits.get("skip_weather") else ctx["settings"]["source"],
         city=ctx["settings"]["city"],
         weather=None if limits.get("skip_weather") else weather_view(ctx.get("weather")),
+        **(
+            {
+                "chat_preferences": for_chat(ctx),
+                "chat_preferences_note": "用户自愿共享的长期偏好，仅作软性参考；本轮用户意愿优先，切勿擅自转为 preference=short/long。",
+            }
+            if for_chat(ctx)
+            else {}
+        ),
     )
 
 

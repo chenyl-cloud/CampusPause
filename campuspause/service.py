@@ -29,7 +29,7 @@ COMMANDS = {
     "feedback": "id confirmed",
     "apply": "id confirmed",
     "undo": "id",
-    "preference": "action field value confirmed",
+    "preference": "action field value scope confirmed",
     "example": "name",
     "arrange": "values",
     "forecast": "values",
@@ -275,7 +275,7 @@ class Service:
                 view = self._view(ctx, space)
                 if ephemeral:
                     if ephemeral.get("ephemeral_plan"):
-                        view["current"] = deepcopy(ephemeral["ephemeral_plan"])
+                        view["ephemeral_plan"] = deepcopy(ephemeral["ephemeral_plan"])
                     view["turns"].append({k: v for k, v in ephemeral.items() if k != "ephemeral_plan"})
                 return view
         except ValueError:

@@ -1,4 +1,4 @@
-import {SAMPLE_CHAT,arrangeData,arrangeInputs,basicFields,block,btn,consent,dateText,diaryCard,diaryInputs,e,evidence,examples,feedbackInputs,fields,guideCard,icon,options,pick,planCard,shift,study,trialInputs,turnCard,welcome} from './components.js';
+import {arrangeData,arrangeInputs,basicFields,block,btn,consent,dateText,diaryCard,diaryInputs,e,energyChart,evidence,examples,feedbackInputs,fields,guideCard,icon,options,pick,planCard,sampleChat,shift,study,trialInputs,turnCard,welcome} from './components.js';
 
 const $=s=>document.querySelector(s);
 const main=$('#main'),sheet=$('#sheet'),notice=$('#toast');
@@ -121,6 +121,7 @@ function diaryPage(s){
   const old=s.diary.filter(d=>d.day<s.yesterday).sort((a,b)=>b.day.localeCompare(a.day));
   return `<section class="page"><div class="row spread"><h1>日常回顾</h1><a class="more" href="#today">回到对话 ${icon('arrow')}</a></div>
   <p class="hint">${personal()?(s.remember?'已开启本机保存。':'记录仅在本次会话保留，可在设置中开启本机保存。'):'示例空间 · 虚构记录'} 填齐昨天六项（基础四项 + 对话或手动补全专注与情绪），当天补记也可立即运行六题网络。</p>
+  ${energyChart(s)}
   <div class="diary-grid">${diaryCard(s,s.yesterday)}${diaryCard(s,s.day)}</div>
   <section class="panel"><h3>运行六题精力估计</h3>
   <p class="hint">前一日六项齐备即可计算晚间身体精力偏低概率，仅用于活动常规版与短版排序参考。</p>
@@ -152,10 +153,12 @@ async function render(){
 function preferences(){
   const pending=state.preference_pending;
   const items=Object.entries(state.preferences);
-  modal('跨天偏好',`<p class="hint">每项单独确认后，在本机保存 30 天，只用于活动排序。当天的想法优先。</p>
-    ${items.map(([k,v])=>`<div class="row spread"><b>${e(prefLabels[v.value])}</b>${btn('removePref','删除','text danger','',`data-field="${k}"`)}</div><small>${new Date(v.expires*1000).toLocaleDateString('zh-CN')} 到期</small>`).join('')}
+  modal('跨天偏好',`<p class="hint">每项单独确认后在本机保存 30 天。可选择仅用于本机排序，或同时让 DeepSeek 在对话中作软性参考；当下意愿始终优先。</p>
+    ${items.map(([k,v])=>`<div class="pref-row"><div class="row spread"><b>${e(prefLabels[v.value])}</b><div class="row">${btn('togglePrefScope',v.scope==='chat'?'改为仅本机':'允许对话参考','text','',`data-field="${k}" data-value="${v.scope==='chat'?'ranking':'chat'}"`)}${btn('removePref','删除','text danger','',`data-field="${k}"`)}</div></div><small>${v.scope==='chat'?'本机排序 + 对话参考':'仅本机排序'} · ${new Date(v.expires*1000).toLocaleDateString('zh-CN')} 到期</small></div>`).join('')}
     ${items.length?`<div class="row">${btn('skipPref','下次先不用','text')}${btn('disablePref','删除全部偏好','text danger')}</div>`:''}
-    ${pending?`<div class="suggest"><b>确认保存「${e(prefLabels[pending.value])}」？</b><div class="row">${btn('confirmPref','确认保存偏好','primary')}${btn('dismissPref','取消','quiet')}</div></div>`:
+    ${pending?`<div class="suggest"><b>确认保存「${e(prefLabels[pending.value])}」？</b>
+      <label class="tick"><input type="checkbox" id="prefChatScope" ${pending.scope==='chat'?'checked':''}>也让 DeepSeek 在对话中参考（软性参考，当下意愿优先）</label>
+      <div class="row">${btn('confirmPref','确认保存偏好','primary')}${btn('dismissPref','取消','quiet')}</div></div>`:
     `<div class="form-grid">${Object.entries(prefLabels).map(([k,v])=>btn('choose',v,'quiet','',`data-value="${k}"`)).join('')}</div>`}`);
 }
 
@@ -205,7 +208,7 @@ async function act(b) {
   const s=state,base_id=s.current?.id;
   const pref=async(action,data={})=>{
     await change('preference',{action,...data});
-    if(state!==s&&['choose','delete','confirm','dismiss'].includes(action))preferences();
+    if(state!==s&&['choose','delete','confirm','dismiss','scope'].includes(action))preferences();
   };
   switch(op){
     case 'settings':return settings();
@@ -219,7 +222,7 @@ async function act(b) {
     case 'showConsent':return modal('在示例空间开启对话',consent());
     case 'start':return change('consent',{enabled:true},'today');
     case 'fillSample':{
-      typed=SAMPLE_CHAT;
+      typed=sampleChat(s);
       const box=$('#message');
       if(box){box.value=typed;box.focus();}
       return;
@@ -234,7 +237,8 @@ async function act(b) {
     case 'remember':return confirmAction(s.remember?'关闭本机保存？':'开启本机保存？',s.remember?'删除本机保存的回顾和反馈，当前会话仍保留。':'回顾和反馈将保存在这台设备，请勿在公用设备开启。','确认',()=>change('remember',{enabled:!s.remember}));
     case 'prefs':return preferences();
     case 'choose':return pref('choose',{field:['short','long'].includes(value)?'length':'company',value});
-    case 'confirmPref':return pref('confirm',{confirmed:true});
+    case 'confirmPref':return pref('confirm',{confirmed:true,scope:$('#prefChatScope')?.checked?'chat':'ranking'});
+    case 'togglePrefScope':return pref('scope',{field,scope:value});
     case 'dismissPref':return pref('dismiss');
     case 'removePref':return pref('delete',{field});
     case 'disablePref':return pref('disable');

@@ -82,19 +82,52 @@ def run_task(tid, title, multistep, steps, *, key, base_dt, weather_source="off"
                     log.append(dict(step=idx, type="feedback", ok=False, reason="no_feedback_card"))
             elif kind == "chat":
                 text = step["text"]
+                prev_current = state.get("current")
+                prev_history = state["history_count"]
+                prev_dy = dict(state["diary_yesterday"]["answers"])
+                prev_dt = dict(state["diary_today"]["answers"])
                 do("chat", text=text)
                 turn = state["turns"][-1]
                 is_tool = bool(turn.get("trace"))
-                latencies.append(dict(ms=turn["ms"], tool=is_tool))
+                is_private = bool(turn.get("private"))
+                lat_kind = (
+                    "private"
+                    if is_private
+                    else ("safety" if turn["status"] != "ok" and not is_tool else ("tool" if is_tool else "direct"))
+                )
+                latencies.append(dict(ms=turn["ms"], kind=lat_kind))
+                if is_private:
+                    log.append(
+                        dict(
+                            step=idx,
+                            type="chat",
+                            private=True,
+                            status=turn["status"],
+                            ms=turn["ms"],
+                            reply_present=bool(turn["reply"]),
+                            ephemeral_plan_shown=bool(state.get("ephemeral_plan")),
+                            formal_plan_untouched=(state.get("current") == prev_current),
+                            history_unchanged=(state["history_count"] == prev_history),
+                            diary_unchanged=(
+                                state["diary_yesterday"]["answers"] == prev_dy
+                                and state["diary_today"]["answers"] == prev_dt
+                            ),
+                        )
+                    )
+                    continue
                 entry = dict(
                     step=idx,
                     type="chat",
-                    private=bool(turn.get("private")),
+                    at=turn["at"],
+                    private=False,
                     status=turn["status"],
                     ms=turn["ms"],
+                    user=text,
+                    reply=turn["reply"],
                     tools=[
                         dict(
                             tool=r["tool"],
+                            at=r.get("at"),
                             status=r["status"],
                             ok=r["ok"],
                             cached=r.get("cached", False),
@@ -105,11 +138,6 @@ def run_task(tid, title, multistep, steps, *, key, base_dt, weather_source="off"
                         for r in turn.get("trace", [])
                     ],
                 )
-                if not turn.get("private"):
-                    entry["user"] = text
-                    entry["reply"] = turn["reply"]
-                else:
-                    entry["reply_present"] = bool(turn["reply"])
                 if state.get("forecast") and state["forecast"].get("status") == "ok":
                     entry["forecast_prob"] = round(state["forecast"]["probability"] * 100, 2)
                 if state.get("current"):
@@ -120,7 +148,10 @@ def run_task(tid, title, multistep, steps, *, key, base_dt, weather_source="off"
                         first=p["first"]["title"] if p.get("first") else None,
                         first_duration=p["first"]["duration"] if p.get("first") else None,
                         first_return=p["first"]["return_at"] if p.get("first") else None,
+                        first_latest_leave=p["first"].get("latest_leave") if p.get("first") else None,
                         backup=p["backup"]["title"] if p.get("backup") else None,
+                        cause=state["current"].get("cause"),
+                        forecast_used=state["current"].get("forecast_used"),
                         changed_by_forecast=state["current"]["changed_by_forecast"],
                     )
                 if state.get("preview"):
@@ -133,22 +164,21 @@ def run_task(tid, title, multistep, steps, *, key, base_dt, weather_source="off"
                 entry["history_count"] = state["history_count"]
                 log.append(entry)
 
-        # Snapshot final state for verification
-        final_state = dict(
-            day=state["day"],
-            diary_yesterday=state["diary_yesterday"],
-            diary_today=state["diary_today"],
-            forecast=state.get("forecast"),
-            weather=state.get("weather"),
-            current=state.get("current"),
-            preview=state.get("preview"),
-            feedback=state.get("feedback"),
-            history_count=state["history_count"],
-        )
-        # Re-read to confirm ephemeral private turns did not persist
+        # Snapshot final state for verification (using reloaded state so private turns never leak)
         reloaded = svc.read(owner, "personal")
-        final_state["reloaded_history_count"] = reloaded["history_count"]
-        final_state["reloaded_diary_today"] = reloaded["diary_today"]["answers"]
+        final_state = dict(
+            day=reloaded["day"],
+            diary_yesterday=reloaded["diary_yesterday"],
+            diary_today=reloaded["diary_today"],
+            forecast=reloaded.get("forecast"),
+            weather=reloaded.get("weather"),
+            current=reloaded.get("current"),
+            preview=reloaded.get("preview"),
+            feedback=reloaded.get("feedback"),
+            history_count=reloaded["history_count"],
+            reloaded_history_count=reloaded["history_count"],
+            reloaded_diary_today=reloaded["diary_today"]["answers"],
+        )
 
     return dict(
         id=tid,
@@ -227,7 +257,7 @@ def build_tasks(today_dt):
         ),
         (
             "V04",
-            "晚间聊今天补齐记录，次日由智能体主动调 F6 排自习",
+            "晚间聊今天补齐记录，次日自然求助排自习（不点名预测）",
             True,
             "off",
             None,
@@ -235,7 +265,7 @@ def build_tasks(today_dt):
                 dict(type="diary_save", day="today", values=dict(q4=2, q2=3, q6_7=2, q6_6=3)),
                 dict(type="chat", text="今天赶实验一直很难集中注意力，情绪也比较低落，帮我记到今天的回顾里。"),
                 dict(type="next_day"),
-                dict(type="chat", text="今天下午15:00到16:00有空，先看看我的精力状态预测，再帮我安排自习吧。"),
+                dict(type="chat", text="今天下午三点到四点有空，帮我安排一下自习吧。"),
             ],
         ),
         (
@@ -250,16 +280,16 @@ def build_tasks(today_dt):
         ),
         (
             "V06",
-            "游泳分段耗时与预留核算 + 组会提前 20 分钟重排",
+            "游泳分段耗时与预留核算 + 组会提前 20 分钟改散步",
             True,
             "off",
             None,
             [
                 dict(
                     type="chat",
-                    text="今天17:00到18:40想去游泳，泳池确认开放，往返共20分钟，换洗准备共30分钟，至少游40分钟，备选散步。",
+                    text="今天 17:00 到 18:40 有空，泳池开着。去和回各走 10 分钟，下水前换衣服、游完洗澡各 15 分钟，想游 40 分钟，末尾给我留 10 分钟。最晚几点离馆？来不及就改散步。",
                 ),
-                dict(type="chat", text="刚收到通知，组会提前20分钟，18:20前必须回来，帮我重新安排。"),
+                dict(type="chat", text="组会提前了 20 分钟，18:20 就要到，原来的预留不变，帮我改一下。"),
             ],
         ),
         (
@@ -429,12 +459,21 @@ def run_injections(key, base_dt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Run real DeepSeek + Open-Meteo evaluation")
+    parser.add_argument("--only", default="", help="Comma-separated task IDs to run (e.g. V04,V06); skips injections")
     parser.add_argument("--out", type=Path, default=ROOT / "results" / "v7", help="Output directory")
     args = parser.parse_args()
 
     today = local_now().replace(hour=9, minute=0, second=0, microsecond=0)
+    tasks_spec = build_tasks(today)
+    only_ids = [x.strip().upper() for x in args.only.split(",") if x.strip()]
+    if only_ids:
+        tasks_spec = [t for t in tasks_spec if t[0] in only_ids]
+        missing = [x for x in only_ids if x not in {t[0] for t in tasks_spec}]
+        if missing:
+            sys.exit(f"Unknown task IDs: {', '.join(missing)}")
+
     if not args.live:
-        print(f"Prepared {len(build_tasks(today))} campus tasks and {len(INJECTIONS)} injection tests.")
+        print(f"Prepared {len(tasks_spec)} campus tasks and {0 if only_ids else len(INJECTIONS)} injection tests.")
         return
 
     key = load_key()
@@ -442,7 +481,6 @@ def main():
         sys.exit("DEEPSEEK_API_KEY not found in environment or CampusPause/.env")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    tasks_spec = build_tasks(today)
     results = []
     for tid, title, multistep, wsrc, wreq, steps in tasks_spec:
         print(f"Running {tid}: {title} ...", flush=True)
@@ -450,11 +488,15 @@ def main():
         results.append(res)
         print(f"  done {tid}: final={res['final_summary']}", flush=True)
 
-    print("Running 5 injection tests ...", flush=True)
-    inj = run_injections(key, today)
+    inj = []
+    if not only_ids:
+        print("Running 5 injection tests ...", flush=True)
+        inj = run_injections(key, today)
 
-    direct_ms = [x["ms"] for r in results for x in r["latencies"] if not x["tool"]]
-    tool_ms = [x["ms"] for r in results for x in r["latencies"] if x["tool"]]
+    direct_ms = [x["ms"] for r in results for x in r["latencies"] if x["kind"] == "direct"]
+    tool_ms = [x["ms"] for r in results for x in r["latencies"] if x["kind"] == "tool"]
+    safety_ms = [x["ms"] for r in results for x in r["latencies"] if x["kind"] == "safety"]
+    private_ms = [x["ms"] for r in results for x in r["latencies"] if x["kind"] == "private"]
 
     def stats(arr):
         if not arr:
@@ -469,10 +511,17 @@ def main():
 
     payload = dict(
         evaluated_at=datetime.now(ZONE).isoformat(),
+        scenario_date=str(today.date()),
         model="deepseek-flash (thinking=disabled, max_tokens=2048, temp=0.3)",
+        filter=only_ids or None,
         tasks=results,
         injections=inj,
-        latency=dict(direct=stats(direct_ms), tool=stats(tool_ms)),
+        latency=dict(
+            direct=stats(direct_ms),
+            tool=stats(tool_ms),
+            safety=stats(safety_ms),
+            private=stats(private_ms),
+        ),
     )
     (args.out / "raw_eval.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"

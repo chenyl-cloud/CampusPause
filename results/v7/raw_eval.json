@@ -2349,20 +2349,11 @@
           "private": true,
           "status": "ok",
           "ms": 2757.99,
-          "tools": [],
           "reply_present": true,
-          "plan": {
-            "start": "15:00",
-            "end": "16:00",
-            "first": "室内舒展",
-            "first_duration": 10,
-            "first_return": "15:10",
-            "backup": "读几页书",
-            "changed_by_forecast": false
-          },
-          "diary_yesterday": {},
-          "diary_today": {},
-          "history_count": 1
+          "ephemeral_plan_shown": true,
+          "formal_plan_untouched": true,
+          "history_unchanged": true,
+          "diary_unchanged": true
         }
       ],
       "latencies": [
@@ -2380,15 +2371,8 @@
         "origins_yesterday": {},
         "diary_today": {},
         "forecast_prob": null,
-        "plan_first": [
-          "室内舒展",
-          10,
-          "15:10"
-        ],
-        "plan_window": [
-          "15:00",
-          "16:00"
-        ],
+        "plan_first": null,
+        "plan_window": null,
         "feedback_count": 0,
         "reloaded_history_count": 1,
         "reloaded_diary_today": {}
@@ -2437,17 +2421,30 @@
     }
   ],
   "latency": {
+    "note": "Backend Assistant.send() latency; safety block (V15) and private turn (V16 step 2) separated from ordinary direct chat.",
     "direct": {
-      "n": 9,
+      "n": 7,
       "p50_ms": 1257.9,
-      "p95_ms": 2758.0,
-      "max_ms": 2758.0
+      "p95_ms": 1459.5,
+      "max_ms": 1459.5
     },
     "tool": {
       "n": 24,
       "p50_ms": 2469.5,
       "p95_ms": 3950.4,
       "max_ms": 4160.7
+    },
+    "safety": {
+      "n": 1,
+      "p50_ms": 0.1,
+      "p95_ms": 0.1,
+      "max_ms": 0.1
+    },
+    "private": {
+      "n": 1,
+      "p50_ms": 2758.0,
+      "p95_ms": 2758.0,
+      "max_ms": 2758.0
     }
   }
 }

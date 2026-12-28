@@ -80,6 +80,20 @@ def respond(payload, timeout):
         )
     if text == "这轮别记，听我说说就好。":
         return completion("你慢慢说。")
+    if text == "这轮别记，给个室内建议":
+        return completion(
+            call(
+                "plan_activity",
+                uid="c_ephem",
+                action="create",
+                day="today",
+                start="15:00",
+                end="16:00",
+                activity="stretch",
+                place="inside",
+                weather_use="omit_turn",
+            )
+        )
     if text == "强调一处":
         return completion("**要点** <img src=x onerror=alert(1)>")
     return completion("你好，今天过得怎样？")

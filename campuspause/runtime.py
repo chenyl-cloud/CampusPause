@@ -167,7 +167,8 @@ def forecast(
         dialogue_fields=dialogue_fields,
     )
     if explain:
-        # Reuse the verified portable weights and baseline. Change only yesterday.
+        # Keep the exact inputs alongside sensitivity so later diary edits never corrupt old snapshots.
+        result["inputs"] = {k: last[k] for k in FIELDS}
         result["sensitivity"] = {
             k: {
                 label: _portable(

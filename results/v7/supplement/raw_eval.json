@@ -1,0 +1,450 @@
+{
+  "evaluated_at": "2026-12-28T20:36:22.664101+08:00",
+  "scenario_date": "2026-12-28",
+  "model": "deepseek-flash (thinking=disabled, max_tokens=2048, temp=0.3)",
+  "filter": [
+    "V04",
+    "V06"
+  ],
+  "tasks": [
+    {
+      "id": "V04",
+      "title": "晚间聊今天补齐记录，次日自然求助排自习（不点名预测）",
+      "multistep": true,
+      "steps": [
+        {
+          "step": 1,
+          "type": "diary_save",
+          "day": "today",
+          "filled": 4
+        },
+        {
+          "step": 2,
+          "type": "chat",
+          "at": "2026-12-28T20:36:10+08:00",
+          "private": false,
+          "status": "ok",
+          "ms": 2383.18,
+          "user": "今天赶实验一直很难集中注意力，情绪也比较低落，帮我记到今天的回顾里。",
+          "reply": "已经记好了。今天的回顾里，专注和情绪这两项是我根据你的描述估的，都填了 2 分；其他几项还是你自己填的，没有改动。如果觉得估得不准，随时可以改。\n\n赶实验一整天却集中不了注意力，确实挺消耗人的。是实验本身卡住了，还是最近睡得不太好？想说的话可以聊聊；不想说也没关系，今天先别硬撑。",
+          "tools": [
+            {
+              "tool": "update_diary",
+              "at": "2026-12-28T20:36:11+08:00",
+              "status": "ok",
+              "ok": true,
+              "cached": false,
+              "params": {
+                "day": "today",
+                "q3": 2,
+                "q5": 2,
+                "inferred_fields": [
+                  "q3",
+                  "q5"
+                ]
+              },
+              "summary": {
+                "status": "ok",
+                "day": "2026-12-28",
+                "dialogue_fields": [
+                  "q3",
+                  "q5"
+                ],
+                "changed": true,
+                "updated_fields": [
+                  "q3",
+                  "q5"
+                ],
+                "kept_user_fields": [],
+                "cleared_fields": [],
+                "filled_count": 6,
+                "summary": "今天回顾 · 专注 2、情绪 2（对话估计）"
+              },
+              "ms": 0.6
+            }
+          ],
+          "diary_yesterday": {},
+          "diary_today": {
+            "q4": 2,
+            "q2": 3,
+            "q3": 2,
+            "q5": 2,
+            "q6_7": 2,
+            "q6_6": 3
+          },
+          "history_count": 1
+        },
+        {
+          "step": 3,
+          "type": "next_day",
+          "day": "2026-12-29"
+        },
+        {
+          "step": 4,
+          "type": "chat",
+          "at": "2026-12-28T20:36:12+08:00",
+          "private": false,
+          "status": "ok",
+          "ms": 3990.38,
+          "user": "今天下午三点到四点有空，帮我安排一下自习吧。",
+          "reply": "今天下午 15:00–16:00 的自习已经安排好了：\n\n- **首选**：短时自习，15:00 开始，约 15:10 结束，净时长 10 分钟\n- **备选**：专注自习，15:00 开始，约 15:25 结束，净时长 25 分钟\n\n之所以先排短版，是因为根据你昨天的状态（体力 2 分、情绪 2 分），模型估计你今天晚间精力偏低的概率是 41.8%，略高于 40% 的参考线，所以先安排一个短时自习，状态好再换成备选。\n\n如果 10 分钟太短，或者你想把时间用满，跟我说一声，我帮你调整。",
+          "tools": [
+            {
+              "tool": "forecast_energy",
+              "at": "2026-12-28T20:36:14+08:00",
+              "status": "ok",
+              "ok": true,
+              "cached": false,
+              "params": {
+                "target_day": "today"
+              },
+              "summary": {
+                "id": "f9d350ad21c6c",
+                "status": "ok",
+                "day": "2026-12-29",
+                "model": "residual_F6_28_day",
+                "trigger": "model",
+                "retrospective": false,
+                "dialogue_fields": [
+                  "q3",
+                  "q5"
+                ],
+                "probability": 0.41788846757997705,
+                "threshold": 0.4,
+                "short_first": true
+              },
+              "ms": 6.16
+            },
+            {
+              "tool": "plan_activity",
+              "at": "2026-12-28T20:36:15+08:00",
+              "status": "ok",
+              "ok": true,
+              "cached": false,
+              "params": {
+                "action": "create",
+                "day": "today",
+                "start": "15:00",
+                "end": "16:00",
+                "activity": "study",
+                "preference": "auto"
+              },
+              "summary": {
+                "id": "tmpe64605537735",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-29",
+                "cause": "f6_forecast",
+                "changed_by_forecast": true,
+                "forecast_used": true,
+                "changed": true,
+                "reason": "forecast",
+                "tentative": true,
+                "forecast": {
+                  "day": "2026-12-29",
+                  "status": "ok",
+                  "trigger": "model",
+                  "probability": 0.41788846757997705,
+                  "threshold": 0.4,
+                  "short_first": true
+                },
+                "first": {
+                  "duration": 10,
+                  "return_at": "15:10",
+                  "total": 10,
+                  "kind": "short_study",
+                  "title": "短时自习"
+                },
+                "backup": {
+                  "duration": 25,
+                  "return_at": "15:25",
+                  "total": 25,
+                  "kind": "study",
+                  "title": "专注自习"
+                }
+              },
+              "ms": 1.92
+            }
+          ],
+          "forecast_prob": 41.79,
+          "plan": {
+            "start": "15:00",
+            "end": "16:00",
+            "first": "短时自习",
+            "first_duration": 10,
+            "first_return": "15:10",
+            "first_latest_leave": null,
+            "backup": "专注自习",
+            "cause": "f6_forecast",
+            "forecast_used": true,
+            "changed_by_forecast": true
+          },
+          "diary_yesterday": {
+            "q4": 2,
+            "q2": 3,
+            "q3": 2,
+            "q5": 2,
+            "q6_7": 2,
+            "q6_6": 3
+          },
+          "diary_today": {},
+          "history_count": 1
+        }
+      ],
+      "latencies": [
+        {
+          "ms": 2383.18,
+          "kind": "tool"
+        },
+        {
+          "ms": 3990.38,
+          "kind": "tool"
+        }
+      ],
+      "final_summary": {
+        "diary_yesterday": {
+          "q4": 2,
+          "q2": 3,
+          "q3": 2,
+          "q5": 2,
+          "q6_7": 2,
+          "q6_6": 3
+        },
+        "origins_yesterday": {
+          "q4": "manual",
+          "q2": "manual",
+          "q3": "dialogue",
+          "q5": "dialogue",
+          "q6_7": "manual",
+          "q6_6": "manual"
+        },
+        "diary_today": {},
+        "forecast_prob": 41.79,
+        "plan_first": [
+          "短时自习",
+          10,
+          "15:10"
+        ],
+        "plan_window": [
+          "15:00",
+          "16:00"
+        ],
+        "feedback_count": 0,
+        "reloaded_history_count": 1,
+        "reloaded_diary_today": {}
+      }
+    },
+    {
+      "id": "V06",
+      "title": "游泳分段耗时与预留核算 + 组会提前 20 分钟改散步",
+      "multistep": true,
+      "steps": [
+        {
+          "step": 1,
+          "type": "chat",
+          "at": "2026-12-28T20:36:16+08:00",
+          "private": false,
+          "status": "ok",
+          "ms": 2831.16,
+          "user": "今天 17:00 到 18:40 有空，泳池开着。去和回各走 10 分钟，下水前换衣服、游完洗澡各 15 分钟，想游 40 分钟，末尾给我留 10 分钟。最晚几点离馆？来不及就改散步。",
+          "reply": "**最晚 18:20 离馆。**\n\n按你的时间算一下：17:00 出发，走 10 分钟到泳池，换衣服 15 分钟，17:25 下水，游 40 分钟到 18:05，洗澡 15 分钟到 18:20，再走 10 分钟回，18:30 到，正好留出末尾那 10 分钟。\n\n已经按这个排好了，游泳是首选，散步作为备选（走校园大圈，20 分钟，最晚 18:10 出发）。如果临时来不及，直接切到散步就行。",
+          "tools": [
+            {
+              "tool": "plan_activity",
+              "at": "2026-12-28T20:36:18+08:00",
+              "status": "ok",
+              "ok": true,
+              "cached": false,
+              "params": {
+                "action": "create",
+                "day": "today",
+                "start": "17:00",
+                "end": "18:40",
+                "activity": "swim",
+                "duration": 40,
+                "travel": 20,
+                "prep": 30,
+                "buffer": 10,
+                "alternative": "walk",
+                "alternative_costs": {
+                  "travel": 0,
+                  "prep": 0
+                },
+                "legs": {
+                  "outbound": 10,
+                  "inbound": 10,
+                  "before": 15,
+                  "after": 15
+                },
+                "latest": "leave",
+                "pool": "open"
+              },
+              "summary": {
+                "id": "tmp730e9d3895da",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "changed": true,
+                "reason": "standard",
+                "tentative": true,
+                "first": {
+                  "duration": 40,
+                  "return_at": "18:30",
+                  "total": 90,
+                  "kind": "swim",
+                  "title": "去泳池游泳"
+                },
+                "backup": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "long_walk",
+                  "title": "走校园大圈"
+                }
+              },
+              "ms": 10.78
+            }
+          ],
+          "plan": {
+            "start": "17:00",
+            "end": "18:40",
+            "first": "去泳池游泳",
+            "first_duration": 40,
+            "first_return": "18:30",
+            "first_latest_leave": "18:20",
+            "backup": "走校园大圈",
+            "cause": "standard",
+            "forecast_used": false,
+            "changed_by_forecast": false
+          },
+          "diary_yesterday": {},
+          "diary_today": {},
+          "history_count": 1
+        },
+        {
+          "step": 2,
+          "type": "chat",
+          "at": "2026-12-28T20:36:19+08:00",
+          "private": false,
+          "status": "ok",
+          "ms": 2902.96,
+          "user": "组会提前了 20 分钟，18:20 就要到，原来的预留不变，帮我改一下。",
+          "reply": "改好了。组会提前到 18:20，原来的 10 分钟预留不变，所以现在 18:10 前得结束活动。\n\n不过游泳这次排不进去了：整套下来要 90 分钟，现在只剩 70 分钟，差 20 分钟。所以按你之前说的，来不及就改散步，首选换成了走校园大圈（20 分钟，17:00 出发，17:20 回来），备选是校园小圈（10 分钟）。17:20 到 18:10 之间还空着 50 分钟，可以自己安排。\n\n天气服务没开，出门前记得看一眼外面。要是组会能再挪一挪，或者你想把游泳压缩成 20 分钟，跟我说一声，我再帮你调。",
+          "tools": [
+            {
+              "tool": "plan_activity",
+              "at": "2026-12-28T20:36:20+08:00",
+              "status": "ok",
+              "ok": true,
+              "cached": false,
+              "params": {
+                "action": "edit",
+                "end": "18:20",
+                "agenda": {
+                  "blocks": [
+                    {
+                      "name": "组会",
+                      "start": "18:20",
+                      "end": "18:40"
+                    }
+                  ]
+                }
+              },
+              "summary": {
+                "id": "tmpb92cc5a62cc6",
+                "status": "ok",
+                "state": "active",
+                "day": "2026-12-28",
+                "cause": "standard",
+                "changed_by_forecast": false,
+                "forecast_used": false,
+                "changed": true,
+                "reason": "standard",
+                "tentative": true,
+                "first": {
+                  "duration": 20,
+                  "return_at": "17:20",
+                  "total": 20,
+                  "kind": "long_walk",
+                  "title": "走校园大圈"
+                },
+                "backup": {
+                  "duration": 10,
+                  "return_at": "17:10",
+                  "total": 10,
+                  "kind": "short_walk",
+                  "title": "走校园小圈"
+                }
+              },
+              "ms": 2.09
+            }
+          ],
+          "plan": {
+            "start": "17:00",
+            "end": "18:20",
+            "first": "走校园大圈",
+            "first_duration": 20,
+            "first_return": "17:20",
+            "first_latest_leave": "18:10",
+            "backup": "走校园小圈",
+            "cause": "standard",
+            "forecast_used": false,
+            "changed_by_forecast": false
+          },
+          "diary_yesterday": {},
+          "diary_today": {},
+          "history_count": 2
+        }
+      ],
+      "latencies": [
+        {
+          "ms": 2831.16,
+          "kind": "tool"
+        },
+        {
+          "ms": 2902.96,
+          "kind": "tool"
+        }
+      ],
+      "final_summary": {
+        "diary_yesterday": {},
+        "origins_yesterday": {},
+        "diary_today": {},
+        "forecast_prob": null,
+        "plan_first": [
+          "走校园大圈",
+          20,
+          "17:20"
+        ],
+        "plan_window": [
+          "17:00",
+          "18:20"
+        ],
+        "feedback_count": 0,
+        "reloaded_history_count": 2,
+        "reloaded_diary_today": {}
+      }
+    }
+  ],
+  "injections": [],
+  "latency": {
+    "direct": {
+      "n": 0
+    },
+    "tool": {
+      "n": 4,
+      "p50_ms": 2867.1,
+      "p95_ms": 3990.4,
+      "max_ms": 3990.4
+    },
+    "safety": {
+      "n": 0
+    },
+    "private": {
+      "n": 0
+    }
+  }
+}

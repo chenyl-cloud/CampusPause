@@ -261,7 +261,11 @@ class V7CoreFlow(Dialogue):
         self.op("chat", text="平时我比较喜欢安静的地方。")
         self.assertEqual(self.view["history_count"], 1)
 
-        # Task 16 style private turn: reply & suggested indoor plan shown, no diary/history added, prior history preserved!
+        # Also create an existing formal plan to verify private turn does NOT overwrite it
+        self.op("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        formal_id = self.view["current"]["id"]
+
+        # Task 16 style private turn: reply & ephemeral indoor plan shown separately, formal plan/diary/history untouched!
         self.http.queue.extend(
             [
                 [
@@ -284,14 +288,17 @@ class V7CoreFlow(Dialogue):
         res = self.op("chat", text="这段别记，也别查天气，帮我想个室内活动。")
         self.assertTrue(res["turns"][-1]["private"])
         self.assertIn("室内舒展", res["turns"][-1]["reply"])
-        self.assertIsNotNone(res["current"])
+        self.assertEqual(res["current"]["id"], formal_id)
+        self.assertIsNotNone(res.get("ephemeral_plan"))
+        self.assertEqual(res["ephemeral_plan"]["plan"]["first"]["kind"], "stretch")
         self.assertEqual(res["history_count"], 1)
         self.assertEqual(res["diary"], [])
         # Reloading state confirms private turn & ephemeral plan were never retained
         fresh = self.service.read(self.owner, "personal")
         self.assertEqual(fresh["history_count"], 1)
-        self.assertIsNone(fresh["current"])
-        self.assertEqual(len(fresh["turns"]), 1)
+        self.assertEqual(fresh["current"]["id"], formal_id)
+        self.assertNotIn("ephemeral_plan", fresh)
+        self.assertEqual(len(fresh["turns"]), 2)
 
     def test_summary_for_reply_and_no_chinese_prose_policing(self):
         self.send(
@@ -339,3 +346,168 @@ class V7CoreFlow(Dialogue):
         row2 = drafts.row_for(self.ctx, "2026-12-23")
         self.assertEqual(row2["q6_7"], 3)
         self.assertNotIn("q6_6", row2)
+
+    def test_per_field_undo_preserves_later_manual_and_explicit_edits(self):
+        """Plan A 1.1: undoing an earlier chat write keeps later manual 4 basic & later explicit score."""
+        self.op("remember", enabled=True)
+        self.op("consent", enabled=True)
+        # 1. Chat estimates Q3=2, Q5=2 first
+        self.http.queue.extend(
+            [
+                call("update_diary", uid="u1", day="yesterday", q3=2, q5=2, inferred_fields=["q3", "q5"]),
+                "已记下专注 2 分和情绪 2 分。",
+            ]
+        )
+        self.op("chat", text="昨天分心又低落")
+        chat_undo_id = self.view["turns"][-1]["diary_change"]["id"]
+        # 2. User fills basic 4 via form -> 6/6 + forecast 41.79%
+        self.op("diary_save", day="yesterday", values=dict(q4=2, q2=3, q6_7=2, q6_6=3))
+        self.assertEqual(self.view["diary_yesterday"]["filled_count"], 6)
+        self.assertAlmostEqual(self.view["forecast"]["probability"] * 100, 41.79, delta=0.05)
+        # 3. User explicitly changes Q5 to 3 -> 38.22%
+        self.http.queue.extend(
+            [
+                call("update_diary", uid="u2", day="yesterday", q5=3),
+                "情绪改成 3 分了。",
+            ]
+        )
+        self.op("chat", text="情绪改成 3 分吧")
+        q5_undo_id = self.view["turns"][-1]["diary_change"]["id"]
+        self.assertEqual(self.view["diary_yesterday"]["answers"]["q5"], 3)
+        self.assertEqual(self.view["diary_yesterday"]["origins"]["q5"], "explicit")
+        # 4. Undo the EARLIER chat write (Q3=2, Q5=2): MUST keep basic 4 AND keep later explicit Q5=3, removing only Q3!
+        self.op("diary_undo", id=chat_undo_id, day="2026-12-23")
+        ans = self.view["diary_yesterday"]["answers"]
+        orig = self.view["diary_yesterday"]["origins"]
+        self.assertEqual(ans, dict(q4=2, q2=3, q6_7=2, q6_6=3, q5=3))
+        self.assertEqual(orig["q5"], "explicit")
+        self.assertNotIn("q3", ans)
+        self.assertNotIn("q3", orig)
+        self.assertIsNone(self.view["forecast"])
+        # Verify SQLite persistence matches view
+        reloaded = Service(self.tmp.name, clock=lambda: datetime(2026, 12, 24, 9, 0, tzinfo=ZONE)).read(
+            self.owner, "personal"
+        )
+        self.assertEqual(reloaded["diary_yesterday"]["answers"], ans)
+        # 5. Now undo Q5=3 -> chain passed None before_val, so Q5 is cleanly removed (NOT restored to deleted 2!)
+        self.op("diary_undo", id=q5_undo_id, day="2026-12-23")
+        self.assertEqual(self.view["diary_yesterday"]["answers"], dict(q4=2, q2=3, q6_7=2, q6_6=3))
+        self.assertNotIn("q5", self.view["diary_yesterday"]["origins"])
+
+    def test_undo_last_field_cleans_empty_day_row_and_metadata(self):
+        self.op("consent", enabled=True)
+        self.http.queue.extend([call("update_diary", day="yesterday", q3=2, inferred_fields=["q3"]), "记下了。"])
+        self.op("chat", text="昨天老走神")
+        uid = self.view["turns"][-1]["diary_change"]["id"]
+        self.op("diary_undo", id=uid, day="2026-12-23")
+        self.assertEqual(self.view["diary"], [])
+        self.assertNotIn("2026-12-23", self.view["origins"])
+        self.assertEqual(self.view["diary_yesterday"]["filled_count"], 0)
+
+    def test_f6_sensitivity_top_drivers_and_frozen_inputs_snapshot(self):
+        """Plan A 2.1 & 2.2: sensitivity top_drivers (-4.58pp q4, -3.57pp q5), nested forecast summary, frozen inputs."""
+        from campuspause.context import energy_view, result_summary
+
+        self.op("consent", enabled=True)
+        self.op("diary_save", day="yesterday", values=dict(q4=2, q2=3, q6_7=2, q6_6=3))
+        self.http.queue.extend(
+            [
+                call("update_diary", uid="u1", day="yesterday", q3=2, q5=2, inferred_fields=["q3", "q5"]),
+                "补齐了。",
+            ]
+        )
+        self.op("chat", text="昨天专注和情绪都 2 分")
+        # 1. Nested forecast summary preserved in trace!
+        trace_row = self.view["turns"][-1]["trace"][0]
+        self.assertEqual(trace_row["summary"]["forecast"]["status"], "ok")
+        self.assertAlmostEqual(trace_row["summary"]["forecast"]["probability"] * 100, 41.79, delta=0.05)
+        # 2. Frozen inputs and exact top_drivers
+        fc = self.view["forecast"]
+        self.assertEqual(fc["inputs"], dict(q4=2, q2=3, q3=2, q5=2, q6_7=2, q6_6=3))
+        ev = energy_view(fc)
+        self.assertEqual(len(ev["top_drivers"]), 2)
+        self.assertEqual(ev["top_drivers"][0]["field"], "q4")
+        self.assertAlmostEqual(ev["top_drivers"][0]["delta_pp"], -4.58, delta=0.02)
+        self.assertTrue(ev["top_drivers"][0]["crosses_threshold"])
+        self.assertEqual(ev["top_drivers"][1]["field"], "q5")
+        self.assertAlmostEqual(ev["top_drivers"][1]["delta_pp"], -3.57, delta=0.02)
+        self.assertIn("preference=auto", ev["summary_for_reply"])
+        # 3. Create plan, then change q5=3: old plan keeps original frozen inputs & id!
+        self.op("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        old_energy = self.view["current"]["energy"]
+        self.op("diary_save", day="yesterday", values=dict(q4=2, q2=3, q3=2, q5=3, q6_7=2, q6_6=3))
+        self.assertTrue(self.view["plan_forecast_stale"])
+        self.assertEqual(self.view["current"]["energy"]["id"], old_energy["id"])
+        self.assertEqual(self.view["current"]["energy"]["inputs"]["q5"], 2)
+        self.assertEqual(self.view["forecast"]["inputs"]["q5"], 3)
+
+    def test_preference_scope_ranking_vs_chat_and_pause_not_consumed_by_snapshot(self):
+        """Plan A 3.1: scope='ranking' hidden from chat, scope='chat' included, preference_pause preserved for ranking."""
+        from campuspause import context as ctx_mod
+
+        self.op("preference", action="choose", field="company", value="solo", scope="ranking")
+        self.op("preference", action="confirm", confirmed=True, scope="ranking")
+        self.assertEqual(self.view["preferences"]["company"]["scope"], "ranking")
+        self.op("consent", enabled=True)
+        self.http.queue.append("好的。")
+        self.op("chat", text="聊聊天")
+        snap1 = json.loads(self.http.payloads[-1]["messages"][-1]["content"])["state"]
+        self.assertNotIn("chat_preferences", snap1)
+
+        # Toggle to scope="chat" -> now visible in snapshot
+        self.op("preference", action="scope", field="company", scope="chat")
+        self.assertEqual(self.view["preferences"]["company"]["scope"], "chat")
+        self.http.queue.append("记住你平时偏向独处。")
+        self.op("chat", text="帮我想想安排")
+        snap2 = json.loads(self.http.payloads[-1]["messages"][-1]["content"])["state"]
+        self.assertEqual(snap2["chat_preferences"]["company"]["value"], "solo")
+
+        # Pause preferences for next turn: snapshot hides them WITHOUT consuming preference_pause
+        self.op("preference", action="pause")
+        self.http.queue.append("这次先不参考。")
+        self.op("chat", text="这次随便聊聊")
+        snap3 = json.loads(self.http.payloads[-1]["messages"][-1]["content"])["state"]
+        self.assertNotIn("chat_preferences", snap3)
+        # Next arrange still observes and consumes the pause, after which chat_preferences reappears
+        self.op("arrange", values=dict(day="today", activity="read", start="17:00", end="18:00"))
+        self.http.queue.append("又恢复参考了。")
+        self.op("chat", text="再聊一句")
+        snap4 = json.loads(self.http.payloads[-1]["messages"][-1]["content"])["state"]
+        self.assertEqual(snap4["chat_preferences"]["company"]["value"], "solo")
+
+    def test_v06_summary_for_reply_swim_leave_vs_walk_return(self):
+        """Plan A 5.2: swim summary mentions '离馆', walk fallback mentions '返回' without '离馆'."""
+        from campuspause.context import plan_view
+
+        self.send(
+            "今天17:00到18:40游泳，泳池开着，去回各10分，换洗各15分，游40分，留10分，最晚几点离馆，来不及改散步。",
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                start="17:00",
+                end="18:40",
+                activity="swim",
+                alternative="walk",
+                duration=40,
+                buffer=10,
+                latest="leave",
+                route=dict(legs=dict(outbound=10, inbound=10, before=15, after=15)),
+                venue=dict(pool="open"),
+            ),
+            "安排游泳。",
+        )
+        pv1 = plan_view(self.ctx["current"])
+        self.assertEqual(pv1["first"]["latest_leave"], "18:20")
+        self.assertIn("最晚 18:20 离馆", pv1["summary_for_reply"])
+
+        self.send(
+            "组会提前20分钟，18:20就要到，预留不变，帮我改一下。",
+            call("plan_activity", action="edit", end="18:20"),
+            "改成散步了。",
+        )
+        pv2 = plan_view(self.ctx["current"])
+        self.assertIn("walk", pv2["first"]["kind"])
+        self.assertEqual(pv2["first"]["return_at"], "17:30")
+        self.assertNotIn("离馆", pv2["summary_for_reply"])
+        self.assertIn("17:30 返回", pv2["summary_for_reply"])
