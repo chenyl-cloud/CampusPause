@@ -620,7 +620,9 @@ class Actions:
         )
         trial.update(id=token("v"), status="ok")
         cards["preview"] = trial
-        return context.preview_view(trial)
+        return context.preview_view(
+            trial, entry, omit_forecast=ctx["limits"].get("skip_forecast", False)
+        )
 
     def propose_feedback(self, base_id, choice, reason, feeling=None, evidence=None):
         ctx, cards = self.card_scope(base_id)

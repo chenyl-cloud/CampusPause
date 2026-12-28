@@ -288,7 +288,7 @@ def plan_view(record, *, details=False):
     return view
 
 
-def preview_view(trial):
+def preview_view(trial, current, *, omit_forecast=False):
     """Mirror the actual card on both the tool response and later snapshots."""
     if not trial:
         return None
@@ -304,13 +304,19 @@ def preview_view(trial):
         return None
 
     a, b = trial["before"], trial["after"]
-    return dict(
+    result = dict(
         trial,
         application="有应用按钮，须本人确认才改动"
         if trial["can_apply"]
         else "仅供比较，无应用按钮",
         duration_delta_min=dict(first=delta(a, b), backup=delta(a.get("backup"), b.get("backup"))),
     )
+    if omit_forecast:
+        result["before"] = {k: v for k, v in a.items() if k != "reason"}
+        result.pop("forecast_id", None)
+    elif current and current["id"] == trial["base_id"] and current.get("forecast_used"):
+        result["forecast_changed_before"] = current["plan"]["model_changes"]
+    return result
 
 
 def draft_view(ctx, draft):
@@ -392,7 +398,7 @@ def snapshot(ctx):
         outdated=ctx.get("outdated"),
         preview=None
         if ("skip_forecast" in limits or "skip_weather" in limits)
-        else preview_view(ctx.get("preview")),
+        else preview_view(ctx.get("preview"), ctx.get("current")),
         feedback_pending=ctx.get("feedback_card"),
         feedback_context=ctx.get("feedback_facts"),
         forecast_eligibility={

@@ -1,6 +1,7 @@
 """A session draft is separate from a confirmed diary. Evidence is deliberately ephemeral."""
 
 from copy import deepcopy
+from unicodedata import numeric
 
 from . import guard
 from .runtime import BINS, FIELDS, validate_diary
@@ -126,12 +127,27 @@ def evidence(op, text, visible, day):
         raise ValueError("此操作需本轮本人依据")
     if op["op"] not in ("remove", "skip") and any(guard.refused(q, text) for q in current):
         raise ValueError("拒记的内容已略过")
+    return [ref["quote"] for ref in refs]
+
+
+def cites_score(quote, value):
+    """A pending candidate needs a matching score, not a digit inside another amount."""
+    q = "".join(guard.normalize(quote).split()).replace("两", "二")
+    for i, ch in enumerate(q):
+        if numeric(ch, None) != value or (i and q[i - 1].isnumeric()):
+            continue
+        tail = q[i + 1 :]
+        if not tail or tail[0] in ",。.!?、，！？" and not tail[1:2].isnumeric():
+            return True
+        if tail.startswith("分") and not tail.startswith("分钟"):
+            return True
+    return False
 
 
 def apply_one(d, op, text, seen, focus, visible):
     k, action = op["field"], op["op"]
     v = op.get("value")
-    evidence(op, text, visible, d["day"])
+    quotes = evidence(op, text, visible, d["day"])
     if action in ("remove", "skip"):
         if "value" in op:
             raise ValueError("跳过与移除不接受数值")
@@ -173,6 +189,11 @@ def apply_one(d, op, text, seen, focus, visible):
             raise ValueError("这项不接受对话建议")
         d["suggestions"][k] = valid(k, v)
         return
+    if action == "set" and k in d["suggestions"]:
+        # Keep an unconfirmed candidate apart from the student's own score.
+        # Validate the supplied value only. Never infer a score from the narrative.
+        if not any(cites_score(q, v) for q in quotes):
+            raise ValueError("待选项仍未确认。改为本人自报须引用本人说出的分数，补充描述不算采纳")
     if action == "adjust":
         if (
             k in seen

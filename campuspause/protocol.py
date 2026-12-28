@@ -46,14 +46,18 @@ PROOF = describe(
     "本轮用户原文中的连续依据，照抄，含相关主体、否定、限定。不可引用助手、历史或工具输出。",
 )
 WINDOW = {"start": TIME, "end": TIME}
+CREATE_WINDOW = "create 须在顶层给 day、start、end，表示完整时段。agenda.blocks 只填其中实际被占用的区间，不能填整个可用窗口。"
 BLOCK = obj(dict(name=choice(*EVENTS), **WINDOW), "name", "start", "end")
 TASK = obj(dict(name=choice(*TASKS), duration=integer(1), before=BOOL), "name", "duration")
 AGENDA = obj(dict(blocks=array(BLOCK, 8), task=TASK, before=BOOL, after=BOOL, prefer_before=BOOL))
 COSTS = dict(
-    travel=describe(integer(), "往返总分钟"),
+    travel=describe(integer(), "往返总分钟，明确原地用 0"),
     prep=describe(integer(), "活动前后准备合计"),
     duration=describe(integer(1), "指定不含路程的净时长。不固定时省略"),
-    legs=obj({k: integer() for k in ("outbound", "inbound", "before", "after")}),
+    legs=describe(
+        obj({k: integer() for k in ("outbound", "inbound", "before", "after")}),
+        "有分段时在此成对提交去回 outbound/inbound、准备收尾 before/after。不要只合计，不再重复扣时。",
+    ),
     shorter=describe(integer(1), "本人许可的更短时长"),
     library=BOOL,
     walk_choices=array(choice("long_walk", "short_walk"), 2),
@@ -93,11 +97,11 @@ DETAILS = dict(
     custom_title=string(24),
     avoid=array(choice(*GOALS), 24),
     restore=array(choice(*GOALS), 24),
-    latest=choice("depart", "leave"),
+    latest=describe(choice("depart", "leave"), "问最迟出发用 depart，问离开目的地用 leave。"),
     agenda=describe(
         AGENDA,
         "仅另有不可挪动的占用或额外必做任务时填写。blocks 为占用，空档起止不填入 blocks。"
-        "所选活动就在 activity，不重复当作 task。before/after 相对固定事项，task.before 相对活动。",
+        "主备只填 activity 及 alternative。agenda.before/after 表示活动在固定事项前/后。agenda.task.before 为真时额外任务必须排在首个固定事项前。",
     ),
     forecast_use=choice("omit_turn", "omit_plan", "restore"),
     weather_use=choice("omit_turn", "omit_plan", "restore"),
@@ -163,7 +167,7 @@ def flatten_plan(data):
 CHAT_FIELDS = conversation_fields()
 PLAN = obj(
     dict(
-        action=choice("create", "edit", "undo"),
+        action=describe(choice("create", "edit", "undo"), CREATE_WINDOW),
         base_id=describe(string(), "编辑或撤销引用最新计划 id（含本轮暂定）；独立安排用 create"),
         evidence=describe(
             string(500),
@@ -189,7 +193,10 @@ DIARY_OP = obj(
             integer(-1440, 1440),
             "set、adjust、suggest、fragment 都必传。suggest 也须给出具体候选分 1 至 5。",
         ),
-        source=choice("explicit", "suggested"),
+        source=describe(
+            choice("explicit", "suggested"),
+            "本人亲自给值才是 explicit。模型推断始终为 suggested，说明简短依据。",
+        ),
         scope=describe(
             choice("day", "fragment"),
             "全天分钟必须同时用 set、unit=minutes、scope=day。单次用 fragment。",
@@ -244,11 +251,11 @@ TOOLS = {
         obj(dict(city=choice(*CITIES), day=DAY, **WINDOW), "city", "day", "start", "end"),
     ),
     "plan_activity": (
-        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；will_publish 表示回复即生效，无需用户确认，可用最新 id 当轮再改。主备独立，end 是最晚返回，finish_by 是扣预留的活动边界，各自 return_at 是预计返回。仅 changed_by_forecast 为真时预测改变排序，本人选择优先。",
+        "仅用于本人的实际日程。create 须有排程委托和已知空档，now 只是时钟，不是空档，不能自行编造起止。edit 传变化，undo 撤销当前或放弃本轮暂定。只读追问不调。needs_tool 先取依赖读回再排；will_publish 表示回复即生效，无需用户确认，可用最新 id 当轮再改。主备独立，end 是最晚返回，finish_by 是扣预留的活动边界，各自 return_at 是预计返回。仅 model_changes 列出的主或备受预测改变，本人选择优先。",
         PLAN,
     ),
     "preview_change": (
-        "试算组会延长、提前返回、下雨、疲劳、精神好、去掉预测，不改正式计划。duration_delta_min 分主备给出净时长差，缺一侧为 null。只有 can_apply=true 的时间试算有应用按钮。",
+        "试算组会延长、提前返回、下雨、疲劳、精神好、去掉预测，不改正式计划。duration_delta_min 分主备给出净时长差，缺一侧为 null。reason 是整体排序依据，原安排中被预测改变的选项看 forecast_changed_before，不能归给固定时长的项目。只有 can_apply=true 的时间试算有应用按钮。",
         obj(
             dict(
                 base_id=string(),
@@ -261,7 +268,7 @@ TOOLS = {
         ),
     ),
     "update_diary_draft": (
-        "依原话顺序一次提交多项。q2 睡眠质量、q3 专注、q4 身体精力、q5 情绪精力均 1–5 分，越高越好。q6_6 社交、q6_7 身体活动，全天总分钟用 minutes+day，本人选档用 bin 1–6，fragment 只收这两项的单次分钟，重叠不相加。set 仅明确自报；suggest 仅据全天描述给 q3/q5 待选分，说明理由；adjust 相对档差，如减一级填 -1；remove 清除；skip 跳过。指代看 last_user_fields 和 focus。矛盾待核时 set 并用 focus 指该项，明确改口直接 set。retry_missing_parameters_only 仅补缺项。if_saved_now 是此刻保存后的预测资格。缺项和超时可同时成立，cutoff_passed 为真时即使补全也不能预测目标日，跳过不算补全。",
+        "依原话顺序一次提交多项。q2 睡眠质量、q3 专注、q4 身体精力、q5 情绪精力均 1–5 分，越高越好。q6_6 社交、q6_7 身体活动，全天总分钟用 minutes+day，本人选档用 bin 1–6，fragment 只收这两项的单次分钟，重叠不相加。set 须引本人明确选的分数、档位或时长。叙述只用 suggest，仅限本人全天 q3/q5，单次经历先听。补充叙述不代表采纳，不把待选分改写为自报。adjust 相对档差，如减一级填 -1；remove 清除；skip 跳过。指代看 last_user_fields 和 focus。矛盾待核时 set 并用 focus 指该项，明确改口直接 set。retry_missing_parameters_only 仅补缺项。if_saved_now 是此刻保存后的预测资格。缺项和超时可同时成立，cutoff_passed 为真时即使补全也不能预测目标日，跳过不算补全。",
         DIARY,
     ),
     "propose_feedback": (
@@ -300,11 +307,18 @@ def validate(value, schema, path="args"):
         props = schema["properties"]
         if not value.keys() <= props.keys():
             # Only mention schema-owned paths. Never echo unknown keys or values.
-            if path == "args" and "task" in value and "agenda" in props:
-                raise ValueError(
-                    "额外必做事项才放入 agenda.task。所选活动只放在 activity，不要填 task。"
-                )
-            raise ValueError(f"{path} 含未定义字段，请仅提交工具定义的参数")
+            hints = [f"{path} 含未定义字段，请仅提交工具定义的参数"]
+            unknown = value.keys() - props.keys()
+            for group, spec in props.items():
+                nested = spec.get("properties", {})
+                for name in sorted(unknown & nested.keys()):
+                    hints.append(f"可用路径 {path}.{group}.{name}")
+            if schema is PLAN:
+                if "task" in unknown:
+                    hints.append("额外必做事项才放入 agenda.task，所选活动只放在 activity")
+                if value.get("action") == "create" and not {"day", "start", "end"} <= value.keys():
+                    hints.append(CREATE_WINDOW)
+            raise ValueError("。".join(hints))
         missing = set(schema["required"]) - value.keys()
         if missing:
             raise ValueError(f"{path} 缺少 " + ",".join(sorted(missing)))
@@ -361,6 +375,8 @@ def arguments(name, raw):
         raise ValueError("参数须为唯一键、有限数值的 JSON 对象") from None
     validate(data, TOOLS[name][1])
     if name == "plan_activity":
+        if data["action"] == "create" and not {"day", "start", "end"} <= data.keys():
+            raise ValueError(CREATE_WINDOW)
         if set(data.get("clear", ())) - set(paths(CHAT_FIELDS)):
             raise ValueError(
                 "args.clear 仅接受已有可选约束路径。恢复预测或天气用对应的 use=restore"

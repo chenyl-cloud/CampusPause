@@ -186,3 +186,154 @@ class ModelState(Dialogue):
             self.assertNotIn("if_saved_now", d)
         self.assertFalse(self.ctx["diary"])
         self.assertIsNone(self.ctx["forecast"])
+
+
+class Provenance(Dialogue):
+    def test_continuing_narrative_never_turns_pending_advice_into_a_report(self):
+        first = "今天从早到晚都心神不宁。"
+        self.send(first, diary(change("q5", 2, first, op="suggest")), "待你核对。")
+        second = "晚上也没缓过来。身体精力四分。"
+        t = self.send(
+            second,
+            diary(change("q5", 2, "晚上也没缓过来"), change("q4", 4, "身体精力四分")),
+            "只记了体力，情绪等你确认。",
+        )
+        draft = self.ctx["drafts"][self.ctx["day"]]
+        self.assertEqual(draft["answers"], {"q4": 4})
+        self.assertEqual(draft["sources"], {"q4": "explicit"})
+        self.assertEqual(draft["suggestions"], {"q5": 2})
+        self.assertEqual(t["trace"][0]["summary"]["ignored_count"], 1)
+        self.assertNotIn("晚上也没缓过来", str(t["trace"]))
+        self.send(
+            "情绪我自己选两分", diary(change("q5", 2, "情绪我自己选两分")), "已改为本人选择。"
+        )
+        choice = self.ctx["drafts"][self.ctx["day"]]
+        self.assertEqual(choice["answers"]["q5"], 2)
+        self.assertEqual(choice["sources"]["q5"], "explicit")
+        self.assertFalse(choice["suggestions"])
+
+    def test_explicit_correction_of_a_pending_suggestion_keeps_real_score(self):
+        speech = "今天一整天都很难进入状态"
+        for value, quote in ((3, "我自己选３分"), (4, "我给四分"), (2, "我选2分")):
+            with self.subTest(quote=quote):
+                self.op("new")
+                self.op("consent", enabled=True)
+                self.http.queue.extend([diary(change("q3", 2, speech, "suggest")), "只是建议。"])
+                self.op("chat", text=speech)
+                self.http.queue.extend([diary(change("q3", value, quote)), "已更新。"])
+                view = self.op("chat", text=quote)
+                draft = view["drafts"][view["day"]]
+                self.assertEqual(draft["answers"]["q3"], value)
+                self.assertEqual(draft["sources"]["q3"], "explicit")
+                self.assertFalse(draft["suggestions"])
+
+
+class ParameterPaths(Dialogue):
+    def test_misplaced_argument_reports_only_canonical_paths_and_missing_window(self):
+        text = "今天上午十点到十一点，组会后休息。"
+        blocks = [dict(name="组会", start="10:10", end="10:30")]
+        invalid = call(
+            "plan_activity",
+            action="create",
+            day="today",
+            activity="rest",
+            agenda=dict(blocks=blocks),
+            after=True,
+            opaque_marker="private_value",
+            evidence=text,
+        )
+        valid = call(
+            "plan_activity",
+            uid="retry",
+            action="create",
+            day="today",
+            activity="rest",
+            start="10:00",
+            end="11:00",
+            agenda=dict(blocks=blocks, after=True),
+            evidence=text,
+        )
+        t = self.send(text, invalid, valid, "请核对。")
+        message = t["trace"][0]["summary"]["error"]
+        self.assertIn("agenda.after", message)
+        self.assertIn("start", message)
+        self.assertIn("end", message)
+        self.assertNotIn("opaque_marker", message)
+        self.assertNotIn("private_value", message)
+        self.assertFalse(t["trace"][0]["executed"])
+        self.assertTrue(t["trace"][1]["ok"])
+        self.assertIsNone(self.ctx["previous"])
+        self.assertEqual(self.ctx["current"]["plan"]["agenda"]["slot_start"], "10:30")
+
+    def test_missing_outer_window_cannot_be_inferred_from_an_occupied_interval(self):
+        text = "只知道电影安排，不知道空档。"
+        t = self.send(
+            text,
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                activity="read",
+                agenda={"blocks": [{"name": "其他固定事项", "start": "17:00", "end": "18:00"}]},
+                evidence=text,
+            ),
+            "还需要完整空档。",
+        )
+        msg = t["trace"][0]["summary"]["error"]
+        for path in ("start", "end", "agenda.blocks"):
+            self.assertIn(path, msg)
+        self.assertIsNone(self.ctx["current"])
+
+
+class GuardedEvidence(Dialogue):
+    def test_incidental_numeral_is_not_a_confirmed_score(self):
+        text = "今天从早到晚都绷着弦。"
+        self.send(text, diary(change("q5", 2, text, "suggest")), "等你核对。")
+        for quote in ("刚才又重试了两次", "折腾了12分钟", "还差十二分", "发呆2分钟"):
+            with self.subTest(quote=quote):
+                self.send(quote, diary(change("q5", 2, quote)), "请核对建议。")
+                draft = self.ctx["drafts"][self.ctx["day"]]
+                self.assertEqual(draft["suggestions"], {"q5": 2})
+                self.assertNotIn("q5", draft["answers"])
+        self.send("我改成4", diary(change("q5", 4, "我改成4")), "收到。")
+        self.assertEqual(self.ctx["drafts"][self.ctx["day"]]["answers"], {"q5": 4})
+
+    def test_preview_distinguishes_forecast_effect_and_hides_it_on_opt_out(self):
+        from campuspause.context import workspace
+
+        self.ctx = workspace("low", now="09:00")
+        self.ctx["settings"]["online"] = True
+        text = "帮我按昨天的记录排下午两点到三点看书十五分钟，另一项自习长短由系统决定。"
+        self.send(
+            text,
+            call("forecast_energy", target_day="today"),
+            call(
+                "plan_activity",
+                action="create",
+                day="today",
+                start="14:00",
+                end="15:00",
+                activity="read",
+                duration=15,
+                alternative="study",
+                evidence=text,
+            ),
+            "请看安排。",
+        )
+        entry = self.ctx["current"]
+        self.assertEqual(entry["plan"]["model_changes"], ["backup"])
+        self.send(
+            "如果精神好呢", call("preview_change", base_id=entry["id"], change="fresh"), "仅试算。"
+        )
+        trial = json.loads(self.http.payloads[-1]["messages"][-1]["content"])
+        self.assertEqual(trial["forecast_changed_before"], ["backup"])
+        self.send(
+            "这轮别用预测，只试算不参考它的情况",
+            call("preview_change", base_id=entry["id"], change="baseline"),
+            "只看时长。",
+        )
+        now = json.loads(self.http.payloads[-1]["messages"][-1]["content"])
+        self.assertNotIn("forecast_changed_before", now)
+        self.assertNotIn("reason", now["before"])
+        self.assertNotIn(entry["energy"]["id"], str(now))
+        self.assertEqual(self.ctx["current"], entry)
